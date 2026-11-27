@@ -196,7 +196,8 @@ a learner encounters a guided form, Practice shows its short guide before the
 unchanged queued question. A later `?` opens the same summary and links to its
 full page. Acknowledging a guide is stored in `progress.sqlite`, independently
 of card score and attempts. The current guides support `nominal:genitive`,
-`nominal:partitive`, `nominal:inessive`, and `nominal:allative`.
+`nominal:partitive`, `nominal:inessive`, `nominal:elative`,
+`nominal:illative`, and `nominal:allative`.
 
 ### Word recommendations
 

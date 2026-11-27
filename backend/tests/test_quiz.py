@@ -377,7 +377,7 @@ class GrammarBatchTests(unittest.TestCase):
     def test_matching_form_cards_include_grammar_guide_metadata(self) -> None:
         directory = self.root / "grammar-guides"
         directory.mkdir()
-        for form, title in (("genitive", "Genetiivi"), ("partitive", "Partitiivi"), ("inessive", "Inessiivi"), ("allative", "Allatiivi")):
+        for form, title in (("genitive", "Genetiivi"), ("partitive", "Partitiivi"), ("inessive", "Inessiivi"), ("elative", "Elatiivi"), ("illative", "Illatiivi"), ("allative", "Allatiivi")):
             (directory / f"{form}.md").write_text(
                 f"---\nid: nominal-{form}\nform: nominal:{form}\nsummary: {title} summary.\n"
                 "example: Kirja pöydälle. | A book onto the table.\n"
@@ -400,10 +400,12 @@ class GrammarBatchTests(unittest.TestCase):
             question for question in questions
             if question["card"]["target_form"] == "nominal:allative"
         )
-        self.assertEqual({"nominal:genitive", "nominal:partitive", "nominal:inessive", "nominal:allative"}, set(guides))
+        self.assertEqual({"nominal:genitive", "nominal:partitive", "nominal:inessive", "nominal:elative", "nominal:illative", "nominal:allative"}, set(guides))
         self.assertEqual(guides["nominal:genitive"]["title"], "Genetiivi")
         self.assertEqual(guides["nominal:partitive"]["title"], "Partitiivi")
         self.assertEqual(guides["nominal:inessive"]["title"], "Inessiivi")
+        self.assertEqual(guides["nominal:elative"]["title"], "Elatiivi")
+        self.assertEqual(guides["nominal:illative"]["title"], "Illatiivi")
         self.assertEqual(allative["grammar_guide"], {
             "key": "nominal-allative", "title": "Allatiivi", "summary": "Allatiivi summary.",
             "examples": [

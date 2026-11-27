@@ -26,6 +26,8 @@ SUPPORTED_GRAMMAR_GUIDE_FORMS = frozenset({
     "nominal:genitive",
     "nominal:partitive",
     "nominal:inessive",
+    "nominal:elative",
+    "nominal:illative",
     "nominal:allative",
 })
 ProgressReporter = Callable[[str], None]

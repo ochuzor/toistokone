@@ -89,7 +89,7 @@ class PipelineTests(unittest.TestCase):
         self.write_sources("talo - house\n")
         directory = self.root / "grammar-guides"
         directory.mkdir()
-        for form, title in (("genitive", "Genetiivi"), ("partitive", "Partitiivi"), ("inessive", "Inessiivi"), ("allative", "Allatiivi")):
+        for form, title in (("genitive", "Genetiivi"), ("partitive", "Partitiivi"), ("inessive", "Inessiivi"), ("elative", "Elatiivi"), ("illative", "Illatiivi"), ("allative", "Allatiivi")):
             (directory / f"{form}.md").write_text(
                 f"---\nid: nominal-{form}\nform: nominal:{form}\nsummary: {title} summary.\n"
                 "example: Kirja pöydälle. | A book onto the table.\n"
@@ -98,11 +98,12 @@ class PipelineTests(unittest.TestCase):
                 encoding="utf-8",
             )
         report = run_import(self.root)
-        self.assertEqual(report.grammar_guide_file_count, 4)
+        self.assertEqual(report.grammar_guide_file_count, 6)
         with sqlite3.connect(self.root / "data" / "content.sqlite") as database:
             guides = database.execute("SELECT target_form, title FROM grammar_guides ORDER BY target_form").fetchall()
         self.assertEqual(guides, [
-            ("nominal:allative", "Allatiivi"), ("nominal:genitive", "Genetiivi"),
+            ("nominal:allative", "Allatiivi"), ("nominal:elative", "Elatiivi"),
+            ("nominal:genitive", "Genetiivi"), ("nominal:illative", "Illatiivi"),
             ("nominal:inessive", "Inessiivi"), ("nominal:partitive", "Partitiivi"),
         ])
 
