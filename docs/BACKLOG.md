@@ -7,6 +7,7 @@
 - [ ] Add path and learning-set landmark guides to provide lightweight course narration during practice
 
 ## Completed
+- [x] Add English semantic cues to nominal form prompts
 - [x] Complete the Inessiivi, Elatiivi, and Illatiivi grammar-guide trio
 - [x] Add early Genetiivi, Partitiivi, and Inessiivi grammar guides
 - [x] Add unobtrusive grammar guides for newly encountered form types

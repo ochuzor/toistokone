@@ -378,7 +378,7 @@ Response example (illustrative, not real content):
 }
 ```
 
-For word-form questions, `target_form` is the stable grammar slot key (for example `nominal:elative`), `prompt` contains the base word and grammar cue, and `english_translations` is empty. Option count varies from 2 to 4.
+For word-form questions, `target_form` is the stable grammar slot key (for example `nominal:elative`), `prompt` contains the base word and grammar cue, and `english_translations` is empty. The frontend derives a concise English semantic cue for known singular and plural nominal slots from `target_form`, retaining the Finnish question word from `prompt`; this leaves imported content labels and saved queues compatible. Option count varies from 2 to 4.
 
 The batch endpoint does **not** create or modify progress, track issued questions, or store queue state.
 
