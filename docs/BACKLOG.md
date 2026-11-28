@@ -3,15 +3,15 @@
 
 ## Next
 
-- [x] Add awareness-only guides for common partitive- and elative-governing verbs
-- [x] Add an affirmative-singular imperative awareness guide
+
 
 ## Later
-- [ ] Add imperative verb cards and grammar guidance
-- [x] Add path and learning-set landmark guides to provide lightweight course narration during practice
 - [ ] Generate reviewable Kaikki meaning suggestions for dictionary words not yet entered manually
 
 ## Completed
+- [x] Add awareness-only guides for common partitive- and elative-governing verbs
+- [x] Add an affirmative-singular imperative awareness guide
+- [x] Add path and learning-set landmark guides to provide lightweight course narration during practice
 - [x] Add an awareness-only `-ko/-kö` question-particle grammar guide
 - [x] Support multiple contextual grammar guides from one practice-card help control
 - [x] Make learning-path activation optional while keeping free practice available
