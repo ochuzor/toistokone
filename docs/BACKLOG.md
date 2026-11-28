@@ -4,6 +4,7 @@
 ## Next
 
 - [x] Add awareness-only guides for common partitive- and elative-governing verbs
+- [x] Add an affirmative-singular imperative awareness guide
 
 ## Later
 - [ ] Add imperative verb cards and grammar guidance

@@ -27,6 +27,9 @@ class VerbGovernmentGuideTests(unittest.TestCase):
     def test_ignores_unrelated_sentence(self) -> None:
         self.assertEqual(_government_guide_keys("Talo on suuri.", {"partitive-verbs": {"haluat"}}), set())
 
+    def test_matches_an_imperative_surface(self) -> None:
+        self.assertEqual(_government_guide_keys("Mene kotiin!", {"imperative": {"mene"}}), {"imperative"})
+
 
 class SentenceBreakWeightTests(unittest.TestCase):
     def setUp(self) -> None:

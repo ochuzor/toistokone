@@ -16,7 +16,7 @@ from typing import Callable
 from backend.app.config import PROJECT_ROOT
 from backend.app.content_health import ContentHealth, analyze_content_health
 from backend.app.sentences import tokens
-from backend.kaikki import GeneratedForm, ensure_index, ensure_recommendation_index, generated_forms, government_verb_surfaces, recommendation_lemmas
+from backend.kaikki import GeneratedForm, ensure_index, ensure_recommendation_index, generated_forms, government_verb_surfaces, imperative_verb_surfaces, recommendation_lemmas
 
 
 RECOMMENDATION_LEMMA_CANDIDATE_LIMIT = 100
@@ -172,6 +172,7 @@ class ImportedContent:
     learning_paths: list["LearningPath"]
     grammar_guides: list["GrammarGuide"]
     government_verb_surfaces: dict[str, set[str]]
+    imperative_verb_surfaces: dict[str, set[str]]
     learning_landmarks: list["LearningLandmark"]
     report: ImportReport
 
@@ -200,6 +201,7 @@ class GrammarGuide:
     examples: tuple[tuple[str, str], ...]
     details_markdown: str
     government_lemmas: tuple[str, ...] = ()
+    sentence_trigger: str | None = None
 
 
 @dataclass(frozen=True)
@@ -437,7 +439,7 @@ def _parse_grammar_guides(root: Path, report: ImportReport) -> list[GrammarGuide
                     fields["verbs"] = f"{fields['verbs']},{line[6:].strip()}".strip(",")
                 elif ": " in line:
                     field, value = line.split(": ", 1)
-                    if field not in {"id", "kind", "form", "triggers", "summary"} or not value.strip() or field in fields:
+                    if field not in {"id", "kind", "form", "triggers", "sentence", "summary"} or not value.strip() or field in fields:
                         report.fatal_errors.append(f"{path}: line {number}: expected unique id, kind, form, triggers, summary, or example metadata")
                     else:
                         fields[field] = value.strip()
@@ -464,6 +466,7 @@ def _parse_grammar_guides(root: Path, report: ImportReport) -> list[GrammarGuide
         target_form = fields.get("form")
         trigger_forms = tuple(part.strip() for part in fields.get("triggers", "").split(",") if part.strip())
         government_lemmas = tuple(part.strip().casefold() for part in fields.get("verbs", "").split(",") if part.strip())
+        sentence_trigger = fields.get("sentence")
         if key is None:
             report.fatal_errors.append(f"{path}: missing grammar-guide ID")
         elif not LEARNING_SET_ID_PATTERN.fullmatch(key):
@@ -479,10 +482,12 @@ def _parse_grammar_guides(root: Path, report: ImportReport) -> list[GrammarGuide
             report.fatal_errors.append(f"{path}: unsupported grammar-guide form '{target_form or ''}'")
         elif kind == "form" and trigger_forms:
             report.fatal_errors.append(f"{path}: form guides require one supported form and no triggers")
-        if kind == "awareness" and (target_form is not None or not trigger_forms):
+        if kind == "awareness" and (target_form is not None or (not trigger_forms and sentence_trigger is None)):
             report.fatal_errors.append(f"{path}: awareness guides require triggers and no form")
         if government_lemmas and kind != "awareness":
             report.fatal_errors.append(f"{path}: verb-government entries require an awareness guide")
+        if sentence_trigger is not None and (kind != "awareness" or sentence_trigger != "imperative" or not government_lemmas):
+            report.fatal_errors.append(f"{path}: sentence guides require awareness kind, 'imperative', and at least one verb")
         if len(set(government_lemmas)) != len(government_lemmas):
             report.fatal_errors.append(f"{path}: verb-government lemmas must be unique")
         invalid_triggers = [form for form in trigger_forms if form not in SUPPORTED_GRAMMAR_GUIDE_FORMS]
@@ -497,8 +502,8 @@ def _parse_grammar_guides(root: Path, report: ImportReport) -> list[GrammarGuide
         if title is None:
             report.fatal_errors.append(f"{path}: expected a '# Title' heading")
         effective_triggers = (target_form,) if kind == "form" and target_form in SUPPORTED_GRAMMAR_GUIDE_FORMS else trigger_forms
-        if key and kind in {"form", "awareness"} and effective_triggers and not invalid_triggers and title and "summary" in fields and len(examples) >= 2 and known_ids.get(key, (None,))[0] == path:
-            guides.append(GrammarGuide(key, kind, effective_triggers, title, fields["summary"], tuple(examples), "\n".join(details).strip(), government_lemmas))
+        if key and kind in {"form", "awareness"} and (effective_triggers or sentence_trigger == "imperative") and not invalid_triggers and title and "summary" in fields and len(examples) >= 2 and known_ids.get(key, (None,))[0] == path:
+            guides.append(GrammarGuide(key, kind, effective_triggers, title, fields["summary"], tuple(examples), "\n".join(details).strip(), government_lemmas, sentence_trigger))
     return guides
 
 
@@ -669,19 +674,21 @@ def parse_content(project_root: Path, *, progress: ProgressReporter | None = Non
     if report.fatal_errors:
         return ImportedContent(
             vocabulary, forms_only_words, OrderedDict((word, []) for word in vocabulary),
-            sentences, frequency_words, {}, learning_sets, learning_paths, grammar_guides, {}, learning_landmarks, report,
+            sentences, frequency_words, {}, learning_sets, learning_paths, grammar_guides, {}, {}, learning_landmarks, report,
         )
 
     government_lemmas = {lemma for guide in grammar_guides for lemma in guide.government_lemmas}
+    imperative_lemmas = {lemma for guide in grammar_guides if guide.sentence_trigger == "imperative" for lemma in guide.government_lemmas}
     if source_path.exists():
         index_path.parent.mkdir(parents=True, exist_ok=True)
-        report.kaikki_index_rebuilt = ensure_index(source_path, index_path, set(vocabulary).union(government_lemmas), progress=progress)
+        report.kaikki_index_rebuilt = ensure_index(source_path, index_path, set(vocabulary).union(government_lemmas), imperative_lemmas=imperative_lemmas, progress=progress)
 
     government_surfaces: dict[str, set[str]] = {}
     if government_lemmas and source_path.exists():
         if progress:
             progress("Loading verb-government forms")
         government_surfaces = government_verb_surfaces(index_path, government_lemmas)
+    imperative_surfaces = imperative_verb_surfaces(index_path, imperative_lemmas)
 
     forms: OrderedDict[str, list[GeneratedForm]] = OrderedDict()
     if index_path.exists():
@@ -744,7 +751,7 @@ def parse_content(project_root: Path, *, progress: ProgressReporter | None = Non
         progress_path=project_root / "data" / "progress.sqlite",
         frequency_ranks={token: rank for rank, token in enumerate(frequency_words, start=1)},
     )
-    return ImportedContent(vocabulary, forms_only_words, forms, sentences, frequency_words, lemma_mappings, learning_sets, learning_paths, grammar_guides, government_surfaces, learning_landmarks, report)
+    return ImportedContent(vocabulary, forms_only_words, forms, sentences, frequency_words, lemma_mappings, learning_sets, learning_paths, grammar_guides, government_surfaces, imperative_surfaces, learning_landmarks, report)
 
 
 SCHEMA = """
@@ -765,6 +772,7 @@ CREATE TABLE grammar_guide_triggers (guide_key TEXT NOT NULL REFERENCES grammar_
 CREATE INDEX idx_grammar_guide_triggers_target_form ON grammar_guide_triggers(target_form, guide_key);
 CREATE TABLE grammar_guide_government_surfaces (guide_key TEXT NOT NULL REFERENCES grammar_guides(key) ON DELETE CASCADE, surface TEXT NOT NULL, PRIMARY KEY (guide_key, surface));
 CREATE INDEX idx_grammar_guide_government_surfaces_surface ON grammar_guide_government_surfaces(surface, guide_key);
+CREATE TABLE grammar_guide_imperative_surfaces (guide_key TEXT NOT NULL REFERENCES grammar_guides(key) ON DELETE CASCADE, surface TEXT NOT NULL, PRIMARY KEY (guide_key, surface));
 CREATE TABLE learning_landmarks (key TEXT PRIMARY KEY, target_type TEXT NOT NULL CHECK (target_type IN ('path', 'set')), target_key TEXT NOT NULL, title TEXT NOT NULL, summary TEXT NOT NULL, examples_json TEXT NOT NULL, details_markdown TEXT NOT NULL, UNIQUE(target_type, target_key));
 CREATE TABLE sentences (id INTEGER PRIMARY KEY, finnish TEXT NOT NULL UNIQUE);
 CREATE TABLE sentence_translations (sentence_id INTEGER NOT NULL REFERENCES sentences(id) ON DELETE CASCADE, english TEXT NOT NULL, ordinal INTEGER NOT NULL, PRIMARY KEY (sentence_id, english));
@@ -824,6 +832,10 @@ def _build_database(path: Path, content: ImportedContent, revision: str) -> None
             connection.executemany(
                 "INSERT INTO grammar_guide_government_surfaces (guide_key, surface) VALUES (?, ?)",
                 [(guide.key, surface) for guide in content.grammar_guides for lemma in guide.government_lemmas for surface in content.government_verb_surfaces.get(lemma, set())],
+            )
+            connection.executemany(
+                "INSERT INTO grammar_guide_imperative_surfaces (guide_key, surface) VALUES (?, ?)",
+                list({(guide.key, surface) for guide in content.grammar_guides if guide.sentence_trigger == "imperative" for lemma in guide.government_lemmas for surface in content.imperative_verb_surfaces.get(lemma, set())}),
             )
             connection.executemany("INSERT INTO sentences (finnish) VALUES (?)", ((finnish,) for finnish in content.sentences))
             sentence_ids = {finnish: sentence_id for sentence_id, finnish in connection.execute("SELECT id, finnish FROM sentences")}

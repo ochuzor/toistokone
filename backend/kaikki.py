@@ -18,9 +18,10 @@ CREATE TABLE candidates (
     form TEXT NOT NULL,
     source_order INTEGER NOT NULL
 );
+CREATE TABLE imperative_surfaces (lemma TEXT NOT NULL, surface TEXT NOT NULL, PRIMARY KEY (lemma, surface));
 CREATE INDEX idx_candidates_lookup ON candidates(lemma, profile, slot, source_order);
 """
-INDEX_VERSION = 15
+INDEX_VERSION = 16
 RECOMMENDATION_INDEX_VERSION = 5
 PRONOUN_TEMPLATE_PREFIX = "fi-decl-pron/"
 PERSONAL_PRONOUNS = frozenset({"minä", "sinä", "hän", "me", "te", "he"})
@@ -210,12 +211,13 @@ def _report_scan_progress(progress: Callable[[str], None] | None, label: str, pr
     return next_percent
 
 
-def ensure_index(source_path: Path, index_path: Path, words: set[str], *, progress: Callable[[str], None] | None = None) -> bool:
+def ensure_index(source_path: Path, index_path: Path, words: set[str], *, imperative_lemmas: set[str] | None = None, progress: Callable[[str], None] | None = None) -> bool:
     """Build the reusable subset index when its Kaikki source has changed.
 
     Returns True when a new index was built.
     """
-    signature = _source_signature(source_path, words)
+    imperative_lemmas = {lemma.casefold() for lemma in imperative_lemmas or set()}
+    signature = _source_signature(source_path, words.union({f"imperative:{lemma}" for lemma in imperative_lemmas}))
     if index_path.exists():
         with sqlite3.connect(index_path) as connection:
             row = connection.execute("SELECT value FROM metadata WHERE key = 'source_signature'").fetchone()
@@ -279,6 +281,11 @@ def ensure_index(source_path: Path, index_path: Path, words: set[str], *, progre
                             continue
                         raw_tags = raw_form.get("tags", [])
                         tags = {tag for tag in raw_tags if isinstance(tag, str)} if isinstance(raw_tags, list) else set()
+                        if raw_form.get("source") == "conjugation" and {"imperative", "second-person", "singular"}.issubset(tags):
+                            for lemma in entry_lemmas.intersection(imperative_lemmas):
+                                surface = raw_form.get("form")
+                                if isinstance(surface, str) and surface and " " not in surface:
+                                    connection.execute("INSERT OR IGNORE INTO imperative_surfaces (lemma, surface) VALUES (?, ?)", (lemma, surface.casefold()))
                         for lemma, number in pronoun_owners.items():
                             if number not in tags:
                                 continue
@@ -370,6 +377,15 @@ def government_verb_surfaces(index_path: Path, lemmas: set[str]) -> dict[str, se
     with sqlite3.connect(index_path) as connection:
         for lemma, form in connection.execute("SELECT lemma, form FROM candidates WHERE lemma IN (%s)" % ",".join("?" for _ in result), tuple(result)):
             result[lemma].add(form.casefold())
+    return result
+
+
+def imperative_verb_surfaces(index_path: Path, lemmas: set[str]) -> dict[str, set[str]]:
+    result = {lemma.casefold(): set() for lemma in lemmas}
+    if not result or not index_path.exists(): return result
+    with sqlite3.connect(index_path) as connection:
+        for lemma, surface in connection.execute("SELECT lemma, surface FROM imperative_surfaces WHERE lemma IN (%s)" % ",".join("?" for _ in result), tuple(result)):
+            result[lemma].add(surface)
     return result
 
 

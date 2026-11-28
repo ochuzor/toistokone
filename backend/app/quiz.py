@@ -609,6 +609,8 @@ def build_batch(content_path: Path, progress_path: Path, batch_size: int, rng: r
     with sqlite3.connect(content_path) as connection:
         grammar_guides: dict[str, list[dict[str, object]]] = {}
         government_surfaces: dict[str, set[str]] = {}
+        imperative_surfaces: dict[str, set[str]] = {}
+        imperative_guides: dict[str, dict[str, object]] = {}
         learning_landmarks: list[dict[str, object]] = []
         try:
             connection.execute("ATTACH DATABASE ? AS progress", (str(progress_path),))
@@ -632,6 +634,14 @@ def build_batch(content_path: Path, progress_path: Path, batch_size: int, rng: r
                 })
             for key, surface in connection.execute("SELECT guide_key, surface FROM grammar_guide_government_surfaces"):
                 government_surfaces.setdefault(key, set()).add(surface)
+            for key, title, summary, examples_json, seen, surface in connection.execute(
+                """SELECT grammar_guides.key, grammar_guides.title, grammar_guides.summary, grammar_guides.examples_json,
+                          grammar_guide_progress.guide_key IS NOT NULL, grammar_guide_imperative_surfaces.surface
+                   FROM grammar_guides JOIN grammar_guide_imperative_surfaces ON grammar_guide_imperative_surfaces.guide_key = grammar_guides.key
+                   LEFT JOIN progress.grammar_guide_progress ON grammar_guide_progress.guide_key = grammar_guides.key"""
+            ):
+                imperative_surfaces.setdefault(key, set()).add(surface)
+                imperative_guides[key] = {"key": key, "kind": "awareness", "title": title, "summary": summary, "examples": [{"finnish": a, "english": b} for a,b in json.loads(examples_json)], "seen": bool(seen), "sentence_specific": True}
             landmark_rows = connection.execute(
                 """SELECT learning_landmarks.key, learning_landmarks.target_type, learning_landmarks.target_key,
                           learning_landmarks.title, learning_landmarks.summary, learning_landmarks.examples_json,
@@ -647,6 +657,8 @@ def build_batch(content_path: Path, progress_path: Path, batch_size: int, rng: r
             # Content imported before grammar guides remains usable.
             grammar_guides = {}
             government_surfaces = {}
+            imperative_surfaces = {}
+            imperative_guides = {}
             learning_landmarks = []
         for card in selected_cards:
             if card.card_type == "vocabulary":
@@ -678,6 +690,7 @@ def build_batch(content_path: Path, progress_path: Path, batch_size: int, rng: r
             if card.score == 3 and hint is None:
                 matching_government_guides = _government_guide_keys(prompt, government_surfaces)
                 guides.extend({**guide, "sentence_specific": True} for guide in grammar_guides.get(card.target_form, []) if guide["key"] in matching_government_guides)
+                guides.extend(imperative_guides[key] for key in _government_guide_keys(prompt, imperative_surfaces))
             questions.append({"question_id": str(uuid.uuid4()), "card": {"type": card.card_type, "base_word": card.base_word, "target_form": card.target_form}, "score": card.score, "prompt": prompt, "hint": hint, "english_translations": english_translations, "options": options, "correct_option_id": correct_id, "grammar_guides": guides, "learning_landmarks": learning_landmarks})
     consume_focus_words(progress_path, [
         card.base_word for card in selected_cards
