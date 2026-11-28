@@ -57,6 +57,8 @@ NOMINAL_FORM_STAGES = (
     frozenset({"nominal:essive"}),
     frozenset({"nominal:translative"}),
     frozenset({"nominal:genitive-plural", "nominal:partitive-plural"}),
+    frozenset({"nominal:inessive-plural", "nominal:elative-plural", "nominal:illative-plural"}),
+    frozenset({"nominal:adessive-plural", "nominal:ablative-plural", "nominal:allative-plural"}),
 )
 NOMINAL_PLURAL_FORM_STAGES = (
     frozenset({"nominal-plural:nominative", "nominal-plural:genitive", "nominal-plural:partitive", "nominal-plural:accusative"}),

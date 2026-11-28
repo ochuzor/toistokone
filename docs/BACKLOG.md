@@ -7,6 +7,7 @@
 - [ ] Add path and learning-set landmark guides to provide lightweight course narration during practice
 
 ## Completed
+- [x] Add ordinary plural local-case cards and grammar guides
 - [x] Add singular Translatiivi cards and grammar guide
 - [x] Add an Essiivi grammar guide
 - [x] Add English semantic cues to nominal form prompts

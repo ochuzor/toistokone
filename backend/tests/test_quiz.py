@@ -375,11 +375,15 @@ class GrammarBatchTests(unittest.TestCase):
         self.assertIn("nominal:essive", self.nominal_candidates())
         self.master_form("talo", "nominal:essive")
         self.assertIn("nominal:translative", self.nominal_candidates())
+        self.master_form("talo", "nominal:translative")
+        self.master_form("talo", "nominal:genitive-plural")
+        self.master_form("talo", "nominal:partitive-plural")
+        self.assertTrue({"nominal:inessive-plural", "nominal:elative-plural", "nominal:illative-plural"}.issubset(self.nominal_candidates()))
 
     def test_matching_form_cards_include_grammar_guide_metadata(self) -> None:
         directory = self.root / "grammar-guides"
         directory.mkdir()
-        for form, title in (("genitive", "Genetiivi"), ("partitive", "Partitiivi"), ("inessive", "Inessiivi"), ("elative", "Elatiivi"), ("illative", "Illatiivi"), ("allative", "Allatiivi"), ("essive", "Essiivi"), ("translative", "Translatiivi")):
+        for form, title in (("genitive", "Genetiivi"), ("partitive", "Partitiivi"), ("inessive", "Inessiivi"), ("elative", "Elatiivi"), ("illative", "Illatiivi"), ("allative", "Allatiivi"), ("essive", "Essiivi"), ("translative", "Translatiivi"), ("inessive-plural", "Inessiivi, monikko"), ("elative-plural", "Elatiivi, monikko"), ("illative-plural", "Illatiivi, monikko"), ("adessive-plural", "Adessiivi, monikko"), ("ablative-plural", "Ablatiivi, monikko"), ("allative-plural", "Allatiivi, monikko")):
             (directory / f"{form}.md").write_text(
                 f"---\nid: nominal-{form}\nform: nominal:{form}\nsummary: {title} summary.\n"
                 "example: Kirja pöydälle. | A book onto the table.\n"
@@ -389,30 +393,28 @@ class GrammarBatchTests(unittest.TestCase):
             )
         run_import(self.root)
         self.master("talo")
-        self.master_form("talo", "nominal:genitive")
-        self.master_form("talo", "nominal:partitive")
-        self.master_form("talo", "nominal:inessive")
-        self.master_form("talo", "nominal:elative")
-        self.master_form("talo", "nominal:adessive")
-        self.master_form("talo", "nominal:ablative")
-        self.master_form("talo", "nominal:essive")
-        questions = build_batch(self.content, self.progress, 20, random.Random(4))
+        self.master("tehdä")
+        with sqlite3.connect(self.content) as database:
+            form_cards = database.execute(
+                "SELECT vocabulary.finnish, word_forms.card_key FROM word_forms JOIN vocabulary ON vocabulary.id = word_forms.vocabulary_id"
+            ).fetchall()
+        plural_inner_cards = {"nominal:inessive-plural", "nominal:elative-plural", "nominal:illative-plural"}
+        for base_word, card_key in form_cards:
+            if base_word == "talo" and card_key in plural_inner_cards:
+                continue
+            self.master_form(base_word, card_key)
+        questions = build_batch(self.content, self.progress, 50, random.Random(4))
         guides = {
             question["card"]["target_form"]: question["grammar_guide"]
             for question in questions if question["grammar_guide"] is not None
         }
-        translative = next(
+        plural_inessive = next(
             question for question in questions
-            if question["card"]["target_form"] == "nominal:translative"
+            if question["card"]["target_form"] == "nominal:inessive-plural"
         )
-        self.assertTrue({"nominal:genitive", "nominal:partitive", "nominal:inessive", "nominal:elative", "nominal:illative", "nominal:allative", "nominal:translative"}.issubset(guides))
-        self.assertEqual(guides["nominal:genitive"]["title"], "Genetiivi")
-        self.assertEqual(guides["nominal:partitive"]["title"], "Partitiivi")
-        self.assertEqual(guides["nominal:inessive"]["title"], "Inessiivi")
-        self.assertEqual(guides["nominal:elative"]["title"], "Elatiivi")
-        self.assertEqual(guides["nominal:illative"]["title"], "Illatiivi")
-        self.assertEqual(translative["grammar_guide"], {
-            "key": "nominal-translative", "title": "Translatiivi", "summary": "Translatiivi summary.",
+        self.assertIn("nominal:inessive-plural", guides)
+        self.assertEqual(plural_inessive["grammar_guide"], {
+            "key": "nominal-inessive-plural", "title": "Inessiivi, monikko", "summary": "Inessiivi, monikko summary.",
             "examples": [
                 {"finnish": "Kirja pöydälle.", "english": "A book onto the table."},
                 {"finnish": "Anna se opettajalle.", "english": "Give it to the teacher."},
@@ -420,7 +422,7 @@ class GrammarBatchTests(unittest.TestCase):
             "seen": False,
         })
 
-    def test_nominal_final_plural_stage_requires_the_translative_stage(self) -> None:
+    def test_ordinary_plural_stages_follow_the_translative_stage(self) -> None:
         cards = [
             FormCard(card_key, card_key, "nominal", card_key)
             for card_key in (
@@ -430,6 +432,8 @@ class GrammarBatchTests(unittest.TestCase):
                 "nominal:essive",
                 "nominal:translative",
                 "nominal:genitive-plural", "nominal:partitive-plural",
+                "nominal:inessive-plural", "nominal:elative-plural", "nominal:illative-plural",
+                "nominal:adessive-plural", "nominal:ablative-plural", "nominal:allative-plural",
             )
         ]
         progress = {
@@ -455,6 +459,30 @@ class GrammarBatchTests(unittest.TestCase):
         progress["nominal:translative"] = (3, "2026-01-01T00:00:00+00:00")
         self.assertTrue(
             {"nominal:genitive-plural", "nominal:partitive-plural"}.issubset(
+                {card.card_key for card in _unlocked_nominal_cards(cards, progress)}
+            )
+        )
+        self.assertFalse(
+            {"nominal:inessive-plural", "nominal:elative-plural", "nominal:illative-plural"}.issubset(
+                {card.card_key for card in _unlocked_nominal_cards(cards, progress)}
+            )
+        )
+        progress["nominal:genitive-plural"] = (3, "2026-01-01T00:00:00+00:00")
+        progress["nominal:partitive-plural"] = (3, "2026-01-01T00:00:00+00:00")
+        self.assertTrue(
+            {"nominal:inessive-plural", "nominal:elative-plural", "nominal:illative-plural"}.issubset(
+                {card.card_key for card in _unlocked_nominal_cards(cards, progress)}
+            )
+        )
+        self.assertFalse(
+            {"nominal:adessive-plural", "nominal:ablative-plural", "nominal:allative-plural"}.issubset(
+                {card.card_key for card in _unlocked_nominal_cards(cards, progress)}
+            )
+        )
+        progress["nominal:inessive-plural"] = (3, "2026-01-01T00:00:00+00:00")
+        progress["nominal:elative-plural"] = (3, "2026-01-01T00:00:00+00:00")
+        self.assertTrue(
+            {"nominal:adessive-plural", "nominal:ablative-plural", "nominal:allative-plural"}.issubset(
                 {card.card_key for card in _unlocked_nominal_cards(cards, progress)}
             )
         )

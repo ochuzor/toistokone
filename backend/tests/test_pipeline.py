@@ -34,7 +34,7 @@ class PipelineTests(unittest.TestCase):
         report = run_import(self.root)
         self.assertTrue(report.kaikki_index_rebuilt)
         self.assertTrue(report.recommendation_lemma_index_rebuilt)
-        self.assertEqual(report.form_count, 29)
+        self.assertEqual(report.form_count, 37)
         self.assertEqual(report.missing_lexicon_profiles, ["particle"])
         with sqlite3.connect(self.root / "data" / "content.sqlite") as database:
             talo = database.execute("SELECT card_key, form, profile, prompt_label FROM word_forms JOIN vocabulary ON vocabulary.id = vocabulary_id WHERE finnish = 'talo' ORDER BY card_key").fetchall()
@@ -45,6 +45,8 @@ class PipelineTests(unittest.TestCase):
         self.assertIn(("nominal:allative", "talolle", "nominal", "Allatiivi (mille?)"), talo)
         self.assertIn(("nominal:essive", "talona", "nominal", "Essiivi (minä?)"), talo)
         self.assertIn(("nominal:translative", "taloksi", "nominal", "Translatiivi (miksi?)"), talo)
+        self.assertIn(("nominal:inessive-plural", "taloissa", "nominal", "Inessiivi, monikko (missä?)"), talo)
+        self.assertIn(("nominal:allative-plural", "taloille", "nominal", "Allatiivi, monikko (mille?)"), talo)
         self.assertNotIn(("nominal:nominative", "talo", "nominal", "Nominatiivi (mikä?)"), talo)
         self.assertIn(("nominal:nominative-plural", "talot", "nominal", "Nominatiivi, monikko (mitkä?)"), talo)
         self.assertIn(("verb:present-3sg", "tekee", "hän ____"), verb)
@@ -90,7 +92,7 @@ class PipelineTests(unittest.TestCase):
         self.write_sources("talo - house\n")
         directory = self.root / "grammar-guides"
         directory.mkdir()
-        for form, title in (("genitive", "Genetiivi"), ("partitive", "Partitiivi"), ("inessive", "Inessiivi"), ("elative", "Elatiivi"), ("illative", "Illatiivi"), ("allative", "Allatiivi"), ("essive", "Essiivi"), ("translative", "Translatiivi")):
+        for form, title in (("genitive", "Genetiivi"), ("partitive", "Partitiivi"), ("inessive", "Inessiivi"), ("elative", "Elatiivi"), ("illative", "Illatiivi"), ("allative", "Allatiivi"), ("essive", "Essiivi"), ("translative", "Translatiivi"), ("inessive-plural", "Inessiivi, monikko"), ("elative-plural", "Elatiivi, monikko"), ("illative-plural", "Illatiivi, monikko"), ("adessive-plural", "Adessiivi, monikko"), ("ablative-plural", "Ablatiivi, monikko"), ("allative-plural", "Allatiivi, monikko")):
             (directory / f"{form}.md").write_text(
                 f"---\nid: nominal-{form}\nform: nominal:{form}\nsummary: {title} summary.\n"
                 "example: Kirja pöydälle. | A book onto the table.\n"
@@ -99,14 +101,23 @@ class PipelineTests(unittest.TestCase):
                 encoding="utf-8",
             )
         report = run_import(self.root)
-        self.assertEqual(report.grammar_guide_file_count, 8)
+        self.assertEqual(report.grammar_guide_file_count, 14)
         with sqlite3.connect(self.root / "data" / "content.sqlite") as database:
             guides = database.execute("SELECT target_form, title FROM grammar_guides ORDER BY target_form").fetchall()
         self.assertEqual(guides, [
-            ("nominal:allative", "Allatiivi"), ("nominal:elative", "Elatiivi"),
+            ("nominal:ablative-plural", "Ablatiivi, monikko"),
+            ("nominal:adessive-plural", "Adessiivi, monikko"),
+            ("nominal:allative", "Allatiivi"),
+            ("nominal:allative-plural", "Allatiivi, monikko"),
+            ("nominal:elative", "Elatiivi"),
+            ("nominal:elative-plural", "Elatiivi, monikko"),
             ("nominal:essive", "Essiivi"),
-            ("nominal:genitive", "Genetiivi"), ("nominal:illative", "Illatiivi"),
-            ("nominal:inessive", "Inessiivi"), ("nominal:partitive", "Partitiivi"),
+            ("nominal:genitive", "Genetiivi"),
+            ("nominal:illative", "Illatiivi"),
+            ("nominal:illative-plural", "Illatiivi, monikko"),
+            ("nominal:inessive", "Inessiivi"),
+            ("nominal:inessive-plural", "Inessiivi, monikko"),
+            ("nominal:partitive", "Partitiivi"),
             ("nominal:translative", "Translatiivi"),
         ])
 
@@ -347,23 +358,25 @@ class PipelineTests(unittest.TestCase):
             ("te", "nominal-plural:accusative", "teidät", "Akkusatiivi"),
         ])
         with sqlite3.connect(self.root / "data" / "content.sqlite") as database:
-            duplicate_plural_genitives = database.execute(
-                "SELECT COUNT(*) FROM word_forms WHERE card_key = 'nominal:genitive-plural'"
+            personal_pronoun_plural_genitives = database.execute(
+                """SELECT COUNT(*) FROM word_forms JOIN vocabulary ON vocabulary.id = word_forms.vocabulary_id
+                   WHERE word_forms.card_key = 'nominal:genitive-plural'
+                     AND vocabulary.finnish IN ('minä', 'sinä', 'hän', 'me', 'te', 'he')"""
             ).fetchone()[0]
-        self.assertEqual(duplicate_plural_genitives, 0)
+        self.assertEqual(personal_pronoun_plural_genitives, 0)
 
-    def test_plural_genitives_and_partitives_are_limited_to_supported_nominal_parts_of_speech(self) -> None:
+    def test_ordinary_plural_forms_are_limited_to_supported_nominal_parts_of_speech(self) -> None:
         path = self.root / "lexicon" / "kaikki.org-dictionary-Finnish-words.jsonl"
         entries = [
-            ("kana", "noun", "kanojen", "kanoja"),
-            ("pieni", "adj", "pienten", "pieniä"),
-            ("kolme", "num", "kolmien", "kolmia"),
-            ("tämä", "det", "näiden", "näitä"),
-            ("Suomi", "name", "Suomien", "Suomeja"),
-            ("valmistunut", "verb", "valmistuneiden", "valmistuneita"),
+            ("kana", "noun", "kanojen", "kanoja", "kanoissa"),
+            ("pieni", "adj", "pienten", "pieniä", "pienissä"),
+            ("kolme", "num", "kolmien", "kolmia", "kolmissa"),
+            ("tämä", "det", "näiden", "näitä", "näissä"),
+            ("Suomi", "name", "Suomien", "Suomeja", "Suomissa"),
+            ("valmistunut", "verb", "valmistuneiden", "valmistuneita", "valmistuneissa"),
         ]
         with path.open("a", encoding="utf-8") as source:
-            for word, pos, plural_genitive, plural_partitive in entries:
+            for word, pos, plural_genitive, plural_partitive, plural_inessive in entries:
                 source.write(json.dumps({
                     "word": word,
                     "lang_code": "fi",
@@ -372,6 +385,7 @@ class PipelineTests(unittest.TestCase):
                         {"form": word, "source": "declension", "tags": ["nominative", "singular"]},
                         {"form": plural_genitive, "source": "declension", "tags": ["genitive", "plural"]},
                         {"form": plural_partitive, "source": "declension", "tags": ["partitive", "plural"]},
+                        {"form": plural_inessive, "source": "declension", "tags": ["inessive", "plural"]},
                     ],
                 }) + "\n")
             source.write(json.dumps({
@@ -406,6 +420,15 @@ class PipelineTests(unittest.TestCase):
             ("kolme", "kolmien", "Genetiivi, monikko (minkä?)"),
             ("pieni", "pienten", "Genetiivi, monikko (minkä?)"),
             ("tämä", "näiden", "Genetiivi, monikko (minkä?)"),
+        ])
+        inessives = database.execute(
+            "SELECT vocabulary.finnish, word_forms.form, word_forms.prompt_label FROM word_forms JOIN vocabulary ON vocabulary.id = word_forms.vocabulary_id WHERE word_forms.card_key = 'nominal:inessive-plural' ORDER BY vocabulary.finnish"
+        ).fetchall()
+        self.assertEqual(inessives, [
+            ("kana", "kanoissa", "Inessiivi, monikko (missä?)"),
+            ("kolme", "kolmissa", "Inessiivi, monikko (missä?)"),
+            ("pieni", "pienissä", "Inessiivi, monikko (missä?)"),
+            ("tämä", "näissä", "Inessiivi, monikko (missä?)"),
         ])
         pronoun_genitives = database.execute(
             "SELECT vocabulary.finnish, word_forms.card_key, word_forms.form FROM word_forms JOIN vocabulary ON vocabulary.id = word_forms.vocabulary_id WHERE vocabulary.finnish = 'ne' AND word_forms.card_key LIKE '%:genitive'"

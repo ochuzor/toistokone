@@ -8,7 +8,7 @@ def write_kaikki(root: Path) -> None:
     lexicon = root / "lexicon"
     lexicon.mkdir(exist_ok=True)
     entries = [
-        {"word": "talo", "lang_code": "fi", "forms": [
+        {"word": "talo", "lang_code": "fi", "pos": "noun", "forms": [
             {"form": "talo", "source": "declension", "tags": ["nominative", "singular"]},
             {"form": "talot", "source": "declension", "tags": ["nominative", "plural"]},
             {"form": "talon", "source": "declension", "tags": ["genitive", "singular"]},
@@ -21,6 +21,14 @@ def write_kaikki(root: Path) -> None:
             {"form": "talolle", "source": "declension", "tags": ["allative", "singular"]},
             {"form": "talona", "source": "declension", "tags": ["essive", "singular"]},
             {"form": "taloksi", "source": "declension", "tags": ["translative", "singular"]},
+            {"form": "talojen", "source": "declension", "tags": ["genitive", "plural"]},
+            {"form": "taloja", "source": "declension", "tags": ["partitive", "plural"]},
+            {"form": "taloissa", "source": "declension", "tags": ["inessive", "plural"]},
+            {"form": "taloista", "source": "declension", "tags": ["elative", "plural"]},
+            {"form": "taloihin", "source": "declension", "tags": ["illative", "plural"]},
+            {"form": "taloilla", "source": "declension", "tags": ["adessive", "plural"]},
+            {"form": "taloilta", "source": "declension", "tags": ["ablative", "plural"]},
+            {"form": "taloille", "source": "declension", "tags": ["allative", "plural"]},
         ]},
         {"word": "ruoka", "lang_code": "fi", "forms": [
             {"form": "ruoka", "source": "declension", "tags": ["nominative", "singular"]},

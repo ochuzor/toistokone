@@ -28,6 +28,14 @@ PERSONAL_PRONOUN_ACCUSATIVE_SLOT = ("accusative", "Akkusatiivi", {"accusative"})
 PLURAL_NOMINAL_POS = frozenset({"noun", "adj", "pron", "det", "num"})
 PLURAL_PARTITIVE_SLOT = ("partitive-plural", "Partitiivi, monikko (mitä?)", {"partitive", "plural"})
 PLURAL_GENITIVE_SLOT = ("genitive-plural", "Genetiivi, monikko (minkä?)", {"genitive", "plural"})
+ORDINARY_PLURAL_LOCAL_SLOTS = (
+    ("inessive-plural", "Inessiivi, monikko (missä?)", {"inessive", "plural"}),
+    ("elative-plural", "Elatiivi, monikko (mistä?)", {"elative", "plural"}),
+    ("illative-plural", "Illatiivi, monikko (mihin?)", {"illative", "plural"}),
+    ("adessive-plural", "Adessiivi, monikko (millä?)", {"adessive", "plural"}),
+    ("ablative-plural", "Ablatiivi, monikko (miltä?)", {"ablative", "plural"}),
+    ("allative-plural", "Allatiivi, monikko (mille?)", {"allative", "plural"}),
+)
 
 NOMINAL_SLOTS = (
     ("nominative-plural", "Nominatiivi, monikko (mitkä?)", {"nominative", "plural"}),
@@ -93,7 +101,7 @@ def _source_signature(path: Path, words: set[str]) -> str:
 
 def _slots_for(
     form: dict[str, object], *, plural_nominal: bool = False, allow_personal_pronoun_accusative: bool = False,
-    allow_plural_partitive: bool = False, allow_plural_genitive: bool = False,
+    allow_plural_partitive: bool = False, allow_plural_genitive: bool = False, allow_ordinary_plural_locals: bool = False,
 ) -> list[tuple[str, str, str]]:
     text = form.get("form")
     source = form.get("source")
@@ -113,6 +121,8 @@ def _slots_for(
         slots = (*slots, PLURAL_PARTITIVE_SLOT)
     if is_nominal and not plural_nominal and allow_plural_genitive:
         slots = (*slots, PLURAL_GENITIVE_SLOT)
+    if is_nominal and not plural_nominal and allow_ordinary_plural_locals:
+        slots = (*slots, *ORDINARY_PLURAL_LOCAL_SLOTS)
     return [(profile, slot, label) for slot, label, required in slots if required.issubset(tags)]
 
 
@@ -245,6 +255,7 @@ def ensure_index(source_path: Path, index_path: Path, words: set[str], *, progre
                     entry_pos = entry.get("pos")
                     allow_plural_partitive = entry_pos in PLURAL_NOMINAL_POS
                     allow_plural_genitive = entry_pos in PLURAL_NOMINAL_POS
+                    allow_ordinary_plural_locals = entry_pos in PLURAL_NOMINAL_POS
                     entry_lemmas = _owned_lemmas(entry, lemmas)
                     pronoun_owners = _pronoun_owners(entry, lemmas) if _is_pronoun_entry(entry) else {}
                     for lemma, number in pronoun_owners.items():
@@ -265,6 +276,7 @@ def ensure_index(source_path: Path, index_path: Path, words: set[str], *, progre
                                 allow_personal_pronoun_accusative=lemma in PERSONAL_PRONOUNS,
                                 allow_plural_partitive=allow_plural_partitive,
                                 allow_plural_genitive=allow_plural_genitive,
+                                allow_ordinary_plural_locals=allow_ordinary_plural_locals,
                             ):
                                 batch.append((lemma, profile, slot, raw_form["form"], source_order))
                         if pronoun_owners:
@@ -275,6 +287,7 @@ def ensure_index(source_path: Path, index_path: Path, words: set[str], *, progre
                                 allow_personal_pronoun_accusative=lemma in PERSONAL_PRONOUNS,
                                 allow_plural_partitive=allow_plural_partitive,
                                 allow_plural_genitive=allow_plural_genitive,
+                                allow_ordinary_plural_locals=allow_ordinary_plural_locals,
                             ):
                                 batch.append((lemma, profile, slot, raw_form["form"], source_order))
                     if len(batch) >= 10_000:
@@ -309,6 +322,7 @@ def generated_forms(index_path: Path, word: str) -> tuple[list[GeneratedForm], d
     labels = {("nominal", slot): label for slot, label, _ in NOMINAL_SLOTS}
     labels[("nominal", PLURAL_PARTITIVE_SLOT[0])] = PLURAL_PARTITIVE_SLOT[1]
     labels[("nominal", PLURAL_GENITIVE_SLOT[0])] = PLURAL_GENITIVE_SLOT[1]
+    labels.update({("nominal", slot): label for slot, label, _ in ORDINARY_PLURAL_LOCAL_SLOTS})
     labels.update({("nominal-plural", slot): label for slot, label, _ in NOMINAL_PLURAL_SLOTS})
     labels.update({(profile, PERSONAL_PRONOUN_ACCUSATIVE_SLOT[0]): PERSONAL_PRONOUN_ACCUSATIVE_SLOT[1] for profile in ("nominal", "nominal-plural")})
     labels.update({("verb", slot): label for slot, label, _ in VERB_SLOTS})
