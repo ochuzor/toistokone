@@ -414,7 +414,7 @@ class GrammarBatchTests(unittest.TestCase):
         )
         self.assertIn("nominal:inessive-plural", guides)
         self.assertEqual(plural_inessive["grammar_guides"], [{
-            "key": "nominal-inessive-plural", "title": "Inessiivi, monikko", "summary": "Inessiivi, monikko summary.",
+            "key": "nominal-inessive-plural", "kind": "form", "title": "Inessiivi, monikko", "summary": "Inessiivi, monikko summary.",
             "examples": [
                 {"finnish": "Kirja pöydälle.", "english": "A book onto the table."},
                 {"finnish": "Anna se opettajalle.", "english": "Give it to the teacher."},
@@ -584,7 +584,7 @@ class GrammarBatchTests(unittest.TestCase):
 
         self.assertEqual(passive["prompt"], "passiivi ____")
         self.assertEqual(passive["grammar_guides"], [{
-            "key": "verb-present-passive", "title": "Present passive", "summary": "Present passive summary.",
+            "key": "verb-present-passive", "kind": "form", "title": "Present passive", "summary": "Present passive summary.",
             "examples": [
                 {"finnish": "Tehdään ruokaa.", "english": "Let's make food."},
                 {"finnish": "Suomessa puhutaan suomea.", "english": "Finnish is spoken in Finland."},
@@ -611,6 +611,32 @@ class GrammarBatchTests(unittest.TestCase):
         )
         self.assertEqual([guide["key"] for guide in partitive["grammar_guides"]], [
             "nominal-partitive", "nominal-partitive-extra",
+        ])
+
+    def test_direct_guides_precede_awareness_guides_for_the_same_card(self) -> None:
+        directory = self.root / "grammar-guides"
+        directory.mkdir()
+        (directory / "present.md").write_text(
+            "---\nid: verb-present-first-person\nform: verb:present-1sg\nsummary: Present form.\n"
+            "example: Minä teen ruokaa. | I make food.\n"
+            "example: Minä juon vettä. | I drink water.\n---\n\n# Present tense\n\nDetails.\n",
+            encoding="utf-8",
+        )
+        (directory / "question-particle.md").write_text(
+            "---\nid: question-particle\nkind: awareness\n"
+            "triggers: verb:present-1sg, verb:present-2sg, verb:present-3sg\nsummary: Ask a question.\n"
+            "example: Teenkö ruokaa? | Shall I make food?\n"
+            "example: Teetkö ruokaa? | Do you make food?\n---\n\n# Question particle\n\nDetails.\n",
+            encoding="utf-8",
+        )
+        run_import(self.root)
+        self.master("tehdä")
+        present = next(
+            question for question in build_batch(self.content, self.progress, 20, random.Random(10))
+            if question["card"]["target_form"] == "verb:present-1sg"
+        )
+        self.assertEqual([(guide["key"], guide["kind"]) for guide in present["grammar_guides"]], [
+            ("verb-present-first-person", "form"), ("question-particle", "awareness"),
         ])
 
     def test_previously_practised_later_verb_form_remains_available(self) -> None:

@@ -18,6 +18,7 @@ export type QuizQuestion = {
 
 export type GrammarGuideSummary = {
   key: string
+  kind: 'form' | 'awareness'
   title: string
   summary: string
   examples: { finnish: string; english: string }[]
@@ -25,7 +26,7 @@ export type GrammarGuideSummary = {
 }
 
 export type GrammarGuideDetail = GrammarGuideSummary & {
-  target_form: string
+  target_forms: string[]
   details_markdown: string
 }
 

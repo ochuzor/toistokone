@@ -83,7 +83,7 @@ def get_grammar_guide(content_path: Path, progress_path: Path, guide_key: str) -
     try:
         with sqlite3.connect(content_path) as content:
             row = content.execute(
-                "SELECT key, target_form, title, summary, examples_json, details_markdown FROM grammar_guides WHERE key = ?",
+                "SELECT key, kind, title, summary, examples_json, details_markdown FROM grammar_guides WHERE key = ?",
                 (guide_key,),
             ).fetchone()
     except sqlite3.OperationalError:
@@ -94,10 +94,14 @@ def get_grammar_guide(content_path: Path, progress_path: Path, guide_key: str) -
         seen = progress.execute(
             "SELECT seen_at FROM grammar_guide_progress WHERE guide_key = ?", (guide_key,)
         ).fetchone()
+    with sqlite3.connect(content_path) as content:
+        target_forms = [form for (form,) in content.execute(
+            "SELECT target_form FROM grammar_guide_triggers WHERE guide_key = ? ORDER BY ordinal", (guide_key,)
+        )]
     return {
-        "key": row[0], "target_form": row[1], "title": row[2], "summary": row[3],
+        "key": row[0], "kind": row[1], "title": row[2], "summary": row[3],
         "examples": [{"finnish": finnish, "english": english} for finnish, english in json.loads(row[4])],
-        "details_markdown": row[5], "seen": bool(seen),
+        "details_markdown": row[5], "target_forms": target_forms, "seen": bool(seen),
     }
 
 

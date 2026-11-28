@@ -604,17 +604,20 @@ def build_batch(content_path: Path, progress_path: Path, batch_size: int, rng: r
         try:
             connection.execute("ATTACH DATABASE ? AS progress", (str(progress_path),))
             guide_rows = connection.execute(
-                """SELECT grammar_guides.key, grammar_guides.target_form, grammar_guides.title,
+                """SELECT grammar_guides.key, grammar_guides.kind, grammar_guide_triggers.target_form, grammar_guides.title,
                           grammar_guides.summary, grammar_guides.examples_json,
                           grammar_guide_progress.guide_key IS NOT NULL
                    FROM grammar_guides
+                   JOIN grammar_guide_triggers ON grammar_guide_triggers.guide_key = grammar_guides.key
                    LEFT JOIN progress.grammar_guide_progress
                      ON grammar_guide_progress.guide_key = grammar_guides.key
-                   ORDER BY grammar_guides.target_form, grammar_guides.key"""
+                   ORDER BY grammar_guide_triggers.target_form,
+                            CASE grammar_guides.kind WHEN 'form' THEN 0 ELSE 1 END,
+                            grammar_guides.key"""
             ).fetchall()
-            for key, target_form, title, summary, examples_json, seen in guide_rows:
+            for key, kind, target_form, title, summary, examples_json, seen in guide_rows:
                 grammar_guides.setdefault(target_form, []).append({
-                    "key": key, "title": title, "summary": summary,
+                    "key": key, "kind": kind, "title": title, "summary": summary,
                     "examples": [{"finnish": finnish, "english": english} for finnish, english in json.loads(examples_json)],
                     "seen": bool(seen),
                 })

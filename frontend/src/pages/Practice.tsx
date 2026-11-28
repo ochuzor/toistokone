@@ -54,7 +54,7 @@ export default function Practice() {
   const nominalEnglishCue = current && isNominalPrompt ? englishNominalCue(current.card.target_form) : null
   const tenseLabel = current?.card.type === 'word_form' && current.hint ? verbTenseLabel(current.card.target_form) : null
   const grammarGuides = current?.grammar_guides ?? []
-  const automaticGuide = grammarGuides.find((guide) => !guide.seen && !seenGuideKeys.has(guide.key))
+  const automaticGuide = grammarGuides.find((guide) => !guide.seen && !seenGuideKeys.has(guide.key) && (guide.kind === 'form' || current?.score !== 3))
   const selectedGuide = grammarGuides.find((guide) => guide.key === selectedGuideKey) ?? (grammarGuides.length === 1 ? grammarGuides[0] : null)
   const showGuideIntro = !!automaticGuide && !answer && introducedGuideQuestionId !== current?.question_id
 

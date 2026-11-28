@@ -9,6 +9,7 @@
 - [ ] Generate reviewable Kaikki meaning suggestions for dictionary words not yet entered manually
 
 ## Completed
+- [x] Add an awareness-only `-ko/-kö` question-particle grammar guide
 - [x] Support multiple contextual grammar guides from one practice-card help control
 - [x] Make learning-path activation optional while keeping free practice available
 - [x] Add comparative and superlative adjective cards and guides

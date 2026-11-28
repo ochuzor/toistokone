@@ -171,23 +171,28 @@ Each path summary includes its first available step, if any, so Home can show
 the recommended next set without fetching every path detail.
 
 **Grammar guides:** Direct-child `grammar-guides/*.md` files use metadata for a
-stable guide ID, one supported target form, a concise summary, and at least two
+stable guide ID, a concise summary, and at least two
 Finnish-English examples, followed by an H1 title and Markdown detail text. The
-content database stores guide text keyed by ID and target form. The pipeline
+default form-guide metadata uses one supported `form`; an awareness guide uses
+`kind: awareness` plus one or more supported comma-separated `triggers`.
+The content database stores guide text and its form associations. The pipeline
 rejects malformed metadata, duplicate IDs, missing examples, and
 unsupported form keys during preflight. `progress.sqlite` stores a guide key and
 acknowledgement timestamp in `grammar_guide_progress`; it is independent of
 card progress. A batch includes optional guide summary metadata for matching
 form cards. More than one guide may target the same form; quiz responses return
 an ordered list and the practice UI exposes them through one help control.
-Only one unseen guide is introduced ahead of a given queued question.
+Only one unseen guide is introduced ahead of a given queued question. Awareness
+guides introduce only on score-0–2 grammar prompts, but remain available through
+help for score-3 sentence-cloze cards.
 `GET /api/grammar-guides/{guide_key}` returns the full guide and
 `POST /api/grammar-guides/{guide_key}/seen` idempotently records acknowledgement.
 The frontend interstitial leaves the queued card in place; later help uses the
 same summary. Supported targets are `nominal:genitive`, `nominal:partitive`,
 `nominal:inessive`, `nominal:elative`, `nominal:illative`, `nominal:allative`,
 `nominal:essive`, `nominal:translative`, and the six ordinary plural local
-case targets, plus `verb:present-passive`, `adjective:comparative`, and
+case targets, plus `verb:present-passive`, the three active present singular
+verb forms (for awareness-guide triggers), `adjective:comparative`, and
 `adjective:superlative`.
 
 **Import preflight:** Dictionary entries, learning-set membership, Kaikki

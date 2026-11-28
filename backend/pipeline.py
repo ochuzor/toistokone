@@ -38,6 +38,9 @@ SUPPORTED_GRAMMAR_GUIDE_FORMS = frozenset({
     "nominal:ablative-plural",
     "nominal:allative-plural",
     "verb:present-passive",
+    "verb:present-1sg",
+    "verb:present-2sg",
+    "verb:present-3sg",
     "adjective:comparative",
     "adjective:superlative",
 })
@@ -182,7 +185,8 @@ class LearningPath:
 @dataclass(frozen=True)
 class GrammarGuide:
     key: str
-    target_form: str
+    kind: str
+    trigger_forms: tuple[str, ...]
     title: str
     summary: str
     examples: tuple[tuple[str, str], ...]
@@ -410,8 +414,8 @@ def _parse_grammar_guides(root: Path, report: ImportReport) -> list[GrammarGuide
                         examples.append((parts[0], parts[1]))
                 elif ": " in line:
                     field, value = line.split(": ", 1)
-                    if field not in {"id", "form", "summary"} or not value.strip() or field in fields:
-                        report.fatal_errors.append(f"{path}: line {number}: expected unique id, form, summary, or example metadata")
+                    if field not in {"id", "kind", "form", "triggers", "summary"} or not value.strip() or field in fields:
+                        report.fatal_errors.append(f"{path}: line {number}: expected unique id, kind, form, triggers, summary, or example metadata")
                     else:
                         fields[field] = value.strip()
                 else:
@@ -433,7 +437,9 @@ def _parse_grammar_guides(root: Path, report: ImportReport) -> list[GrammarGuide
             else:
                 details.append(line)
         key = fields.get("id")
+        kind = fields.get("kind", "form")
         target_form = fields.get("form")
+        trigger_forms = tuple(part.strip() for part in fields.get("triggers", "").split(",") if part.strip())
         if key is None:
             report.fatal_errors.append(f"{path}: missing grammar-guide ID")
         elif not LEARNING_SET_ID_PATTERN.fullmatch(key):
@@ -443,16 +449,28 @@ def _parse_grammar_guides(root: Path, report: ImportReport) -> list[GrammarGuide
             report.fatal_errors.append(f"{path}: grammar-guide ID '{key}' conflicts with {previous_path}: line {previous_line}")
         else:
             known_ids[key] = (path, 1)
-        if target_form not in SUPPORTED_GRAMMAR_GUIDE_FORMS:
+        if kind not in {"form", "awareness"}:
+            report.fatal_errors.append(f"{path}: grammar-guide kind must be 'form' or 'awareness'")
+        if kind == "form" and target_form not in SUPPORTED_GRAMMAR_GUIDE_FORMS:
             report.fatal_errors.append(f"{path}: unsupported grammar-guide form '{target_form or ''}'")
+        elif kind == "form" and trigger_forms:
+            report.fatal_errors.append(f"{path}: form guides require one supported form and no triggers")
+        if kind == "awareness" and (target_form is not None or not trigger_forms):
+            report.fatal_errors.append(f"{path}: awareness guides require triggers and no form")
+        invalid_triggers = [form for form in trigger_forms if form not in SUPPORTED_GRAMMAR_GUIDE_FORMS]
+        if invalid_triggers:
+            report.fatal_errors.append(f"{path}: unsupported grammar-guide trigger '{invalid_triggers[0]}'")
+        if len(set(trigger_forms)) != len(trigger_forms):
+            report.fatal_errors.append(f"{path}: grammar-guide triggers must be unique")
         if "summary" not in fields:
             report.fatal_errors.append(f"{path}: missing grammar-guide summary")
         if len(examples) < 2:
             report.fatal_errors.append(f"{path}: grammar guide requires at least two examples")
         if title is None:
             report.fatal_errors.append(f"{path}: expected a '# Title' heading")
-        if key and target_form in SUPPORTED_GRAMMAR_GUIDE_FORMS and title and "summary" in fields and len(examples) >= 2 and known_ids.get(key, (None,))[0] == path:
-            guides.append(GrammarGuide(key, target_form, title, fields["summary"], tuple(examples), "\n".join(details).strip()))
+        effective_triggers = (target_form,) if kind == "form" and target_form in SUPPORTED_GRAMMAR_GUIDE_FORMS else trigger_forms
+        if key and kind in {"form", "awareness"} and effective_triggers and not invalid_triggers and title and "summary" in fields and len(examples) >= 2 and known_ids.get(key, (None,))[0] == path:
+            guides.append(GrammarGuide(key, kind, effective_triggers, title, fields["summary"], tuple(examples), "\n".join(details).strip()))
     return guides
 
 
@@ -659,8 +677,9 @@ CREATE INDEX idx_learning_set_words_vocab ON learning_set_words(vocabulary_id);
 CREATE TABLE learning_paths (key TEXT PRIMARY KEY, title TEXT NOT NULL);
 CREATE TABLE learning_path_sets (path_key TEXT NOT NULL REFERENCES learning_paths(key) ON DELETE CASCADE, set_key TEXT NOT NULL REFERENCES learning_sets(key) ON DELETE CASCADE, ordinal INTEGER NOT NULL, PRIMARY KEY (path_key, set_key), UNIQUE (path_key, ordinal));
 CREATE INDEX idx_learning_path_sets_set ON learning_path_sets(set_key);
-CREATE TABLE grammar_guides (key TEXT PRIMARY KEY, target_form TEXT NOT NULL, title TEXT NOT NULL, summary TEXT NOT NULL, examples_json TEXT NOT NULL, details_markdown TEXT NOT NULL);
-CREATE INDEX idx_grammar_guides_target_form ON grammar_guides(target_form, key);
+CREATE TABLE grammar_guides (key TEXT PRIMARY KEY, kind TEXT NOT NULL CHECK (kind IN ('form', 'awareness')), title TEXT NOT NULL, summary TEXT NOT NULL, examples_json TEXT NOT NULL, details_markdown TEXT NOT NULL);
+CREATE TABLE grammar_guide_triggers (guide_key TEXT NOT NULL REFERENCES grammar_guides(key) ON DELETE CASCADE, target_form TEXT NOT NULL, ordinal INTEGER NOT NULL, PRIMARY KEY (guide_key, target_form), UNIQUE (guide_key, ordinal));
+CREATE INDEX idx_grammar_guide_triggers_target_form ON grammar_guide_triggers(target_form, guide_key);
 CREATE TABLE sentences (id INTEGER PRIMARY KEY, finnish TEXT NOT NULL UNIQUE);
 CREATE TABLE sentence_translations (sentence_id INTEGER NOT NULL REFERENCES sentences(id) ON DELETE CASCADE, english TEXT NOT NULL, ordinal INTEGER NOT NULL, PRIMARY KEY (sentence_id, english));
 CREATE INDEX idx_sentence_translations_sentence ON sentence_translations(sentence_id);
@@ -701,10 +720,18 @@ def _build_database(path: Path, content: ImportedContent, revision: str) -> None
                 ],
             )
             connection.executemany(
-                "INSERT INTO grammar_guides (key, target_form, title, summary, examples_json, details_markdown) VALUES (?, ?, ?, ?, ?, ?)",
+                "INSERT INTO grammar_guides (key, kind, title, summary, examples_json, details_markdown) VALUES (?, ?, ?, ?, ?, ?)",
                 [
-                    (guide.key, guide.target_form, guide.title, guide.summary, json.dumps(guide.examples, ensure_ascii=False), guide.details_markdown)
+                    (guide.key, guide.kind, guide.title, guide.summary, json.dumps(guide.examples, ensure_ascii=False), guide.details_markdown)
                     for guide in content.grammar_guides
+                ],
+            )
+            connection.executemany(
+                "INSERT INTO grammar_guide_triggers (guide_key, target_form, ordinal) VALUES (?, ?, ?)",
+                [
+                    (guide.key, target_form, ordinal)
+                    for guide in content.grammar_guides
+                    for ordinal, target_form in enumerate(guide.trigger_forms)
                 ],
             )
             connection.executemany("INSERT INTO sentences (finnish) VALUES (?)", ((finnish,) for finnish in content.sentences))

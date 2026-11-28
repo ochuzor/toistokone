@@ -114,7 +114,11 @@ class PipelineTests(unittest.TestCase):
         report = run_import(self.root)
         self.assertEqual(report.grammar_guide_file_count, 15)
         with sqlite3.connect(self.root / "data" / "content.sqlite") as database:
-            guides = database.execute("SELECT target_form, title FROM grammar_guides ORDER BY target_form").fetchall()
+            guides = database.execute(
+                "SELECT grammar_guide_triggers.target_form, grammar_guides.title "
+                "FROM grammar_guides JOIN grammar_guide_triggers ON grammar_guide_triggers.guide_key = grammar_guides.key "
+                "ORDER BY grammar_guide_triggers.target_form"
+            ).fetchall()
         self.assertEqual(guides, [
             ("nominal:ablative-plural", "Ablatiivi, monikko"),
             ("nominal:adessive-plural", "Adessiivi, monikko"),
@@ -132,6 +136,25 @@ class PipelineTests(unittest.TestCase):
             ("nominal:translative", "Translatiivi"),
             ("verb:present-passive", "Present passive"),
         ])
+
+    def test_awareness_guide_uses_multiple_supported_triggers(self) -> None:
+        self.write_sources("talo - house\ntehdä - do\n")
+        directory = self.root / "grammar-guides"
+        directory.mkdir()
+        (directory / "question-particle.md").write_text(
+            "---\nid: question-particle\nkind: awareness\n"
+            "triggers: verb:present-1sg, verb:present-2sg, verb:present-3sg\n"
+            "summary: Make a yes/no question.\n"
+            "example: Haluatko kahvia? | Do you want coffee?\n"
+            "example: Onko tämä hyvä? | Is this good?\n---\n\n# Question particle\n\nDetails.\n",
+            encoding="utf-8",
+        )
+        run_import(self.root)
+        with sqlite3.connect(self.root / "data" / "content.sqlite") as database:
+            self.assertEqual(database.execute("SELECT kind FROM grammar_guides WHERE key = 'question-particle'").fetchone()[0], "awareness")
+            self.assertEqual([row[0] for row in database.execute(
+                "SELECT target_form FROM grammar_guide_triggers WHERE guide_key = 'question-particle' ORDER BY ordinal"
+            )], ["verb:present-1sg", "verb:present-2sg", "verb:present-3sg"])
 
     def test_invalid_grammar_guide_stops_before_import(self) -> None:
         self.write_sources("talo - house\n")

@@ -196,12 +196,28 @@ Many forms end in `-lle`.
 Several guide files may use the same supported `form`; practice keeps one `?`
 control and offers a guide chooser when more than one applies.
 
+For a non-quizzed awareness note, use `kind: awareness` and comma-separated
+supported form triggers instead of `form`:
+
+```md
+---
+id: question-particle
+kind: awareness
+triggers: verb:present-1sg, verb:present-2sg, verb:present-3sg
+summary: Add -ko/-kö to make a yes/no question.
+example: Haluatko kahvia? | Do you want coffee?
+example: Onko tämä hyvä? | Is this good?
+---
+```
+
 The pipeline rejects malformed metadata, duplicate IDs, missing
 examples, and unsupported target forms before expensive imports. The first time
 a learner encounters a guided form, Practice shows its short guide before the
-unchanged queued question. A later `?` opens the same summary and links to its
-full page. Acknowledging a guide is stored in `progress.sqlite`, independently
-of card score and attempts. The current guides support `nominal:genitive`,
+unchanged queued question. Awareness guides introduce themselves only from a
+normal grammar prompt, not a sentence-cloze reinforcement card. A later `?`
+opens the same summary and links to its full page. Acknowledging a guide is
+stored in `progress.sqlite`, independently of card score and attempts. The
+current guides support `nominal:genitive`,
 `nominal:partitive`, `nominal:inessive`, `nominal:elative`,
 `nominal:illative`, and `nominal:allative`.
 

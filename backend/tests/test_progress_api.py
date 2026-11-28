@@ -85,10 +85,31 @@ class ProgressApiTests(unittest.TestCase):
         run_import(self.root)
         before = grammar_guide("nominal-allative")
         self.assertFalse(before.seen)
+        self.assertEqual(before.kind, "form")
+        self.assertEqual(before.target_forms, ["nominal:allative"])
         self.assertTrue(acknowledge_grammar_guide("nominal-allative").seen)
         self.assertTrue(grammar_guide("nominal-allative").seen)
         with sqlite3.connect(self.settings.progress_db_path) as database:
             self.assertEqual(database.execute("SELECT COUNT(*) FROM card_progress").fetchone()[0], 0)
+
+    def test_awareness_guide_returns_all_triggers_and_tracks_one_seen_state(self) -> None:
+        directory = self.root / "grammar-guides"
+        directory.mkdir()
+        (directory / "question-particle.md").write_text(
+            "---\nid: question-particle\nkind: awareness\n"
+            "triggers: verb:present-1sg, verb:present-2sg, verb:present-3sg\n"
+            "summary: Make a yes/no question.\n"
+            "example: Haluatko kahvia? | Do you want coffee?\n"
+            "example: Onko tämä hyvä? | Is this good?\n---\n\n# Question particle\n\nMore detail.\n",
+            encoding="utf-8",
+        )
+        run_import(self.root)
+        guide = grammar_guide("question-particle")
+        self.assertEqual(guide.kind, "awareness")
+        self.assertEqual(guide.target_forms, ["verb:present-1sg", "verb:present-2sg", "verb:present-3sg"])
+        self.assertFalse(guide.seen)
+        self.assertTrue(acknowledge_grammar_guide("question-particle").seen)
+        self.assertTrue(grammar_guide("question-particle").seen)
 
     def test_stats_rejects_unknown_timezone(self) -> None:
         with self.assertRaises(HTTPException) as raised:

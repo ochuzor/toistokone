@@ -210,6 +210,7 @@ class GrammarGuideExample(BaseModel):
 
 class GrammarGuideSummary(BaseModel):
     key: str
+    kind: Literal["form", "awareness"]
     title: str
     summary: str
     examples: list[GrammarGuideExample]
@@ -217,7 +218,7 @@ class GrammarGuideSummary(BaseModel):
 
 
 class GrammarGuideDetail(GrammarGuideSummary):
-    target_form: str
+    target_forms: list[str]
     details_markdown: str
 
 
