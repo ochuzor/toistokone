@@ -14,6 +14,7 @@ function splitNominalPrompt(prompt: string): { formName: string; questionCue: st
 }
 
 function verbTenseLabel(targetForm: string): string | null {
+  if (targetForm === 'verb:present-passive') return 'Present passive · passiivi'
   if (targetForm.startsWith('verb:present-')) return 'Present tense · preesens'
   if (targetForm.startsWith('verb:past-')) return 'Past tense · imperfekti'
   if (targetForm.startsWith('verb:conditional-')) return 'Conditional · konditionaali'
@@ -45,6 +46,7 @@ export default function Practice() {
   const result = answer?.result
   const score = result?.score_after ?? current?.score ?? 0
   const isNominalPrompt = current?.card.type === 'word_form' && (current.card.target_form.startsWith('nominal:') || current.card.target_form.startsWith('nominal-plural:')) && !!current.hint
+  const isPassivePrompt = current?.card.type === 'word_form' && current.card.target_form === 'verb:present-passive' && !!current.hint
   const nominalPrompt = isNominalPrompt && current ? splitNominalPrompt(current.prompt) : null
   const nominalEnglishCue = current && isNominalPrompt ? englishNominalCue(current.card.target_form) : null
   const tenseLabel = current?.card.type === 'word_form' && current.hint ? verbTenseLabel(current.card.target_form) : null
@@ -240,6 +242,9 @@ export default function Practice() {
     {nominalPrompt ? <div className="nominal-prompt">
       <p className="nominal-base">{current.hint}</p>
       <p className="nominal-instruction">Choose the <strong>{nominalPrompt.formName}</strong>{(nominalPrompt.questionCue || nominalEnglishCue) && <span>{nominalPrompt.questionCue}{nominalPrompt.questionCue && nominalEnglishCue ? ' ' : ''}{nominalEnglishCue && `(${nominalEnglishCue})`}</span>}</p>
+    </div> : isPassivePrompt ? <div className="verb-form-prompt passive-prompt">
+      <p className="verb-base"><span>Base form</span>{current.hint}</p>
+      <p className="nominal-instruction">Choose the <strong>Passiivi</strong><span>(Let’s… / people generally…)</span></p>
     </div> : <div className={tenseLabel ? 'form-prompt verb-form-prompt' : current.hint ? 'form-prompt' : undefined}>
       {current.hint && <p className={tenseLabel ? 'verb-base' : 'prompt-hint'}><span>Base form</span>{current.hint}</p>}
       <p className={tenseLabel ? 'prompt verb-person-prompt' : 'prompt'}>{current.prompt}</p>

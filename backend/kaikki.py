@@ -81,6 +81,7 @@ VERB_SLOTS = (
     ("conditional-2pl", "te ____", {"conditional", "present", "second-person", "plural"}),
     ("conditional-3pl", "he ____", {"conditional", "present", "third-person", "plural"}),
 )
+PRESENT_PASSIVE_SLOT = ("present-passive", "passiivi ____", {"indicative", "present", "passive"})
 DISALLOWED_TAGS = {"rare", "possessive", "singular-possessive", "plural-possessive", "negative", "passive", "connegative", "accusative"}
 NORMALIZABLE_NOMINAL_TAGS = {"nominative", "genitive", "partitive", "inessive", "elative", "illative", "adessive", "ablative", "allative", "essive", "translative", "abessive", "instructive", "comitative"}
 
@@ -109,7 +110,7 @@ def _slots_for(
     if not isinstance(text, str) or not isinstance(source, str) or not isinstance(raw_tags, list):
         return []
     tags = {tag for tag in raw_tags if isinstance(tag, str)}
-    if not text or text == "-" or " " in text or tags.intersection(DISALLOWED_TAGS - {"accusative"}):
+    if not text or text == "-" or " " in text or tags.intersection(DISALLOWED_TAGS - {"accusative", "passive"}):
         return []
     is_nominal = source in {"declension", "inflection"}
     slots = NOMINAL_PLURAL_SLOTS if is_nominal and plural_nominal else NOMINAL_SLOTS if is_nominal else VERB_SLOTS if source == "conjugation" else ()
@@ -117,6 +118,9 @@ def _slots_for(
     if "accusative" in tags:
         slot, label, _ = PERSONAL_PRONOUN_ACCUSATIVE_SLOT
         return [(profile, slot, label)] if is_nominal and allow_personal_pronoun_accusative else []
+    if "passive" in tags:
+        slot, label, required = PRESENT_PASSIVE_SLOT
+        return [("verb", slot, label)] if source == "conjugation" and required.issubset(tags) else []
     if is_nominal and not plural_nominal and allow_plural_partitive:
         slots = (*slots, PLURAL_PARTITIVE_SLOT)
     if is_nominal and not plural_nominal and allow_plural_genitive:
@@ -326,6 +330,7 @@ def generated_forms(index_path: Path, word: str) -> tuple[list[GeneratedForm], d
     labels.update({("nominal-plural", slot): label for slot, label, _ in NOMINAL_PLURAL_SLOTS})
     labels.update({(profile, PERSONAL_PRONOUN_ACCUSATIVE_SLOT[0]): PERSONAL_PRONOUN_ACCUSATIVE_SLOT[1] for profile in ("nominal", "nominal-plural")})
     labels.update({("verb", slot): label for slot, label, _ in VERB_SLOTS})
+    labels[("verb", PRESENT_PASSIVE_SLOT[0])] = PRESENT_PASSIVE_SLOT[1]
     with sqlite3.connect(index_path) as connection:
         rows = connection.execute(
             """SELECT profile, slot, form FROM candidates WHERE lemma = ?

@@ -67,6 +67,7 @@ def write_kaikki(root: Path) -> None:
             {"form": "tekisimme", "source": "conjugation", "tags": ["conditional", "present", "first-person", "plural"]},
             {"form": "tekisitte", "source": "conjugation", "tags": ["conditional", "present", "second-person", "plural"]},
             {"form": "tekisivät", "source": "conjugation", "tags": ["conditional", "present", "third-person", "plural"]},
+            {"form": "tehdään", "source": "conjugation", "tags": ["indicative", "present", "passive"]},
             {"form": "en tekisi", "source": "conjugation", "tags": ["conditional", "negative", "present", "first-person", "singular"]},
             {"form": "olisin tehnyt", "source": "conjugation", "tags": ["conditional", "perfect", "first-person", "singular"]},
             {"form": "tehtäisiin", "source": "conjugation", "tags": ["conditional", "passive", "present"]},

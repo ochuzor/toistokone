@@ -34,7 +34,7 @@ class PipelineTests(unittest.TestCase):
         report = run_import(self.root)
         self.assertTrue(report.kaikki_index_rebuilt)
         self.assertTrue(report.recommendation_lemma_index_rebuilt)
-        self.assertEqual(report.form_count, 37)
+        self.assertEqual(report.form_count, 38)
         self.assertEqual(report.missing_lexicon_profiles, ["particle"])
         with sqlite3.connect(self.root / "data" / "content.sqlite") as database:
             talo = database.execute("SELECT card_key, form, profile, prompt_label FROM word_forms JOIN vocabulary ON vocabulary.id = vocabulary_id WHERE finnish = 'talo' ORDER BY card_key").fetchall()
@@ -52,6 +52,7 @@ class PipelineTests(unittest.TestCase):
         self.assertIn(("verb:present-3sg", "tekee", "hän ____"), verb)
         self.assertIn(("verb:past-3sg", "teki", "hän ____"), verb)
         self.assertIn(("verb:conditional-3sg", "tekisi", "hän ____"), verb)
+        self.assertIn(("verb:present-passive", "tehdään", "passiivi ____"), verb)
         self.assertEqual(len([card for card in verb if card[0].startswith("verb:past-")]), 6)
         self.assertEqual(len([card for card in verb if card[0].startswith("verb:conditional-")]), 6)
         self.assertNotIn(("verb:past-1sg", "en tehnyt", "minä ____"), verb)
@@ -100,8 +101,15 @@ class PipelineTests(unittest.TestCase):
                 f"# {title}\n\n## More detail\n\nDetails.\n",
                 encoding="utf-8",
             )
+        (directory / "present-passive.md").write_text(
+            "---\nid: verb-present-passive\nform: verb:present-passive\nsummary: Present passive summary.\n"
+            "example: Tehdään ruokaa. | Let's make food.\n"
+            "example: Suomessa puhutaan suomea. | Finnish is spoken in Finland.\n---\n\n"
+            "# Present passive\n\n## More detail\n\nDetails.\n",
+            encoding="utf-8",
+        )
         report = run_import(self.root)
-        self.assertEqual(report.grammar_guide_file_count, 14)
+        self.assertEqual(report.grammar_guide_file_count, 15)
         with sqlite3.connect(self.root / "data" / "content.sqlite") as database:
             guides = database.execute("SELECT target_form, title FROM grammar_guides ORDER BY target_form").fetchall()
         self.assertEqual(guides, [
@@ -119,6 +127,7 @@ class PipelineTests(unittest.TestCase):
             ("nominal:inessive-plural", "Inessiivi, monikko"),
             ("nominal:partitive", "Partitiivi"),
             ("nominal:translative", "Translatiivi"),
+            ("verb:present-passive", "Present passive"),
         ])
 
     def test_invalid_grammar_guide_stops_before_import(self) -> None:

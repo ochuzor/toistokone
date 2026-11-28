@@ -49,6 +49,7 @@ VERB_FORM_STAGES = (
     frozenset({"verb:past-1pl", "verb:past-2pl", "verb:past-3pl"}),
     frozenset({"verb:conditional-1sg", "verb:conditional-2sg", "verb:conditional-3sg"}),
     frozenset({"verb:conditional-1pl", "verb:conditional-2pl", "verb:conditional-3pl"}),
+    frozenset({"verb:present-passive"}),
 )
 NOMINAL_FORM_STAGES = (
     frozenset({"nominal:genitive", "nominal:partitive", "nominal:nominative-plural", "nominal:accusative"}),
@@ -178,11 +179,14 @@ def _unlocked_verb_cards(cards: list[FormCard], progress: dict[str, tuple[int, s
     unlocked_keys = {card_key for card_key, (_, practiced_at) in progress.items() if practiced_at is not None}
     for stage in VERB_FORM_STAGES:
         stage_cards = [card for card in cards if card.card_key in stage]
-        if len(stage_cards) < 2:
+        if not stage_cards:
             continue
         unlocked_keys.update(card.card_key for card in stage_cards)
+        unlocked_cards = [card for card in cards if card.card_key in unlocked_keys]
+        if len(_profile_options(unlocked_cards, "verb")) < 2:
+            continue
         mastered_count = sum(progress.get(card.card_key, (0, None))[0] == 3 for card in stage_cards)
-        if mastered_count < STAGE_MASTERY_THRESHOLD:
+        if mastered_count < min(STAGE_MASTERY_THRESHOLD, len(stage_cards)):
             break
     return [card for card in cards if card.card_key in unlocked_keys]
 

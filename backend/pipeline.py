@@ -37,6 +37,7 @@ SUPPORTED_GRAMMAR_GUIDE_FORMS = frozenset({
     "nominal:adessive-plural",
     "nominal:ablative-plural",
     "nominal:allative-plural",
+    "verb:present-passive",
 })
 ProgressReporter = Callable[[str], None]
 

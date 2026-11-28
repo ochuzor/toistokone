@@ -555,6 +555,42 @@ class GrammarBatchTests(unittest.TestCase):
         self.master_form("tehdä", "verb:conditional-1sg")
         self.master_form("tehdä", "verb:conditional-2sg")
         self.assertTrue({"verb:conditional-1pl", "verb:conditional-2pl", "verb:conditional-3pl"}.issubset(self.verb_candidates()))
+        self.master_form("tehdä", "verb:conditional-1pl")
+        self.master_form("tehdä", "verb:conditional-2pl")
+        self.assertIn("verb:present-passive", self.verb_candidates())
+
+    def test_present_passive_cards_include_grammar_guide_metadata(self) -> None:
+        directory = self.root / "grammar-guides"
+        directory.mkdir()
+        (directory / "present-passive.md").write_text(
+            "---\nid: verb-present-passive\nform: verb:present-passive\nsummary: Present passive summary.\n"
+            "example: Tehdään ruokaa. | Let's make food.\n"
+            "example: Suomessa puhutaan suomea. | Finnish is spoken in Finland.\n---\n\n"
+            "# Present passive\n\nMore detail.\n",
+            encoding="utf-8",
+        )
+        run_import(self.root)
+        self.master("tehdä")
+        record_answer(
+            self.progress,
+            CardReference(type="word_form", base_word="tehdä", target_form="verb:present-passive"),
+            "passive-progress", True, cooldown_minutes=0,
+        )
+
+        passive = next(
+            question for question in build_batch(self.content, self.progress, 20, random.Random(8))
+            if question["card"]["target_form"] == "verb:present-passive"
+        )
+
+        self.assertEqual(passive["prompt"], "passiivi ____")
+        self.assertEqual(passive["grammar_guide"], {
+            "key": "verb-present-passive", "title": "Present passive", "summary": "Present passive summary.",
+            "examples": [
+                {"finnish": "Tehdään ruokaa.", "english": "Let's make food."},
+                {"finnish": "Suomessa puhutaan suomea.", "english": "Finnish is spoken in Finland."},
+            ],
+            "seen": False,
+        })
 
     def test_previously_practised_later_verb_form_remains_available(self) -> None:
         self.master("tehdä")
