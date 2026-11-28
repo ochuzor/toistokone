@@ -405,22 +405,22 @@ class GrammarBatchTests(unittest.TestCase):
             self.master_form(base_word, card_key)
         questions = build_batch(self.content, self.progress, 50, random.Random(4))
         guides = {
-            question["card"]["target_form"]: question["grammar_guide"]
-            for question in questions if question["grammar_guide"] is not None
+            question["card"]["target_form"]: question["grammar_guides"]
+            for question in questions if question["grammar_guides"]
         }
         plural_inessive = next(
             question for question in questions
             if question["card"]["target_form"] == "nominal:inessive-plural"
         )
         self.assertIn("nominal:inessive-plural", guides)
-        self.assertEqual(plural_inessive["grammar_guide"], {
+        self.assertEqual(plural_inessive["grammar_guides"], [{
             "key": "nominal-inessive-plural", "title": "Inessiivi, monikko", "summary": "Inessiivi, monikko summary.",
             "examples": [
                 {"finnish": "Kirja pöydälle.", "english": "A book onto the table."},
                 {"finnish": "Anna se opettajalle.", "english": "Give it to the teacher."},
             ],
             "seen": False,
-        })
+        }])
 
     def test_ordinary_plural_stages_follow_the_translative_stage(self) -> None:
         cards = [
@@ -583,14 +583,35 @@ class GrammarBatchTests(unittest.TestCase):
         )
 
         self.assertEqual(passive["prompt"], "passiivi ____")
-        self.assertEqual(passive["grammar_guide"], {
+        self.assertEqual(passive["grammar_guides"], [{
             "key": "verb-present-passive", "title": "Present passive", "summary": "Present passive summary.",
             "examples": [
                 {"finnish": "Tehdään ruokaa.", "english": "Let's make food."},
                 {"finnish": "Suomessa puhutaan suomea.", "english": "Finnish is spoken in Finland."},
             ],
             "seen": False,
-        })
+        }])
+
+    def test_form_cards_include_multiple_grammar_guides_in_key_order(self) -> None:
+        directory = self.root / "grammar-guides"
+        directory.mkdir()
+        for key, title in (("nominal-partitive-extra", "Partitiivi in context"), ("nominal-partitive", "Partitiivi")):
+            (directory / f"{key}.md").write_text(
+                f"---\nid: {key}\nform: nominal:partitive\nsummary: {title} summary.\n"
+                "example: Juon vettä. | I drink water.\n"
+                "example: Syön leipää. | I eat bread.\n---\n\n"
+                f"# {title}\n\nMore detail.\n",
+                encoding="utf-8",
+            )
+        run_import(self.root)
+        self.master("talo")
+        partitive = next(
+            question for question in build_batch(self.content, self.progress, 20, random.Random(9))
+            if question["card"]["target_form"] == "nominal:partitive"
+        )
+        self.assertEqual([guide["key"] for guide in partitive["grammar_guides"]], [
+            "nominal-partitive", "nominal-partitive-extra",
+        ])
 
     def test_previously_practised_later_verb_form_remains_available(self) -> None:
         self.master("tehdä")

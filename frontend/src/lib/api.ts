@@ -13,7 +13,7 @@ export type QuizQuestion = {
   english_translations: string[]
   options: { id: string; text: string }[]
   correct_option_id: string
-  grammar_guide?: GrammarGuideSummary | null
+  grammar_guides: GrammarGuideSummary[]
 }
 
 export type GrammarGuideSummary = {

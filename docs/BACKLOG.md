@@ -6,8 +6,10 @@
 ## Later
 - [ ] Add imperative verb cards and grammar guidance
 - [ ] Add path and learning-set landmark guides to provide lightweight course narration during practice
+- [ ] Generate reviewable Kaikki meaning suggestions for dictionary words not yet entered manually
 
 ## Completed
+- [x] Support multiple contextual grammar guides from one practice-card help control
 - [x] Make learning-path activation optional while keeping free practice available
 - [x] Add comparative and superlative adjective cards and guides
 - [x] Add present passive verb cards and grammar guide

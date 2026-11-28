@@ -383,7 +383,6 @@ def _parse_grammar_guides(root: Path, report: ImportReport) -> list[GrammarGuide
     report.grammar_guide_file_count = len(paths)
     guides: list[GrammarGuide] = []
     known_ids: dict[str, tuple[Path, int]] = {}
-    known_forms: dict[str, tuple[Path, int]] = {}
     for path in paths:
         lines = list(_read_lines(path))
         fields: dict[str, str] = {}
@@ -446,18 +445,13 @@ def _parse_grammar_guides(root: Path, report: ImportReport) -> list[GrammarGuide
             known_ids[key] = (path, 1)
         if target_form not in SUPPORTED_GRAMMAR_GUIDE_FORMS:
             report.fatal_errors.append(f"{path}: unsupported grammar-guide form '{target_form or ''}'")
-        elif target_form in known_forms:
-            previous_path, previous_line = known_forms[target_form]
-            report.fatal_errors.append(f"{path}: grammar-guide form '{target_form}' conflicts with {previous_path}: line {previous_line}")
-        else:
-            known_forms[target_form] = (path, 1)
         if "summary" not in fields:
             report.fatal_errors.append(f"{path}: missing grammar-guide summary")
         if len(examples) < 2:
             report.fatal_errors.append(f"{path}: grammar guide requires at least two examples")
         if title is None:
             report.fatal_errors.append(f"{path}: expected a '# Title' heading")
-        if key and target_form in SUPPORTED_GRAMMAR_GUIDE_FORMS and title and "summary" in fields and len(examples) >= 2 and known_ids.get(key, (None,))[0] == path and known_forms.get(target_form, (None,))[0] == path:
+        if key and target_form in SUPPORTED_GRAMMAR_GUIDE_FORMS and title and "summary" in fields and len(examples) >= 2 and known_ids.get(key, (None,))[0] == path:
             guides.append(GrammarGuide(key, target_form, title, fields["summary"], tuple(examples), "\n".join(details).strip()))
     return guides
 
@@ -665,7 +659,8 @@ CREATE INDEX idx_learning_set_words_vocab ON learning_set_words(vocabulary_id);
 CREATE TABLE learning_paths (key TEXT PRIMARY KEY, title TEXT NOT NULL);
 CREATE TABLE learning_path_sets (path_key TEXT NOT NULL REFERENCES learning_paths(key) ON DELETE CASCADE, set_key TEXT NOT NULL REFERENCES learning_sets(key) ON DELETE CASCADE, ordinal INTEGER NOT NULL, PRIMARY KEY (path_key, set_key), UNIQUE (path_key, ordinal));
 CREATE INDEX idx_learning_path_sets_set ON learning_path_sets(set_key);
-CREATE TABLE grammar_guides (key TEXT PRIMARY KEY, target_form TEXT NOT NULL UNIQUE, title TEXT NOT NULL, summary TEXT NOT NULL, examples_json TEXT NOT NULL, details_markdown TEXT NOT NULL);
+CREATE TABLE grammar_guides (key TEXT PRIMARY KEY, target_form TEXT NOT NULL, title TEXT NOT NULL, summary TEXT NOT NULL, examples_json TEXT NOT NULL, details_markdown TEXT NOT NULL);
+CREATE INDEX idx_grammar_guides_target_form ON grammar_guides(target_form, key);
 CREATE TABLE sentences (id INTEGER PRIMARY KEY, finnish TEXT NOT NULL UNIQUE);
 CREATE TABLE sentence_translations (sentence_id INTEGER NOT NULL REFERENCES sentences(id) ON DELETE CASCADE, english TEXT NOT NULL, ordinal INTEGER NOT NULL, PRIMARY KEY (sentence_id, english));
 CREATE INDEX idx_sentence_translations_sentence ON sentence_translations(sentence_id);

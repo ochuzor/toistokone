@@ -193,7 +193,10 @@ example: Annan kynän opettajalle. | I give the pen to the teacher.
 Many forms end in `-lle`.
 ```
 
-The pipeline rejects malformed metadata, duplicate IDs or target forms, missing
+Several guide files may use the same supported `form`; practice keeps one `?`
+control and offers a guide chooser when more than one applies.
+
+The pipeline rejects malformed metadata, duplicate IDs, missing
 examples, and unsupported target forms before expensive imports. The first time
 a learner encounters a guided form, Practice shows its short guide before the
 unchanged queued question. A later `?` opens the same summary and links to its

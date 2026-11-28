@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from typing import Literal
 
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
 
 CardType = Literal["vocabulary", "word_form"]
@@ -234,7 +234,7 @@ class QuizQuestion(BaseModel):
     english_translations: list[str]
     options: list[QuizOption]
     correct_option_id: str
-    grammar_guide: GrammarGuideSummary | None = None
+    grammar_guides: list[GrammarGuideSummary] = Field(default_factory=list)
 
 
 class QuizBatchResponse(BaseModel):
