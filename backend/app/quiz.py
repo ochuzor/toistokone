@@ -51,6 +51,7 @@ VERB_FORM_STAGES = (
     frozenset({"verb:conditional-1pl", "verb:conditional-2pl", "verb:conditional-3pl"}),
     frozenset({"verb:present-passive"}),
 )
+ADJECTIVE_COMPARISON_STAGES = (frozenset({"adjective:comparative"}), frozenset({"adjective:superlative"}))
 NOMINAL_FORM_STAGES = (
     frozenset({"nominal:genitive", "nominal:partitive", "nominal:nominative-plural", "nominal:accusative"}),
     frozenset({"nominal:inessive", "nominal:elative", "nominal:illative"}),
@@ -211,6 +212,20 @@ def _unlocked_nominal_cards(cards: list[FormCard], progress: dict[str, tuple[int
     return [card for card in cards if card.card_key in unlocked_keys]
 
 
+def _unlocked_adjective_comparison_cards(cards: list[FormCard], progress: dict[str, tuple[int, str | None]], base_word: str) -> list[FormCard]:
+    unlocked_keys = {card_key for card_key, (_, practiced_at) in progress.items() if practiced_at is not None}
+    for stage in ADJECTIVE_COMPARISON_STAGES:
+        stage_cards = [card for card in cards if card.card_key in stage]
+        if not stage_cards:
+            continue
+        unlocked_keys.update(card.card_key for card in stage_cards)
+        if len({base_word, *(card.form for card in cards if card.card_key in unlocked_keys)}) < 2:
+            continue
+        if sum(progress.get(card.card_key, (0, None))[0] == 3 for card in stage_cards) < 1:
+            break
+    return [card for card in cards if card.card_key in unlocked_keys]
+
+
 def _single_token(value: str) -> str | None:
     value_tokens = tokens(value)
     if len(value_tokens) != 1:
@@ -310,12 +325,15 @@ def _load_content(content_path: Path, progress_path: Path) -> tuple[dict[str, li
             if base_word not in quizzable_vocabulary or vocabulary_scores.get(base_word) == 3:
                 verb_cards = [card for card in form_cards if card.profile == "verb"]
                 nominal_cards = [card for card in form_cards if card.profile in {"nominal", "nominal-plural"}]
+                comparison_cards = [card for card in form_cards if card.profile == "adjective-comparison"]
                 unlocked_verb_cards = _unlocked_verb_cards(verb_cards, form_progress[base_word])
                 unlocked_nominal_cards = _unlocked_nominal_cards(nominal_cards, form_progress[base_word])
+                unlocked_comparison_cards = _unlocked_adjective_comparison_cards(comparison_cards, form_progress[base_word], base_word)
                 unlocked_forms[base_word] = [
                     card for card in form_cards
                     if (card.profile == "verb" and card in unlocked_verb_cards)
                     or (card.profile in {"nominal", "nominal-plural"} and card in unlocked_nominal_cards)
+                    or (card.profile == "adjective-comparison" and card in unlocked_comparison_cards)
                 ]
             else:
                 unlocked_forms[base_word] = []
@@ -603,6 +621,8 @@ def build_batch(content_path: Path, progress_path: Path, batch_size: int, rng: r
             else:
                 form_card = next(form for form in forms[card.base_word] if form.card_key == card.target_form)
                 branch_forms = _profile_options(unlocked_forms[card.base_word], form_card.profile)
+                if form_card.profile == "adjective-comparison":
+                    branch_forms = list(dict.fromkeys([card.base_word, *branch_forms]))
                 distractors = [form for form in branch_forms if form != form_card.form]
                 rng.shuffle(distractors)
                 options, correct_id = _options([form_card.form, *distractors[:3]], form_card.form, rng)

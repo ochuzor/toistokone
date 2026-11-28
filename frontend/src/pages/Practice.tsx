@@ -47,6 +47,7 @@ export default function Practice() {
   const score = result?.score_after ?? current?.score ?? 0
   const isNominalPrompt = current?.card.type === 'word_form' && (current.card.target_form.startsWith('nominal:') || current.card.target_form.startsWith('nominal-plural:')) && !!current.hint
   const isPassivePrompt = current?.card.type === 'word_form' && current.card.target_form === 'verb:present-passive' && !!current.hint
+  const isAdjectiveComparisonPrompt = current?.card.type === 'word_form' && current.card.target_form.startsWith('adjective:') && !!current.hint
   const nominalPrompt = isNominalPrompt && current ? splitNominalPrompt(current.prompt) : null
   const nominalEnglishCue = current && isNominalPrompt ? englishNominalCue(current.card.target_form) : null
   const tenseLabel = current?.card.type === 'word_form' && current.hint ? verbTenseLabel(current.card.target_form) : null
@@ -245,6 +246,9 @@ export default function Practice() {
     </div> : isPassivePrompt ? <div className="verb-form-prompt passive-prompt">
       <p className="verb-base"><span>Base form</span>{current.hint}</p>
       <p className="nominal-instruction">Choose the <strong>Passiivi</strong><span>(Let’s… / people generally…)</span></p>
+    </div> : isAdjectiveComparisonPrompt ? <div className="nominal-prompt">
+      <p className="nominal-base">{current.hint}</p>
+      <p className="nominal-instruction">Choose the <strong>{current.prompt}</strong><span>({current.card.target_form === 'adjective:comparative' ? 'more / -er' : 'most / -est'})</span></p>
     </div> : <div className={tenseLabel ? 'form-prompt verb-form-prompt' : current.hint ? 'form-prompt' : undefined}>
       {current.hint && <p className={tenseLabel ? 'verb-base' : 'prompt-hint'}><span>Base form</span>{current.hint}</p>}
       <p className={tenseLabel ? 'prompt verb-person-prompt' : 'prompt'}>{current.prompt}</p>

@@ -122,7 +122,7 @@ CREATE TABLE content_metadata (
 );
 ```
 
-**Grammar-card generation:** The pipeline indexes the local Kaikki JSONL source and generates form cards for matching dictionary headwords. Nominal cards cover genitive, partitive, plural genitive, plural partitive, plural inner and outer local cases, inessive, elative, illative, adessive, ablative, allative, essive, translative, and nominative plural; singular nominative is already the vocabulary meaning-card prompt and is not repeated as a form card. Ordinary plural genitive, partitive, and local-case cards are generated only from Kaikki entries classified as nouns, adjectives, pronouns/determiners, or numerals; proper names and verb/participle entries are excluded. Only the six personal pronouns (`minä`, `sinä`, `hän`, `me`, `te`, `he`) also receive accusative cards. Pronouns use separate singular and plural case profiles, keeping pairs such as `se` and `ne` in their own paradigms. Verb cards cover six active affirmative present-indicative, past-indicative, and conditional persons, plus one affirmative present passive; negative, past/conditional passive, and multi-word passive forms are excluded. After base-vocabulary mastery, ordinary nominal profiles unlock in eight ordered stages: genitive, partitive, and nominative plural; singular inner local cases; singular outer local cases; essive; translative; plural genitive/partitive; plural inner local cases; and plural outer local cases. Plural-pronoun profiles begin with nominative, genitive, partitive, and accusative, then unlock inner and outer local cases. Personal-pronoun accusative cards join their first stage. Verb cards unlock in seven ordered stages: present singular, past singular, present plural, past plural, conditional singular, conditional plural, then present passive. Two score-3 cards in a stage unlock the next; a one-card stage requires that card to reach score 3, and previously practised cards remain eligible. `card_key` identifies the grammar slot independently of its surface spelling, so a shared noun/verb spelling keeps separate progress. The first non-rare single-word candidate is selected and alternatives are reported.
+**Grammar-card generation:** The pipeline indexes the local Kaikki JSONL source and generates nominal, verb, and adjective-comparison cards for matching dictionary headwords. Adjective entries can generate direct `adjective:comparative` and `adjective:superlative` cards from Kaikki comparison tags, including irregular forms. Comparative unlocks after base-vocabulary mastery and Superlative after Comparative mastery; base adjective text is a valid answer option for the comparison profile. Existing nominal and verb profiles retain their documented POS gates and progression.
 
 **Verb-form presentation:** The practice screen presents a verb card's base form
 as the visual anchor. Its person-and-blank cue is smaller supporting context,
@@ -181,7 +181,8 @@ The frontend interstitial leaves the queued card in place; later help uses the
 same summary. Supported targets are `nominal:genitive`, `nominal:partitive`,
 `nominal:inessive`, `nominal:elative`, `nominal:illative`, `nominal:allative`,
 `nominal:essive`, `nominal:translative`, and the six ordinary plural local
-case targets, plus `verb:present-passive`.
+case targets, plus `verb:present-passive`, `adjective:comparative`, and
+`adjective:superlative`.
 
 **Import preflight:** Dictionary entries, learning-set membership, Kaikki
 source/index availability, and the required frequency list are validated before

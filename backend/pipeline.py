@@ -38,6 +38,8 @@ SUPPORTED_GRAMMAR_GUIDE_FORMS = frozenset({
     "nominal:ablative-plural",
     "nominal:allative-plural",
     "verb:present-passive",
+    "adjective:comparative",
+    "adjective:superlative",
 })
 ProgressReporter = Callable[[str], None]
 

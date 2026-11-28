@@ -20,7 +20,7 @@ CREATE TABLE candidates (
 );
 CREATE INDEX idx_candidates_lookup ON candidates(lemma, profile, slot, source_order);
 """
-INDEX_VERSION = 14
+INDEX_VERSION = 15
 RECOMMENDATION_INDEX_VERSION = 5
 PRONOUN_TEMPLATE_PREFIX = "fi-decl-pron/"
 PERSONAL_PRONOUNS = frozenset({"minä", "sinä", "hän", "me", "te", "he"})
@@ -82,6 +82,7 @@ VERB_SLOTS = (
     ("conditional-3pl", "he ____", {"conditional", "present", "third-person", "plural"}),
 )
 PRESENT_PASSIVE_SLOT = ("present-passive", "passiivi ____", {"indicative", "present", "passive"})
+ADJECTIVE_COMPARISON_SLOTS = (("comparative", "Comparative", {"comparative"}), ("superlative", "Superlative", {"superlative"}))
 DISALLOWED_TAGS = {"rare", "possessive", "singular-possessive", "plural-possessive", "negative", "passive", "connegative", "accusative"}
 NORMALIZABLE_NOMINAL_TAGS = {"nominative", "genitive", "partitive", "inessive", "elative", "illative", "adessive", "ablative", "allative", "essive", "translative", "abessive", "instructive", "comitative"}
 
@@ -102,15 +103,21 @@ def _source_signature(path: Path, words: set[str]) -> str:
 
 def _slots_for(
     form: dict[str, object], *, plural_nominal: bool = False, allow_personal_pronoun_accusative: bool = False,
-    allow_plural_partitive: bool = False, allow_plural_genitive: bool = False, allow_ordinary_plural_locals: bool = False,
+    allow_plural_partitive: bool = False, allow_plural_genitive: bool = False, allow_ordinary_plural_locals: bool = False, allow_adjective_comparison: bool = False,
 ) -> list[tuple[str, str, str]]:
     text = form.get("form")
     source = form.get("source")
     raw_tags = form.get("tags", [])
-    if not isinstance(text, str) or not isinstance(source, str) or not isinstance(raw_tags, list):
+    if not isinstance(text, str) or not isinstance(raw_tags, list):
         return []
     tags = {tag for tag in raw_tags if isinstance(tag, str)}
     if not text or text == "-" or " " in text or tags.intersection(DISALLOWED_TAGS - {"accusative", "passive"}):
+        return []
+    if allow_adjective_comparison:
+        comparison = [(slot, label) for slot, label, required in ADJECTIVE_COMPARISON_SLOTS if required.issubset(tags)]
+        if comparison:
+            return [("adjective-comparison", slot, label) for slot, label in comparison]
+    if not isinstance(source, str):
         return []
     is_nominal = source in {"declension", "inflection"}
     slots = NOMINAL_PLURAL_SLOTS if is_nominal and plural_nominal else NOMINAL_SLOTS if is_nominal else VERB_SLOTS if source == "conjugation" else ()
@@ -260,6 +267,7 @@ def ensure_index(source_path: Path, index_path: Path, words: set[str], *, progre
                     allow_plural_partitive = entry_pos in PLURAL_NOMINAL_POS
                     allow_plural_genitive = entry_pos in PLURAL_NOMINAL_POS
                     allow_ordinary_plural_locals = entry_pos in PLURAL_NOMINAL_POS
+                    allow_adjective_comparison = entry_pos == "adj"
                     entry_lemmas = _owned_lemmas(entry, lemmas)
                     pronoun_owners = _pronoun_owners(entry, lemmas) if _is_pronoun_entry(entry) else {}
                     for lemma, number in pronoun_owners.items():
@@ -281,6 +289,7 @@ def ensure_index(source_path: Path, index_path: Path, words: set[str], *, progre
                                 allow_plural_partitive=allow_plural_partitive,
                                 allow_plural_genitive=allow_plural_genitive,
                                 allow_ordinary_plural_locals=allow_ordinary_plural_locals,
+                                allow_adjective_comparison=allow_adjective_comparison,
                             ):
                                 batch.append((lemma, profile, slot, raw_form["form"], source_order))
                         if pronoun_owners:
@@ -292,6 +301,7 @@ def ensure_index(source_path: Path, index_path: Path, words: set[str], *, progre
                                 allow_plural_partitive=allow_plural_partitive,
                                 allow_plural_genitive=allow_plural_genitive,
                                 allow_ordinary_plural_locals=allow_ordinary_plural_locals,
+                                allow_adjective_comparison=allow_adjective_comparison,
                             ):
                                 batch.append((lemma, profile, slot, raw_form["form"], source_order))
                     if len(batch) >= 10_000:
@@ -331,6 +341,7 @@ def generated_forms(index_path: Path, word: str) -> tuple[list[GeneratedForm], d
     labels.update({(profile, PERSONAL_PRONOUN_ACCUSATIVE_SLOT[0]): PERSONAL_PRONOUN_ACCUSATIVE_SLOT[1] for profile in ("nominal", "nominal-plural")})
     labels.update({("verb", slot): label for slot, label, _ in VERB_SLOTS})
     labels[("verb", PRESENT_PASSIVE_SLOT[0])] = PRESENT_PASSIVE_SLOT[1]
+    labels.update({("adjective-comparison", slot): label for slot, label, _ in ADJECTIVE_COMPARISON_SLOTS})
     with sqlite3.connect(index_path) as connection:
         rows = connection.execute(
             """SELECT profile, slot, form FROM candidates WHERE lemma = ?
@@ -344,7 +355,7 @@ def generated_forms(index_path: Path, word: str) -> tuple[list[GeneratedForm], d
         unique = list(dict.fromkeys(candidates))
         if not unique:
             continue
-        card_key = f"{profile}:{slot}"
+        card_key = f"adjective:{slot}" if profile == "adjective-comparison" else f"{profile}:{slot}"
         forms.append(GeneratedForm(card_key, unique[0], profile, labels[(profile, slot)]))
         if len(unique) > 1:
             alternatives[card_key] = unique[1:]

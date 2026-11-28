@@ -48,6 +48,11 @@ def write_kaikki(root: Path) -> None:
             {"form": "autosta", "source": "declension", "tags": ["elative", "singular"]},
             {"form": "autoon", "source": "declension", "tags": ["illative", "singular"]},
         ]},
+        {"word": "hyvä", "lang_code": "fi", "pos": "adj", "forms": [
+            {"form": "hyvä", "source": "declension", "tags": ["nominative", "singular"]},
+            {"form": "parempi", "tags": ["comparative"]},
+            {"form": "paras", "tags": ["superlative"]},
+        ]},
         {"word": "tehdä", "lang_code": "fi", "forms": [
             {"form": "teen", "source": "conjugation", "tags": ["indicative", "present", "first-person", "singular"]},
             {"form": "teet", "source": "conjugation", "tags": ["indicative", "present", "second-person", "singular"]},

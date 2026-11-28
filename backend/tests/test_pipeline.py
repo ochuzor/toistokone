@@ -30,15 +30,16 @@ class PipelineTests(unittest.TestCase):
             (self.root / "sentences" / name).write_text(contents, encoding="utf-8")
 
     def test_import_generates_labelled_nominal_and_verb_forms(self) -> None:
-        self.write_sources("talo - house\ntehdä - to do\nparticle - just\n", {"lesson.txt": "Talo on suuri. - The house is big.\n"})
+        self.write_sources("talo - house\ntehdä - to do\nhyvä - good\nparticle - just\n", {"lesson.txt": "Talo on suuri. - The house is big.\n"})
         report = run_import(self.root)
         self.assertTrue(report.kaikki_index_rebuilt)
         self.assertTrue(report.recommendation_lemma_index_rebuilt)
-        self.assertEqual(report.form_count, 38)
+        self.assertEqual(report.form_count, 40)
         self.assertEqual(report.missing_lexicon_profiles, ["particle"])
         with sqlite3.connect(self.root / "data" / "content.sqlite") as database:
             talo = database.execute("SELECT card_key, form, profile, prompt_label FROM word_forms JOIN vocabulary ON vocabulary.id = vocabulary_id WHERE finnish = 'talo' ORDER BY card_key").fetchall()
             verb = database.execute("SELECT card_key, form, prompt_label FROM word_forms JOIN vocabulary ON vocabulary.id = vocabulary_id WHERE finnish = 'tehdä' ORDER BY card_key").fetchall()
+            adjective = database.execute("SELECT card_key, form, profile, prompt_label FROM word_forms JOIN vocabulary ON vocabulary.id = vocabulary_id WHERE finnish = 'hyvä' ORDER BY card_key").fetchall()
         self.assertIn(("nominal:inessive", "talossa", "nominal", "Inessiivi (missä?)"), talo)
         self.assertIn(("nominal:adessive", "talolla", "nominal", "Adessiivi (millä?)"), talo)
         self.assertIn(("nominal:ablative", "talolta", "nominal", "Ablatiivi (miltä?)"), talo)
@@ -58,6 +59,8 @@ class PipelineTests(unittest.TestCase):
         self.assertNotIn(("verb:past-1sg", "en tehnyt", "minä ____"), verb)
         self.assertFalse(any(card[1] in {"en tekisi", "olisin tehnyt", "tehtäisiin"} for card in verb))
         self.assertFalse(any(card[1] == "tehtiin" for card in verb))
+        self.assertIn(("adjective:comparative", "parempi", "adjective-comparison", "Comparative"), adjective)
+        self.assertIn(("adjective:superlative", "paras", "adjective-comparison", "Superlative"), adjective)
         second = run_import(self.root, dry_run=True)
         self.assertFalse(second.kaikki_index_rebuilt)
         self.assertFalse(second.recommendation_lemma_index_rebuilt)

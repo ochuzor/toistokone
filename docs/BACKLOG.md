@@ -8,6 +8,7 @@
 - [ ] Add path and learning-set landmark guides to provide lightweight course narration during practice
 
 ## Completed
+- [x] Add comparative and superlative adjective cards and guides
 - [x] Add present passive verb cards and grammar guide
 - [x] Add ordinary plural local-case cards and grammar guides
 - [x] Add singular Translatiivi cards and grammar guide
