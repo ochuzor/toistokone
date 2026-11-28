@@ -14,6 +14,7 @@ export type QuizQuestion = {
   options: { id: string; text: string }[]
   correct_option_id: string
   grammar_guides: GrammarGuideSummary[]
+  learning_landmarks: LearningLandmarkSummary[]
 }
 
 export type GrammarGuideSummary = {
@@ -29,6 +30,8 @@ export type GrammarGuideDetail = GrammarGuideSummary & {
   target_forms: string[]
   details_markdown: string
 }
+export type LearningLandmarkSummary = { key: string; target_type: 'path' | 'set'; target_key: string; title: string; summary: string; examples: { finnish: string; english: string }[]; seen: boolean }
+export type LearningLandmarkDetail = LearningLandmarkSummary & { details_markdown: string }
 
 export type AnswerResult = {
   correct: boolean
@@ -169,9 +172,11 @@ export async function fetchSentenceBreak(): Promise<PracticeSentence[]> {
   return response.sentences
 }
 
-export function fetchContentVersion(): Promise<{ revision: string }> {
+export function fetchContentVersion(): Promise<{ revision: string; practice_context_revision: string }> {
   return request('/api/content-version')
 }
+export function markLearningLandmarkSeen(key: string): Promise<{ seen: boolean }> { return request(`/api/learning-landmarks/${encodeURIComponent(key)}/seen`, { method: 'POST' }) }
+export function fetchLearningLandmark(key: string): Promise<LearningLandmarkDetail> { return request(`/api/learning-landmarks/${encodeURIComponent(key)}`) }
 
 export function fetchGrammarGuide(guideKey: string): Promise<GrammarGuideDetail> {
   return request<GrammarGuideDetail>(`/api/grammar-guides/${encodeURIComponent(guideKey)}`)

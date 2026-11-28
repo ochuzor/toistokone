@@ -10,6 +10,7 @@ import LearningSetDetail from './pages/LearningSetDetail'
 import LearningPaths from './pages/LearningPaths'
 import LearningPathDetail from './pages/LearningPathDetail'
 import GrammarGuideDetail from './pages/GrammarGuideDetail'
+import LearningLandmarkDetail from './pages/LearningLandmarkDetail'
 
 export default function App() {
   const location = useLocation()
@@ -40,6 +41,7 @@ export default function App() {
           <Route path="/learning-paths" element={<LearningPaths />} />
           <Route path="/learning-paths/:pathKey" element={<LearningPathDetail />} />
           <Route path="/grammar-guides/:guideKey" element={<GrammarGuideDetail />} />
+          <Route path="/learning-landmarks/:landmarkKey" element={<LearningLandmarkDetail />} />
           <Route path="/content-health" element={<ContentHealth />} />
         </Routes>
       </main>

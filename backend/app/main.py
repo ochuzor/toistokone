@@ -5,9 +5,9 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI, HTTPException, Query
 
 from .config import Settings, load_settings
-from .db import card_exists, continue_active_learning_path, get_content_revision, get_grammar_guide, get_learning_path_detail, get_learning_set_detail, get_stats, initialize_progress_database, list_focus_words, list_learning_paths, list_learning_sets, list_vocabulary, mark_grammar_guide_seen, record_answer, remove_focus_word, request_focus_word, reset_card, set_active_learning_path, set_active_learning_set
+from .db import card_exists, continue_active_learning_path, get_content_revision, get_practice_context_revision, get_grammar_guide, get_learning_landmark, get_learning_path_detail, get_learning_set_detail, get_stats, initialize_progress_database, list_focus_words, list_learning_paths, list_learning_sets, list_vocabulary, mark_grammar_guide_seen, mark_learning_landmark_seen, record_answer, remove_focus_word, request_focus_word, reset_card, set_active_learning_path, set_active_learning_set
 from .content_health import get_content_health
-from .models import ActiveLearningPathRequest, ActiveLearningPathResponse, ActiveLearningSetRequest, ActiveLearningSetResponse, AnswerRequest, AnswerResult, ContentHealthCategory, ContentHealthResponse, ContentVersionResponse, FocusWordRequest, FocusWordResponse, GrammarGuideDetail, GrammarGuideSeenResponse, LearningPathDetail, LearningPathsResponse, LearningSetDetail, LearningSetsResponse, RecommendationsResponse, ResetRequest, ResetResult, SentenceBreakResponse, StatsResponse, VocabularyResponse
+from .models import ActiveLearningPathRequest, ActiveLearningPathResponse, ActiveLearningSetRequest, ActiveLearningSetResponse, AnswerRequest, AnswerResult, ContentHealthCategory, ContentHealthResponse, ContentVersionResponse, FocusWordRequest, FocusWordResponse, GrammarGuideDetail, GrammarGuideSeenResponse, LearningLandmarkDetail, LearningPathDetail, LearningPathsResponse, LearningSetDetail, LearningSetsResponse, RecommendationsResponse, ResetRequest, ResetResult, SentenceBreakResponse, StatsResponse, VocabularyResponse
 from .models import QuizBatchResponse
 from .quiz import build_batch, build_sentence_break
 from .recommendations import get_recommendations
@@ -47,6 +47,18 @@ def acknowledge_grammar_guide(guide_key: str) -> GrammarGuideSeenResponse:
     settings = get_settings()
     if not mark_grammar_guide_seen(settings.content_db_path, settings.progress_db_path, guide_key):
         raise HTTPException(status_code=404, detail="Grammar guide does not exist in current content.")
+    return GrammarGuideSeenResponse(seen=True)
+
+@app.get("/api/learning-landmarks/{landmark_key}", response_model=LearningLandmarkDetail)
+def learning_landmark(landmark_key: str) -> LearningLandmarkDetail:
+    settings = get_settings(); landmark = get_learning_landmark(settings.content_db_path, settings.progress_db_path, landmark_key)
+    if landmark is None: raise HTTPException(status_code=404, detail="Learning landmark does not exist in current content.")
+    return LearningLandmarkDetail(**landmark)
+
+@app.post("/api/learning-landmarks/{landmark_key}/seen", response_model=GrammarGuideSeenResponse)
+def acknowledge_learning_landmark(landmark_key: str) -> GrammarGuideSeenResponse:
+    settings = get_settings()
+    if not mark_learning_landmark_seen(settings.content_db_path, settings.progress_db_path, landmark_key): raise HTTPException(status_code=404, detail="Learning landmark does not exist in current content.")
     return GrammarGuideSeenResponse(seen=True)
 
 
@@ -123,7 +135,7 @@ def content_version() -> ContentVersionResponse:
     settings = get_settings()
     if not settings.content_db_path.exists():
         raise HTTPException(status_code=503, detail="Content database is missing; run the import pipeline.")
-    return ContentVersionResponse(revision=get_content_revision(settings.content_db_path))
+    return ContentVersionResponse(revision=get_content_revision(settings.content_db_path), practice_context_revision=get_practice_context_revision(settings.content_db_path, settings.progress_db_path))
 
 
 @app.get("/api/vocabulary", response_model=VocabularyResponse)

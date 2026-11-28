@@ -196,6 +196,7 @@ class ActiveLearningSetResponse(BaseModel):
 
 class ContentVersionResponse(BaseModel):
     revision: str
+    practice_context_revision: str
 
 
 class QuizOption(BaseModel):
@@ -226,6 +227,20 @@ class GrammarGuideSeenResponse(BaseModel):
     seen: bool
 
 
+class LearningLandmarkSummary(BaseModel):
+    key: str
+    target_type: Literal["path", "set"]
+    target_key: str
+    title: str
+    summary: str
+    examples: list[GrammarGuideExample]
+    seen: bool
+
+
+class LearningLandmarkDetail(LearningLandmarkSummary):
+    details_markdown: str
+
+
 class QuizQuestion(BaseModel):
     question_id: str
     card: CardReference
@@ -236,6 +251,7 @@ class QuizQuestion(BaseModel):
     options: list[QuizOption]
     correct_option_id: str
     grammar_guides: list[GrammarGuideSummary] = Field(default_factory=list)
+    learning_landmarks: list[LearningLandmarkSummary] = Field(default_factory=list)
 
 
 class QuizBatchResponse(BaseModel):

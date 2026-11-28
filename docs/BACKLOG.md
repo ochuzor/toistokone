@@ -5,7 +5,7 @@
 
 ## Later
 - [ ] Add imperative verb cards and grammar guidance
-- [ ] Add path and learning-set landmark guides to provide lightweight course narration during practice
+- [x] Add path and learning-set landmark guides to provide lightweight course narration during practice
 - [ ] Generate reviewable Kaikki meaning suggestions for dictionary words not yet entered manually
 
 ## Completed

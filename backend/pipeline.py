@@ -55,6 +55,7 @@ class ImportReport:
     learning_set_file_count: int = 0
     learning_path_file_count: int = 0
     grammar_guide_file_count: int = 0
+    learning_landmark_file_count: int = 0
     vocabulary_count: int = 0
     form_count: int = 0
     sentence_count: int = 0
@@ -82,6 +83,7 @@ class ImportReport:
             f"- Learning-set files: {self.learning_set_file_count}",
             f"- Learning-path files: {self.learning_path_file_count}",
             f"- Grammar-guide files: {self.grammar_guide_file_count}",
+            f"- Learning-landmark files: {self.learning_landmark_file_count}",
             f"- Recommendation lemma index rebuilt: {'yes' if self.recommendation_lemma_index_rebuilt else 'no'}",
             f"- Imported vocabulary: {self.vocabulary_count}", f"- Imported grammar forms: {self.form_count}",
             f"- Imported sentences: {self.sentence_count}", f"- Imported translations: {self.translation_count}",
@@ -165,6 +167,7 @@ class ImportedContent:
     learning_sets: list["LearningSet"]
     learning_paths: list["LearningPath"]
     grammar_guides: list["GrammarGuide"]
+    learning_landmarks: list["LearningLandmark"]
     report: ImportReport
 
 
@@ -187,6 +190,17 @@ class GrammarGuide:
     key: str
     kind: str
     trigger_forms: tuple[str, ...]
+    title: str
+    summary: str
+    examples: tuple[tuple[str, str], ...]
+    details_markdown: str
+
+
+@dataclass(frozen=True)
+class LearningLandmark:
+    key: str
+    target_type: str
+    target_key: str
     title: str
     summary: str
     examples: tuple[tuple[str, str], ...]
@@ -474,6 +488,53 @@ def _parse_grammar_guides(root: Path, report: ImportReport) -> list[GrammarGuide
     return guides
 
 
+def _parse_learning_landmarks(root: Path, learning_sets: list[LearningSet], learning_paths: list[LearningPath], report: ImportReport) -> list[LearningLandmark]:
+    paths = sorted((root / "learning-landmarks").glob("*.md")) if (root / "learning-landmarks").exists() else []
+    report.learning_landmark_file_count = len(paths)
+    landmarks: list[LearningLandmark] = []
+    keys: set[str] = set()
+    targets: set[tuple[str, str]] = set()
+    valid = {"path": {item.key for item in learning_paths}, "set": {item.key for item in learning_sets}}
+    for path in paths:
+        lines = list(_read_lines(path)); fields: dict[str, str] = {}; examples: list[tuple[str, str]] = []; position = 0
+        if not lines or lines[0][1].strip() != "---": report.fatal_errors.append(f"{path}: line 1: expected opening '---' for learning-landmark metadata")
+        else:
+            position = 1; closed = False
+            while position < len(lines):
+                number, raw = lines[position]; position += 1; line = raw.strip()
+                if not line: continue
+                if line == "---": closed = True; break
+                if line.startswith("example: "):
+                    parts = [part.strip() for part in line[9:].split(" | ", 1)]
+                    if len(parts) == 2 and all(parts): examples.append((parts[0], parts[1]))
+                    else: report.fatal_errors.append(f"{path}: line {number}: example must use 'Finnish | English'")
+                elif ": " in line:
+                    field, value = line.split(": ", 1)
+                    if field not in {"id", "target", "summary"} or not value.strip() or field in fields: report.fatal_errors.append(f"{path}: line {number}: expected unique id, target, summary, or example metadata")
+                    else: fields[field] = value.strip()
+                else: report.fatal_errors.append(f"{path}: line {number}: expected learning-landmark metadata")
+            if not closed: report.fatal_errors.append(f"{path}: missing closing '---' for learning-landmark metadata")
+        body = lines[position:]; title = None; details: list[str] = []
+        for number, raw in body:
+            if title is None:
+                if not raw.strip(): continue
+                if raw.startswith("# ") and raw[2:].strip(): title = raw[2:].strip()
+                else: report.fatal_errors.append(f"{path}: line {number}: expected a '# Title' heading")
+            else: details.append(raw.rstrip())
+        key = fields.get("id"); target = fields.get("target", ""); target_type, _, target_key = target.partition(":")
+        if not key or not LEARNING_SET_ID_PATTERN.fullmatch(key): report.fatal_errors.append(f"{path}: learning-landmark ID must use lower-case kebab-case")
+        elif key in keys: report.fatal_errors.append(f"{path}: duplicate learning-landmark ID '{key}'")
+        else: keys.add(key)
+        if target_type not in valid or target_key not in valid.get(target_type, set()): report.fatal_errors.append(f"{path}: unknown landmark target '{target}'")
+        elif (target_type, target_key) in targets: report.fatal_errors.append(f"{path}: duplicate landmark target '{target}'")
+        else: targets.add((target_type, target_key))
+        if "summary" not in fields: report.fatal_errors.append(f"{path}: missing learning-landmark summary")
+        if len(examples) < 2: report.fatal_errors.append(f"{path}: learning landmark requires at least two examples")
+        if key and target_type in valid and target_key in valid.get(target_type, set()) and title and "summary" in fields and len(examples) >= 2:
+            landmarks.append(LearningLandmark(key, target_type, target_key, title, fields["summary"], tuple(examples), "\n".join(details).strip()))
+    return landmarks
+
+
 def _learning_set_coverage(
     learning_sets: list[LearningSet], forms: OrderedDict[str, list[GeneratedForm]], sentences: OrderedDict[str, list[str]]
 ) -> list[LearningSetCoverage]:
@@ -548,6 +609,7 @@ def parse_content(project_root: Path, *, progress: ProgressReporter | None = Non
     if progress:
         progress("Reading grammar guides")
     grammar_guides = _parse_grammar_guides(project_root, report)
+    learning_landmarks = _parse_learning_landmarks(project_root, learning_sets, learning_paths, report)
 
     forms_only_words = {
         word for word, meanings in vocabulary.items()
@@ -593,7 +655,7 @@ def parse_content(project_root: Path, *, progress: ProgressReporter | None = Non
     if report.fatal_errors:
         return ImportedContent(
             vocabulary, forms_only_words, OrderedDict((word, []) for word in vocabulary),
-            sentences, frequency_words, {}, learning_sets, learning_paths, grammar_guides, report,
+            sentences, frequency_words, {}, learning_sets, learning_paths, grammar_guides, learning_landmarks, report,
         )
 
     if source_path.exists():
@@ -661,7 +723,7 @@ def parse_content(project_root: Path, *, progress: ProgressReporter | None = Non
         progress_path=project_root / "data" / "progress.sqlite",
         frequency_ranks={token: rank for rank, token in enumerate(frequency_words, start=1)},
     )
-    return ImportedContent(vocabulary, forms_only_words, forms, sentences, frequency_words, lemma_mappings, learning_sets, learning_paths, grammar_guides, report)
+    return ImportedContent(vocabulary, forms_only_words, forms, sentences, frequency_words, lemma_mappings, learning_sets, learning_paths, grammar_guides, learning_landmarks, report)
 
 
 SCHEMA = """
@@ -680,6 +742,7 @@ CREATE INDEX idx_learning_path_sets_set ON learning_path_sets(set_key);
 CREATE TABLE grammar_guides (key TEXT PRIMARY KEY, kind TEXT NOT NULL CHECK (kind IN ('form', 'awareness')), title TEXT NOT NULL, summary TEXT NOT NULL, examples_json TEXT NOT NULL, details_markdown TEXT NOT NULL);
 CREATE TABLE grammar_guide_triggers (guide_key TEXT NOT NULL REFERENCES grammar_guides(key) ON DELETE CASCADE, target_form TEXT NOT NULL, ordinal INTEGER NOT NULL, PRIMARY KEY (guide_key, target_form), UNIQUE (guide_key, ordinal));
 CREATE INDEX idx_grammar_guide_triggers_target_form ON grammar_guide_triggers(target_form, guide_key);
+CREATE TABLE learning_landmarks (key TEXT PRIMARY KEY, target_type TEXT NOT NULL CHECK (target_type IN ('path', 'set')), target_key TEXT NOT NULL, title TEXT NOT NULL, summary TEXT NOT NULL, examples_json TEXT NOT NULL, details_markdown TEXT NOT NULL, UNIQUE(target_type, target_key));
 CREATE TABLE sentences (id INTEGER PRIMARY KEY, finnish TEXT NOT NULL UNIQUE);
 CREATE TABLE sentence_translations (sentence_id INTEGER NOT NULL REFERENCES sentences(id) ON DELETE CASCADE, english TEXT NOT NULL, ordinal INTEGER NOT NULL, PRIMARY KEY (sentence_id, english));
 CREATE INDEX idx_sentence_translations_sentence ON sentence_translations(sentence_id);
@@ -707,6 +770,7 @@ def _build_database(path: Path, content: ImportedContent, revision: str) -> None
                 "INSERT INTO learning_set_words (set_key, vocabulary_id) VALUES (?, ?)",
                 [(learning_set.key, vocabulary_ids[word]) for learning_set in content.learning_sets for word in learning_set.words],
             )
+            connection.executemany("INSERT INTO learning_landmarks (key, target_type, target_key, title, summary, examples_json, details_markdown) VALUES (?, ?, ?, ?, ?, ?, ?)", [(item.key, item.target_type, item.target_key, item.title, item.summary, json.dumps(item.examples, ensure_ascii=False), item.details_markdown) for item in content.learning_landmarks])
             connection.executemany(
                 "INSERT INTO learning_paths (key, title) VALUES (?, ?)",
                 [(learning_path.key, learning_path.title) for learning_path in content.learning_paths],

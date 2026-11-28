@@ -601,6 +601,7 @@ def build_batch(content_path: Path, progress_path: Path, batch_size: int, rng: r
     selected_cards = select_candidates(candidates, batch_size, rng)
     with sqlite3.connect(content_path) as connection:
         grammar_guides: dict[str, list[dict[str, object]]] = {}
+        learning_landmarks: list[dict[str, object]] = []
         try:
             connection.execute("ATTACH DATABASE ? AS progress", (str(progress_path),))
             guide_rows = connection.execute(
@@ -621,9 +622,21 @@ def build_batch(content_path: Path, progress_path: Path, batch_size: int, rng: r
                     "examples": [{"finnish": finnish, "english": english} for finnish, english in json.loads(examples_json)],
                     "seen": bool(seen),
                 })
+            landmark_rows = connection.execute(
+                """SELECT learning_landmarks.key, learning_landmarks.target_type, learning_landmarks.target_key,
+                          learning_landmarks.title, learning_landmarks.summary, learning_landmarks.examples_json,
+                          learning_landmark_progress.landmark_key IS NOT NULL
+                   FROM learning_landmarks
+                   LEFT JOIN progress.learning_landmark_progress ON learning_landmark_progress.landmark_key = learning_landmarks.key
+                   WHERE (learning_landmarks.target_type = 'path' AND learning_landmarks.target_key = (SELECT path_key FROM progress.active_learning_path WHERE singleton = 1))
+                      OR (learning_landmarks.target_type = 'set' AND learning_landmarks.target_key = (SELECT set_key FROM progress.active_learning_set WHERE singleton = 1))
+                   ORDER BY CASE learning_landmarks.target_type WHEN 'path' THEN 0 ELSE 1 END"""
+            ).fetchall()
+            learning_landmarks = [{"key": key, "target_type": target_type, "target_key": target_key, "title": title, "summary": summary, "examples": [{"finnish": a, "english": b} for a,b in json.loads(examples)], "seen": bool(seen)} for key, target_type, target_key, title, summary, examples, seen in landmark_rows]
         except sqlite3.OperationalError:
             # Content imported before grammar guides remains usable.
             grammar_guides = {}
+            learning_landmarks = []
         for card in selected_cards:
             if card.card_type == "vocabulary":
                 correct_text = " / ".join(vocabulary[card.base_word])
@@ -650,7 +663,7 @@ def build_batch(content_path: Path, progress_path: Path, batch_size: int, rng: r
                         sentence, english_translations = rng.choices(matching, weights=weights, k=1)[0]
                         prompt = blank_form(sentence, form_card.form)
                         hint = None
-            questions.append({"question_id": str(uuid.uuid4()), "card": {"type": card.card_type, "base_word": card.base_word, "target_form": card.target_form}, "score": card.score, "prompt": prompt, "hint": hint, "english_translations": english_translations, "options": options, "correct_option_id": correct_id, "grammar_guides": grammar_guides.get(card.target_form, [])})
+            questions.append({"question_id": str(uuid.uuid4()), "card": {"type": card.card_type, "base_word": card.base_word, "target_form": card.target_form}, "score": card.score, "prompt": prompt, "hint": hint, "english_translations": english_translations, "options": options, "correct_option_id": correct_id, "grammar_guides": grammar_guides.get(card.target_form, []), "learning_landmarks": learning_landmarks})
     consume_focus_words(progress_path, [
         card.base_word for card in selected_cards
         if card.card_type == "vocabulary" and card.focus_requested_at is not None

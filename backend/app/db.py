@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import json
 import sqlite3
+import hashlib
 from datetime import date, datetime, time, timedelta, timezone
 from pathlib import Path
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
@@ -53,6 +54,10 @@ CREATE TABLE IF NOT EXISTS grammar_guide_progress (
   guide_key TEXT PRIMARY KEY,
   seen_at TEXT NOT NULL
 );
+CREATE TABLE IF NOT EXISTS learning_landmark_progress (
+  landmark_key TEXT PRIMARY KEY,
+  seen_at TEXT NOT NULL
+);
 """
 
 
@@ -76,6 +81,33 @@ def get_content_revision(path: Path) -> str:
     except sqlite3.OperationalError:
         return fallback
     return row[0] if row else fallback
+
+
+def get_practice_context_revision(content_path: Path, progress_path: Path) -> str:
+    state = [get_content_revision(content_path)]
+    with sqlite3.connect(progress_path) as connection:
+        path = connection.execute("SELECT path_key, set_key FROM active_learning_path WHERE singleton = 1").fetchone()
+        active_set = connection.execute("SELECT set_key FROM active_learning_set WHERE singleton = 1").fetchone()
+    state.extend(path or ("", "")); state.append(active_set[0] if active_set else "")
+    return hashlib.sha256("\0".join(state).encode()).hexdigest()
+
+
+def get_learning_landmark(content_path: Path, progress_path: Path, landmark_key: str) -> dict[str, object] | None:
+    try:
+        with sqlite3.connect(content_path) as content:
+            row = content.execute("SELECT key, target_type, target_key, title, summary, examples_json, details_markdown FROM learning_landmarks WHERE key = ?", (landmark_key,)).fetchone()
+    except sqlite3.OperationalError: return None
+    if not row: return None
+    with sqlite3.connect(progress_path) as progress:
+        seen = progress.execute("SELECT 1 FROM learning_landmark_progress WHERE landmark_key = ?", (landmark_key,)).fetchone()
+    return {"key": row[0], "target_type": row[1], "target_key": row[2], "title": row[3], "summary": row[4], "examples": [{"finnish": a, "english": b} for a,b in json.loads(row[5])], "details_markdown": row[6], "seen": bool(seen)}
+
+
+def mark_learning_landmark_seen(content_path: Path, progress_path: Path, landmark_key: str) -> bool:
+    if get_learning_landmark(content_path, progress_path, landmark_key) is None: return False
+    with sqlite3.connect(progress_path) as connection:
+        connection.execute("INSERT INTO learning_landmark_progress (landmark_key, seen_at) VALUES (?, ?) ON CONFLICT(landmark_key) DO NOTHING", (landmark_key, _now().isoformat()))
+    return True
 
 
 def get_grammar_guide(content_path: Path, progress_path: Path, guide_key: str) -> dict[str, object] | None:

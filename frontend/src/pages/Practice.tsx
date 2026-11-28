@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 
-import { fetchBatch, fetchContentVersion, fetchLearningSets, fetchSentenceBreak, markGrammarGuideSeen, type PracticeSentence, type QuizQuestion, resetMastery, submitAnswer } from '../lib/api'
+import { fetchBatch, fetchContentVersion, fetchLearningSets, fetchSentenceBreak, markGrammarGuideSeen, markLearningLandmarkSeen, type PracticeSentence, type QuizQuestion, resetMastery, submitAnswer } from '../lib/api'
 import { englishNominalCue } from '../lib/nominalCues'
 import { cardKey, clearPracticeState, loadPracticeState, randomSentenceBreakInterval, savePracticeState, type SavedAnswer } from '../lib/queue'
 
@@ -39,6 +39,7 @@ export default function Practice() {
   const [guideHelpOpen, setGuideHelpOpen] = useState(false)
   const [selectedGuideKey, setSelectedGuideKey] = useState<string | null>(null)
   const [introducedGuideQuestionId, setIntroducedGuideQuestionId] = useState<string | null>(null)
+  const [introducedLandmarkQuestionId, setIntroducedLandmarkQuestionId] = useState<string | null>(null)
   const refillInFlight = useRef(false)
   const initialLoadInFlight = useRef(false)
   const initializationInFlight = useRef(false)
@@ -56,16 +57,19 @@ export default function Practice() {
   const grammarGuides = current?.grammar_guides ?? []
   const automaticGuide = grammarGuides.find((guide) => !guide.seen && !seenGuideKeys.has(guide.key) && (guide.kind === 'form' || current?.score !== 3))
   const selectedGuide = grammarGuides.find((guide) => guide.key === selectedGuideKey) ?? (grammarGuides.length === 1 ? grammarGuides[0] : null)
-  const showGuideIntro = !!automaticGuide && !answer && introducedGuideQuestionId !== current?.question_id
+  const automaticLandmark = (current?.learning_landmarks ?? []).find((landmark) => !landmark.seen)
+  const showLandmarkIntro = !!automaticLandmark && !answer && introducedLandmarkQuestionId !== current?.question_id
+  const showGuideIntro = !!automaticGuide && !answer && introducedGuideQuestionId !== current?.question_id && introducedLandmarkQuestionId !== current?.question_id
 
   useEffect(() => {
     setGuideHelpOpen(false)
     setSelectedGuideKey(null)
     setIntroducedGuideQuestionId(null)
+    setIntroducedLandmarkQuestionId(null)
   }, [current?.question_id])
 
   useEffect(() => {
-    if (contentRevision && (queue.length || sentenceBreak)) savePracticeState({ schemaVersion: 7, contentRevision, queue, capacity: Math.max(capacity, queue.length), quizzesSinceSentenceBreak, nextSentenceBreakAt, ...(answer ? { currentAnswer: answer } : {}), ...(sentenceBreak ? { sentenceBreak } : {}) })
+    if (contentRevision && (queue.length || sentenceBreak)) savePracticeState({ schemaVersion: 8, contentRevision, queue, capacity: Math.max(capacity, queue.length), quizzesSinceSentenceBreak, nextSentenceBreakAt, ...(answer ? { currentAnswer: answer } : {}), ...(sentenceBreak ? { sentenceBreak } : {}) })
     else if (!loading) clearPracticeState()
   }, [answer, capacity, contentRevision, loading, nextSentenceBreakAt, queue, quizzesSinceSentenceBreak, sentenceBreak])
 
@@ -97,10 +101,10 @@ export default function Practice() {
     setLoading(true)
     setError(null)
     try {
-      const { revision } = await fetchContentVersion()
-      setContentRevision(revision)
+      const { practice_context_revision } = await fetchContentVersion()
+      setContentRevision(practice_context_revision)
       const saved = loadPracticeState()
-      if (saved && saved.contentRevision === revision && (saved.queue.length || saved.sentenceBreak?.length)) {
+      if (saved && saved.contentRevision === practice_context_revision && (saved.queue.length || saved.sentenceBreak?.length)) {
         setQueue(saved.queue)
         setCapacity(saved.capacity)
         setAnswer(saved.currentAnswer ?? null)
@@ -168,7 +172,7 @@ export default function Practice() {
     if (!current || answer) return
     const pending: SavedAnswer = { questionId: current.question_id, selectedOptionId: optionId, attemptId: crypto.randomUUID(), submitted: false }
     setAnswer(pending)
-    if (contentRevision) savePracticeState({ schemaVersion: 7, contentRevision, queue, capacity, quizzesSinceSentenceBreak, nextSentenceBreakAt, currentAnswer: pending, ...(sentenceBreak ? { sentenceBreak } : {}) })
+    if (contentRevision) savePracticeState({ schemaVersion: 8, contentRevision, queue, capacity, quizzesSinceSentenceBreak, nextSentenceBreakAt, currentAnswer: pending, ...(sentenceBreak ? { sentenceBreak } : {}) })
     void submitPendingAnswer(current, pending)
   }
 
@@ -193,6 +197,11 @@ export default function Practice() {
       })))
       setError(null)
     } catch (caught) { setError(caught instanceof Error ? caught.message : 'Unable to save that you read this guide.') }
+  }
+  const continueLandmark = async () => {
+    if (!automaticLandmark || !current) return
+    try { await markLearningLandmarkSeen(automaticLandmark.key); setIntroducedLandmarkQuestionId(current.question_id); setQueue((items) => items.map((question) => ({ ...question, learning_landmarks: question.learning_landmarks.map((item) => item.key === automaticLandmark.key ? { ...item, seen: true } : item) }))); setError(null) }
+    catch (caught) { setError(caught instanceof Error ? caught.message : 'Unable to save that you read this introduction.') }
   }
 
   const next = async () => {
@@ -239,9 +248,13 @@ export default function Practice() {
   return <section className={`card practice-card${answer?.submitted ? ' feedback-visible' : ''}`}>
     <div className="practice-header"><div><p className="eyebrow">Practice</p><p className="queue-progress">{queue.length} card{queue.length === 1 ? '' : 's'} remaining</p></div><span aria-label={masteryLabel(score)} className="mastery-icon" title={masteryLabel(score)}>{masteryIcon(score)}</span></div>
     <div className="progress-track" aria-label="Queue progress"><div className="progress-fill" style={{ width: `${capacity ? queue.length / capacity * 100 : 0}%` }} /></div>
-    {activeLearningSet && <p className="active-learning-set">Learning set: {activeLearningSet}</p>}
+    {activeLearningSet && <p className="active-learning-set">Learning set: {activeLearningSet}{(current.learning_landmarks?.length ?? 0) === 1 && <Link aria-label="Open learning note" className="grammar-guide-help" to={`/learning-landmarks/${current.learning_landmarks[0].key}`}>?</Link>}</p>}
     {queueNotice && <p className="notice" role="status">{queueNotice}</p>}
-    {showGuideIntro ? <section className="grammar-guide-intro">
+    {showLandmarkIntro ? <section className="grammar-guide-intro">
+      <p className="eyebrow">Learning landmark</p><h1>{automaticLandmark.title}</h1><p>{automaticLandmark.summary}</p>
+      <div className="grammar-guide-examples">{automaticLandmark.examples.map((example) => <p key={example.finnish}><strong>{example.finnish}</strong><span>{example.english}</span></p>)}</div>
+      {error && <p className="error" role="alert">{error}</p>}<div className="grammar-guide-actions"><Link className="text-button" to={`/learning-landmarks/${automaticLandmark.key}`}>Learn more</Link><button className="button" onClick={() => void continueLandmark()}>Continue to question</button></div>
+    </section> : showGuideIntro ? <section className="grammar-guide-intro">
       <p className="eyebrow">Grammar tip</p>
       <h1>{automaticGuide.title}</h1>
       <p>{automaticGuide.summary}</p>

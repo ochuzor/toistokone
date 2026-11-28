@@ -9,23 +9,17 @@ introduce a learner to a course, learning path, or newly reached topic.
 
 Use unobtrusive instructional cards as landmarks in an ongoing practice stream:
 a welcome when a learner begins a path, followed by brief introductions for
-learning sets. Each landmark should offer quick help and a fuller detail page,
-like grammar guides.
+learning sets.
 
 ## Proposed scope
 
-- Add authorable path and learning-set teaching content, likely Markdown.
+- Add authorable Markdown files in `learning-landmarks/`, with stable IDs,
+  a `path:<id>` or `set:<id>` target, summary, examples, and detail text.
 - Persist which landmarks a learner has acknowledged independently of card
   progress.
-- Show an acknowledgement card before the next queued practice question, then
-  retain compact access to its guidance.
-
-## Open product decisions
-
-- How a learner explicitly starts, changes, or leaves an active learning path.
-- Whether starting a path automatically activates its currently available set.
-- Whether a set introduction appears on activation, unlock, or set-page visit.
-- The final Markdown metadata and validation rules for landmark content.
+- Show one unseen acknowledgement card before the next queued practice question
+  (path before set), and preserve acknowledgement independently of card scores.
+- Refresh a saved practice queue when active path/set context changes.
 
 ## Constraints
 
@@ -34,4 +28,4 @@ until the path-activation model is agreed.
 
 ## Status
 
-Pending — intentionally deferred for further product design.
+Implemented.
