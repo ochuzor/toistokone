@@ -9,6 +9,7 @@ const ENGLISH_NOMINAL_CUES: Record<string, string> = {
   ablative: 'from what? / off',
   allative: 'onto/to what?',
   essive: 'as what?',
+  translative: 'into what? / as what?',
 }
 
 /** Return a concise English meaning cue for a stable nominal card slot. */

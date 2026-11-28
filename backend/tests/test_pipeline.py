@@ -34,7 +34,7 @@ class PipelineTests(unittest.TestCase):
         report = run_import(self.root)
         self.assertTrue(report.kaikki_index_rebuilt)
         self.assertTrue(report.recommendation_lemma_index_rebuilt)
-        self.assertEqual(report.form_count, 28)
+        self.assertEqual(report.form_count, 29)
         self.assertEqual(report.missing_lexicon_profiles, ["particle"])
         with sqlite3.connect(self.root / "data" / "content.sqlite") as database:
             talo = database.execute("SELECT card_key, form, profile, prompt_label FROM word_forms JOIN vocabulary ON vocabulary.id = vocabulary_id WHERE finnish = 'talo' ORDER BY card_key").fetchall()
@@ -44,6 +44,7 @@ class PipelineTests(unittest.TestCase):
         self.assertIn(("nominal:ablative", "talolta", "nominal", "Ablatiivi (miltä?)"), talo)
         self.assertIn(("nominal:allative", "talolle", "nominal", "Allatiivi (mille?)"), talo)
         self.assertIn(("nominal:essive", "talona", "nominal", "Essiivi (minä?)"), talo)
+        self.assertIn(("nominal:translative", "taloksi", "nominal", "Translatiivi (miksi?)"), talo)
         self.assertNotIn(("nominal:nominative", "talo", "nominal", "Nominatiivi (mikä?)"), talo)
         self.assertIn(("nominal:nominative-plural", "talot", "nominal", "Nominatiivi, monikko (mitkä?)"), talo)
         self.assertIn(("verb:present-3sg", "tekee", "hän ____"), verb)
@@ -89,7 +90,7 @@ class PipelineTests(unittest.TestCase):
         self.write_sources("talo - house\n")
         directory = self.root / "grammar-guides"
         directory.mkdir()
-        for form, title in (("genitive", "Genetiivi"), ("partitive", "Partitiivi"), ("inessive", "Inessiivi"), ("elative", "Elatiivi"), ("illative", "Illatiivi"), ("allative", "Allatiivi"), ("essive", "Essiivi")):
+        for form, title in (("genitive", "Genetiivi"), ("partitive", "Partitiivi"), ("inessive", "Inessiivi"), ("elative", "Elatiivi"), ("illative", "Illatiivi"), ("allative", "Allatiivi"), ("essive", "Essiivi"), ("translative", "Translatiivi")):
             (directory / f"{form}.md").write_text(
                 f"---\nid: nominal-{form}\nform: nominal:{form}\nsummary: {title} summary.\n"
                 "example: Kirja pöydälle. | A book onto the table.\n"
@@ -98,7 +99,7 @@ class PipelineTests(unittest.TestCase):
                 encoding="utf-8",
             )
         report = run_import(self.root)
-        self.assertEqual(report.grammar_guide_file_count, 7)
+        self.assertEqual(report.grammar_guide_file_count, 8)
         with sqlite3.connect(self.root / "data" / "content.sqlite") as database:
             guides = database.execute("SELECT target_form, title FROM grammar_guides ORDER BY target_form").fetchall()
         self.assertEqual(guides, [
@@ -106,16 +107,17 @@ class PipelineTests(unittest.TestCase):
             ("nominal:essive", "Essiivi"),
             ("nominal:genitive", "Genetiivi"), ("nominal:illative", "Illatiivi"),
             ("nominal:inessive", "Inessiivi"), ("nominal:partitive", "Partitiivi"),
+            ("nominal:translative", "Translatiivi"),
         ])
 
     def test_invalid_grammar_guide_stops_before_import(self) -> None:
         self.write_sources("talo - house\n")
         directory = self.root / "grammar-guides"
         directory.mkdir()
-        (directory / "bad.md").write_text("---\nid: bad\nform: nominal:translative\nsummary: Missing examples.\n---\n# Bad\n", encoding="utf-8")
+        (directory / "bad.md").write_text("---\nid: bad\nform: nominal:abessive\nsummary: Missing examples.\n---\n# Bad\n", encoding="utf-8")
         with self.assertRaises(ImportValidationError) as raised:
             run_import(self.root)
-        self.assertTrue(any("unsupported grammar-guide form 'nominal:translative'" in error for error in raised.exception.report.fatal_errors))
+        self.assertTrue(any("unsupported grammar-guide form 'nominal:abessive'" in error for error in raised.exception.report.fatal_errors))
 
     def test_learning_sets_import_membership_and_report_coverage(self) -> None:
         words = ["talo", "tehdä", *[f"word-{number}" for number in range(1, 9)]]

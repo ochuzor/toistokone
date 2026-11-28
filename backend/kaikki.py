@@ -40,6 +40,7 @@ NOMINAL_SLOTS = (
     ("ablative", "Ablatiivi (miltä?)", {"ablative", "singular"}),
     ("allative", "Allatiivi (mille?)", {"allative", "singular"}),
     ("essive", "Essiivi (minä?)", {"essive", "singular"}),
+    ("translative", "Translatiivi (miksi?)", {"translative", "singular"}),
 )
 NOMINAL_PLURAL_SLOTS = (
     ("nominative", "Nominatiivi, monikko (mitkä?)", {"nominative", "plural"}),

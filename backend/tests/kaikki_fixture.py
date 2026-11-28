@@ -20,6 +20,7 @@ def write_kaikki(root: Path) -> None:
             {"form": "talolta", "source": "declension", "tags": ["ablative", "singular"]},
             {"form": "talolle", "source": "declension", "tags": ["allative", "singular"]},
             {"form": "talona", "source": "declension", "tags": ["essive", "singular"]},
+            {"form": "taloksi", "source": "declension", "tags": ["translative", "singular"]},
         ]},
         {"word": "ruoka", "lang_code": "fi", "forms": [
             {"form": "ruoka", "source": "declension", "tags": ["nominative", "singular"]},

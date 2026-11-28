@@ -57,7 +57,7 @@ class ProgressApiTests(unittest.TestCase):
         self.assertEqual(retry.model_dump(), result.model_dump())
 
         response = stats("Europe/Helsinki")
-        self.assertEqual(response.overall.model_dump(), {"total": 11, "mastered": 0, "mastery_percent": 0.0})
+        self.assertEqual(response.overall.model_dump(), {"total": 12, "mastered": 0, "mastery_percent": 0.0})
         self.assertEqual(len(response.activity.days), 14)
         self.assertEqual(reset(ResetRequest(card=payload["card"])).model_dump(), {"score": 0})
 
@@ -152,7 +152,7 @@ class ProgressApiTests(unittest.TestCase):
         self.assertEqual([word.finnish for word in detail.words], words)
         self.assertEqual(detail.words[0].model_dump(), {
             "finnish": "talo", "meanings": ["house"], "score": 2,
-            "word_forms": {"total": 10, "mastered": 1},
+            "word_forms": {"total": 11, "mastered": 1},
         })
         self.assertFalse(detail.active)
         active_learning_set(ActiveLearningSetRequest(set_key="home"))
@@ -197,7 +197,7 @@ class ProgressApiTests(unittest.TestCase):
         initial = learning_path_detail("journey")
         self.assertEqual([step.state for step in initial.steps], ["available", "locked"])
         with sqlite3.connect(self.settings.content_db_path) as content:
-            form_keys = [row[0] for row in content.execute("SELECT card_key FROM word_forms JOIN vocabulary ON vocabulary.id = word_forms.vocabulary_id WHERE finnish = 'talo' ORDER BY card_key LIMIT 4")]
+            form_keys = [row[0] for row in content.execute("SELECT card_key FROM word_forms JOIN vocabulary ON vocabulary.id = word_forms.vocabulary_id WHERE finnish = 'talo' ORDER BY card_key LIMIT 5")]
         with sqlite3.connect(self.settings.progress_db_path) as progress:
             progress.executemany(
                 "INSERT INTO card_progress (card_type, base_word, target_form, score) VALUES ('vocabulary', ?, '', 2)",
@@ -211,7 +211,7 @@ class ProgressApiTests(unittest.TestCase):
         progressed = learning_path_detail("journey")
         self.assertEqual([step.state for step in progressed.steps], ["completed", "available"])
         self.assertEqual(progressed.steps[0].vocabulary.model_dump(), {"total": 10, "qualified": 7, "percent": 70.0})
-        self.assertEqual(progressed.steps[0].word_forms.model_dump(), {"total": 10, "qualified": 4, "percent": 40.0})
+        self.assertEqual(progressed.steps[0].word_forms.model_dump(), {"total": 11, "qualified": 5, "percent": 45.45})
         self.assertFalse(progressed.completed)
         summary = learning_paths().learning_paths[0]
         self.assertEqual(summary.sets.model_dump(), {"total": 2, "mastered": 1})
