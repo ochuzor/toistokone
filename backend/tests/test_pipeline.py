@@ -89,7 +89,7 @@ class PipelineTests(unittest.TestCase):
         self.write_sources("talo - house\n")
         directory = self.root / "grammar-guides"
         directory.mkdir()
-        for form, title in (("genitive", "Genetiivi"), ("partitive", "Partitiivi"), ("inessive", "Inessiivi"), ("elative", "Elatiivi"), ("illative", "Illatiivi"), ("allative", "Allatiivi")):
+        for form, title in (("genitive", "Genetiivi"), ("partitive", "Partitiivi"), ("inessive", "Inessiivi"), ("elative", "Elatiivi"), ("illative", "Illatiivi"), ("allative", "Allatiivi"), ("essive", "Essiivi")):
             (directory / f"{form}.md").write_text(
                 f"---\nid: nominal-{form}\nform: nominal:{form}\nsummary: {title} summary.\n"
                 "example: Kirja pöydälle. | A book onto the table.\n"
@@ -98,11 +98,12 @@ class PipelineTests(unittest.TestCase):
                 encoding="utf-8",
             )
         report = run_import(self.root)
-        self.assertEqual(report.grammar_guide_file_count, 6)
+        self.assertEqual(report.grammar_guide_file_count, 7)
         with sqlite3.connect(self.root / "data" / "content.sqlite") as database:
             guides = database.execute("SELECT target_form, title FROM grammar_guides ORDER BY target_form").fetchall()
         self.assertEqual(guides, [
             ("nominal:allative", "Allatiivi"), ("nominal:elative", "Elatiivi"),
+            ("nominal:essive", "Essiivi"),
             ("nominal:genitive", "Genetiivi"), ("nominal:illative", "Illatiivi"),
             ("nominal:inessive", "Inessiivi"), ("nominal:partitive", "Partitiivi"),
         ])
@@ -111,10 +112,10 @@ class PipelineTests(unittest.TestCase):
         self.write_sources("talo - house\n")
         directory = self.root / "grammar-guides"
         directory.mkdir()
-        (directory / "bad.md").write_text("---\nid: bad\nform: nominal:essive\nsummary: Missing examples.\n---\n# Bad\n", encoding="utf-8")
+        (directory / "bad.md").write_text("---\nid: bad\nform: nominal:translative\nsummary: Missing examples.\n---\n# Bad\n", encoding="utf-8")
         with self.assertRaises(ImportValidationError) as raised:
             run_import(self.root)
-        self.assertTrue(any("unsupported grammar-guide form 'nominal:essive'" in error for error in raised.exception.report.fatal_errors))
+        self.assertTrue(any("unsupported grammar-guide form 'nominal:translative'" in error for error in raised.exception.report.fatal_errors))
 
     def test_learning_sets_import_membership_and_report_coverage(self) -> None:
         words = ["talo", "tehdä", *[f"word-{number}" for number in range(1, 9)]]

@@ -179,8 +179,8 @@ form cards. `GET /api/grammar-guides/{guide_key}` returns the full guide and
 `POST /api/grammar-guides/{guide_key}/seen` idempotently records acknowledgement.
 The frontend interstitial leaves the queued card in place; later help uses the
 same summary. Supported targets are `nominal:genitive`, `nominal:partitive`,
-`nominal:inessive`, `nominal:elative`, `nominal:illative`, and
-`nominal:allative`.
+`nominal:inessive`, `nominal:elative`, `nominal:illative`, `nominal:allative`,
+and `nominal:essive`.
 
 **Import preflight:** Dictionary entries, learning-set membership, Kaikki
 source/index availability, and the required frequency list are validated before
