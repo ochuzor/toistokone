@@ -24,7 +24,7 @@ export default function LearningPaths() {
       {paths.map((path) => <li key={path.key}>
         <Link className="learning-path-link" to={`/learning-paths/${encodeURIComponent(path.key)}`}>{path.title}</Link>
         <small>{path.sets.mastered} / {path.sets.total} sets completed</small>
-        {path.completed && <span className="active-set-label">Complete</span>}
+        {path.active ? <span className="active-set-label">Active{path.completed ? ' · complete' : ''}</span> : path.completed && <span className="active-set-label">Complete</span>}
       </li>)}
     </ul>}
   </section>

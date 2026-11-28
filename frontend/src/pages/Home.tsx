@@ -38,11 +38,11 @@ export default function Home() {
           <div className="activity-heading"><div><p className="eyebrow">Learning paths</p><h2 id="learning-path-heading">What to work on next</h2></div></div>
           <div className="home-learning-path-list">
             {paths.map((path) => path.next_step ? <article className="home-learning-path" key={path.key}>
-              <p className="eyebrow">{path.title}</p>
-              <h3>Next: {path.next_step.title}</h3>
+              <p className="eyebrow">{path.title}{path.active ? ' · Active path' : ''}</p>
+              <h3>{path.active && path.active_set_key === path.next_step.key ? `Current: ${path.next_step.title}` : `Next: ${path.next_step.title}`}</h3>
               <p>Base cards: {path.next_step.vocabulary.qualified} / {path.next_step.vocabulary.total} at score 2+ ({path.next_step.vocabulary.percent}%)</p>
               <p>Form cards: {path.next_step.word_forms.qualified} / {path.next_step.word_forms.total} at score 2+ ({path.next_step.word_forms.percent}%)</p>
-              <Link className="text-button" to={`/learning-sets/${encodeURIComponent(path.next_step.key)}`}>View set</Link>
+              <Link className="text-button" to={`/learning-paths/${encodeURIComponent(path.key)}`}>{path.active ? 'Manage path' : 'View path'}</Link>
             </article> : <article className="home-learning-path complete" key={path.key}>
               <p className="eyebrow">{path.title}</p>
               <h3>Learning path complete</h3>

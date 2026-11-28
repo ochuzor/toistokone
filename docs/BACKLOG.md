@@ -8,6 +8,7 @@
 - [ ] Add path and learning-set landmark guides to provide lightweight course narration during practice
 
 ## Completed
+- [x] Make learning-path activation optional while keeping free practice available
 - [x] Add comparative and superlative adjective cards and guides
 - [x] Add present passive verb cards and grammar guide
 - [x] Add ordinary plural local-case cards and grammar guides

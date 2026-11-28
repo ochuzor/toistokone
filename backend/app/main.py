@@ -5,9 +5,9 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI, HTTPException, Query
 
 from .config import Settings, load_settings
-from .db import card_exists, get_content_revision, get_grammar_guide, get_learning_path_detail, get_learning_set_detail, get_stats, initialize_progress_database, list_focus_words, list_learning_paths, list_learning_sets, list_vocabulary, mark_grammar_guide_seen, record_answer, remove_focus_word, request_focus_word, reset_card, set_active_learning_set
+from .db import card_exists, continue_active_learning_path, get_content_revision, get_grammar_guide, get_learning_path_detail, get_learning_set_detail, get_stats, initialize_progress_database, list_focus_words, list_learning_paths, list_learning_sets, list_vocabulary, mark_grammar_guide_seen, record_answer, remove_focus_word, request_focus_word, reset_card, set_active_learning_path, set_active_learning_set
 from .content_health import get_content_health
-from .models import ActiveLearningSetRequest, ActiveLearningSetResponse, AnswerRequest, AnswerResult, ContentHealthCategory, ContentHealthResponse, ContentVersionResponse, FocusWordRequest, FocusWordResponse, GrammarGuideDetail, GrammarGuideSeenResponse, LearningPathDetail, LearningPathsResponse, LearningSetDetail, LearningSetsResponse, RecommendationsResponse, ResetRequest, ResetResult, SentenceBreakResponse, StatsResponse, VocabularyResponse
+from .models import ActiveLearningPathRequest, ActiveLearningPathResponse, ActiveLearningSetRequest, ActiveLearningSetResponse, AnswerRequest, AnswerResult, ContentHealthCategory, ContentHealthResponse, ContentVersionResponse, FocusWordRequest, FocusWordResponse, GrammarGuideDetail, GrammarGuideSeenResponse, LearningPathDetail, LearningPathsResponse, LearningSetDetail, LearningSetsResponse, RecommendationsResponse, ResetRequest, ResetResult, SentenceBreakResponse, StatsResponse, VocabularyResponse
 from .models import QuizBatchResponse
 from .quiz import build_batch, build_sentence_break
 from .recommendations import get_recommendations
@@ -170,6 +170,32 @@ def learning_path_detail(path_key: str) -> LearningPathDetail:
         return LearningPathDetail(**get_learning_path_detail(settings.content_db_path, settings.progress_db_path, path_key))
     except LookupError as error:
         raise HTTPException(status_code=404, detail=str(error)) from error
+
+
+@app.put("/api/learning-paths/active", response_model=ActiveLearningPathResponse)
+def active_learning_path(request: ActiveLearningPathRequest) -> ActiveLearningPathResponse:
+    settings = get_settings()
+    if not settings.content_db_path.exists():
+        raise HTTPException(status_code=503, detail="Content database is missing; run the import pipeline.")
+    try:
+        return ActiveLearningPathResponse(**set_active_learning_path(
+            settings.content_db_path, settings.progress_db_path, request.path_key
+        ))
+    except LookupError as error:
+        raise HTTPException(status_code=404, detail=str(error)) from error
+
+
+@app.post("/api/learning-paths/active/continue", response_model=ActiveLearningPathResponse)
+def continue_learning_path() -> ActiveLearningPathResponse:
+    settings = get_settings()
+    if not settings.content_db_path.exists():
+        raise HTTPException(status_code=503, detail="Content database is missing; run the import pipeline.")
+    try:
+        return ActiveLearningPathResponse(**continue_active_learning_path(
+            settings.content_db_path, settings.progress_db_path
+        ))
+    except ValueError as error:
+        raise HTTPException(status_code=409, detail=str(error)) from error
 
 
 @app.put("/api/learning-sets/active", response_model=ActiveLearningSetResponse)

@@ -381,7 +381,12 @@ def _load_content(content_path: Path, progress_path: Path) -> tuple[dict[str, li
                 """SELECT vocabulary.finnish FROM progress.active_learning_set
                    JOIN learning_set_words ON learning_set_words.set_key = active_learning_set.set_key
                    JOIN vocabulary ON vocabulary.id = learning_set_words.vocabulary_id
-                   WHERE active_learning_set.singleton = 1"""
+                   WHERE active_learning_set.singleton = 1
+                     AND (NOT EXISTS (SELECT 1 FROM progress.active_learning_path)
+                          OR EXISTS (SELECT 1 FROM learning_paths AS active_path_content
+                                     JOIN progress.active_learning_path AS active_path
+                                       ON active_path.singleton = 1
+                                    WHERE active_path_content.key = active_path.path_key))"""
             )
         } if has_learning_sets else set()
         candidates: list[Candidate] = []
@@ -503,11 +508,21 @@ def build_sentence_break(
                JOIN learning_set_words ON learning_set_words.set_key = active_learning_set.set_key
                JOIN vocabulary ON vocabulary.id = learning_set_words.vocabulary_id
                WHERE active_learning_set.singleton = 1
+                 AND (NOT EXISTS (SELECT 1 FROM progress.active_learning_path)
+                      OR EXISTS (SELECT 1 FROM learning_paths AS active_path_content
+                                 JOIN progress.active_learning_path AS active_path
+                                   ON active_path.singleton = 1
+                                WHERE active_path_content.key = active_path.path_key))
                UNION
                SELECT word_forms.form FROM progress.active_learning_set
                JOIN learning_set_words ON learning_set_words.set_key = active_learning_set.set_key
                JOIN word_forms ON word_forms.vocabulary_id = learning_set_words.vocabulary_id
-               WHERE active_learning_set.singleton = 1"""
+               WHERE active_learning_set.singleton = 1
+                 AND (NOT EXISTS (SELECT 1 FROM progress.active_learning_path)
+                      OR EXISTS (SELECT 1 FROM learning_paths AS active_path_content
+                                 JOIN progress.active_learning_path AS active_path
+                                   ON active_path.singleton = 1
+                                WHERE active_path_content.key = active_path.path_key))"""
         ).fetchall() if has_learning_sets else []
         active_learning_set_tokens = {
             token for (surface,) in active_rows if surface and (token := _single_token(surface)) is not None

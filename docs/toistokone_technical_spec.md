@@ -143,7 +143,8 @@ malformed entries; duplicates within a set; and words absent from
 `dictionary.txt`. It stores the declared ID as the stable set key in the
 content database with vocabulary membership; generated forms inherit their base
 word's membership. The import report warns about set-specific sentence coverage.
-`progress.sqlite` stores at most one selected set key. Score-0 candidate ranking
+`progress.sqlite` stores at most one selected set key. It may also store one
+optional active path and that path's current set. Score-0 candidate ranking
 prefers active-set vocabulary after focus requests and active-set forms before
 other forms; review quotas are unchanged. Reading breaks add active-set surfaces
 to their candidates and apply a small matching-sentence bonus.
@@ -162,8 +163,10 @@ different paths. `GET /api/learning-paths` lists live summaries and
 when at least 70% of meaning-quizzable vocabulary cards and 40% of form cards
 have score at least 2; a zero-card category is considered complete. The first
 incomplete step after a fully completed prefix is available; later incomplete
-steps are locked. No path state is stored in `progress.sqlite`, and paths never
-change the selected active set automatically.
+steps are locked. A learner may optionally activate a path: doing so selects its
+available step, and the learner explicitly continues after completing it. Leaving
+the path clears its selected set. Selecting an unrelated set also leaves path
+mode. Missing paths after an import are ignored as inactive.
 Each path summary includes its first available step, if any, so Home can show
 the recommended next set without fetching every path detail.
 

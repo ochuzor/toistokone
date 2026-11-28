@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 
-import { fetchLearningPath, type LearningPathDetail } from '../lib/api'
+import { continueActiveLearningPath, fetchLearningPath, setActiveLearningPath, type LearningPathDetail } from '../lib/api'
 
 function progressText(label: string, progress: { qualified: number; total: number; percent: number }) {
   return `${label}: ${progress.qualified} / ${progress.total} at score 2+ (${progress.percent}%)`
@@ -12,15 +12,31 @@ export default function LearningPathDetailPage() {
   const [path, setPath] = useState<LearningPathDetail | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [loading, setLoading] = useState(true)
+  const [updating, setUpdating] = useState(false)
 
-  useEffect(() => {
+  const loadPath = () => {
     setLoading(true)
     setError(null)
-    void fetchLearningPath(pathKey)
+    return fetchLearningPath(pathKey)
       .then(setPath)
       .catch((caught) => setError(caught instanceof Error ? caught.message : 'Unable to load this learning path.'))
       .finally(() => setLoading(false))
+  }
+
+  useEffect(() => {
+    void loadPath()
   }, [pathKey])
+
+  const updatePath = (operation: () => Promise<unknown>) => {
+    setUpdating(true)
+    setError(null)
+    void operation()
+      .then(() => loadPath())
+      .catch((caught) => setError(caught instanceof Error ? caught.message : 'Unable to update this learning path.'))
+      .finally(() => setUpdating(false))
+  }
+
+  const nextStep = path?.steps.find((step) => step.state === 'available') ?? null
 
   return <section className="card learning-path-detail-card">
     <Link className="back-link" to="/learning-paths">← Learning paths</Link>
@@ -29,9 +45,14 @@ export default function LearningPathDetailPage() {
       <p className="eyebrow">Learning path</p>
       <div className="learning-set-detail-heading">
         <h1>{path.title}</h1>
-        {path.completed && <span className="active-set-label">Complete</span>}
+        {path.active ? <span className="active-set-label">Active{path.completed ? ' · complete' : ''}</span> : path.completed && <span className="active-set-label">Complete</span>}
       </div>
       <p className="notice">Each step needs 70% of base cards and 40% of forms at score 2 or above. You can still make any set active from its own page.</p>
+      <div className="learning-path-actions">
+        {!path.active && <button type="button" className="button" disabled={updating} onClick={() => updatePath(() => setActiveLearningPath(path.key))}>Start path</button>}
+        {path.active && nextStep && nextStep.key !== path.active_set_key && <button type="button" className="button" disabled={updating} onClick={() => updatePath(continueActiveLearningPath)}>Continue to {nextStep.title}</button>}
+        {path.active && <button type="button" className="text-button" disabled={updating} onClick={() => updatePath(() => setActiveLearningPath(null))}>Leave path</button>}
+      </div>
       <ol className="learning-path-step-list">
         {path.steps.map((step) => <li className={`learning-path-step ${step.state}`} key={step.key}>
           <div className="learning-path-step-heading">

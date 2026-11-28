@@ -129,12 +129,16 @@ export type LearningPath = {
   sets: { total: number; mastered: number }
   completed: boolean
   next_step: LearningPathDetail['steps'][number] | null
+  active: boolean
+  active_set_key: string | null
 }
 
 export type LearningPathDetail = {
   key: string
   title: string
   completed: boolean
+  active: boolean
+  active_set_key: string | null
   steps: Array<{
     ordinal: number
     key: string
@@ -216,6 +220,18 @@ export async function fetchLearningPaths(): Promise<LearningPath[]> {
 
 export function fetchLearningPath(pathKey: string): Promise<LearningPathDetail> {
   return request<LearningPathDetail>(`/api/learning-paths/${encodeURIComponent(pathKey)}`)
+}
+
+export function setActiveLearningPath(pathKey: string | null): Promise<{ path_key: string | null; set_key: string | null }> {
+  return request('/api/learning-paths/active', {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ path_key: pathKey }),
+  })
+}
+
+export function continueActiveLearningPath(): Promise<{ path_key: string | null; set_key: string | null }> {
+  return request('/api/learning-paths/active/continue', { method: 'POST' })
 }
 
 export function setActiveLearningSet(setKey: string | null): Promise<void> {

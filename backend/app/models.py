@@ -160,6 +160,8 @@ class LearningPath(BaseModel):
     sets: LearningSetCardStats
     completed: bool
     next_step: LearningPathStep | None = None
+    active: bool = False
+    active_set_key: str | None = None
 
 
 class LearningPathsResponse(BaseModel):
@@ -171,6 +173,17 @@ class LearningPathDetail(BaseModel):
     title: str
     steps: list[LearningPathStep]
     completed: bool
+    active: bool = False
+    active_set_key: str | None = None
+
+
+class ActiveLearningPathRequest(BaseModel):
+    path_key: str | None = None
+
+
+class ActiveLearningPathResponse(BaseModel):
+    path_key: str | None = None
+    set_key: str | None = None
 
 
 class ActiveLearningSetRequest(BaseModel):

@@ -112,8 +112,10 @@ Build a small browser-based app for intensive Finnish vocabulary memorization fo
   cards have score 2 or higher. Forms-only entries are excluded from the
   meaning-card denominator.
 - The first incomplete step whose predecessors are complete is available; later
-  incomplete steps are locked. Paths are guidance only and never auto-activate
-  a learning set.
+  incomplete steps are locked. Paths are optional: starting one activates its
+  current available set, and completing that step offers an explicit continue
+  action. Leaving the path restores ordinary free practice; selecting an
+  unrelated set also leaves path mode.
 - Home shows each imported path's next available set with its base-card and
   form-card threshold progress, linking to the set detail page. Completed paths
   link to their path detail instead.

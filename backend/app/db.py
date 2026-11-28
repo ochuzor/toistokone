@@ -44,6 +44,11 @@ CREATE TABLE IF NOT EXISTS active_learning_set (
   singleton INTEGER PRIMARY KEY CHECK (singleton = 1),
   set_key TEXT NOT NULL
 );
+CREATE TABLE IF NOT EXISTS active_learning_path (
+  singleton INTEGER PRIMARY KEY CHECK (singleton = 1),
+  path_key TEXT NOT NULL,
+  set_key TEXT
+);
 CREATE TABLE IF NOT EXISTS grammar_guide_progress (
   guide_key TEXT PRIMARY KEY,
   seen_at TEXT NOT NULL
@@ -313,6 +318,11 @@ def set_active_learning_set(content_path: Path, progress_path: Path, set_key: st
             if content.execute("SELECT 1 FROM learning_sets WHERE key = ?", (set_key,)).fetchone() is None:
                 raise LookupError("Learning set does not exist in current content")
     with sqlite3.connect(progress_path) as connection:
+        active_path = connection.execute(
+            "SELECT set_key FROM active_learning_path WHERE singleton = 1"
+        ).fetchone()
+        if active_path is not None and active_path[0] != set_key:
+            connection.execute("DELETE FROM active_learning_path WHERE singleton = 1")
         if set_key is None:
             connection.execute("DELETE FROM active_learning_set WHERE singleton = 1")
         else:
@@ -322,6 +332,70 @@ def set_active_learning_set(content_path: Path, progress_path: Path, set_key: st
                 (set_key,),
             )
     return set_key
+
+
+def _set_active_learning_set(connection: sqlite3.Connection, set_key: str | None) -> None:
+    if set_key is None:
+        connection.execute("DELETE FROM active_learning_set WHERE singleton = 1")
+    else:
+        connection.execute(
+            "INSERT INTO active_learning_set (singleton, set_key) VALUES (1, ?) "
+            "ON CONFLICT(singleton) DO UPDATE SET set_key = excluded.set_key",
+            (set_key,),
+        )
+
+
+def _path_next_step(content_path: Path, progress_path: Path, path_key: str) -> dict[str, object] | None:
+    path = get_learning_path_detail(content_path, progress_path, path_key)
+    return next((step for step in path["steps"] if step["state"] == "available"), None)
+
+
+def set_active_learning_path(content_path: Path, progress_path: Path, path_key: str | None) -> dict[str, str | None]:
+    """Activate a path and its current step, or leave path-guided practice."""
+    if path_key is None:
+        with sqlite3.connect(progress_path) as connection:
+            connection.execute("DELETE FROM active_learning_path WHERE singleton = 1")
+            _set_active_learning_set(connection, None)
+        return {"path_key": None, "set_key": None}
+
+    next_step = _path_next_step(content_path, progress_path, path_key)
+    set_key = str(next_step["key"]) if next_step is not None else None
+    with sqlite3.connect(progress_path) as connection:
+        connection.execute(
+            "INSERT INTO active_learning_path (singleton, path_key, set_key) VALUES (1, ?, ?) "
+            "ON CONFLICT(singleton) DO UPDATE SET path_key = excluded.path_key, set_key = excluded.set_key",
+            (path_key, set_key),
+        )
+        _set_active_learning_set(connection, set_key)
+    return {"path_key": path_key, "set_key": set_key}
+
+
+def continue_active_learning_path(content_path: Path, progress_path: Path) -> dict[str, str | None]:
+    """Move an active path to its next newly available set."""
+    with sqlite3.connect(progress_path) as connection:
+        active_path = connection.execute(
+            "SELECT path_key, set_key FROM active_learning_path WHERE singleton = 1"
+        ).fetchone()
+    if active_path is None:
+        raise ValueError("No learning path is active.")
+
+    path_key, current_set_key = active_path
+    try:
+        next_step = _path_next_step(content_path, progress_path, path_key)
+    except LookupError as error:
+        raise ValueError("The active learning path is no longer available in current content.") from error
+    if next_step is None:
+        raise ValueError("This learning path is already complete.")
+    if next_step["key"] == current_set_key:
+        raise ValueError("Complete the current learning set before continuing this path.")
+
+    set_key = str(next_step["key"])
+    with sqlite3.connect(progress_path) as connection:
+        connection.execute(
+            "UPDATE active_learning_path SET set_key = ? WHERE singleton = 1", (set_key,)
+        )
+        _set_active_learning_set(connection, set_key)
+    return {"path_key": path_key, "set_key": set_key}
 
 
 def list_learning_sets(content_path: Path, progress_path: Path) -> list[dict[str, object]]:
@@ -338,6 +412,11 @@ def list_learning_sets(content_path: Path, progress_path: Path) -> list[dict[str
                       COUNT(word_forms.id),
                       COUNT(DISTINCT CASE WHEN COALESCE(form_progress.score, 0) = 3 THEN word_forms.id END),
                       active_learning_set.set_key = learning_sets.key
+                      AND (NOT EXISTS (SELECT 1 FROM progress.active_learning_path)
+                           OR EXISTS (SELECT 1 FROM learning_paths AS active_path_content
+                                      JOIN progress.active_learning_path AS active_path
+                                        ON active_path.singleton = 1
+                                     WHERE active_path_content.key = active_path.path_key))
                FROM learning_sets
                JOIN learning_set_words ON learning_set_words.set_key = learning_sets.key
                JOIN vocabulary ON vocabulary.id = learning_set_words.vocabulary_id
@@ -418,6 +497,9 @@ def list_learning_paths(content_path: Path, progress_path: Path) -> list[dict[st
             return []
         connection.execute("ATTACH DATABASE ? AS progress", (str(progress_path),))
         paths = connection.execute("SELECT key, title FROM learning_paths ORDER BY title COLLATE NOCASE, key").fetchall()
+        active_path = connection.execute(
+            "SELECT path_key, set_key FROM progress.active_learning_path WHERE singleton = 1"
+        ).fetchone()
         summaries = []
         for key, title in paths:
             steps = _learning_path_steps(connection, key)
@@ -428,6 +510,8 @@ def list_learning_paths(content_path: Path, progress_path: Path) -> list[dict[st
                 "sets": {"total": len(steps), "mastered": sum(step["state"] == "completed" for step in steps)},
                 "completed": completed,
                 "next_step": next((step for step in steps if step["state"] == "available"), None),
+                "active": active_path is not None and active_path[0] == key,
+                "active_set_key": active_path[1] if active_path is not None and active_path[0] == key else None,
             })
         return summaries
 
@@ -442,11 +526,16 @@ def get_learning_path_detail(content_path: Path, progress_path: Path, path_key: 
             raise LookupError("Learning path does not exist in current content")
         connection.execute("ATTACH DATABASE ? AS progress", (str(progress_path),))
         steps = _learning_path_steps(connection, path_key)
+        active_path = connection.execute(
+            "SELECT set_key FROM progress.active_learning_path WHERE singleton = 1 AND path_key = ?", (path_key,)
+        ).fetchone()
     return {
         "key": learning_path[0],
         "title": learning_path[1],
         "steps": steps,
         "completed": bool(steps) and all(step["state"] == "completed" for step in steps),
+        "active": active_path is not None,
+        "active_set_key": active_path[0] if active_path is not None else None,
     }
 
 

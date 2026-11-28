@@ -10,8 +10,8 @@ from fastapi import HTTPException
 
 from backend.app.config import Settings
 from backend.app.db import initialize_progress_database, list_vocabulary
-from backend.app.main import acknowledge_grammar_guide, active_learning_set, add_focus_word, answer, app, content_version, delete_focus_word, focus_words, grammar_guide, learning_path_detail, learning_paths, learning_set_detail, learning_sets, quiz_batch, recommendations, reset, sentence_break, stats, vocabulary
-from backend.app.models import ActiveLearningSetRequest, AnswerRequest, FocusWordRequest, ResetRequest
+from backend.app.main import acknowledge_grammar_guide, active_learning_path, active_learning_set, add_focus_word, answer, app, content_version, continue_learning_path, delete_focus_word, focus_words, grammar_guide, learning_path_detail, learning_paths, learning_set_detail, learning_sets, quiz_batch, recommendations, reset, sentence_break, stats, vocabulary
+from backend.app.models import ActiveLearningPathRequest, ActiveLearningSetRequest, AnswerRequest, FocusWordRequest, ResetRequest
 from backend.pipeline import run_import
 from backend.tests.kaikki_fixture import write_kaikki
 
@@ -225,6 +225,57 @@ class ProgressApiTests(unittest.TestCase):
         with self.assertRaises(HTTPException) as raised:
             learning_path_detail("missing")
         self.assertEqual(raised.exception.status_code, 404)
+
+    def test_active_learning_path_selects_steps_and_manual_set_selection_leaves_the_path(self) -> None:
+        first_words = ["talo", *[f"first-{number}" for number in range(1, 10)]]
+        second_words = ["ruoka", *[f"second-{number}" for number in range(1, 10)]]
+        (self.root / "dictionary.txt").write_text(
+            "talo - house\nruoka - food\n" + "".join(f"{word} - meaning\n" for word in [*first_words[1:], *second_words[1:]]),
+            encoding="utf-8",
+        )
+        sets = self.root / "learning-sets"
+        sets.mkdir()
+        for key, title, words in (("first", "First set", first_words), ("second", "Second set", second_words)):
+            (sets / f"{key}.md").write_text(
+                f"---\nid: {key}\n---\n# {title}\n" + "".join(f"- {word}\n" for word in words), encoding="utf-8"
+            )
+        paths = self.root / "learning-paths"
+        paths.mkdir()
+        (paths / "journey.md").write_text("---\nid: journey\n---\n# My journey\n- first\n- second\n", encoding="utf-8")
+        run_import(self.root)
+
+        started = active_learning_path(ActiveLearningPathRequest(path_key="journey"))
+        self.assertEqual(started.model_dump(), {"path_key": "journey", "set_key": "first"})
+        self.assertTrue(learning_path_detail("journey").active)
+        self.assertTrue(learning_set_detail("first").active)
+        active_learning_set(ActiveLearningSetRequest(set_key="second"))
+        self.assertFalse(learning_path_detail("journey").active)
+
+        active_learning_path(ActiveLearningPathRequest(path_key="journey"))
+        with sqlite3.connect(self.settings.content_db_path) as content:
+            form_keys = [row[0] for row in content.execute("SELECT card_key FROM word_forms JOIN vocabulary ON vocabulary.id = word_forms.vocabulary_id WHERE finnish = 'talo' ORDER BY card_key LIMIT 8")]
+        with sqlite3.connect(self.settings.progress_db_path) as progress:
+            progress.executemany(
+                "INSERT INTO card_progress (card_type, base_word, target_form, score) VALUES ('vocabulary', ?, '', 2)",
+                ((word,) for word in first_words[:7]),
+            )
+            progress.executemany(
+                "INSERT INTO card_progress (card_type, base_word, target_form, score) VALUES ('word_form', 'talo', ?, 2)",
+                ((form_key,) for form_key in form_keys),
+            )
+        self.assertEqual(continue_learning_path().model_dump(), {"path_key": "journey", "set_key": "second"})
+        detail = learning_path_detail("journey")
+        self.assertTrue(detail.active)
+        self.assertEqual(detail.active_set_key, "second")
+        self.assertTrue(learning_set_detail("second").active)
+        self.assertEqual(active_learning_path(ActiveLearningPathRequest(path_key=None)).model_dump(), {"path_key": None, "set_key": None})
+        self.assertFalse(learning_path_detail("journey").active)
+        self.assertFalse(learning_set_detail("second").active)
+
+        active_learning_path(ActiveLearningPathRequest(path_key="journey"))
+        with sqlite3.connect(self.settings.content_db_path) as content:
+            content.execute("DELETE FROM learning_paths WHERE key = 'journey'")
+        self.assertFalse(learning_sets().learning_sets[0].active)
 
     def test_recommendations_route_returns_contextual_words(self) -> None:
         response = recommendations()
