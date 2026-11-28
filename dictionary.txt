@@ -503,7 +503,7 @@ kuitti - receipt / ticket
 vuoro - turn / shift
 jono - a line / queue / sequence
 vuorijono - mountain range
-jonotus - queuing
+jonotus - (the act of) queuing
 jonottaa - to queue / to stand/wait in line
 maksaa - to pay / cost / repay
 voida - (to) can / feel / be able to / to allowed to
@@ -556,3 +556,10 @@ millainen - what kind of
 onnea - good luck / congratulations
 rakas - (My) love
 näkemiin. - goodbye.
+
+menevä - active / busy / popular/fashionable
+lämmitys - heating
+kamera - camera
+talli - stall / garage / depot / stable
+merkitä - to mark / check off / tick off / annotate
+merkki - sign / brand / mark / indication

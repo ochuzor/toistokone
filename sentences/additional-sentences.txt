@@ -590,3 +590,9 @@ Voisitko puhua hitaammin? - Could you talk more slowly?
 Voisitko sanoa uudelleen? - Could you say that again?
 Voisitko tarkistaa tämän? - Could you check this?
 Raha on minulla. - I have the money.
+Puhuiko hän siitä? - Did she talk about it?
+Oletko ylpeä siitä? - Are you proud of it?
+Hän on menevä mies. - He is a busy man.
+Hän osti uuden menevän takin. - She bought a fashionable new coat.
+Puhuiko hän siitä? - Did she talk about it?
+Oletko ylpeä siitä? - Are you proud of it?
