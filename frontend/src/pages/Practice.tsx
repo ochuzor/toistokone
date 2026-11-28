@@ -55,7 +55,7 @@ export default function Practice() {
   const nominalEnglishCue = current && isNominalPrompt ? englishNominalCue(current.card.target_form) : null
   const tenseLabel = current?.card.type === 'word_form' && current.hint ? verbTenseLabel(current.card.target_form) : null
   const grammarGuides = current?.grammar_guides ?? []
-  const automaticGuide = grammarGuides.find((guide) => !guide.seen && !seenGuideKeys.has(guide.key) && (guide.kind === 'form' || current?.score !== 3))
+  const automaticGuide = grammarGuides.find((guide) => !guide.seen && !seenGuideKeys.has(guide.key) && (guide.kind === 'form' || current?.score !== 3 || guide.sentence_specific))
   const selectedGuide = grammarGuides.find((guide) => guide.key === selectedGuideKey) ?? (grammarGuides.length === 1 ? grammarGuides[0] : null)
   const automaticLandmark = (current?.learning_landmarks ?? []).find((landmark) => !landmark.seen)
   const showLandmarkIntro = !!automaticLandmark && !answer && introducedLandmarkQuestionId !== current?.question_id
@@ -248,7 +248,7 @@ export default function Practice() {
   return <section className={`card practice-card${answer?.submitted ? ' feedback-visible' : ''}`}>
     <div className="practice-header"><div><p className="eyebrow">Practice</p><p className="queue-progress">{queue.length} card{queue.length === 1 ? '' : 's'} remaining</p></div><span aria-label={masteryLabel(score)} className="mastery-icon" title={masteryLabel(score)}>{masteryIcon(score)}</span></div>
     <div className="progress-track" aria-label="Queue progress"><div className="progress-fill" style={{ width: `${capacity ? queue.length / capacity * 100 : 0}%` }} /></div>
-    {activeLearningSet && <p className="active-learning-set">Learning set: {activeLearningSet}{(current.learning_landmarks?.length ?? 0) === 1 && <Link aria-label="Open learning note" className="grammar-guide-help" to={`/learning-landmarks/${current.learning_landmarks[0].key}`}>?</Link>}</p>}
+    {activeLearningSet && <p className="active-learning-set">Learning set: {activeLearningSet}{(current.learning_landmarks?.length ?? 0) === 1 && <Link aria-label="Open learning note" className="learning-landmark-help" to={`/learning-landmarks/${current.learning_landmarks[0].key}`}>?</Link>}</p>}
     {queueNotice && <p className="notice" role="status">{queueNotice}</p>}
     {showLandmarkIntro ? <section className="grammar-guide-intro">
       <p className="eyebrow">Learning landmark</p><h1>{automaticLandmark.title}</h1><p>{automaticLandmark.summary}</p>

@@ -8,7 +8,7 @@ from pathlib import Path
 
 from backend.app.db import initialize_progress_database, list_focus_words, record_answer, request_focus_word
 from backend.app.models import CardReference
-from backend.app.quiz import Candidate, FormCard, _context_support, _load_content, _select_diverse_new_vocabulary, _select_new_forms, _sentence_break_weight, _sentence_weight, _unlocked_nominal_cards, build_batch, build_sentence_break, select_candidates
+from backend.app.quiz import Candidate, FormCard, _context_support, _government_guide_keys, _load_content, _select_diverse_new_vocabulary, _select_new_forms, _sentence_break_weight, _sentence_weight, _unlocked_nominal_cards, build_batch, build_sentence_break, select_candidates
 from backend.pipeline import run_import
 from backend.tests.kaikki_fixture import write_kaikki
 
@@ -17,6 +17,15 @@ class SentenceWeightTests(unittest.TestCase):
     def test_sentence_weight_counts_unmastered_families_once(self) -> None:
         families = {"tuttu": {"tuttu"}, "uusi": {"uusi"}, "toinen": {"toinen"}, "kolmas": {"kolmas"}}
         self.assertEqual(_sentence_weight("Tuttu uusi toinen kolmas.", families, {"tuttu"}), 1)
+
+
+class VerbGovernmentGuideTests(unittest.TestCase):
+    def test_matches_registered_verb_and_question_particle_variant(self) -> None:
+        surfaces = {"partitive-verbs": {"haluat"}, "elative-verbs": {"pidän"}}
+        self.assertEqual(_government_guide_keys("Haluatko kahvia?", surfaces), {"partitive-verbs"})
+
+    def test_ignores_unrelated_sentence(self) -> None:
+        self.assertEqual(_government_guide_keys("Talo on suuri.", {"partitive-verbs": {"haluat"}}), set())
 
 
 class SentenceBreakWeightTests(unittest.TestCase):

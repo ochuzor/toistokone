@@ -24,6 +24,7 @@ export type GrammarGuideSummary = {
   summary: string
   examples: { finnish: string; english: string }[]
   seen: boolean
+  sentence_specific: boolean
 }
 
 export type GrammarGuideDetail = GrammarGuideSummary & {

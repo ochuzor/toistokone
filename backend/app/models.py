@@ -216,6 +216,7 @@ class GrammarGuideSummary(BaseModel):
     summary: str
     examples: list[GrammarGuideExample]
     seen: bool
+    sentence_specific: bool = False
 
 
 class GrammarGuideDetail(GrammarGuideSummary):

@@ -362,6 +362,17 @@ def generated_forms(index_path: Path, word: str) -> tuple[list[GeneratedForm], d
     return forms, alternatives
 
 
+def government_verb_surfaces(index_path: Path, lemmas: set[str]) -> dict[str, set[str]]:
+    """Return indexed conjugated surfaces for a small, explicitly curated verb registry."""
+    result = {lemma.casefold(): set() for lemma in lemmas}
+    if not result or not index_path.exists():
+        return result
+    with sqlite3.connect(index_path) as connection:
+        for lemma, form in connection.execute("SELECT lemma, form FROM candidates WHERE lemma IN (%s)" % ",".join("?" for _ in result), tuple(result)):
+            result[lemma].add(form.casefold())
+    return result
+
+
 RECOMMENDATION_INDEX_SCHEMA = """
 CREATE TABLE metadata (key TEXT PRIMARY KEY, value TEXT NOT NULL);
 CREATE TABLE surface_lemmas (surface TEXT NOT NULL, lemma TEXT NOT NULL, PRIMARY KEY (surface, lemma));

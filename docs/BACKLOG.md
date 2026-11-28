@@ -3,6 +3,8 @@
 
 ## Next
 
+- [x] Add awareness-only guides for common partitive- and elative-governing verbs
+
 ## Later
 - [ ] Add imperative verb cards and grammar guidance
 - [x] Add path and learning-set landmark guides to provide lightweight course narration during practice

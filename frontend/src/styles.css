@@ -35,6 +35,8 @@ button.button { border: 0; cursor: pointer; font: inherit; }
 .practice-header { display: flex; align-items: start; justify-content: space-between; gap: 1rem; }
 .queue-progress { margin: 0; color: #64748b; }
 .active-learning-set { margin: -1rem 0 1.35rem; color: #16704b; font-size: .85rem; font-weight: 700; }
+.learning-landmark-help { display: inline-grid; place-items: center; width: 1.3rem; height: 1.3rem; margin-left: .4rem; border: 1px solid #16704b; border-radius: 50%; color: #16704b; font-size: .8rem; line-height: 1; text-decoration: none; vertical-align: middle; }
+.learning-landmark-help:hover { background: #e8f5eb; }
 .mastery-icon { color: #16704b; font-size: 2rem; font-weight: 700; }
 .progress-track { height: .5rem; margin: 1.25rem 0 2rem; overflow: hidden; border-radius: 999px; background: #dce7df; }
 .progress-fill { height: 100%; background: #16704b; }

@@ -594,6 +594,13 @@ def _options(texts: list[str], correct_text: str, rng: random.Random) -> tuple[l
     return options, correct_id
 
 
+def _government_guide_keys(sentence: str, surfaces: dict[str, set[str]]) -> set[str]:
+    """Match only a selected sentence, accepting a terminal -ko/-kö question particle."""
+    sentence_tokens = tokens(sentence)
+    variants = sentence_tokens | {token[:-2] for token in sentence_tokens if token.endswith(("ko", "kö")) and len(token) > 2}
+    return {guide_key for guide_key, guide_surfaces in surfaces.items() if variants.intersection(guide_surfaces)}
+
+
 def build_batch(content_path: Path, progress_path: Path, batch_size: int, rng: random.Random | None = None) -> list[dict[str, object]]:
     rng = rng or random.Random()
     vocabulary, quizzable_vocabulary, forms, unlocked_forms, token_families, mastered_families, candidates = _load_content(content_path, progress_path)
@@ -601,6 +608,7 @@ def build_batch(content_path: Path, progress_path: Path, batch_size: int, rng: r
     selected_cards = select_candidates(candidates, batch_size, rng)
     with sqlite3.connect(content_path) as connection:
         grammar_guides: dict[str, list[dict[str, object]]] = {}
+        government_surfaces: dict[str, set[str]] = {}
         learning_landmarks: list[dict[str, object]] = []
         try:
             connection.execute("ATTACH DATABASE ? AS progress", (str(progress_path),))
@@ -622,6 +630,8 @@ def build_batch(content_path: Path, progress_path: Path, batch_size: int, rng: r
                     "examples": [{"finnish": finnish, "english": english} for finnish, english in json.loads(examples_json)],
                     "seen": bool(seen),
                 })
+            for key, surface in connection.execute("SELECT guide_key, surface FROM grammar_guide_government_surfaces"):
+                government_surfaces.setdefault(key, set()).add(surface)
             landmark_rows = connection.execute(
                 """SELECT learning_landmarks.key, learning_landmarks.target_type, learning_landmarks.target_key,
                           learning_landmarks.title, learning_landmarks.summary, learning_landmarks.examples_json,
@@ -636,6 +646,7 @@ def build_batch(content_path: Path, progress_path: Path, batch_size: int, rng: r
         except sqlite3.OperationalError:
             # Content imported before grammar guides remains usable.
             grammar_guides = {}
+            government_surfaces = {}
             learning_landmarks = []
         for card in selected_cards:
             if card.card_type == "vocabulary":
@@ -663,7 +674,11 @@ def build_batch(content_path: Path, progress_path: Path, batch_size: int, rng: r
                         sentence, english_translations = rng.choices(matching, weights=weights, k=1)[0]
                         prompt = blank_form(sentence, form_card.form)
                         hint = None
-            questions.append({"question_id": str(uuid.uuid4()), "card": {"type": card.card_type, "base_word": card.base_word, "target_form": card.target_form}, "score": card.score, "prompt": prompt, "hint": hint, "english_translations": english_translations, "options": options, "correct_option_id": correct_id, "grammar_guides": grammar_guides.get(card.target_form, []), "learning_landmarks": learning_landmarks})
+            guides = [guide for guide in grammar_guides.get(card.target_form, []) if guide["key"] not in government_surfaces]
+            if card.score == 3 and hint is None:
+                matching_government_guides = _government_guide_keys(prompt, government_surfaces)
+                guides.extend({**guide, "sentence_specific": True} for guide in grammar_guides.get(card.target_form, []) if guide["key"] in matching_government_guides)
+            questions.append({"question_id": str(uuid.uuid4()), "card": {"type": card.card_type, "base_word": card.base_word, "target_form": card.target_form}, "score": card.score, "prompt": prompt, "hint": hint, "english_translations": english_translations, "options": options, "correct_option_id": correct_id, "grammar_guides": guides, "learning_landmarks": learning_landmarks})
     consume_focus_words(progress_path, [
         card.base_word for card in selected_cards
         if card.card_type == "vocabulary" and card.focus_requested_at is not None
