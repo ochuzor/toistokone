@@ -4,6 +4,7 @@
 ## Next
 
 ## Later
+- [ ] Add imperative verb cards and grammar guidance
 - [ ] Add path and learning-set landmark guides to provide lightweight course narration during practice
 
 ## Completed
