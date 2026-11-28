@@ -541,7 +541,7 @@ teroitin - pencil sharpener
 tietokone - computer
 valkotaulu - whiteboard
 valo - light
-verhot - curtains
+verho - curtain / drape / window blind
 vihko - notebook
 virhe - mistake
 viivoitin - ruler
@@ -563,3 +563,5 @@ kamera - camera
 talli - stall / garage / depot / stable
 merkitä - to mark / check off / tick off / annotate
 merkki - sign / brand / mark / indication
+tutkia - investigate / study / examine / research
+esimerkki - example / sample / model / instance
