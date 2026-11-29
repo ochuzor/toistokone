@@ -18,6 +18,13 @@ class Settings:
     content_db_path: Path
     progress_db_path: Path
     accounts_db_path: Path | None = None
+    app_env: str = "development"
+    allowed_hosts: tuple[str, ...] = ("localhost", "127.0.0.1")
+    admin_username: str | None = None
+
+    @property
+    def cookie_secure(self) -> bool:
+        return self.app_env == "production"
 
 
 def _read_dotenv(path: Path) -> dict[str, str]:
@@ -58,10 +65,21 @@ def load_settings(env: dict[str, str] | None = None) -> Settings:
     content_db_path = environment.get("CONTENT_DB_PATH", dotenv_values.get("CONTENT_DB_PATH", "data/content.sqlite"))
     progress_db_path = environment.get("PROGRESS_DB_PATH", dotenv_values.get("PROGRESS_DB_PATH", "data/progress.sqlite"))
     accounts_db_path = environment.get("ACCOUNTS_DB_PATH", dotenv_values.get("ACCOUNTS_DB_PATH", "data/accounts.sqlite"))
+    app_env = environment.get("APP_ENV", dotenv_values.get("APP_ENV", "development")).lower()
+    if app_env not in {"development", "production"}:
+        raise ConfigurationError("APP_ENV must be development or production")
+    raw_allowed_hosts = environment.get("ALLOWED_HOSTS", dotenv_values.get("ALLOWED_HOSTS", "localhost,127.0.0.1"))
+    allowed_hosts = tuple(host.strip() for host in raw_allowed_hosts.split(",") if host.strip())
+    if not allowed_hosts:
+        raise ConfigurationError("ALLOWED_HOSTS must contain at least one hostname")
+    admin_username = environment.get("ADMIN_USERNAME", dotenv_values.get("ADMIN_USERNAME", "")).strip() or None
     return Settings(
         quiz_batch_size=quiz_batch_size,
         card_score_cooldown_minutes=card_score_cooldown_minutes,
         content_db_path=PROJECT_ROOT / content_db_path,
         progress_db_path=PROJECT_ROOT / progress_db_path,
         accounts_db_path=PROJECT_ROOT / accounts_db_path,
+        app_env=app_env,
+        allowed_hosts=allowed_hosts,
+        admin_username=admin_username,
     )

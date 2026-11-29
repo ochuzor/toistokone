@@ -2,12 +2,14 @@ from __future__ import annotations
 
 import tempfile
 import unittest
+from types import SimpleNamespace
 import hashlib
 import sqlite3
 from pathlib import Path
 
 from backend.app.content_health import analyze_content_health, get_content_health
 from backend.app.config import Settings
+from backend.app.auth import User
 from backend.app.db import initialize_progress_database
 from backend.app.main import app, content_health
 from backend.pipeline import run_import
@@ -86,7 +88,7 @@ class ContentHealthApiTests(unittest.TestCase):
         self.temporary_directory.cleanup()
 
     def test_api_returns_summary_and_paginated_form_findings(self) -> None:
-        response = content_health("under_supported_forms", 0, 1)
+        response = content_health(SimpleNamespace(state=SimpleNamespace(user=User(1, "admin", is_admin=True))), "under_supported_forms", 0, 1)
 
         self.assertEqual(response.category, "under_supported_forms")
         self.assertGreater(response.summary.under_supported_forms, 0)

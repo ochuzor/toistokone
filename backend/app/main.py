@@ -5,15 +5,16 @@ from contextvars import ContextVar
 
 from fastapi import FastAPI, HTTPException, Query, Request, Response
 from fastapi.responses import JSONResponse
+from fastapi.middleware.trustedhost import TrustedHostMiddleware
 
 from .config import Settings, load_settings
 from .db import answer_issued_question, card_exists, clear_issued_questions, continue_active_learning_path, get_content_revision, get_practice_context_revision, get_grammar_guide, get_learning_landmark, get_learning_path_detail, get_learning_set_detail, get_stats, initialize_progress_database, issue_questions, list_focus_words, list_learning_paths, list_learning_sets, list_vocabulary, mark_grammar_guide_seen, mark_learning_landmark_seen, remove_focus_word, request_focus_word, reset_card, set_active_learning_path, set_active_learning_set
 from .content_health import get_content_health
-from .models import ActiveLearningPathRequest, ActiveLearningPathResponse, ActiveLearningSetRequest, ActiveLearningSetResponse, AnswerRequest, AnswerResult, ContentHealthCategory, ContentHealthResponse, ContentVersionResponse, FocusWordRequest, FocusWordResponse, GrammarGuideDetail, GrammarGuideSeenResponse, LearningLandmarkDetail, LearningPathDetail, LearningPathsResponse, LearningSetDetail, LearningSetsResponse, RecommendationsResponse, ResetRequest, ResetResult, SentenceBreakResponse, StatsResponse, VocabularyResponse
+from .models import ActiveLearningPathRequest, ActiveLearningPathResponse, ActiveLearningSetRequest, ActiveLearningSetResponse, AdminUser, AdminUsersResponse, AnswerRequest, AnswerResult, ChangePasswordRequest, ContentHealthCategory, ContentHealthResponse, ContentVersionResponse, CreateAdminUserRequest, FocusWordRequest, FocusWordResponse, GrammarGuideDetail, GrammarGuideSeenResponse, LearningLandmarkDetail, LearningPathDetail, LearningPathsResponse, LearningSetDetail, LearningSetsResponse, RecommendationsResponse, ResetRequest, ResetResult, SentenceBreakResponse, StatsResponse, TemporaryPasswordResponse, VocabularyResponse
 from .models import QuizBatchResponse
 from .quiz import build_batch, build_sentence_break
 from .recommendations import get_recommendations
-from .auth import authenticate, create_session, initialize as initialize_accounts, revoke_session, user_for_session
+from .auth import authenticate, change_password, configure_admin, create_session, create_temporary_user, deactivate_user, initialize as initialize_accounts, list_users, reset_temporary_password, revoke_session, user_for_session
 from .models import CurrentUserResponse, LoginRequest
 
 _progress_path: ContextVar[object | None] = ContextVar("progress_path", default=None)
@@ -24,10 +25,19 @@ async def lifespan(app: FastAPI):
     app.state.settings = load_settings()
     initialize_progress_database(app.state.settings.progress_db_path)
     initialize_accounts(app.state.settings.accounts_db_path or app.state.settings.progress_db_path.with_name("accounts.sqlite"))
+    try:
+        configure_admin(
+            app.state.settings.accounts_db_path or app.state.settings.progress_db_path.with_name("accounts.sqlite"),
+            app.state.settings.admin_username,
+        )
+    except ValueError as error:
+        raise RuntimeError(str(error)) from error
     yield
 
 
+_initial_settings = load_settings()
 app = FastAPI(title="ToistoKone", lifespan=lifespan)
+app.add_middleware(TrustedHostMiddleware, allowed_hosts=list(_initial_settings.allowed_hosts))
 
 def current_progress_path():
     selected = _progress_path.get()
@@ -36,6 +46,32 @@ def current_progress_path():
 def _accounts_path():
     settings = get_settings()
     return settings.accounts_db_path or settings.progress_db_path.with_name("accounts.sqlite")
+
+
+def _user_response(user) -> CurrentUserResponse:
+    return CurrentUserResponse(
+        id=user.id,
+        username=user.username,
+        is_admin=user.is_admin,
+        must_change_password=user.must_change_password,
+    )
+
+
+def _admin_user(user) -> AdminUser:
+    return AdminUser(
+        id=user.id,
+        username=user.username,
+        is_admin=user.is_admin,
+        is_active=user.is_active,
+        must_change_password=user.must_change_password,
+    )
+
+
+def _require_admin(request: Request):
+    user = request.state.user
+    if not user.is_admin:
+        raise HTTPException(status_code=403, detail="Administrator access is required.")
+    return user
 
 @app.middleware("http")
 async def require_authenticated_user(request: Request, call_next):
@@ -49,6 +85,9 @@ async def require_authenticated_user(request: Request, call_next):
     initialize_progress_database(path)
     token = _progress_path.set(path)
     request.state.user = user
+    if user.must_change_password and request.url.path not in {"/api/auth/me", "/api/auth/change-password", "/api/auth/logout"}:
+        _progress_path.reset(token)
+        return JSONResponse({"detail": "Change your temporary password before continuing."}, status_code=403)
     try: return await call_next(request)
     finally: _progress_path.reset(token)
 
@@ -56,8 +95,8 @@ async def require_authenticated_user(request: Request, call_next):
 def login(request: LoginRequest, response: Response) -> CurrentUserResponse:
     user = authenticate(_accounts_path(), request.username, request.password)
     if user is None: raise HTTPException(status_code=401, detail="Invalid username or password.")
-    response.set_cookie("toistokone_session", create_session(_accounts_path(), user.id), httponly=True, samesite="lax", secure=False, max_age=60 * 60 * 24 * 30)
-    return CurrentUserResponse(id=user.id, username=user.username)
+    response.set_cookie("toistokone_session", create_session(_accounts_path(), user.id), httponly=True, samesite="lax", secure=get_settings().cookie_secure, max_age=60 * 60 * 24 * 30)
+    return _user_response(user)
 
 @app.post("/api/auth/logout")
 def logout(request: Request, response: Response) -> dict[str, bool]:
@@ -68,8 +107,60 @@ def logout(request: Request, response: Response) -> dict[str, bool]:
 
 @app.get("/api/auth/me", response_model=CurrentUserResponse)
 def current_user(request: Request) -> CurrentUserResponse:
+    return _user_response(request.state.user)
+
+
+@app.post("/api/auth/change-password", response_model=CurrentUserResponse)
+def update_password(request: Request, payload: ChangePasswordRequest) -> CurrentUserResponse:
     user = request.state.user
-    return CurrentUserResponse(id=user.id, username=user.username)
+    try:
+        change_password(_accounts_path(), user.id, payload.current_password, payload.new_password)
+    except ValueError as error:
+        raise HTTPException(status_code=422, detail=str(error)) from error
+    refreshed = user_for_session(_accounts_path(), request.cookies.get("toistokone_session"))
+    if refreshed is None:
+        raise HTTPException(status_code=401, detail="Sign in is required.")
+    return _user_response(refreshed)
+
+
+@app.get("/api/admin/users", response_model=AdminUsersResponse)
+def admin_users(request: Request) -> AdminUsersResponse:
+    _require_admin(request)
+    return AdminUsersResponse(users=[_admin_user(user) for user in list_users(_accounts_path())])
+
+
+@app.post("/api/admin/users", response_model=TemporaryPasswordResponse, status_code=201)
+def create_admin_user(request: Request, payload: CreateAdminUserRequest) -> TemporaryPasswordResponse:
+    _require_admin(request)
+    try:
+        user, password = create_temporary_user(_accounts_path(), payload.username)
+    except ValueError as error:
+        raise HTTPException(status_code=422, detail=str(error)) from error
+    return TemporaryPasswordResponse(**_admin_user(user).model_dump(), temporary_password=password)
+
+
+@app.post("/api/admin/users/{user_id}/reset-password", response_model=TemporaryPasswordResponse)
+def reset_admin_user_password(user_id: int, request: Request) -> TemporaryPasswordResponse:
+    _require_admin(request)
+    try:
+        password = reset_temporary_password(_accounts_path(), user_id)
+    except LookupError as error:
+        raise HTTPException(status_code=404, detail=str(error)) from error
+    user = next((candidate for candidate in list_users(_accounts_path()) if candidate.id == user_id), None)
+    if user is None:
+        raise HTTPException(status_code=404, detail="User does not exist.")
+    return TemporaryPasswordResponse(**_admin_user(user).model_dump(), temporary_password=password)
+
+
+@app.post("/api/admin/users/{user_id}/deactivate", response_model=AdminUser)
+def deactivate_admin_user(user_id: int, request: Request) -> AdminUser:
+    admin = _require_admin(request)
+    if user_id == admin.id:
+        raise HTTPException(status_code=409, detail="You cannot deactivate your own administrator account.")
+    if not deactivate_user(_accounts_path(), user_id):
+        raise HTTPException(status_code=404, detail="Active user does not exist.")
+    user = next(candidate for candidate in list_users(_accounts_path()) if candidate.id == user_id)
+    return _admin_user(user)
 
 
 @app.get("/api/health")
@@ -154,7 +245,8 @@ def stats(timezone: str = Query(default="UTC", min_length=1, max_length=64)) -> 
 
 
 @app.get("/api/recommendations", response_model=RecommendationsResponse)
-def recommendations() -> RecommendationsResponse:
+def recommendations(request: Request) -> RecommendationsResponse:
+    _require_admin(request)
     settings = get_settings()
     if not settings.content_db_path.exists():
         raise HTTPException(status_code=503, detail="Content database is missing; run the import pipeline.")
@@ -163,10 +255,12 @@ def recommendations() -> RecommendationsResponse:
 
 @app.get("/api/content-health", response_model=ContentHealthResponse)
 def content_health(
+    request: Request,
     category: ContentHealthCategory = Query(default="missing_profiles"),
     offset: int = Query(default=0, ge=0),
     limit: int = Query(default=50, ge=1, le=50),
 ) -> ContentHealthResponse:
+    _require_admin(request)
     settings = get_settings()
     if not settings.content_db_path.exists():
         raise HTTPException(status_code=503, detail="Content database is missing; run the import pipeline.")

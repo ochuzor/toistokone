@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom'
 
 import { fetchLearningPaths, fetchStats, type LearningPath, type Stats } from '../lib/api'
 
-export default function Home() {
+export default function Home({ isAdmin }: { isAdmin: boolean }) {
   const [stats, setStats] = useState<Stats | null>(null)
   const [paths, setPaths] = useState<LearningPath[]>([])
   const [error, setError] = useState<string | null>(null)
@@ -75,7 +75,7 @@ export default function Home() {
       </>}
       <div className="home-actions">
         <Link className="button" to="/practice">Start Practicing</Link>
-        <Link className="button secondary" to="/recommendations">Word recommendations</Link>
+        {isAdmin && <Link className="button secondary" to="/recommendations">Word recommendations</Link>}
         <Link className="button secondary" to="/focus-words">Focus class words</Link>
       </div>
     </section>

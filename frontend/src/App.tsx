@@ -1,7 +1,9 @@
-import { NavLink, Route, Routes, useLocation } from 'react-router-dom'
+import { Navigate, NavLink, Route, Routes, useLocation } from 'react-router-dom'
 import { useEffect, useState } from 'react'
 import { fetchCurrentUser, logout, type CurrentUser } from './lib/api'
 import Login from './pages/Login'
+import ChangePassword from './pages/ChangePassword'
+import AdminUsers from './pages/AdminUsers'
 import { clearPracticeState, setPracticeUser } from './lib/queue'
 
 import Home from './pages/Home'
@@ -22,28 +24,31 @@ export default function App() {
   useEffect(() => { setPracticeUser(user?.id ?? null) }, [user])
   const location = useLocation()
   const isPractice = location.pathname === '/practice'
+  const signOut = () => void logout().then(() => { clearPracticeState(); setUser(null) })
 
   if (!ready) return <main className="page-content"><section className="card"><p>Loading…</p></section></main>
   if (!user) return <main className="page-content"><Login onLogin={setUser} /></main>
+  if (user.must_change_password) return <main className="page-content"><ChangePassword onChanged={setUser} onSignOut={signOut} /></main>
   return (
     <div className={`app-shell${isPractice ? ' is-practice' : ''}`}>
       <header className="site-header">
-        <NavLink className="site-brand" to="/">ToistoKone</NavLink><span>{user.username}</span><button className="text-button" onClick={() => void logout().then(() => { clearPracticeState(); setUser(null) })}>Sign out</button>
+        <NavLink className="site-brand" to="/">ToistoKone</NavLink><span>{user.username}</span><button className="text-button" onClick={signOut}>Sign out</button>
         <nav aria-label="Main navigation" className="site-nav">
           <NavLink end to="/">Home</NavLink>
           <NavLink to="/practice">Practice</NavLink>
-          <NavLink to="/recommendations">Recommendations</NavLink>
+          {user.is_admin && <NavLink to="/recommendations">Recommendations</NavLink>}
           <NavLink to="/focus-words">Focus words</NavLink>
           <NavLink to="/learning-sets">Learning sets</NavLink>
           <NavLink to="/learning-paths">Learning paths</NavLink>
-          <NavLink to="/content-health">Content health</NavLink>
+          {user.is_admin && <NavLink to="/content-health">Content health</NavLink>}
+          {user.is_admin && <NavLink to="/admin/users">Admin</NavLink>}
         </nav>
       </header>
       <main className="page-content">
         <Routes>
-          <Route path="/" element={<Home />} />
+          <Route path="/" element={<Home isAdmin={user.is_admin} />} />
           <Route path="/practice" element={<Practice />} />
-          <Route path="/recommendations" element={<Recommendations />} />
+          {user.is_admin && <Route path="/recommendations" element={<Recommendations />} />}
           <Route path="/focus-words" element={<FocusWords />} />
           <Route path="/learning-sets" element={<LearningSets />} />
           <Route path="/learning-sets/:setKey" element={<LearningSetDetail />} />
@@ -51,7 +56,9 @@ export default function App() {
           <Route path="/learning-paths/:pathKey" element={<LearningPathDetail />} />
           <Route path="/grammar-guides/:guideKey" element={<GrammarGuideDetail />} />
           <Route path="/learning-landmarks/:landmarkKey" element={<LearningLandmarkDetail />} />
-          <Route path="/content-health" element={<ContentHealth />} />
+          {user.is_admin && <Route path="/content-health" element={<ContentHealth />} />}
+          {user.is_admin && <Route path="/admin/users" element={<AdminUsers />} />}
+          <Route path="*" element={<Navigate replace to="/" />} />
         </Routes>
       </main>
     </div>

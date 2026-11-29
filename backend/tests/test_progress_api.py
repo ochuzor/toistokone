@@ -4,11 +4,13 @@ import tempfile
 import unittest
 import json
 import sqlite3
+from types import SimpleNamespace
 from pathlib import Path
 
 from fastapi import HTTPException
 
 from backend.app.config import Settings
+from backend.app.auth import User
 from backend.app.db import initialize_progress_database, issue_questions, list_vocabulary
 from backend.app.main import acknowledge_grammar_guide, active_learning_path, active_learning_set, add_focus_word, answer, app, content_version, continue_learning_path, delete_focus_word, focus_words, grammar_guide, learning_path_detail, learning_paths, learning_set_detail, learning_sets, quiz_batch, recommendations, reset, sentence_break, stats, vocabulary
 from backend.app.models import ActiveLearningPathRequest, ActiveLearningSetRequest, AnswerRequest, FocusWordRequest, ResetRequest
@@ -53,6 +55,10 @@ class ProgressApiTests(unittest.TestCase):
                 "learning_landmarks": [],
             }],
         )
+
+    @staticmethod
+    def admin_request():
+        return SimpleNamespace(state=SimpleNamespace(user=User(1, "admin", is_admin=True)))
 
     def tearDown(self) -> None:
         self.temporary_directory.cleanup()
@@ -321,8 +327,11 @@ class ProgressApiTests(unittest.TestCase):
         self.assertFalse(learning_sets().learning_sets[0].active)
 
     def test_recommendations_route_returns_contextual_words(self) -> None:
-        response = recommendations()
+        response = recommendations(self.admin_request())
         self.assertEqual(response.recommendations[0].word, "suuri")
+        with self.assertRaises(HTTPException) as raised:
+            recommendations(SimpleNamespace(state=SimpleNamespace(user=User(2, "learner"))))
+        self.assertEqual(raised.exception.status_code, 403)
         self.assertEqual(response.recommendations[0].examples[0].english_translations, ["The house is big."])
 
     def test_focus_word_routes_expose_and_remove_a_new_word_request(self) -> None:

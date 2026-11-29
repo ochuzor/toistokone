@@ -23,3 +23,16 @@ class SettingsTests(unittest.TestCase):
             with self.subTest(value=value):
                 with self.assertRaises(ConfigurationError):
                     load_settings({"CARD_SCORE_COOLDOWN_MINUTES": value})
+
+    def test_production_uses_secure_cookies_and_requires_hosts(self) -> None:
+        settings = load_settings({"APP_ENV": "production", "ALLOWED_HOSTS": "class.example, www.class.example"})
+        self.assertTrue(settings.cookie_secure)
+        self.assertEqual(settings.allowed_hosts, ("class.example", "www.class.example"))
+        with self.assertRaises(ConfigurationError):
+            load_settings({"APP_ENV": "invalid"})
+        with self.assertRaises(ConfigurationError):
+            load_settings({"ALLOWED_HOSTS": ""})
+
+    def test_reads_optional_admin_username(self) -> None:
+        self.assertEqual(load_settings({"ADMIN_USERNAME": " teacher "}).admin_username, "teacher")
+        self.assertIsNone(load_settings({"ADMIN_USERNAME": ""}).admin_username)

@@ -3,7 +3,9 @@ export type CardReference = {
   base_word: string
   target_form: string
 }
-export type CurrentUser = { id: number; username: string }
+export type CurrentUser = { id: number; username: string; is_admin: boolean; must_change_password: boolean }
+export type AdminUser = { id: number; username: string; is_admin: boolean; is_active: boolean; must_change_password: boolean }
+export type TemporaryPassword = AdminUser & { temporary_password: string }
 
 export type QuizQuestion = {
   question_id: string
@@ -167,6 +169,11 @@ async function request<T>(path: string, options?: RequestInit): Promise<T> {
 export function fetchCurrentUser(): Promise<CurrentUser> { return request('/api/auth/me') }
 export function login(username: string, password: string): Promise<CurrentUser> { return request('/api/auth/login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ username, password }) }) }
 export function logout(): Promise<{ logged_out: boolean }> { return request('/api/auth/logout', { method: 'POST' }) }
+export function changePassword(currentPassword: string, newPassword: string): Promise<CurrentUser> { return request('/api/auth/change-password', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ current_password: currentPassword, new_password: newPassword }) }) }
+export async function fetchAdminUsers(): Promise<AdminUser[]> { return (await request<{ users: AdminUser[] }>('/api/admin/users')).users }
+export function createAdminUser(username: string): Promise<TemporaryPassword> { return request('/api/admin/users', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ username }) }) }
+export function resetAdminUserPassword(userId: number): Promise<TemporaryPassword> { return request(`/api/admin/users/${userId}/reset-password`, { method: 'POST' }) }
+export function deactivateAdminUser(userId: number): Promise<AdminUser> { return request(`/api/admin/users/${userId}/deactivate`, { method: 'POST' }) }
 
 export async function fetchBatch(): Promise<QuizQuestion[]> {
   const response = await request<{ questions: QuizQuestion[] }>('/api/quiz/batch', { method: 'POST' })

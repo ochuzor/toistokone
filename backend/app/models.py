@@ -207,6 +207,33 @@ class LoginRequest(BaseModel):
 class CurrentUserResponse(BaseModel):
     id: int
     username: str
+    is_admin: bool
+    must_change_password: bool
+
+
+class ChangePasswordRequest(BaseModel):
+    current_password: str
+    new_password: str
+
+
+class AdminUser(BaseModel):
+    id: int
+    username: str
+    is_admin: bool
+    is_active: bool
+    must_change_password: bool
+
+
+class AdminUsersResponse(BaseModel):
+    users: list[AdminUser]
+
+
+class CreateAdminUserRequest(BaseModel):
+    username: str
+
+
+class TemporaryPasswordResponse(AdminUser):
+    temporary_password: str
 
 
 class QuizOption(BaseModel):

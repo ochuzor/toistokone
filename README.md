@@ -123,6 +123,20 @@ To prepare optional meanings for review without changing the dictionary, run `.v
 
 Create the first (owner) account before starting the hosted app with `.venv/bin/python -m backend.users create USERNAME`; the command securely prompts for a password. Create additional learners the same way, or reset a password with `backend.users reset-password USERNAME`. The owner uses the existing `data/progress.sqlite`; later accounts receive separate ignored progress files while sharing imported course content. Quiz answers are graded from questions stored in the signed-in learner's progress database for 24 hours; signing out clears both that server-side question state and the browser's saved queue.
 
+## VPS deployment
+
+ToistoKone can run on one small Linux VPS behind Caddy. The supplied deployment files assume an application checkout at `/opt/toistokone/current`, a non-root `toistokone` system user, and a public domain. Keep the backend bound to `127.0.0.1`; Caddy serves `frontend/dist`, proxies `/api/*`, and manages HTTPS.
+
+1. Create the `toistokone` user, `/etc/toistokone/toistokone.env`, and `/var/lib/toistokone/backups`; make the environment file root-owned/readable by the service user and the backup directory owned by `toistokone` with mode `700`. Set `APP_ENV=production`, `ALLOWED_HOSTS=your-domain.example`, database paths, and `ADMIN_USERNAME=OWNER_USERNAME`. `ADMIN_USERNAME` must already exist and be active; on each startup it becomes the sole administrator. If it is omitted or blank, all in-app administration is disabled. Do not commit this file.
+2. Install Python, Node.js, SQLite, and Caddy; create `.venv`, install backend requirements, run `npm --prefix frontend ci`, build the frontend, and run `.venv/bin/python -m backend.pipeline`.
+3. Bootstrap the first owner account with `.venv/bin/python -m backend.users create OWNER_USERNAME`.
+4. Replace `your-domain.example` in `deploy/Caddyfile`, install the Caddy and systemd unit templates from `deploy/`, then enable `toistokone.service` and `toistokone-backup.timer`.
+5. Confirm `https://your-domain.example/api/health` returns `{"status":"ok"}`, sign in, create a learner from **Admin**, and complete that learner's first-password-change flow.
+
+The **Admin** page is visible only to the owner/admin. It creates learner accounts with server-generated temporary passwords, resets them, and deactivates accounts without deleting their progress. A learner must replace a temporary password before using practice features.
+
+The daily timer runs `scripts/backup.sh`, retaining 14 dated snapshots in `/var/lib/toistokone/backups`. Snapshots use SQLite's backup mechanism for `accounts.sqlite`, content, and all progress databases, plus a course-input archive. To restore: stop `toistokone.service`, copy the selected database snapshot and unpack its course-input archive into a staging checkout, verify ownership as `toistokone`, then restart and sign in to verify progress. These backups are on the same VPS; copy snapshots off-server separately if protection from VPS loss is required.
+
 Nominal forms unlock from core forms through singular cases, essive, translative, plural genitive/partitive, then plural inner and outer local cases; personal-pronoun accusatives join the first stage. After base-verb mastery, verb forms unlock in present singular, past singular, present plural, past plural, conditional singular, conditional plural, then present passive stages. Most stages require two mastered cards; the one-card passive stage requires its card to be mastered. Direct prompts label present (`preesens`), past (`imperfekti`), conditional (`konditionaali`), or present passive (`passiivi`). Score-3 form cards use a matching blanked sentence and translation when available, otherwise they keep the grammar prompt. The report lists unsupported words and alternate valid forms; it selects the first ordinary single-word form. `frequency/fi_50k.txt` is required: every line must contain one word and a positive frequency count, and duplicate words are rejected. Only direct-child `.txt` files under `sentences/` are imported. Re-running a normal import replaces the disposable content database, so restart `npm run dev` afterward. The app detects that new content revision and refreshes any saved practice queue before showing it; learning history remains in `data/progress.sqlite`, so back it up periodically if it matters to you.
 
 ### Learning sets
@@ -248,7 +262,7 @@ change quizzes or progress.
 
 ## Configuration and v1 limits
 
-`.env` sets `QUIZ_BATCH_SIZE` (default `20`), `CARD_SCORE_COOLDOWN_MINUTES` (default `15`), and local content/progress database paths. After a card's score increases, answer attempts continue to be recorded but cannot change that card's score until its cooldown expires. Set `CARD_SCORE_COOLDOWN_MINUTES=0` to disable this delay. ToistoKone supports invite-only local or classroom accounts; ambiguous Kaikki spellings are reported while the first ordinary candidate is selected. Content is imported from your files; the app does not generate or validate sentences.
+`.env` sets `QUIZ_BATCH_SIZE` (default `20`), `CARD_SCORE_COOLDOWN_MINUTES` (default `15`), `APP_ENV` (`development` or `production`), `ALLOWED_HOSTS`, and local content/progress database paths. After a card's score increases, answer attempts continue to be recorded but cannot change that card's score until its cooldown expires. Set `CARD_SCORE_COOLDOWN_MINUTES=0` to disable this delay. ToistoKone supports invite-only local or classroom accounts; ambiguous Kaikki spellings are reported while the first ordinary candidate is selected. Content is imported from your files; the app does not generate or validate sentences.
 
 ## Tests
 

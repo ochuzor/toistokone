@@ -1,0 +1,11 @@
+[Unit]
+Description=Back up ToistoKone course and learner data
+
+[Service]
+Type=oneshot
+User=toistokone
+Group=toistokone
+WorkingDirectory=/opt/toistokone/current
+Environment=APP_DIR=/opt/toistokone/current
+Environment=BACKUP_DIR=/var/lib/toistokone/backups
+ExecStart=/opt/toistokone/current/scripts/backup.sh

@@ -1,0 +1,20 @@
+[Unit]
+Description=ToistoKone FastAPI service
+After=network.target
+
+[Service]
+Type=exec
+User=toistokone
+Group=toistokone
+WorkingDirectory=/opt/toistokone/current
+EnvironmentFile=/etc/toistokone/toistokone.env
+ExecStart=/opt/toistokone/current/.venv/bin/python -m uvicorn backend.app.main:app --host 127.0.0.1 --port 8000
+Restart=on-failure
+RestartSec=5
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=full
+ReadWritePaths=/opt/toistokone/current/data
+
+[Install]
+WantedBy=multi-user.target

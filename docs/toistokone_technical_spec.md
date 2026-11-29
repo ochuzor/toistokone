@@ -3,7 +3,9 @@
 **Status:** Draft 1.0  
 **Companion:** `toistokone_prd.md`
 **App name:** ToistoKone (repository: `toistokone`; Python package: `toistokone`; UI title: ToistoKone)  
-**Target:** Small hosted classroom deployment with shared course content and invite-only learner accounts; no AI generation.
+**Target:** Small hosted classroom deployment with shared course content, invite-only learner accounts, Caddy-managed HTTPS, and no AI generation.
+
+**Deployment:** In production, Caddy serves the built React application and proxies `/api/*` to a single localhost-only Uvicorn process. `APP_ENV=production` enables Secure, HTTP-only, SameSite=Lax session cookies; `ALLOWED_HOSTS` configures FastAPI host-header validation. The service runs as a non-root `toistokone` user, with all mutable SQLite data below its writable `data/` directory.
 
 ## 1. Architecture
 
@@ -267,6 +269,10 @@ Key conventions:
 Within a transaction: check whether `attempt_id` already exists; if yes return the stored result without changing score again. Otherwise read score and `last_score_increased_at`. If the configured `CARD_SCORE_COOLDOWN_MINUTES` has not elapsed since that timestamp, retain the score; otherwise apply the transition. Insert/update progress, insert the attempt, commit, and return the score. An incorrect answer at score 0 stays 0; at score 1 stays 1; at score 2 becomes 1; at score 3 stays 3. A correct answer increments up to 3. Record `last_score_increased_at` only when score rises. Every answer updates last-practiced time and history, including cooldown-blocked and score-3 attempts. Existing progress databases are migrated in place to add the timestamp column.
 
 Manual reset changes only the selected card's `score` to 0; it does not delete its attempt history. It is a separate action from answering.
+
+### Classroom administration and recovery
+
+`ADMIN_USERNAME` is the sole source of administrator authority. When configured, startup requires that active existing username and makes it the sole administrator. When blank or omitted, startup clears administrator roles and all in-app administration is unavailable. Administrators create active learner accounts with server-generated temporary passwords; learners must replace those passwords before accessing practice APIs. Administrators can reset a learner to a fresh temporary password or deactivate an account, which revokes its sessions while preserving progress. Content health and vocabulary recommendations are administrator-only diagnostics, hidden from learners and protected at the API boundary. Daily systemd backups retain 14 local snapshots using SQLite backup copies for account, content, and progress databases plus an archive of course input files. Local snapshots do not protect against complete VPS loss.
 
 ## 4. Import pipeline
 
