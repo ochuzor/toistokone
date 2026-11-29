@@ -16,7 +16,8 @@ words absent from `dictionary.txt`.
 - Use the frequency list to limit candidate headwords.
 - Keep usable lemma senses, excluding inflection-only and clearly non-core
   senses such as rare, archaic, or obsolete meanings.
-- Deduplicate and cap concise glosses per word in a separate review file.
+- Deduplicate and cap concise glosses per word in a Markdown review file plus
+  a dictionary-ready plain-text companion file for selective copying.
 - Keep `dictionary.txt` authoritative: never overwrite or automatically add to
   it.
 
@@ -30,7 +31,8 @@ behavior, or dictionary format until this deferred change is implemented.
 - The generated suggestions contain only dictionary-missing words.
 - Existing `dictionary.txt` entries are never changed.
 - A user can review, edit, and manually add suggestions before a normal import.
+- The plain-text companion uses the existing `dictionary.txt` line format.
 
 ## Status
 
-Planned — intentionally deferred.
+Implemented.

@@ -6,9 +6,9 @@
 
 
 ## Later
-- [ ] Generate reviewable Kaikki meaning suggestions for dictionary words not yet entered manually
 
 ## Completed
+- [x] Generate reviewable Kaikki meaning suggestions for dictionary words not yet entered manually
 - [x] Add awareness-only guides for common partitive- and elative-governing verbs
 - [x] Add an affirmative-singular imperative awareness guide
 - [x] Add path and learning-set landmark guides to provide lightweight course narration during practice

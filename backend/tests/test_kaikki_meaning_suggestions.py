@@ -1,0 +1,36 @@
+from __future__ import annotations
+
+import json
+import tempfile
+import unittest
+from pathlib import Path
+
+from backend.kaikki_meaning_suggestions import generate_suggestions, render_dictionary_lines, render_suggestions
+
+
+class MeaningSuggestionTests(unittest.TestCase):
+    def setUp(self) -> None:
+        self.temp = tempfile.TemporaryDirectory(); self.root = Path(self.temp.name)
+        self.frequency = self.root / "frequency.txt"; self.dictionary = self.root / "dictionary.txt"; self.kaikki = self.root / "words.jsonl"
+        self.frequency.write_text("on 100\nuusi 90\nvanha 80\nmuoto 70\n", encoding="utf-8")
+        self.dictionary.write_text("olla - to be\n", encoding="utf-8")
+        entries = [
+            {"word": "olla", "lang_code": "fi", "senses": [{"glosses": ["to be"]}], "forms": [{"form": "on", "source": "conjugation", "tags": ["present"]}]},
+            {"word": "uusi", "lang_code": "fi", "senses": [{"glosses": ["new", "fresh", "new"]}]},
+            {"word": "vanha", "lang_code": "fi", "senses": [{"glosses": ["old"], "tags": ["archaic"]}]},
+            {"word": "muoto", "lang_code": "fi", "senses": [{"form_of": ["muoto"]}]},
+        ]
+        self.kaikki.write_text("".join(json.dumps(item) + "\n" for item in entries), encoding="utf-8")
+
+    def tearDown(self) -> None: self.temp.cleanup()
+
+    def test_normalizes_forms_excludes_known_and_filters_unusable_senses(self) -> None:
+        suggestions = generate_suggestions(self.frequency, self.dictionary, self.kaikki, limit=5)
+        self.assertEqual(suggestions, [type(suggestions[0])(2, "uusi", ("new", "fresh"))])
+
+    def test_limit_and_markdown_rendering(self) -> None:
+        suggestions = generate_suggestions(self.frequency, self.dictionary, self.kaikki, limit=1)
+        self.assertEqual(len(suggestions), 1)
+        self.assertIn("uusi — new / fresh", render_suggestions(suggestions, 1))
+        self.assertEqual(render_dictionary_lines(suggestions), "uusi - new / fresh\n")
+
