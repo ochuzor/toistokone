@@ -235,6 +235,19 @@ CREATE TABLE practice_attempts (
 );
 CREATE INDEX idx_attempts_card ON practice_attempts(card_type, base_word, target_form, answered_at);
 
+CREATE TABLE issued_questions (
+  question_id TEXT PRIMARY KEY,
+  card_json TEXT NOT NULL,
+  options_json TEXT NOT NULL,
+  correct_option_id TEXT NOT NULL,
+  issued_at TEXT NOT NULL,
+  expires_at TEXT NOT NULL,
+  answered_at TEXT,
+  answered_attempt_id TEXT,
+  answered_selected_option_id TEXT
+);
+CREATE INDEX idx_issued_questions_expiry ON issued_questions(expires_at);
+
 CREATE TABLE active_learning_set (
   singleton INTEGER PRIMARY KEY CHECK (singleton = 1),
   set_key TEXT NOT NULL
@@ -436,18 +449,17 @@ Request:
 ```json
 {
   "attempt_id": "client-generated-uuid",
-  "card": { "type": "word_form", "base_word": "ruoka", "target_form": "nominal:elative" },
-  "selected_option_id": "b",
-  "correct_option_id": "a"
+  "question_id": "server-issued-uuid",
+  "selected_option_id": "b"
 }
 ```
 
-**Security/trust tradeoff for local v1:** The client sends both selected and correct option IDs, and the backend derives `correct = selected_option_id == correct_option_id`. This is acceptable for a single-user local app but not for later public deployment. The server validates that the card exists in current content and uses a transaction with `attempt_id` idempotency. **For a deployable design, use a signed question token or server-side verifiable answer instead.**
+`POST /api/quiz/batch` records the card, options, and correct option in the signed-in learner's progress database, then omits the correct option from the browser payload. An issued question expires after 24 hours. The answer endpoint accepts only a question ID, selected option ID, and idempotent attempt ID; it validates that the selection belongs to the unexpired issued question, grades it server-side, and prevents a different second submission for that question. Logout clears outstanding issued questions.
 
 Response:
 
 ```json
-{ "correct": false, "score_before": 2, "score_after": 1, "mastered": false }
+{ "correct": false, "score_before": 2, "score_after": 1, "mastered": false, "correct_option_id": "a" }
 ```
 
 If network submission fails, keep the answered card and pending `attempt_id` locally; retry the same attempt instead of advancing or silently losing progress.
@@ -490,7 +502,7 @@ type SavedPracticeState = {
 ```
 
 - On `/practice` load, restore and validate saved queue. If missing, malformed, or incompatible, discard it and request a new batch.
-- Persist queue updates after fetching, answering, resetting, and clicking Next. No backend queue endpoint.
+- Persist queue updates after fetching, answering, resetting, and clicking Next. The browser queue is backed by server-issued answer data rather than a backend queue endpoint.
 - Click an option once; lock all options while grading/submitting. On successful backend response, highlight selected/correct options and update icon. Show reset button and enable Next.
 - Next removes the current question and moves to the next one. Never remove a question before a successful answer submission.
 - After a randomly selected 3–10 completed quizzes, request a contextual
@@ -500,7 +512,7 @@ type SavedPracticeState = {
   pending reading break.
 - When remaining queue count is **<= 3**, request a new batch and append unique card keys not already in the queue. Prevent concurrent replenishment requests.
 - If backend returns zero questions, show a friendly empty-state message and a Retry button rather than an endless request loop.
-- A returning learner sees the same unanswered questions, options, and sentence choices. If a card was already answered but Next was not pressed, restore the feedback state rather than resubmitting the answer.
+- A returning learner sees the same unanswered questions, options, and sentence choices while their issued questions remain within their 24-hour lifetime. If a card was already answered but Next was not pressed, restore the feedback state rather than resubmitting the answer. Expired queues are discarded and replaced.
 - A normal content import creates a new opaque revision in `content_metadata`; dry runs leave the current content database and revision untouched. On `/practice` load, fetch `/api/content-version` before restoring a queue. If its saved revision is absent or different, clear that queue and generate a new batch. This does not affect progress.
 
 ### Progress bar

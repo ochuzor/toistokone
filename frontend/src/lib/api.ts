@@ -7,13 +7,13 @@ export type CurrentUser = { id: number; username: string }
 
 export type QuizQuestion = {
   question_id: string
+  expires_at: string
   card: CardReference
   score: number
   prompt: string
   hint?: string | null
   english_translations: string[]
   options: { id: string; text: string }[]
-  correct_option_id: string
   grammar_guides: GrammarGuideSummary[]
   learning_landmarks: LearningLandmarkSummary[]
 }
@@ -40,6 +40,7 @@ export type AnswerResult = {
   score_before: number
   score_after: number
   mastered: boolean
+  correct_option_id: string
 }
 
 export type PracticeSentence = {
@@ -265,15 +266,14 @@ export async function removeFocusWord(baseWord: string): Promise<void> {
   await request(`/api/focus-words/${encodeURIComponent(baseWord)}`, { method: 'DELETE' })
 }
 
-export function submitAnswer(card: CardReference, selectedOptionId: string, correctOptionId: string, attemptId: string): Promise<AnswerResult> {
+export function submitAnswer(questionId: string, selectedOptionId: string, attemptId: string): Promise<AnswerResult> {
   return request<AnswerResult>('/api/answers', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({
       attempt_id: attemptId,
-      card,
+      question_id: questionId,
       selected_option_id: selectedOptionId,
-      correct_option_id: correctOptionId,
     }),
   })
 }

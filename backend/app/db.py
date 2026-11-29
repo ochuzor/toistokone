@@ -58,6 +58,18 @@ CREATE TABLE IF NOT EXISTS learning_landmark_progress (
   landmark_key TEXT PRIMARY KEY,
   seen_at TEXT NOT NULL
 );
+CREATE TABLE IF NOT EXISTS issued_questions (
+  question_id TEXT PRIMARY KEY,
+  card_json TEXT NOT NULL,
+  options_json TEXT NOT NULL,
+  correct_option_id TEXT NOT NULL,
+  issued_at TEXT NOT NULL,
+  expires_at TEXT NOT NULL,
+  answered_at TEXT,
+  answered_attempt_id TEXT,
+  answered_selected_option_id TEXT
+);
+CREATE INDEX IF NOT EXISTS idx_issued_questions_expiry ON issued_questions(expires_at);
 """
 
 
@@ -68,6 +80,11 @@ def initialize_progress_database(path: Path) -> None:
         columns = {row[1] for row in connection.execute("PRAGMA table_info(card_progress)")}
         if "last_score_increased_at" not in columns:
             connection.execute("ALTER TABLE card_progress ADD COLUMN last_score_increased_at TEXT")
+        issued_columns = {row[1] for row in connection.execute("PRAGMA table_info(issued_questions)")}
+        if issued_columns and "answered_attempt_id" not in issued_columns:
+            connection.execute("ALTER TABLE issued_questions ADD COLUMN answered_attempt_id TEXT")
+        if issued_columns and "answered_selected_option_id" not in issued_columns:
+            connection.execute("ALTER TABLE issued_questions ADD COLUMN answered_selected_option_id TEXT")
 
 
 def get_content_revision(path: Path) -> str:
@@ -217,6 +234,86 @@ def record_answer(
             (attempt_id, card.type, card.base_word, card.target_form, int(correct), score_before, score_after, now_text),
         )
         return {"correct": correct, "score_before": score_before, "score_after": score_after}
+
+
+def issue_questions(path: Path, questions: list[dict[str, object]]) -> list[dict[str, object]]:
+    """Persist grading data for a batch and remove it from its browser payload."""
+    now = _now()
+    now_text = now.isoformat()
+    expiry = (now + timedelta(hours=24)).isoformat()
+    with sqlite3.connect(path) as connection:
+        connection.execute("DELETE FROM issued_questions WHERE expires_at <= ?", (now_text,))
+        connection.executemany(
+            """INSERT OR REPLACE INTO issued_questions
+               (question_id, card_json, options_json, correct_option_id, issued_at, expires_at)
+               VALUES (?, ?, ?, ?, ?, ?)""",
+            [
+                (
+                    str(question["question_id"]),
+                    json.dumps(question["card"]),
+                    json.dumps(question["options"]),
+                    str(question["correct_option_id"]),
+                    now_text,
+                    expiry,
+                )
+                for question in questions
+            ],
+        )
+    return [
+        {
+            **{key: value for key, value in question.items() if key != "correct_option_id"},
+            "expires_at": expiry,
+        }
+        for question in questions
+    ]
+
+
+def answer_issued_question(
+    path: Path,
+    question_id: str,
+    selected_option_id: str,
+    attempt_id: str,
+    cooldown_minutes: int,
+) -> dict[str, int | bool | str]:
+    now = _now()
+    with sqlite3.connect(path) as connection:
+        row = connection.execute(
+            """SELECT card_json, options_json, correct_option_id, expires_at,
+                      answered_attempt_id, answered_selected_option_id
+               FROM issued_questions WHERE question_id = ?""",
+            (question_id,),
+        ).fetchone()
+    if row is None:
+        raise LookupError("Question is unavailable. Load a fresh practice queue.")
+    if row[3] <= now.isoformat():
+        raise ValueError("Question has expired. Load a fresh practice queue.")
+    if row[4] is not None and (row[4] != attempt_id or row[5] != selected_option_id):
+        raise ValueError("Question has already been answered. Load a fresh practice queue.")
+    option_ids = {option["id"] for option in json.loads(row[1])}
+    if selected_option_id not in option_ids:
+        raise ValueError("Selected option does not belong to this question.")
+    result = record_answer(
+        path,
+        CardReference(**json.loads(row[0])),
+        attempt_id,
+        selected_option_id == row[2],
+        cooldown_minutes,
+    )
+    with sqlite3.connect(path) as connection:
+        connection.execute(
+            """UPDATE issued_questions
+               SET answered_at = COALESCE(answered_at, ?),
+                   answered_attempt_id = COALESCE(answered_attempt_id, ?),
+                   answered_selected_option_id = COALESCE(answered_selected_option_id, ?)
+               WHERE question_id = ?""",
+            (now.isoformat(), attempt_id, selected_option_id, question_id),
+        )
+    return {**result, "correct_option_id": row[2]}
+
+
+def clear_issued_questions(path: Path) -> None:
+    with sqlite3.connect(path) as connection:
+        connection.execute("DELETE FROM issued_questions")
 
 
 def reset_card(path: Path, card: CardReference) -> int:

@@ -16,9 +16,8 @@ class CardReference(BaseModel):
 
 class AnswerRequest(BaseModel):
     attempt_id: str
-    card: CardReference
+    question_id: str
     selected_option_id: str
-    correct_option_id: str
 
 
 class AnswerResult(BaseModel):
@@ -26,6 +25,7 @@ class AnswerResult(BaseModel):
     score_before: int
     score_after: int
     mastered: bool
+    correct_option_id: str
 
 
 class ResetRequest(BaseModel):
@@ -254,13 +254,13 @@ class LearningLandmarkDetail(LearningLandmarkSummary):
 
 class QuizQuestion(BaseModel):
     question_id: str
+    expires_at: str
     card: CardReference
     score: int
     prompt: str
     hint: str | None = None
     english_translations: list[str]
     options: list[QuizOption]
-    correct_option_id: str
     grammar_guides: list[GrammarGuideSummary] = Field(default_factory=list)
     learning_landmarks: list[LearningLandmarkSummary] = Field(default_factory=list)
 

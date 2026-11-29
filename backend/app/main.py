@@ -7,7 +7,7 @@ from fastapi import FastAPI, HTTPException, Query, Request, Response
 from fastapi.responses import JSONResponse
 
 from .config import Settings, load_settings
-from .db import card_exists, continue_active_learning_path, get_content_revision, get_practice_context_revision, get_grammar_guide, get_learning_landmark, get_learning_path_detail, get_learning_set_detail, get_stats, initialize_progress_database, list_focus_words, list_learning_paths, list_learning_sets, list_vocabulary, mark_grammar_guide_seen, mark_learning_landmark_seen, record_answer, remove_focus_word, request_focus_word, reset_card, set_active_learning_path, set_active_learning_set
+from .db import answer_issued_question, card_exists, clear_issued_questions, continue_active_learning_path, get_content_revision, get_practice_context_revision, get_grammar_guide, get_learning_landmark, get_learning_path_detail, get_learning_set_detail, get_stats, initialize_progress_database, issue_questions, list_focus_words, list_learning_paths, list_learning_sets, list_vocabulary, mark_grammar_guide_seen, mark_learning_landmark_seen, remove_focus_word, request_focus_word, reset_card, set_active_learning_path, set_active_learning_set
 from .content_health import get_content_health
 from .models import ActiveLearningPathRequest, ActiveLearningPathResponse, ActiveLearningSetRequest, ActiveLearningSetResponse, AnswerRequest, AnswerResult, ContentHealthCategory, ContentHealthResponse, ContentVersionResponse, FocusWordRequest, FocusWordResponse, GrammarGuideDetail, GrammarGuideSeenResponse, LearningLandmarkDetail, LearningPathDetail, LearningPathsResponse, LearningSetDetail, LearningSetsResponse, RecommendationsResponse, ResetRequest, ResetResult, SentenceBreakResponse, StatsResponse, VocabularyResponse
 from .models import QuizBatchResponse
@@ -61,7 +61,9 @@ def login(request: LoginRequest, response: Response) -> CurrentUserResponse:
 
 @app.post("/api/auth/logout")
 def logout(request: Request, response: Response) -> dict[str, bool]:
-    revoke_session(_accounts_path(), request.cookies.get("toistokone_session")); response.delete_cookie("toistokone_session")
+    clear_issued_questions(current_progress_path())
+    revoke_session(_accounts_path(), request.cookies.get("toistokone_session"))
+    response.delete_cookie("toistokone_session")
     return {"logged_out": True}
 
 @app.get("/api/auth/me", response_model=CurrentUserResponse)
@@ -109,24 +111,28 @@ def acknowledge_learning_landmark(landmark_key: str) -> GrammarGuideSeenResponse
     return GrammarGuideSeenResponse(seen=True)
 
 
-def _require_card(card: ResetRequest | AnswerRequest) -> None:
+def _require_card(request: ResetRequest) -> None:
     settings = get_settings()
     if not settings.content_db_path.exists():
         raise HTTPException(status_code=503, detail="Content database is missing; run the import pipeline.")
-    if not card_exists(settings.content_db_path, card.card):
+    if not card_exists(settings.content_db_path, request.card):
         raise HTTPException(status_code=404, detail="Card does not exist in current content.")
 
 
 @app.post("/api/answers", response_model=AnswerResult)
 def answer(request: AnswerRequest) -> AnswerResult:
-    _require_card(request)
-    result = record_answer(
-        current_progress_path(),
-        request.card,
-        request.attempt_id,
-        request.selected_option_id == request.correct_option_id,
-        get_settings().card_score_cooldown_minutes,
-    )
+    try:
+        result = answer_issued_question(
+            current_progress_path(),
+            request.question_id,
+            request.selected_option_id,
+            request.attempt_id,
+            get_settings().card_score_cooldown_minutes,
+        )
+    except LookupError as error:
+        raise HTTPException(status_code=404, detail=str(error)) from error
+    except ValueError as error:
+        raise HTTPException(status_code=409, detail=str(error)) from error
     return AnswerResult(**result, mastered=result["score_after"] == 3)
 
 
@@ -303,7 +309,10 @@ def quiz_batch() -> QuizBatchResponse:
     if not settings.content_db_path.exists():
         raise HTTPException(status_code=503, detail="Content database is missing; run the import pipeline.")
     return QuizBatchResponse(
-        questions=build_batch(settings.content_db_path, current_progress_path(), settings.quiz_batch_size)
+        questions=issue_questions(
+            current_progress_path(),
+            build_batch(settings.content_db_path, current_progress_path(), settings.quiz_batch_size),
+        )
     )
 
 

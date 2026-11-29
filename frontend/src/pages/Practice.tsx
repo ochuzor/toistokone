@@ -69,7 +69,7 @@ export default function Practice() {
   }, [current?.question_id])
 
   useEffect(() => {
-    if (contentRevision && (queue.length || sentenceBreak)) savePracticeState({ schemaVersion: 8, contentRevision, queue, capacity: Math.max(capacity, queue.length), quizzesSinceSentenceBreak, nextSentenceBreakAt, ...(answer ? { currentAnswer: answer } : {}), ...(sentenceBreak ? { sentenceBreak } : {}) })
+    if (contentRevision && (queue.length || sentenceBreak)) savePracticeState({ schemaVersion: 9, contentRevision, queue, capacity: Math.max(capacity, queue.length), quizzesSinceSentenceBreak, nextSentenceBreakAt, ...(answer ? { currentAnswer: answer } : {}), ...(sentenceBreak ? { sentenceBreak } : {}) })
     else if (!loading) clearPracticeState()
   }, [answer, capacity, contentRevision, loading, nextSentenceBreakAt, queue, quizzesSinceSentenceBreak, sentenceBreak])
 
@@ -104,7 +104,8 @@ export default function Practice() {
       const { practice_context_revision } = await fetchContentVersion()
       setContentRevision(practice_context_revision)
       const saved = loadPracticeState()
-      if (saved && saved.contentRevision === practice_context_revision && (saved.queue.length || saved.sentenceBreak?.length)) {
+      const savedQueueExpired = saved?.queue.some((question) => Date.parse(question.expires_at) <= Date.now()) ?? false
+      if (saved && !savedQueueExpired && saved.contentRevision === practice_context_revision && (saved.queue.length || saved.sentenceBreak?.length)) {
         setQueue(saved.queue)
         setCapacity(saved.capacity)
         setAnswer(saved.currentAnswer ?? null)
@@ -135,7 +136,7 @@ export default function Practice() {
   const submitPendingAnswer = async (question: QuizQuestion, pending: SavedAnswer) => {
     setError(null)
     try {
-      const response = await submitAnswer(question.card, pending.selectedOptionId, question.correct_option_id, pending.attemptId)
+      const response = await submitAnswer(question.question_id, pending.selectedOptionId, pending.attemptId)
       setAnswer({ ...pending, submitted: true, result: response })
     } catch (caught) { setError(caught instanceof Error ? caught.message : 'Unable to save your answer. Retry to keep this card.') }
   }
@@ -172,7 +173,7 @@ export default function Practice() {
     if (!current || answer) return
     const pending: SavedAnswer = { questionId: current.question_id, selectedOptionId: optionId, attemptId: crypto.randomUUID(), submitted: false }
     setAnswer(pending)
-    if (contentRevision) savePracticeState({ schemaVersion: 8, contentRevision, queue, capacity, quizzesSinceSentenceBreak, nextSentenceBreakAt, currentAnswer: pending, ...(sentenceBreak ? { sentenceBreak } : {}) })
+    if (contentRevision) savePracticeState({ schemaVersion: 9, contentRevision, queue, capacity, quizzesSinceSentenceBreak, nextSentenceBreakAt, currentAnswer: pending, ...(sentenceBreak ? { sentenceBreak } : {}) })
     void submitPendingAnswer(current, pending)
   }
 
@@ -281,7 +282,7 @@ export default function Practice() {
     {error && <p className="error" role="alert">{error}</p>}
     {refillError && <p className="notice">{refillError}</p>}
     <div className="options" aria-label="Answer choices">{current.options.map((option) => {
-      const isCorrect = result && option.id === current.correct_option_id
+      const isCorrect = result && option.id === result.correct_option_id
       const isSelected = option.id === answer?.selectedOptionId
       const feedbackClass = result ? (isCorrect ? ' correct' : isSelected ? ' incorrect' : ' faded') : ''
       return <button className={`option${feedbackClass}`} disabled={!!answer} key={option.id} onClick={() => chooseOption(option.id)}>{option.text}</button>

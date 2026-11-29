@@ -1,0 +1,64 @@
+from __future__ import annotations
+
+import sqlite3
+import tempfile
+import unittest
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+
+from backend.app.db import answer_issued_question, clear_issued_questions, initialize_progress_database, issue_questions
+
+
+class IssuedQuestionTests(unittest.TestCase):
+    def setUp(self) -> None:
+        self.temporary_directory = tempfile.TemporaryDirectory()
+        self.progress_path = Path(self.temporary_directory.name) / "progress.sqlite"
+        initialize_progress_database(self.progress_path)
+        self.question = {
+            "question_id": "question-1",
+            "card": {"type": "vocabulary", "base_word": "talo", "target_form": ""},
+            "score": 0,
+            "prompt": "talo",
+            "hint": None,
+            "english_translations": ["house"],
+            "options": [{"id": "correct", "text": "house"}, {"id": "wrong", "text": "car"}],
+            "correct_option_id": "correct",
+            "grammar_guides": [],
+            "learning_landmarks": [],
+        }
+
+    def tearDown(self) -> None:
+        self.temporary_directory.cleanup()
+
+    def test_issued_payload_excludes_answer_but_submission_returns_it(self) -> None:
+        issued = issue_questions(self.progress_path, [self.question])
+        self.assertNotIn("correct_option_id", issued[0])
+        self.assertIn("expires_at", issued[0])
+
+        result = answer_issued_question(self.progress_path, "question-1", "wrong", "attempt-1", 0)
+        self.assertEqual(result, {"correct": False, "score_before": 0, "score_after": 0, "correct_option_id": "correct"})
+        self.assertEqual(
+            answer_issued_question(self.progress_path, "question-1", "wrong", "attempt-1", 0),
+            result,
+        )
+
+    def test_question_cannot_be_answered_twice_or_after_expiry(self) -> None:
+        issue_questions(self.progress_path, [self.question])
+        answer_issued_question(self.progress_path, "question-1", "correct", "attempt-1", 0)
+        with self.assertRaisesRegex(ValueError, "already been answered"):
+            answer_issued_question(self.progress_path, "question-1", "wrong", "attempt-2", 0)
+
+        issue_questions(self.progress_path, [{**self.question, "question_id": "expired-question"}])
+        with sqlite3.connect(self.progress_path) as connection:
+            connection.execute(
+                "UPDATE issued_questions SET expires_at = ? WHERE question_id = ?",
+                ((datetime.now(timezone.utc) - timedelta(seconds=1)).isoformat(), "expired-question"),
+            )
+        with self.assertRaisesRegex(ValueError, "expired"):
+            answer_issued_question(self.progress_path, "expired-question", "correct", "attempt-2", 0)
+
+    def test_logout_cleanup_removes_issued_questions(self) -> None:
+        issue_questions(self.progress_path, [self.question])
+        clear_issued_questions(self.progress_path)
+        with self.assertRaisesRegex(LookupError, "unavailable"):
+            answer_issued_question(self.progress_path, "question-1", "correct", "attempt-1", 0)

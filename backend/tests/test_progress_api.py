@@ -9,7 +9,7 @@ from pathlib import Path
 from fastapi import HTTPException
 
 from backend.app.config import Settings
-from backend.app.db import initialize_progress_database, list_vocabulary
+from backend.app.db import initialize_progress_database, issue_questions, list_vocabulary
 from backend.app.main import acknowledge_grammar_guide, active_learning_path, active_learning_set, add_focus_word, answer, app, content_version, continue_learning_path, delete_focus_word, focus_words, grammar_guide, learning_path_detail, learning_paths, learning_set_detail, learning_sets, quiz_batch, recommendations, reset, sentence_break, stats, vocabulary
 from backend.app.models import ActiveLearningPathRequest, ActiveLearningSetRequest, AnswerRequest, FocusWordRequest, ResetRequest
 from backend.pipeline import run_import
@@ -37,38 +37,58 @@ class ProgressApiTests(unittest.TestCase):
         initialize_progress_database(self.settings.progress_db_path)
         app.state.settings = self.settings
 
+    def issue_vocabulary_question(self, question_id: str = "question-1") -> None:
+        issue_questions(
+            self.settings.progress_db_path,
+            [{
+                "question_id": question_id,
+                "card": {"type": "vocabulary", "base_word": "talo", "target_form": ""},
+                "score": 0,
+                "prompt": "talo",
+                "hint": None,
+                "english_translations": ["house"],
+                "options": [{"id": "a", "text": "house"}, {"id": "wrong", "text": "wrong"}],
+                "correct_option_id": "a",
+                "grammar_guides": [],
+                "learning_landmarks": [],
+            }],
+        )
+
     def tearDown(self) -> None:
         self.temporary_directory.cleanup()
 
     def test_answer_reset_and_stats_routes(self) -> None:
+        self.issue_vocabulary_question()
         payload = {
             "attempt_id": "attempt-1",
-            "card": {"type": "vocabulary", "base_word": "talo", "target_form": ""},
+            "question_id": "question-1",
             "selected_option_id": "a",
-            "correct_option_id": "a",
         }
         result = answer(AnswerRequest(**payload))
-        self.assertEqual(result.model_dump(), {"correct": True, "score_before": 0, "score_after": 1, "mastered": False})
+        self.assertEqual(result.model_dump(), {"correct": True, "score_before": 0, "score_after": 1, "mastered": False, "correct_option_id": "a"})
 
-        cooldown_attempt = answer(AnswerRequest(**{**payload, "attempt_id": "attempt-2"}))
-        self.assertEqual(cooldown_attempt.model_dump(), {"correct": True, "score_before": 1, "score_after": 1, "mastered": False})
+        self.issue_vocabulary_question("question-2")
+        cooldown_attempt = answer(AnswerRequest(**{**payload, "question_id": "question-2", "attempt_id": "attempt-2"}))
+        self.assertEqual(cooldown_attempt.model_dump(), {"correct": True, "score_before": 1, "score_after": 1, "mastered": False, "correct_option_id": "a"})
 
-        retry = answer(AnswerRequest(**{**payload, "selected_option_id": "wrong"}))
+        retry = answer(AnswerRequest(**payload))
         self.assertEqual(retry.model_dump(), result.model_dump())
 
         response = stats("Europe/Helsinki")
         self.assertEqual(response.overall.model_dump(), {"total": 20, "mastered": 0, "mastery_percent": 0.0})
         self.assertEqual(len(response.activity.days), 14)
-        self.assertEqual(reset(ResetRequest(card=payload["card"])).model_dump(), {"score": 0})
+        self.assertEqual(
+            reset(ResetRequest(card={"type": "vocabulary", "base_word": "talo", "target_form": ""})).model_dump(),
+            {"score": 0},
+        )
 
-    def test_rejects_card_absent_from_current_content(self) -> None:
+    def test_rejects_unissued_question(self) -> None:
         with self.assertRaises(HTTPException) as raised:
             answer(
                 AnswerRequest(
                     attempt_id="missing-card",
-                    card={"type": "word_form", "base_word": "talo", "target_form": "missing-slot"},
+                    question_id="missing-question",
                     selected_option_id="a",
-                    correct_option_id="a",
                 )
             )
         self.assertEqual(raised.exception.status_code, 404)
@@ -116,10 +136,12 @@ class ProgressApiTests(unittest.TestCase):
             stats("Not/A-Timezone")
         self.assertEqual(raised.exception.status_code, 422)
 
-    def test_quiz_batch_route_returns_current_content_without_writing_progress(self) -> None:
+    def test_quiz_batch_route_issues_current_content_questions(self) -> None:
         batch = quiz_batch()
         self.assertEqual(len(batch.questions), 1)
         self.assertEqual(batch.questions[0].card.base_word, "talo")
+        self.assertNotIn("correct_option_id", batch.questions[0].model_dump())
+        self.assertIsNotNone(batch.questions[0].expires_at)
 
     def test_sentence_break_route_returns_no_sentences_without_mastered_cards(self) -> None:
         self.assertEqual(sentence_break().sentences, [])
@@ -310,12 +332,8 @@ class ProgressApiTests(unittest.TestCase):
         self.assertEqual(focus_words().vocabulary[0].finnish, "talo")
         self.assertEqual(delete_focus_word("talo").requested_at, added.requested_at)
 
-        answer(AnswerRequest(
-            attempt_id="practice-talo",
-            card={"type": "vocabulary", "base_word": "talo", "target_form": ""},
-            selected_option_id="correct",
-            correct_option_id="correct",
-        ))
+        self.issue_vocabulary_question()
+        answer(AnswerRequest(attempt_id="practice-talo", question_id="question-1", selected_option_id="a"))
         with self.assertRaises(HTTPException) as raised:
             add_focus_word(FocusWordRequest(base_word="talo"))
         self.assertEqual(raised.exception.status_code, 409)
