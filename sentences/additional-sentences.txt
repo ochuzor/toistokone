@@ -596,3 +596,5 @@ Hän on menevä mies. - He is a busy man.
 Hän osti uuden menevän takin. - She bought a fashionable new coat.
 Puhuiko hän siitä? - Did she talk about it?
 Oletko ylpeä siitä? - Are you proud of it?
+Kohta sataa. - It will rain soon.
+Hän tulee kohta. - He'll be here presently.

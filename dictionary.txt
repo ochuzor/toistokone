@@ -565,3 +565,57 @@ merkitä - to mark / check off / tick off / annotate
 merkki - sign / brand / mark / indication
 tutkia - investigate / study / examine / research
 esimerkki - example / sample / model / instance
+
+jo - already
+ennen - before, prior to
+täytyä - must, have to
+enää - any more, any longer / only, merely, just, solely
+kaksi - two
+koko - whole, entire
+mennä - to go
+no - well! / well?
+kuten - as, like / such as, like, for example
+kukaan - anybody, anyone / no-one, none, nobody
+koskaan - ever / never
+eikä - nor
+itse - ego-, self / oneself, itself / self-, auto
+myös - also, too, likewise, as well
+vaan - but, rather / yet, but
+katsoa - to look, have a look, take a look / to watch
+saada - to get, make, produce, yield / to get or make something done, manage to do
+herra - lord, master / Mister / sir
+selvä - clear / clear, plain, lucid / clear, unmistakable, obvious, evident
+isä - father / forefather / ancestor
+mukaan - along / with one / on
+ettei - lest
+heti - very, quite / right away, as soon as, immediately, at once / right, immediately, directly
+takia - because of, due to
+luulla - to believe, think, suppose, guess / to mistake, take
+rakastaa - to love
+joo - yeah, yes
+juttu - talk / tale, anecdote / story
+ihan - very, rather, quite / exactly, precisely, just / completely, totally
+kertoa - to tell
+näyttää - to show, present, display / to show, demonstrate / to look, appear, seem
+luoja - the Creator, God
+poika - boy / son / young
+tappaa - to kill, slay / to thresh
+rouva - Mrs / madam, ma'am / lady
+kyse - question / discussion / matter
+tosi - true / real, serious, real-life
+riittää - to be enough, suffice, do / to cover in a layer of ice
+kuolla - to die
+toivottavasti - hopefully, it is hoped that
+nopeasti - rapidly, quickly / promptly
+ettet - contraction of että + et, literally "that not".
+kohta - spot, location / part, piece / paragraph
+pikku - little / small
+lapsi - child
+vuonna - in the year
+aiempi - earlier
+yhtään - at all
+oma - own
+auttaa - to help / assist / give assistance / aid
+huomenna - tomorrow
+tuntua - to feel / to be felt / to feel like, seem, appear
+ottaa - to take / to take, ingest or drink / to deprive of, bereave of
