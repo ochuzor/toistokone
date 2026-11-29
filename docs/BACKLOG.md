@@ -3,6 +3,8 @@
 
 ## Next
 
+- [ ] Add invite-only multi-user practice with independent learner progress
+
 
 
 ## Later

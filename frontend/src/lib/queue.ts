@@ -1,6 +1,9 @@
 import type { AnswerResult, PracticeSentence, QuizQuestion } from './api'
 
 const STORAGE_KEY = 'toistokone.practice-queue.v1'
+let userKey = 'anonymous'
+export function setPracticeUser(userId: number | null): void { userKey = userId === null ? 'anonymous' : String(userId) }
+function storageKey(): string { return `${STORAGE_KEY}.${userKey}` }
 
 export type SavedAnswer = {
   questionId: string
@@ -45,7 +48,7 @@ function isSentence(value: unknown): value is PracticeSentence {
 
 export function loadPracticeState(): SavedPracticeState | null {
   try {
-    const raw = localStorage.getItem(STORAGE_KEY)
+    const raw = localStorage.getItem(storageKey())
     if (!raw) return null
     const saved = JSON.parse(raw) as RawSavedPracticeState
     if (saved.schemaVersion !== 8 || typeof saved.contentRevision !== 'string' || !Array.isArray(saved.queue) || !saved.queue.every(isQuestion) || typeof saved.capacity !== 'number' || saved.capacity < saved.queue.length) return null
@@ -58,9 +61,9 @@ export function loadPracticeState(): SavedPracticeState | null {
 }
 
 export function savePracticeState(state: SavedPracticeState): void {
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(state))
+  localStorage.setItem(storageKey(), JSON.stringify(state))
 }
 
 export function clearPracticeState(): void {
-  localStorage.removeItem(STORAGE_KEY)
+  localStorage.removeItem(storageKey())
 }

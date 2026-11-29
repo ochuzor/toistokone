@@ -17,6 +17,7 @@ class Settings:
     card_score_cooldown_minutes: int
     content_db_path: Path
     progress_db_path: Path
+    accounts_db_path: Path | None = None
 
 
 def _read_dotenv(path: Path) -> dict[str, str]:
@@ -56,9 +57,11 @@ def load_settings(env: dict[str, str] | None = None) -> Settings:
         raise ConfigurationError("CARD_SCORE_COOLDOWN_MINUTES must be a non-negative integer")
     content_db_path = environment.get("CONTENT_DB_PATH", dotenv_values.get("CONTENT_DB_PATH", "data/content.sqlite"))
     progress_db_path = environment.get("PROGRESS_DB_PATH", dotenv_values.get("PROGRESS_DB_PATH", "data/progress.sqlite"))
+    accounts_db_path = environment.get("ACCOUNTS_DB_PATH", dotenv_values.get("ACCOUNTS_DB_PATH", "data/accounts.sqlite"))
     return Settings(
         quiz_batch_size=quiz_batch_size,
         card_score_cooldown_minutes=card_score_cooldown_minutes,
         content_db_path=PROJECT_ROOT / content_db_path,
         progress_db_path=PROJECT_ROOT / progress_db_path,
+        accounts_db_path=PROJECT_ROOT / accounts_db_path,
     )

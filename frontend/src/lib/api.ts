@@ -3,6 +3,7 @@ export type CardReference = {
   base_word: string
   target_form: string
 }
+export type CurrentUser = { id: number; username: string }
 
 export type QuizQuestion = {
   question_id: string
@@ -162,6 +163,9 @@ async function request<T>(path: string, options?: RequestInit): Promise<T> {
   }
   return response.json() as Promise<T>
 }
+export function fetchCurrentUser(): Promise<CurrentUser> { return request('/api/auth/me') }
+export function login(username: string, password: string): Promise<CurrentUser> { return request('/api/auth/login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ username, password }) }) }
+export function logout(): Promise<{ logged_out: boolean }> { return request('/api/auth/logout', { method: 'POST' }) }
 
 export async function fetchBatch(): Promise<QuizQuestion[]> {
   const response = await request<{ questions: QuizQuestion[] }>('/api/quiz/batch', { method: 'POST' })

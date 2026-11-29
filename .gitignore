@@ -10,6 +10,8 @@ frontend/dist/
 .playwright-mcp/
 data/content.sqlite
 data/progress.sqlite
+data/progress-user-*.sqlite
+data/accounts.sqlite
 data/import-report.txt
 data/import-report.md
 data/kaikki-meaning-suggestions.md

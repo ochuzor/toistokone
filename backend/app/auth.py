@@ -1,0 +1,60 @@
+from __future__ import annotations
+
+import hashlib
+import hmac
+import secrets
+import sqlite3
+from dataclasses import dataclass
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+
+
+SESSION_DAYS = 30
+SCHEMA = """
+CREATE TABLE IF NOT EXISTS users (id INTEGER PRIMARY KEY, username TEXT NOT NULL UNIQUE COLLATE NOCASE, password_hash TEXT NOT NULL, created_at TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS sessions (token_hash TEXT PRIMARY KEY, user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE, expires_at TEXT NOT NULL);
+"""
+
+@dataclass(frozen=True)
+class User:
+    id: int
+    username: str
+
+def _now() -> datetime: return datetime.now(timezone.utc)
+def _hash_password(password: str, salt: bytes | None = None) -> str:
+    salt = salt or secrets.token_bytes(16)
+    digest = hashlib.scrypt(password.encode(), salt=salt, n=2**14, r=8, p=1)
+    return f"{salt.hex()}${digest.hex()}"
+def _verify(password: str, stored: str) -> bool:
+    salt_hex, digest_hex = stored.split("$", 1)
+    return hmac.compare_digest(_hash_password(password, bytes.fromhex(salt_hex)).split("$", 1)[1], digest_hex)
+def initialize(path: Path) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with sqlite3.connect(path) as db: db.executescript(SCHEMA)
+def create_user(path: Path, username: str, password: str) -> User:
+    if not username.replace("_", "").replace("-", "").isalnum() or not 2 <= len(username) <= 48: raise ValueError("Username must be 2–48 letters, numbers, hyphens, or underscores.")
+    if len(password) < 10: raise ValueError("Password must be at least 10 characters.")
+    with sqlite3.connect(path) as db:
+        try: user_id = db.execute("INSERT INTO users (username, password_hash, created_at) VALUES (?, ?, ?)", (username, _hash_password(password), _now().isoformat())).lastrowid
+        except sqlite3.IntegrityError as error: raise ValueError("Username already exists.") from error
+    return User(user_id, username)
+def reset_password(path: Path, username: str, password: str) -> None:
+    if len(password) < 10: raise ValueError("Password must be at least 10 characters.")
+    with sqlite3.connect(path) as db:
+        if not db.execute("UPDATE users SET password_hash = ? WHERE username = ?", (_hash_password(password), username)).rowcount: raise LookupError("User does not exist.")
+        db.execute("DELETE FROM sessions WHERE user_id = (SELECT id FROM users WHERE username = ?)", (username,))
+def authenticate(path: Path, username: str, password: str) -> User | None:
+    with sqlite3.connect(path) as db: row = db.execute("SELECT id, username, password_hash FROM users WHERE username = ?", (username,)).fetchone()
+    return User(row[0], row[1]) if row and _verify(password, row[2]) else None
+def create_session(path: Path, user_id: int) -> str:
+    token = secrets.token_urlsafe(32)
+    with sqlite3.connect(path) as db: db.execute("INSERT INTO sessions VALUES (?, ?, ?)", (hashlib.sha256(token.encode()).hexdigest(), user_id, (_now() + timedelta(days=SESSION_DAYS)).isoformat()))
+    return token
+def user_for_session(path: Path, token: str | None) -> User | None:
+    if not token: return None
+    with sqlite3.connect(path) as db:
+        row = db.execute("SELECT users.id, users.username FROM sessions JOIN users ON users.id = sessions.user_id WHERE sessions.token_hash = ? AND sessions.expires_at > ?", (hashlib.sha256(token.encode()).hexdigest(), _now().isoformat())).fetchone()
+    return User(*row) if row else None
+def revoke_session(path: Path, token: str | None) -> None:
+    if token:
+        with sqlite3.connect(path) as db: db.execute("DELETE FROM sessions WHERE token_hash = ?", (hashlib.sha256(token.encode()).hexdigest(),))

@@ -199,6 +199,16 @@ class ContentVersionResponse(BaseModel):
     practice_context_revision: str
 
 
+class LoginRequest(BaseModel):
+    username: str
+    password: str
+
+
+class CurrentUserResponse(BaseModel):
+    id: int
+    username: str
+
+
 class QuizOption(BaseModel):
     id: str
     text: str
