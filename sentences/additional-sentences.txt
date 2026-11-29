@@ -680,3 +680,7 @@ Suomen Kansallisooppera sijaitsee Helsingissä. - The Finnish National Opera is 
 Konsertti oli mukava. - The concert was nice.
 Kansallisidentiteetti rakentuu historiasta. - National identity is built on history.
 Kutsuin naapurit kahville. - I invited the neighbors for coffee.
+
+Onnea suomen opiskeluun! - Good luck with your Finnish studies!
+Tavoitteena on puhua suomea sujuvasti marraskuuhun 2027 mennessä. - The goal is to speak Finnish fluently by November 2027.
+Menen ulos. - I'm going out.

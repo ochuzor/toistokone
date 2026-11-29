@@ -22,7 +22,6 @@ Terveydeksi. - Bless you (sneeze).
 Selvä homma, ei kiirettä! - It's okay, no hurry!
 
 # Greetings! Thank you! Goodbye! 
-Hei! - Hi!
 Kiitos okein paljon! - Thank you right much!
 Paljon kiitoksia! - Thank you very much!
 Kiitoksia oikein paljon! - Thanks very much!
@@ -641,23 +640,8 @@ Valitettavasti ne eivät ole auki lauantaina. - Unfortunately they are not open 
 Kauppa suljetaan klo 21.00. - The shop closes at 21.00 (9pm).
 
 # Ohjeet (directions) 
-oikealla - on the right
-vasemmalla - on the left
-oikealle - to the right
-vasenmmalle - to the left
-tuolla - over there
-kaukana - far
-lähellä - near
-vastapäätä - opposite, across from
-kulmassa - on the corner
-sinne - to there
-tänne - to here
-ohi - past
-edessä - in front of
 suoraan eteenpain - straight ahead
 suoraan edessä - dead ahead
-kävelkää - walk (polite instruction)
-kääntykää - turn (polite instruction)
 
 # Ohjeet (directions) 
 Voinko auttaa sinua? - Can I help you?

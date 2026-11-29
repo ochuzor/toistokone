@@ -346,7 +346,7 @@ mikään - any / anything / nothing
 kyllä - yes
 kiitos - thanks / thank you / please
 mikä - what / which / that
-tietää - to know
+
 ehkä - maybe / perhaps
 kuka - who
 hyvin - very / well
@@ -706,3 +706,1245 @@ mukava - nice / pleasant
 kutsua - to invite
 kansallisidentiteetti - national identity
 nauttia - to enjoy
+
+jalkapallo - football/soccer
+kirjallisuus - literature
+näyttely - exhibition
+perinne - tradition
+kulttuuripolitiikka - cultural policy
+viikonloppu - weekend
+perinteinen - traditional
+esitys - performance / show
+kiinnostua - to become interested
+liikunta - physical activity / sport
+kävijä - visitor
+esittää - to perform / to present
+konsertti - concert
+vapaa-aika - leisure time
+katsoa - to watch / to look
+taideinstituutio - arts institution
+taidenäyttely - art exhibition
+aineeton kulttuuriperintö - intangible cultural heritage
+urheiluseura - sports club
+harvoin - rarely
+taiteilija - artist
+kesäloma - summer holiday
+näytös - screening / show
+myöhään - late
+kokea - to experience
+ilmainen - free (of charge)
+juhla - celebration / festivity
+pääsymaksu - entrance fee
+kulttuuritapahtuma - cultural event
+kirjasto - library
+monikulttuurisuus - multiculturalism
+ruoka - food
+joulu - Christmas
+juhlia - to celebrate
+aikaisin - early
+kansanmusiikki - folk music
+globalisaatio - globalisation
+tykätä - to like
+joskus - sometimes
+kesämökki - summer cottage
+tapahtua - to happen / to take place
+erilainen - different
+kaunis - beautiful
+suomalainen kulttuuri - Finnish culture
+vappu - May Day
+riittävä - sufficient / adequate
+arviointikriteerit - assessment criteria
+loppua - to end
+monipuolinen - versatile / varied
+oppia - to learn
+oppimistavoite - learning objective
+kaksikielinen opetus - bilingual teaching
+vastaus - answer
+kirjoittaa - to write
+koe - exam
+lukuvuosi - academic year
+tutkintovaatimus - degree requirement
+opiskella - to study
+koulu - school
+maksullinen - subject to a fee / paid
+täyttää - to fill in
+jatko-opinnot - postgraduate studies
+yliopisto - university
+ylioppilaskirjoitukset - matriculation exams
+läpäistä - to pass (an exam)
+oppilas - pupil
+toistaa - to repeat
+opinnäytetyö - thesis
+matematiikka - mathematics
+kurssi - course
+aloittelija - beginner
+lähiopetus - contact teaching / in-person teaching
+musiikki - music
+ammattikorkeakoulu - university of applied sciences
+alkaa - to begin
+ylioppilastutkinto - matriculation examination
+taito - skill
+vihko - notebook
+oppimisen tuki - learning support
+kehittää - to develop (something)
+lukea - to read
+kansanopisto - folk high school
+todistaa - to prove / to certify
+oppivelvollisuus - compulsory education
+lukukausi - semester / term
+koulutodistus - school certificate
+edistyä - to make progress
+hyödyllinen - useful
+ryhmä - group
+kotitalous - home economics
+sisältö - content
+kielikoe - language test
+hyväksyä - to accept / to approve
+oppilaitos - educational institution
+rehtori - headteacher / principal
+kirja - book
+sanakirja - dictionary
+historia - history
+lukio - upper secondary school
+etäopetus - distance learning
+tunti - lesson / hour
+monikulttuurinen koulu - multicultural school
+luokkayhteisö - class community
+peruskoulu - comprehensive school
+tietää - to know (a fact)
+arvioida - to assess / to evaluate
+opiskelutodistus - student certificate
+kuunnella - to listen
+vapaa sivistystyö - liberal adult education
+oppilaitoksen järjestyssäännöt - school rules
+koulu-uudistus - school reform
+kysymys - question
+hylätty - failed / rejected
+elinikäinen oppiminen - lifelong learning
+kehittyä - to develop / to improve
+väitöskirja - doctoral dissertation
+stipendi - scholarship / stipend
+koulutuspolku - educational pathway
+oikea - right / correct
+opintotuki - study grant
+oppimisvaikeus - learning difficulty
+todistus - certificate
+ruokala - canteen
+opintoviikko - credit / study week
+reppu - school bag
+oppiaine - school subject
+tuki - support
+pääsykoe - entrance examination
+mahdollinen - possible
+opintolaina - student loan
+muistaa - to remember
+valmistua - to graduate
+pääaine - major subject
+opettaja - teacher
+opetussuunnitelma - curriculum
+kielitaitotodistus - language proficiency certificate
+luento - lecture
+mahdollisuus - opportunity / possibility
+ymmärtää - to understand
+harjoitella - to practise
+osallistuja - participant
+opintorekisteri - study register
+opintopiste - credit point (ECTS)
+selvittää - to find out / to clarify
+ilmoittautuminen - enrolment
+opiskelija - student
+koulukiusaaminen - school bullying
+äidinkieli - mother tongue/Finnish
+arvosana - grade
+ilmoittautua - to enrol / to register
+unohtaa - to forget
+sana - word
+harjoitus - exercise
+välitunti - recess
+harjoittelu - internship / practical training
+tutkinto - degree / qualification
+keskittyä - to concentrate / to focus
+taide - art
+vaativa - demanding
+liikunta - PE/physical education
+puhua - to speak
+erityisopetus - special education
+aikuiskoulutus - adult education
+tentti - university exam
+väärä - wrong
+läksy - homework
+luokka - classroom
+lause - sentence
+inkluusio - inclusion
+ammattikoulu - vocational school
+pakkanen - frost / sub-zero temperature
+paistaa - to shine
+pantti - deposit (on a bottle)
+aurinkoenergia - solar energy
+luonnonmukainen - organic / natural
+lumi - snow
+heittää - to throw
+energiansäästö - energy saving
+luontokato - biodiversity loss
+luonto - nature
+tulva - flood
+päästö - emission
+jäte - waste
+hiilinielu - carbon sink
+liukas - slippery
+kala - fish
+sade - rain
+luonnonvarat - natural resources
+aurinkoinen - sunny
+hiilineutraalisuus - carbon neutrality
+joki - river
+sataa - to rain / to snow
+energiankulutus - energy consumption
+ydinvoima - nuclear power
+luonnon monimuotoisuus - biodiversity
+biojäte - organic waste
+kiertotalous - circular economy
+kompostointi - composting
+hiilidioksidipäästöt - carbon dioxide emissions
+ympäristölupa - environmental permit
+lisääntyä - to increase
+tuulivoima - wind power
+laji - species
+sää - weather
+sähköauto - electric car
+jätehuolto - waste management
+suojelualue - protected area
+luontokatastrofi - natural disaster
+vesistö - body of water / waterway
+aurinko - sun
+saaste - pollution
+meri - sea
+pakkaus - packaging
+syksy - autumn
+pilvinen - cloudy
+hiilijalanjälki - carbon footprint
+kulutus - consumption
+kasvihuonekaasu - greenhouse gas
+marja - berry
+ympäristö - environment
+ilmanlaatu - air quality
+tuuli - wind
+ilmasto - climate
+tuulla - to be windy
+sieni - mushroom
+talvi - winter
+lintu - bird
+saastuminen - pollution
+ympäristöystävällinen - environmentally friendly
+ilma - air
+tuottaa - to produce
+liikenne - traffic / transport
+kevät - spring
+ulkona - outside
+välttämätön - necessary / essential
+valoisa - light / bright
+metsä - forest
+huolehtia - to take care of
+lämmetä - to warm up
+kansallispuisto - national park
+vesistöjen suojelu - protection of water bodies
+roska - litter / rubbish
+ympäristönsuojelu - environmental protection
+vähentää - to reduce
+energia - energy
+puhdas - clean / pure
+suojella - to protect
+vesi - water
+energiatehokkuus - energy efficiency
+kesä - summer
+aste - degree
+kukka - flower
+kuuma - hot
+eläin - animal
+ilmastonmuutos - climate change
+joukkoliikenne - public transport
+ilmastopolitiikka - climate policy
+viileä - cool
+aurinkovoima - solar power
+jää - ice
+vesivoimala - hydropower plant
+aiheuttaa - to cause
+vuodenaika - season
+lajitella - to sort (waste)
+ranta - beach / shore
+pyöräily - cycling
+luonnonvara - natural resource
+luonnonsuojelualue - nature conservation area
+jokamiehenoikeudet - everyman's rights
+vaikutus - effect / impact
+pullo - bottle
+roskis - rubbish bin
+puisto - park
+jätteiden lajittelu - waste sorting
+ekologinen jalanjälki - ecological footprint
+säästää - to save
+luonnonsuojelu - nature conservation
+myrsky - storm
+kierrättää - to recycle
+puu - tree
+kierrätys - recycling
+uusiutuva energia - renewable energy
+lämpötila - temperature
+kestävä kehitys - sustainable development
+meluhaitat - noise nuisance
+pimeä - dark
+järvi - lake
+jaksaa - to have the energy / to manage
+kuume - fever
+päivystys - emergency service
+lääkemääräys - prescription
+kansanterveys - public health
+tuntua - to feel (seem)
+ihottuma - rash
+parantua - to recover / to heal
+terve - healthy
+hammaslääkäri - dentist
+terveys - health
+ensiavun antaminen - giving first aid
+ottaa - to take
+nukkua - to sleep
+psykologi - psychologist
+aamupala - breakfast
+kärsiä - to suffer
+lääke - medicine
+vakava - serious
+herätä - to wake up
+fysioterapia - physiotherapy
+krooninen sairaus - chronic illness
+tulehdus - inflammation / infection
+ensiapupiste - first aid point
+lounas - lunch
+verenpaine - blood pressure
+terveellinen - healthy
+potilas - patient
+hoitosuunnitelma - care plan
+hyvinvointi - wellbeing
+terveyshyöty - health benefit
+kipu - pain
+diabeteshoito - diabetes care
+rokote - vaccine
+hoitopolku - care pathway
+suostumus - consent
+sattua - to hurt
+omainen - family member / next of kin
+erikoislääkäri - specialist doctor
+resepti - prescription
+hammashoito - dental care
+sairaus - illness/disease
+oire - symptom
+päänsärky - headache
+kestää - to last / to take (time) / to endure
+päihdeongelma - substance abuse problem
+hoitoketju - care pathway
+kotihoito - home care
+sairausvakuutus - health insurance
+diagnoosi - diagnosis
+flunssa - cold / flu
+terveydenhoitaja - public health nurse
+uida - to swim
+neuvolapalvelut - maternity and child health clinic services
+kuntosali - gym
+parempi - better
+kuulolaite - hearing aid
+syödä - to eat
+apuvälineet - assistive devices
+tietosuoja - data protection
+apteekki - pharmacy
+ruokavalio - diet
+kiireellinen - urgent
+kävellä - to walk
+tarvita - to need
+oireet - symptoms
+kolesteroli - cholesterol
+ehkäistä - to prevent
+terveystarkastus - health check-up
+sairaanhoitopiiri - hospital district
+ravitsemus - nutrition
+sairausloma - sick leave
+hoitaja - nurse
+terveyden edistäminen - health promotion
+sairaanhoito - medical care / nursing
+odotusaika - waiting time
+ateria - meal
+lenkki - a run / a walk
+työterveyshuolto - occupational health care
+mielenterveyspalvelut - mental health services
+neuvoa - to advise
+potilastiedot - patient records
+erikoissairaanhoito - specialised medical care
+omavastuuosuus - patient co-payment
+leikkaus - surgery
+ylipaino - overweight / excess weight
+terveydenhuoltojärjestelmä - healthcare system
+rokotus - vaccination
+lääkäri - doctor
+sairausetuus - sickness benefit
+haitta - harm / drawback
+juoda - to drink
+pahentua - to get worse
+tutkimus - examination / research
+karanteeni - quarantine
+silmälääkäri - ophthalmologist
+varata - to book / to reserve
+väsynyt - tired
+vastaanotto - consultation / reception
+lääkitys - medication
+terveydenhuollon ammattilainen - healthcare professional
+levätä - to rest
+väsymys - tiredness / fatigue
+vatsakipu - stomach ache
+riski - risk
+lähete - referral
+verensokeri - blood sugar
+hoito - treatment / care
+toipuminen - recovery
+ennaltaehkäisy - prevention
+suositella - to recommend
+diabetes - diabetes
+voida hyvin - to feel well
+nuha - runny nose
+verikoe - blood test
+sairas - ill / sick
+allergia - allergy
+kuntoutus - rehabilitation
+potilasturvallisuus - patient safety
+välttää - to avoid
+terveyskeskus - health centre
+säännöllinen - regular
+ensiapupäivystys - emergency department
+oireilla - to have symptoms
+hoitaa - to treat / to take care of
+terapia - therapy
+lepo - rest
+liikkua - to move / to exercise
+ambulanssi - ambulance
+yskä - cough
+hoitotakuu - treatment guarantee
+ajanvaraus - appointment booking
+huono - bad
+potilasasiakirja - patient record
+ensihoito - emergency medical care
+mielenterveys - mental health
+sairauspäiväraha - sickness allowance
+omahoito - self-care
+unihäiriö - sleep disorder
+sairaala - hospital
+särkylääke - painkiller
+sairastua - to fall ill
+tartuntatauti - infectious disease
+ehkäisy - prevention / contraception
+vuokranantaja - landlord
+lattia - floor
+remontti-ilmoitus - renovation notice
+vuokra-asunto - rental flat
+talo - house
+irtisanoa - to terminate / to give notice
+varainsiirtovero - transfer tax
+keittiö - kitchen
+kiinteistö - property / real estate
+vuokravakuus - security deposit
+asumisoikeusasunto - right-of-occupancy dwelling
+koira - dog
+vuokrataso - rent level
+kotivakuutus - home insurance
+kylmä - cold
+kotitalousvähennys - household deduction
+sähkölasku - electricity bill
+asumiskustannukset - housing costs
+kerrostalo - apartment building
+vika - fault / defect
+kiinteistönvälittäjä - estate agent
+kodinhoito - home maintenance / household management
+makuuhuone - bedroom
+yksiö - studio flat
+tyhjä - empty
+kunnossapito - maintenance / upkeep
+rikki - broken
+säilyttää - to store / to keep
+vuokralainen - tenant
+omistusasunto - owner-occupied home
+lämmitys - heating
+asuinkerros - floor / storey
+parveke - balcony
+laittaa ruokaa - to cook
+postilaatikko - mailbox
+sähkö - electricity
+vuokrata - to rent
+muuttaa - to move (house) / to change
+täynnä - full
+asua - to live (somewhere)
+pestä - to wash
+kissa - cat
+asumistuki Kelalta - housing allowance from Kela
+rakentaa - to build
+taloyhtiö - housing company
+isännöitsijä - property manager
+rappukäytävä - stairwell
+sisältyä - to be included
+seinä - wall
+korjata - to repair / to fix
+kuulua - to belong / to be included
+sijaita - to be located
+lainaoikeus - right to a loan
+yhtiövastike - maintenance charge
+naapurusto - neighbourhood
+toistaiseksi - until further notice / for the time being
+lämmin - warm
+muuttoilmoitus - moving notification
+irtisanomisaika vuokrasopimuksessa - notice period in tenancy agreement
+hissi - elevator
+oma - own
+avain - key
+omakotitalo - detached house
+huoneisto - flat / apartment unit
+asuntolaina - mortgage
+talkoot - communal work day
+huoneistoremontti - flat renovation
+kellari - cellar / basement
+muuttaminen - moving house
+takuuvuokra - security deposit
+lemmikki - pet
+siivota - to clean
+meluisa - noisy
+kiinteistövero - property tax
+häätö - eviction
+huone - room
+ovi - door
+energiatodistus - energy performance certificate
+häiriö - disturbance / fault
+rivitalo - terraced house
+omistaa - to own
+vuokrasopimus - tenancy agreement
+asuinalue - residential area
+sähkösopimus - electricity contract
+energiatehokkuus - energy efficiency
+olohuone - living room
+peruskorjaus - major renovation
+hiljaisuus - quiet / silence
+sopimus - contract / agreement
+remontti - renovation
+vuokra - rent
+yhtiökokous - general meeting (of a housing company)
+vesivahinko - water damage
+yhteistilat - common areas
+ilmoitus - notice / announcement / advertisement
+asunto-osakeyhtiö - housing cooperative / limited housing company
+asunto - apartment
+ikkuna - window
+lukko - lock
+huoltomies - maintenance man / caretaker
+varasto - storage room
+piha - yard
+tavara - thing / item
+kalustettu - furnished
+lattialämmitys - underfloor heating
+kylpyhuone - bathroom
+häiriöilmoitus - noise complaint
+hiljainen - quiet
+muutto - moving house
+kohtuullinen - reasonable / moderate
+vesimaksu - water charge
+naapuri - neighbour
+edullinen - affordable / inexpensive
+tilava - spacious
+pyykki - laundry
+asumistuki - housing allowance
+kansalaisuus - nationality
+osoite - address
+tottua - to get used to
+nuori - young
+surullinen - sad
+kotoutumissuunnitelma - integration plan
+perhe - family
+kokemus - experience
+joutua - to have to / to end up
+pian - soon
+kotimaa - home country
+puoliso - spouse/partner
+avioero - divorce
+eronnut - divorced
+siirtolainen - migrant
+äidinkieli - mother tongue
+kulttuuritausta - cultural background
+saavuttaa - to achieve / to reach
+kotoisin - originally from
+yksinäisyys - loneliness
+iloinen - happy / glad
+sukupuoli - gender / sex
+tavoite - goal
+uskontokunta - religious affiliation
+muuttoliike - population movement
+ikä - age
+yrittää - to try
+naimaton - single / unmarried
+kotoutuminen - integration
+sukunimi - surname
+kansalaisidentiteetti - civic identity
+tuttava - acquaintance
+ulkomaalainen - foreigner
+onnistua - to succeed / to manage
+ystävystyä - to make friends
+syntymäkaupunki - city of birth
+syntymäaika - date of birth
+toivoa - to hope / to wish
+elämänhallinta - life management / self-management
+työhistoria - work history
+koulutustausta - educational background
+kaivata - to miss / to long for
+naimisissa - married
+lapsi - child
+sitten - ago / then
+paluumuutto - return migration
+ystävällinen - friendly
+itsenäinen - independent
+asuinpaikka - place of residence
+sukupolvi - generation
+henkilötunnus - personal identity code
+arki - everyday life
+elämäntapa - lifestyle
+kotiseutu - home region
+monikielisyys - multilingualism
+elämänkerta - biography / life story
+ajatella - to think
+kieli - language
+tytär - daughter
+työlupa - work permit
+henkilöllisyystodistus - identity card
+maahanmuuttaja - immigrant
+kaksikielinen - bilingual
+sisarus - sibling
+kulttuurinen tausta - cultural background
+suhde - relationship / relation
+luonne - character / personality
+riippua - to depend
+tulevaisuus - future
+ammatillinen tausta - professional background
+arvot - values
+myöhemmin - later
+nimi - name
+perinne - tradition
+kotipaikka - home town / domicile
+tuntea - to know (a person) / to feel
+puhelinnumero - phone number
+nykyään - nowadays
+kasvattaa - to raise / to bring up
+passi - passport
+lapsuus - childhood
+kotoutua - to integrate
+vanha - old
+perheen yhdistäminen - family reunification
+syntymäpäivä - birthday
+ammatti - profession
+sukulainen - relative
+koulutus - education
+haluta - to want
+sopeutua - to adapt
+siirtolaisuus - emigration / migration
+syntyä - to be born
+siviilisääty - marital status
+harrastus - hobby
+isovanhemmat - grandparents
+heikkous - weakness
+sopeutuminen - adaptation / adjustment
+ystävä - friend
+tavoitella - to aim for
+henkilöllisyys - identity
+sukulaisuussuhde - family relationship
+toimeentulo - livelihood
+tausta - background
+vahvuus - strength
+vanhemmat - parents
+selviytyä - to cope / to manage
+ensi - next
+elämänkokemus - life experience
+huoltajuus - custody
+heti - immediately / right away
+rekisteröinti - registration
+elää - to live (a life)
+kaksoiskansalaisuus - dual citizenship
+kielitaito - language skills
+naimisiin meneminen - getting married
+poika - son / boy
+syntyperä - origin / descent
+identiteetti - identity
+viime - last (previous)
+avoliitto - cohabitation
+tärkeä - important
+haave - dream / aspiration
+toimittaa - to deliver / to submit
+varhaiskasvatuspalvelut - early childhood education and care services
+vahvistaa - to confirm / to strengthen
+apteekki - pharmacy
+Migri - Finnish Immigration Service
+palveluvalikoima - service range
+jonotusnumero - queue number
+korvata - to compensate / to replace
+tilata - to order
+hyvinvointipalvelut - welfare services
+kirjasto - library
+kotoutumissuunnitelma - integration plan
+lasku - bill / invoice
+siivous - cleaning
+rautatieasema - train station
+saatavilla - available
+verkkohakemus - online application
+myyjä - shop assistant / seller
+pysäkki - bus stop
+hinta - price
+ehto - condition / term
+toimeentulotuki - income support
+tuote - product
+vakuutus - insurance
+lentokenttä - airport
+DVV - Digital and Population Data Services Agency
+viimeistään - at the latest
+valittaa - to complain / to appeal
+ilmoittautuminen - registration
+ilmaiseksi - for free
+palvelumaksu - service charge / fee
+kuluessa - within (a time)
+kahvila - café
+palvelupiste - service point
+lapsilisä - child benefit
+maksuton palvelu - free-of-charge service
+lähettää - to send
+kauppa - shop
+Suomi.fi - Suomi.fi (digital public services portal)
+hakemuksen käsittelyaika - application processing time
+kampaamo - hairdresser
+numero - number
+digitaalinen palvelu - digital service
+koulu - school
+asioida - to run errands / to deal with (an office)
+etukäteen - in advance
+aukioloaika - opening hours
+ajanvaraus - appointment booking
+etuus - benefit/allowance
+palveluseteli - service voucher
+neuvontapalvelu - advisory service
+peruutus - cancellation
+asiakasmaksu - customer fee
+kuitti - receipt
+hammashoitola - dental clinic
+jono - queue
+liite - attachment / enclosure
+tarkistaa - to check
+määräaika - deadline
+summa - sum / amount
+mennessä - by (a time)
+verkkopankki - online banking
+lomake - form
+maksuton - free of charge
+neuvonta - advisory service / guidance
+ravintola - restaurant
+bussiasema - bus station
+kauppakeskus - shopping centre
+tilisiirto - bank transfer
+neuvola - child health clinic
+asiointi - running errands / dealings
+pankki - bank
+asiointitili - e-services account
+etuuden hakeminen - applying for a benefit
+työllisyyspalvelut - employment services (municipal)
+sairaala - hospital
+posti - post office
+parturi - barber/hairdresser
+kallis - expensive
+auki - open
+vanhempainvapaa - parental leave
+Kela - Social Insurance Institution of Finland
+takuu - warranty / guarantee
+kortti - card
+asiakas - customer / client
+vanhusten palvelut - services for the elderly
+kuluttaja - consumer
+henkilöllisyystodistus - identity document
+suljettu - closed
+vammaispalvelut - disability services
+huolto - maintenance / service
+ilmoittaa - to notify / to report
+palauttaa - to return (something)
+kirjastopalvelut - library services
+Digi- ja väestötietovirasto - Digital and Population Data Services Agency (DVV)
+maksaa - to pay / to cost
+myydä - to sell
+hakemus - application
+odottaa - to wait / to expect
+päivähoito - day care / childcare
+noutaa - to pick up / to collect
+paketti - parcel / package
+verkkoneuvonta - online advisory
+suomen kielikurssi - Finnish language course
+tulkkipalvelu - interpretation service
+ostaa - to buy
+asiointipalvelu - customer service / public service desk
+asiakaspalvelu - customer service
+sosiaalitoimisto - social services office
+toimitus - delivery
+asumistuki - housing allowance
+sovellus - app
+päiväkoti - daycare centre
+tilaus - order
+postipalvelut - postal services
+uimahalli - swimming hall
+korjaamo - repair shop / garage
+sulkea - to close
+myöntää - to grant
+kriisipalvelu - crisis service
+toimisto - office
+jonotusaika - waiting time
+verotoimisto - tax office
+oikeusapu - legal aid
+maksupäätös - payment decision
+alennus - discount
+käteinen - cash
+tili - account
+halpa - cheap
+peruuttaa - to cancel
+sähköinen asiointi - electronic services
+oikeutettu - entitled
+valitusmahdollisuus - right of appeal
+sähköinen tunnistautuminen - electronic identification
+avata - to open
+yksityinen sektori - private sector
+julkinen sektori - public sector
+käsitellä - to process / to handle
+pankkipalvelut - banking services
+palaute - feedback
+sosiaalivirasto - social welfare office
+tori - market square
+poliisi - police
+ihmisoikeus - human right
+yhdessä - together
+kansalaisaloite - citizens' initiative
+kuitenkin - however
+kasvaa - to grow / to increase
+perusoikeudet - fundamental rights
+vaikuttaa - to influence / to affect / to seem
+valitus - appeal/complaint
+poliisi - police
+perustuslaki - constitution
+julkisuusperiaate - principle of publicity
+pakko - must / necessity
+oikeus - right / court
+kotouttaminen - integration
+päättää - to decide
+kotikunta - home municipality
+sääntö - rule
+maahanmuuttaja - immigrant
+pakolainen - refugee
+hyvinvointi - welfare
+syyttäjä - prosecutor
+syrjintä - discrimination
+edelleen - still / further
+yleinen - common / general
+kansanedustaja - member of parliament
+perustoimeentulotuki - basic income support
+eduskunta - parliament
+ennakkoäänestys - advance voting
+demokratia - democracy
+prosentti - per cent
+turvapaikka - asylum
+Helsinki - Helsinki
+oikeusapu - legal aid
+muutos - change
+esimerkiksi - for example
+jokainen - everyone / each
+kieltää - to forbid / to ban
+keskustelu - discussion / debate
+edistää - to promote / to advance
+ihmisoikeudet - human rights
+yhteisö - community
+integraatio - integration
+valta - power
+kukaan - anyone / nobody (with negation)
+sallittu - allowed
+päätös - decision
+osuus - share / proportion
+sen sijaan - instead
+viranomainen - authority / official
+erityisesti - especially
+kansalaisuus - citizenship
+henkilötunnus - personal identity code
+vaikuttaminen - influencing / advocacy
+kaupunginvaltuusto - city council
+täytyä - to have to
+poliittinen osallistuminen - political participation
+yleensä - usually
+kunnallinen - municipal
+määrä - amount / number
+todennäköisesti - probably
+yksityinen sektori - private sector
+pitää - to have to / to like
+tarkoittaa - to mean
+vain - only
+kotoutuminen - integration
+yhteiskunnallinen vastuu - social responsibility
+oleskelulupa - residence permit
+pakollinen - compulsory / mandatory
+hyvinvointivaltio - welfare state
+alle - under / less than
+asetus - decree / regulation
+ongelma - problem
+alaikäinen - minor / under-age
+voida - to be able to / can
+media - media
+sosiaaliturva - social security
+uskonnollinen vapaus - religious freedom
+verotus - taxation
+kansanäänestys - referendum
+velvollisuus - duty/obligation
+vapaus - freedom
+huomattavasti - considerably
+keskimäärin - on average
+asuinpaikka - place of residence
+julkinen sektori - public sector
+kunnallisvero - municipal tax
+puolue - political party
+enintään - at most
+kansalainen - citizen
+lainsäädäntö - legislation
+verokortti - tax card
+yksin - alone
+passi - passport
+luottaa - to trust
+yhdenvertaisuus - equality / non-discrimination
+vähemmistö - minority
+lainsäädäntövalta - legislative power
+väestö - population
+koskea - to concern / to apply to
+melko - quite / fairly
+kehitys - development
+suomalainen - Finnish/a Finn
+ratkaisu - solution
+tilastot - statistics
+mielipide - opinion
+vähentyä - to decrease
+sallia - to allow / to permit
+hallitus - government
+yhteiskunta - society
+rangaistus - punishment / sentence
+Suomi - Finland
+lisäksi - in addition
+tasa-arvo - equality
+ehdokas - candidate
+tuloveroprosentti - income tax rate
+rikosoikeus - criminal law
+ministeri - minister
+tilanne - situation
+noin - about / approximately
+perusoikeus - fundamental right
+mitään - anything / nothing (with negation)
+kuten - such as / like
+vähintään - at least
+osallistua - to participate
+kokonaan - completely
+enemmistö - majority
+myös - also
+kuntavaalit - municipal elections
+merkittävä - significant
+osallistuminen - participation
+lupa - permission / permit
+yleinen järjestys - public order
+äänestysprosentti - voter turnout
+kansalaisjärjestö - civic organisation
+vaalipiiri - electoral district
+kansalaisyhteiskunta - civil society
+äänioikeus - right to vote
+vapaaehtoinen - voluntary / volunteer
+toisaalta - on the other hand
+noudattaa - to follow / to comply with
+eriarvoisuus - inequality
+erikseen - separately
+presidentti - president
+valtio - state
+kansalaistuminen - naturalisation
+täysi-ikäinen - adult / of legal age
+kokoontumisvapaus - freedom of assembly
+laki - law
+kielletty - forbidden
+veroilmoitus - tax return
+oikeusvaltioperiaate - rule of law
+turvallisuus - safety/security
+asukas - resident / inhabitant
+sakko - fine
+vaalit - elections
+lakisääteinen - statutory
+äänestäminen - voting
+tuomioistuin - court of law
+yli - over / more than
+talous - economy
+väestörekisteri - population register
+budjetti - budget
+kunta - municipality
+liian - too
+etsiä - to look for
+rautatieliikenne - rail transport
+perillä - at the destination
+vaihto - transfer/change
+risteily - cruise
+palata - to return / to come back
+matkailija - tourist / traveller
+lähellä - near
+kuulutus - announcement
+vakuutus - insurance
+matkavakuutus - travel insurance
+kohdemaa - destination country
+matkustusasiakirja - travel document
+lähtöselvitys - check-in
+julkinen liikenne - public transport
+aamiainen - breakfast
+hidas - slow
+kielimuuri - language barrier
+raitiovaunu - tram
+vaihtaa - to change / to exchange
+tullit - customs duties / tariffs
+laituri - platform / pier
+nähtävyys - sight/attraction
+laiva - ship/ferry
+varaus - reservation / booking
+lento - flight
+myöhästyä - to be late / to be delayed
+seuraava - next
+voimassa - valid / in force
+suoraan - straight / directly
+takaisin - back
+tulla - to come
+hankala - awkward / difficult
+pysähtyä - to stop
+nopea - fast
+juna - train
+lennon myöhästyminen - flight delay
+mukaan - according to / along
+liikkuvuus - mobility
+kestävä matkailu - sustainable tourism
+matkailuesite - tourism leaflet
+käsimatkatavara - hand luggage
+bussi - bus
+suunnitella - to plan
+aikataulu - timetable
+passi - passport
+rautatieasema - train station
+rajaliikenne - border traffic
+päästä - to get (somewhere)
+taksi - taxi
+matkaesite - travel brochure
+lähtöportti - departure gate
+lähteä - to leave / to depart
+kertalippu - single ticket
+lentokenttä - airport
+hätänumero - emergency number
+pysäkki - stop
+nousta - to get on / to rise
+mennä - to go
+myöhässä - late / delayed
+viisumi - visa
+lippu - ticket
+lähtöaika - departure time
+saapuminen - arrival
+auto - car
+edestakainen - return (ticket)
+pyörä - bicycle
+raideyhteys - rail connection
+kuljettaja - driver
+matkustusrajoitukset - travel restrictions
+matkailu - tourism / travel
+matkaopas - travel guide
+vuokra-auto - hire car / rental car
+joukkoliikenne - public transport
+matkatoimisto - travel agency
+peruttu - cancelled
+peruutus - cancellation
+etäisyys - distance
+majoitus - accommodation
+saapua - to arrive
+matkustaa - to travel
+lähtö - departure
+poikkeus - exception
+korvaus - compensation
+ruuhka - traffic jam / rush hour
+mukana - with (someone) / along
+ajaa - to drive
+matka - journey/trip
+tutustua - to get to know / to explore
+viivästys - delay
+kesto - duration
+maahantulosäännöt - entry rules
+paikallisliikenne - local transport
+metro - metro / underground
+laivamatka - sea voyage / ferry journey
+matkakortti - travel card
+reitti - route
+kaukoliikenne - long-distance traffic
+käydä - to visit / to go (and come back)
+matkalaukku - suitcase
+asema - station
+turistikortti - tourist card
+kaukana - far
+kartta - map
+sujua - to go (smoothly)
+rajatarkastus - border check
+korvaava - replacement
+hotelli - hotel
+jäädä - to stay / to get off
+check-in - check-in
+löytää - to find
+matkaliput - travel tickets
+tullilaitos - customs service
+konsulaatti - consulate
+tarkastaja - inspector
+kausilippu - season ticket
+ammattiliitto - trade union
+vapaapäivä - day off
+lomaraha - holiday bonus
+kollega - colleague
+pystyä - to be able to / to manage
+työhaastattelu - job interview
+työtodistus - employment certificate
+osa-aikatyö - part-time work
+sijainen - substitute / stand-in
+kysyä - to ask
+ylityö - overtime
+työskennellä - to work (as / at)
+palkka - salary / wage
+liiketoiminta - business operations
+henkilöstö - personnel / staff
+kokopäivätyö - full-time work
+loma - holiday
+menestyä - to succeed
+työaika - working hours
+asiakaspalvelu - customer service
+hakea - to apply for / to fetch
+yrittäjä - entrepreneur
+työsopimus - employment contract
+vaikea - difficult
+jatkaa - to continue / to extend
+ammatillinen koulutus - vocational training
+tauko - break
+valmis - ready / finished
+iltavuoro - evening shift
+vastata - to answer
+vuoro - shift
+perehdyttäminen - induction / onboarding
+koulutusvaatimus - educational requirement
+kertoa - to tell
+määräaikainen työsopimus - fixed-term contract
+kannattaa - to be worth (doing) / to support
+työvoimapula - labour shortage
+luottamus - trust
+irtisanoutua - to resign
+kokeilla - to try (out)
+kiireinen - busy
+sairausloma - sick leave
+ansiosidonnainen - earnings-related
+tulot - income
+toimisto - office
+työvuoro - work shift
+neuvotella - to negotiate
+palkkakuitti - pay slip
+työlupa - work permit
+verovähennys - tax deduction
+työssäkäynti - going to work / employment
+esimies - supervisor
+työturvallisuus - occupational safety
+työkokemus - work experience
+pätevyys - qualification / competence
+työehtosopimus - collective agreement
+työttömyysturva - unemployment benefit
+palaute - feedback
+haastattelu - interview
+työ - work/job
+joustava - flexible
+lomauttaminen - lay-off / temporary furlough
+ammattitaito - professional skill
+vuosiloma - annual leave
+sivutoimisuus - secondary employment
+yhteistoimintaneuvottelu - co-operation negotiation
+työnhakija - jobseeker
+toistaiseksi voimassa oleva - permanent / open-ended
+rekrytointi - recruitment
+yrittäjyys - entrepreneurship
+rauhallinen - calm / quiet
+osata - to know how to / to be able to
+työntekijä - employee
+opettaa - to teach
+lopettaa - to stop / to finish
+auttaa - to help
+irtisanomisaika - notice period
+sopia - to agree / to suit
+saada - to get / to receive
+esihenkilö - supervisor / manager
+digitalisaatio - digitalisation
+vaatia - to require / to demand
+palkkatasa-arvo - pay equality
+kiire - hurry / rush
+ajoissa - on time
+urakehitys - career development
+palkata - to hire
+palkkaus - remuneration / hiring
+työkaveri - co-worker
+ehtiä - to have time to / to make it
+aamuvuoro - morning shift
+eläkkeelle jääminen - retiring / going on pension
+työttömyys - unemployment
+lomautus - layoff
+määräaikainen - fixed-term
+yritys - company / business
+ennakonpidätys - withholding tax
+kokoaikatyö - full-time work
+työnantaja - employer
+ammatti - occupation / profession
+vakituinen - permanent
+eläke - pension
+pomo - boss
+työnkuvaus - job description
+edellyttää - to require / to presuppose
+suorittaa - to complete / to carry out
+tehdä - to do / to make
+koeaika - probation period
+työnhaku - job seeking
+CV - curriculum vitae
+kokous - meeting
+tehtävä - task / duty
+vastuu - responsibility
+aloittaa - to start / to begin
+perehdytys - onboarding
+lakko - strike
+työsuhde - employment relationship
+etätyö - remote work
+palkkaneuvottelu - salary negotiation
+palvelussuhde - employment relationship
+työpaikkailmoitus - job advertisement
+työtapaturma - workplace accident
+irtisanominen - dismissal
+toimenkuva - job description
+tarjota - to offer
+helppo - easy
+ansioluettelo - curriculum vitae / CV
+henkilöstöhallinto - human resources
+osaaminen - skills / know-how
+
+kävelkää - walk (polite instruction)
+kääntykää - turn (polite instruction)
+oikealla - on the right
+vasemmalla - on the left
+oikealle - to the right
+vasenmmalle - to the left
+tuolla - over there
+kaukana - far
+lähellä - near
+vastapäätä - opposite, across from
+kulmassa - on the corner
+sinne - to there
+tänne - to here
+ohi - past
+edessä - in front of
+Hei! - Hi!
+en - I am not / I will not
+et - you are not / you will not
+ulos - out / outside / outward
