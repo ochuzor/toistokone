@@ -326,15 +326,13 @@ Avaa mielesi. - Open your mind.
 Avaa lahjasi! - Open your present!
 Tule tänne! - Come here!
 Pysy täällä! - Stay here!
-Varo! - Watch out!/Look out!
-Väistä! - Duck! Dodge!
+
 Odota tässä. - Wait here.
 Jätä se kotiin. - Leave it at home.
 Jätä se rauhaan. - Leave it alone.
 Seuraa tuota mopoa! - Follow that moped!
 Seuraa sinun sydän. - Follow your heart.
-Apua! - Help!
-Katso! - Look!
+
 
 # Imperative
 Kiirehdi! - Hurry up!
@@ -356,7 +354,6 @@ Sekoita jauhot veteen. - Mix flour with water.
 
 # Imperative
 Ole kiltti ja palauta kynäni kun olet valmis. - Kindly return my pen when you are done.
-Lopeta! - Stop!/Wait!
 Lopeta valittaminen. - Stop complaining.
 Ole hiljaa! - Be quiet!
 Ole varovainen! - Be careful!
@@ -585,10 +582,6 @@ Hän on muualla. - He/She is elsewhere.
 Täällä paistaa aurinko. - The sun is shining here.
 
 # Aika (time) 
-# aamulla - in the morning
-# päivällä - in the afternoon
-# illalla - in the evening
-# yöllä - in the night
 viisi minuuttia - five minutes to
 viisi minuuttia yli - five minutes past
 viittä vaille - five (min) short of
