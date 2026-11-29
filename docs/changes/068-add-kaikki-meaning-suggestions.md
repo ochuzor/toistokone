@@ -18,6 +18,7 @@ words absent from `dictionary.txt`.
   senses such as rare, archaic, or obsolete meanings.
 - Deduplicate and cap concise glosses per word in a Markdown review file plus
   a dictionary-ready plain-text companion file for selective copying.
+- Remove parenthetical editorial and usage-note text from glosses before output.
 - Keep `dictionary.txt` authoritative: never overwrite or automatically add to
   it.
 

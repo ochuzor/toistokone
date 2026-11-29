@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
 from collections import OrderedDict
 from dataclasses import dataclass
 from pathlib import Path
@@ -11,6 +12,19 @@ from backend.app.config import PROJECT_ROOT
 
 EXCLUDED_TAGS = {"archaic", "obsolete", "rare"}
 MAX_GLOSSES = 3
+
+
+def _clean_gloss(gloss: str) -> str:
+    """Remove Kaikki's parenthetical editorial detail for concise review output."""
+    cleaned = gloss
+    while "(" in cleaned and ")" in cleaned:
+        updated = re.sub(r"\([^()]*\)", "", cleaned)
+        if updated == cleaned:
+            break
+        cleaned = updated
+    cleaned = re.sub(r"\s+", " ", cleaned)
+    cleaned = re.sub(r"\s+([,;:.])", r"\1", cleaned)
+    return cleaned.strip(" ,;:-")
 
 
 @dataclass(frozen=True)
@@ -54,8 +68,9 @@ def _usable_glosses(entry: dict[str, object]) -> tuple[str, ...]:
         if tags.intersection(EXCLUDED_TAGS):
             continue
         for gloss in sense.get("glosses", []):
-            if isinstance(gloss, str) and gloss.strip() and gloss.strip() not in glosses:
-                glosses.append(gloss.strip())
+            cleaned = _clean_gloss(gloss) if isinstance(gloss, str) else ""
+            if cleaned and cleaned not in glosses:
+                glosses.append(cleaned)
                 if len(glosses) == MAX_GLOSSES:
                     return tuple(glosses)
     return tuple(glosses)

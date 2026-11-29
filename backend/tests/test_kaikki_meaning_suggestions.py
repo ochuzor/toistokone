@@ -5,7 +5,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from backend.kaikki_meaning_suggestions import generate_suggestions, render_dictionary_lines, render_suggestions
+from backend.kaikki_meaning_suggestions import _clean_gloss, generate_suggestions, render_dictionary_lines, render_suggestions
 
 
 class MeaningSuggestionTests(unittest.TestCase):
@@ -33,4 +33,9 @@ class MeaningSuggestionTests(unittest.TestCase):
         self.assertEqual(len(suggestions), 1)
         self.assertIn("uusi — new / fresh", render_suggestions(suggestions, 1))
         self.assertEqual(render_dictionary_lines(suggestions), "uusi - new / fresh\n")
+
+    def test_removes_parenthetical_editorial_detail_before_deduplication(self) -> None:
+        self.assertEqual(_clean_gloss("clear (not dark; see usage notes)"), "clear")
+        self.assertEqual(_clean_gloss("(see usage notes)"), "")
+        self.assertEqual(_clean_gloss("clear (a (nested) note)"), "clear")
 
