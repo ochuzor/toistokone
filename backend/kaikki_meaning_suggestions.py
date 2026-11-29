@@ -6,12 +6,14 @@ import re
 from collections import OrderedDict
 from dataclasses import dataclass
 from pathlib import Path
+from typing import Callable
 
 from backend.app.config import PROJECT_ROOT
 
 
 EXCLUDED_TAGS = {"archaic", "obsolete", "rare"}
 MAX_GLOSSES = 3
+ProgressReporter = Callable[[str], None]
 
 
 def _clean_gloss(gloss: str) -> str:
@@ -76,17 +78,27 @@ def _usable_glosses(entry: dict[str, object]) -> tuple[str, ...]:
     return tuple(glosses)
 
 
-def generate_suggestions(frequency_path: Path, dictionary_path: Path, kaikki_path: Path, limit: int = 500) -> list[MeaningSuggestion]:
+def generate_suggestions(frequency_path: Path, dictionary_path: Path, kaikki_path: Path, limit: int = 500, progress: ProgressReporter | None = None) -> list[MeaningSuggestion]:
     if limit <= 0:
         raise ValueError("limit must be positive")
+    if progress: progress("Reading frequency list")
     frequency = _frequency_words(frequency_path)
     ranks = {word: rank for rank, word in enumerate(frequency, start=1)}
+    if progress: progress("Reading dictionary")
     known = _dictionary_words(dictionary_path)
     candidates = set(frequency).difference(known)
     surfaces: dict[str, set[str]] = {}
     glosses_by_lemma: dict[str, tuple[str, ...]] = {}
+    if progress: progress("Reading Kaikki meanings")
+    total_bytes = kaikki_path.stat().st_size
+    processed_bytes = 0
+    next_percent = 10
     with kaikki_path.open(encoding="utf-8") as source:
         for line in source:
+            processed_bytes += len(line.encode("utf-8"))
+            while progress and total_bytes and processed_bytes * 100 // total_bytes >= next_percent and next_percent < 100:
+                progress(f"Reading Kaikki meanings: {next_percent}%")
+                next_percent += 10
             try:
                 entry = json.loads(line)
             except json.JSONDecodeError:
@@ -123,6 +135,7 @@ def generate_suggestions(frequency_path: Path, dictionary_path: Path, kaikki_pat
         suggestions[lemma] = MeaningSuggestion(ranks[surface], lemma, glosses_by_lemma[lemma])
         if len(suggestions) == limit:
             break
+    if progress: progress("Kaikki meaning scan: complete")
     return list(suggestions.values())
 
 
@@ -142,10 +155,11 @@ def main() -> None:
     parser.add_argument("--limit", type=int, default=500, help="number of eligible suggestions to generate (default: 500)")
     arguments = parser.parse_args()
     root = PROJECT_ROOT
-    suggestions = generate_suggestions(root / "frequency" / "fi_50k.txt", root / "dictionary.txt", root / "lexicon" / "kaikki.org-dictionary-Finnish-words.jsonl", arguments.limit)
+    suggestions = generate_suggestions(root / "frequency" / "fi_50k.txt", root / "dictionary.txt", root / "lexicon" / "kaikki.org-dictionary-Finnish-words.jsonl", arguments.limit, progress=lambda message: print(message, flush=True))
     output = root / "data" / "kaikki-meaning-suggestions.md"
     dictionary_output = root / "data" / "kaikki-meaning-suggestions.txt"
     output.parent.mkdir(parents=True, exist_ok=True)
+    print("Writing review files", flush=True)
     output.write_text(render_suggestions(suggestions, arguments.limit), encoding="utf-8")
     dictionary_output.write_text(render_dictionary_lines(suggestions), encoding="utf-8")
     print(f"Wrote {len(suggestions)} suggestions to {output.relative_to(root)} and {dictionary_output.relative_to(root)}.")

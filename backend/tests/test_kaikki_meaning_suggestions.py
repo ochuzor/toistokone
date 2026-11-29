@@ -39,3 +39,9 @@ class MeaningSuggestionTests(unittest.TestCase):
         self.assertEqual(_clean_gloss("(see usage notes)"), "")
         self.assertEqual(_clean_gloss("clear (a (nested) note)"), "clear")
 
+    def test_reports_scan_progress_only_when_requested(self) -> None:
+        progress: list[str] = []
+        generate_suggestions(self.frequency, self.dictionary, self.kaikki, limit=1, progress=progress.append)
+        self.assertEqual(progress[:3], ["Reading frequency list", "Reading dictionary", "Reading Kaikki meanings"])
+        self.assertIn("Kaikki meaning scan: complete", progress)
+

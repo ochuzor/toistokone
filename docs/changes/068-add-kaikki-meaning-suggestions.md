@@ -19,6 +19,7 @@ words absent from `dictionary.txt`.
 - Deduplicate and cap concise glosses per word in a Markdown review file plus
   a dictionary-ready plain-text companion file for selective copying.
 - Remove parenthetical editorial and usage-note text from glosses before output.
+- Show byte-based Kaikki scan progress at 10% increments when run from the CLI.
 - Keep `dictionary.txt` authoritative: never overwrite or automatically add to
   it.
 
