@@ -243,7 +243,7 @@ tulli - tariff / customs duty
 tietulli - road toll
 takki - jacket / coat
 kuppi - cup
-tapahtuma - event
+
 suu - mouth / orifice
 luu - bone
 kuu - moon / satellite / month / animal fat
@@ -619,3 +619,90 @@ auttaa - to help / assist / give assistance / aid
 huomenna - tomorrow
 tuntua - to feel / to be felt / to feel like, seem, appear
 ottaa - to take / to take, ingest or drink / to deprive of, bereave of
+tavata - to meet / to meet up / to encounter
+odottaa - to wait, await, expect, anticipate / to expect, to anticipate / to be expecting, be pregnant
+alkaa - to begin, start / to begin, start, initiate, set in, be initiated, originate, be originated
+hetki - moment, instant / moment, minute, while / hour
+sama - same
+kuunnella - to listen / to listen in, eavesdrop
+pyytää - to ask / request / to invite / to hunt, fish
+oikeasti - really, actually, for real
+kunnes - until, till
+vaikka - although, though, even though / even if / not that
+kiinni - closed, shut / attached, connected, fastened / in contact; very near, right next to
+tarvita - to need, require / to come in handy / to need to, have to
+päivä - day / event, occasion, symposium, forum, fair, etc.
+pari - pair, couple / couple, pair / partner
+kulta - gold / gold; gold medal / darling, dear, baby
+tyttö - girl / synonym of tytär / girl, lass
+varma - sure, certain / sure [with elative ‘of’], confident
+hieno - fine / good-looking, fine / fine; select; elegant, fancy, posh
+
+
+pääsiäinen - Easter
+perintö - inheritance / heritage / legacy
+luoda - to create
+runous - poetry / lyricism
+musiikki - music
+kulttuuriavustus - cultural grant
+perinneruoka - traditional food
+tavallinen - ordinary / usual
+kansallinen identiteetti - national identity
+suosittu - popular
+
+kielivähemmistöt - linguistic minorities
+kulttuuri - culture
+ulkoilla - to spend time outdoors
+tapa - custom / habit / way
+itsenäisyyspäivä - Independence Day
+uskonto - religion
+folklore - folklore
+kaksikielisyys - bilingualism
+tapahtuma - event
+hiihto - skiing
+käsityö - handicraft
+
+jääkiekko - ice hockey
+lahja - present / gift
+laji - kind, sort / sport
+jutella - to chat, talk
+jokainen - everyone, everybody
+auki - open / untied, unbuttoned / up in the air, open
+viimeksi - at the last time, previous time
+idea - idea
+helppo - easy, simple
+yleisö - audience / public
+hiihtää - to ski
+arvostaa - to appreciate / to value
+kulttuuriperintö - cultural heritage
+mediakulttuuri - media culture
+tavat - customs / manners
+festivaali - festival
+kiinnostava - interesting
+urheilu - sport
+juhlapyhä - public holiday
+tylsä - boring
+kansanperinne - folklore
+harrastaa - to do (as a hobby)
+
+yhteinen - shared / common / joint
+tunnettu - well-known
+rentoutua - to relax
+juhlapäivä - holiday/celebration day
+viettää - to spend (time) / to celebrate
+pelata - to play (a game)
+taide - art
+Kalevala - Kalevala
+juhannus - Midsummer
+
+uinti - swimming
+kansallislaulu - national anthem
+sauna - sauna
+elokuva - film / cinema
+järjestää - to organise
+merkitys - meaning / significance
+ooppera - opera
+mukava - nice / pleasant
+kutsua - to invite
+kansallisidentiteetti - national identity
+nauttia - to enjoy

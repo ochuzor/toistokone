@@ -598,3 +598,85 @@ Puhuiko hän siitä? - Did she talk about it?
 Oletko ylpeä siitä? - Are you proud of it?
 Kohta sataa. - It will rain soon.
 Hän tulee kohta. - He'll be here presently.
+
+Alussa Jumala loi taivaan ja maan. - In the beginning God created the heaven and the earth. (Gen. 1:1)
+Lamppu luo sinistä valoa. - The lamp sheds a blue light.
+Käärme alkoi luoda nahkaansa. - The snake began to exuviate its old skin.
+Kun hummeri kasvaa, se luo kuorensa. - As it grows, a lobster will exuviate.
+
+Museo on auki tiistaisin. - The museum is open on Tuesdays.
+Kahvi on suomalaisten juoma. - Coffee is the drink of Finns.
+Pääsiäinen on keväällä. - Easter is in spring.
+Teatteriin voi ostaa liput verkosta etukäteen. - You can buy tickets for the theater online in advance.
+Vanha rakennus on osa suvun perintöä. - The old building is part of the family's heritage.
+Kirkko sijaitsee torin vieressä. - The church is located next to the market square.
+Taiteilija loi teoksen kierrätysmateriaalista. - The artist created the work from recycled materials.
+Suomalainen runous tunnetaan luonnonkuvauksistaan. - Finnish poetry is known for its descriptions of nature.
+Musiikki yhdistää eri kulttuureista tulevia ihmisiä. - Music unites people from different cultures.
+Kulttuuriavustusta voi hakea kunnalta paikallisille projekteille. - You can apply for cultural grants from the municipality for local projects.
+Perinneruoka on osa kulttuuria. - Traditional food is part of culture.
+Tavallinen suomalainen käy saunassa kerran viikossa. - The average Finn goes to the sauna once a week.
+Kansallinen identiteetti rakentuu historian ja kulttuurin varaan. - National identity is built on history and culture.
+Sauna on suosittu harrastus kaikenikäisten keskuudessa. - Sauna is a popular pastime among people of all ages.
+Elokuva oli hauska. - The movie was funny.
+(Minä) en - I don't kill.
+(Sinä) et - You don't kill.
+Hän ei - We don't kill.
+(Me) emme - You don't kill.
+(Te) ette - She/He doesn't kill.
+He eivät tapa. - They don't kill.
+Älä tapa! - Don't kill! / Thou shalt not kill.
+
+Suomessa on tunnustettuja kielivähemmistöjä kuten ruotsinkieliset. - There are recognized linguistic minorities in Finland, such as Swedish speakers.
+Kulttuuri näkyy arjessa kielissä, tavoissa ja taiteessa. - Culture is reflected in everyday life, in languages, customs, and art.
+Ulkoilemme joka päivä, myös talvella. - We go outside every day, even in winter.
+Kenkien riisuminen sisällä on suomalainen tapa. - Taking off your shoes indoors is a Finnish custom.
+Itsenäisyyspäivä on 6. joulukuuta. - Independence Day is December 6.
+Suomessa on uskonnonvapaus, ja uskonnot ovat tasa-arvoisia. - There is freedom of religion in Finland, and religions are equal.
+Suomalainen folklore sisältää Kalevalan. - Finnish folklore includes the Kalevala.
+Kaksikielisyys on vahvuus suomalaisessa yhteiskunnassa. - Bilingualism is a strength in Finnish society.
+Kaupungissa järjestetään kesällä monta tapahtumaa. - Many events are held in the city during the summer.
+Hiihto sopii Suomen talveen. - Skiing is perfect for the Finnish winter.
+Käsityö on suosittu harrastus Suomessa. - Crafts are a popular hobby in Finland.
+Kirja kertoo Suomen historiasta. - The book tells the history of Finland.
+Jääkiekko on Suomen kansallislaji. - Ice hockey is the national sport of Finland.
+Ostin lahjan ystävälle. - I bought a gift for a friend.
+Minkä lajin mies hän on? - What kind of man is he?
+uusi lintulaji - a new bird species
+Lajejani ovat jääkiekko ja jalkapallo. - My sports are ice hockey and soccer.
+
+Talvella hiihdän metsässä. - In winter I ski in the forest.
+Suomessa arvostetaan täsmällisyyttä. - Punctuality is valued in Finland.
+Museo säilyttää alueen kulttuuriperintöä. - The museum preserves the cultural heritage of the region.
+Mediakulttuuri muokkaa käsityksiä. - Media culture shapes perceptions.
+Yleisö taputti pitkään esityksen jälkeen. - The audience applauded for a long time after the performance.
+Eri maissa on erilaiset tavat ruokailussa. - Different countries have different ways of eating.
+Kesäisin Suomessa järjestetään satoja musiikkifestivaaleja. - Hundreds of music festivals are held in Finland during the summer.
+Näyttely oli yllättävän kiinnostava. - The exhibition was surprisingly interesting.
+Urheilu yhdistää suomalaisia kaikissa ikäluokissa. - Sports unite Finns of all age groups.
+Juhannuksen juhlapyhä vietetään kesäkuussa. - The Midsummer holiday is celebrated in June.
+Ohjelma oli vähän tylsä. - The program was a bit boring.
+Kalevala on tärkeä osa suomalaista kansanperinnettä. - The Kalevala is an important part of Finnish folklore.
+Harrastan valokuvausta ja hiihtoa. - I enjoy photography and skiing.
+Tapaan ystäviä kahvilassa. - I'm meeting friends at the cafe.
+Naapureilla on yhteinen saunavuoro kerran viikossa. - The neighbors have a shared sauna session once a week.
+Tove Jansson on Suomen tunnetuimpia taiteilijoita. - Tove Jansson is one of Finland's most famous artists.
+
+Rentoudun saunassa lauantaisin. - I relax in the sauna on Saturdays.
+Joulu on tärkeä juhlapäivä. - Christmas is an important holiday.
+Juhannusta vietetään usein mökillä. - Midsummer is often celebrated at a cottage.
+Pelaamme jalkapalloa keskiviikkoisin. - We play football on Wednesdays.
+Taidemuseo on avoinna tiistaisin ja torstaisin pidempään. - The art museum is open longer on Tuesdays and Thursdays.
+Kalevala on suomalaisen kirjallisuuden tärkein teos. - The Kalevala is the most important work of Finnish literature.
+Juhannus vietetään mökillä. - Midsummer is celebrated at the cottage.
+Savon murre kuulostaa hauskalta. - The Savo dialect sounds funny.
+Uinti on hyvä kuntolaji. - Swimming is a good form of exercise.
+Kansallislaulu Maamme soitetaan itsenäisyyspäivänä. - The national anthem Our Country is played on Independence Day.
+Sauna on olennainen osa suomalaista kulttuuria. - Sauna is an essential part of Finnish culture.
+Kansainväliset elokuvat esitetään Suomessa alkuperäiskielellä tekstityksellä. - International films are shown in Finland in their original language with subtitles.
+Kaupunki järjestää kesällä ilmaisia konsertteja. - The city organizes free concerts in the summer.
+Saunalla on suuri merkitys suomalaisessa kulttuurissa. - Sauna has a great significance in Finnish culture.
+Suomen Kansallisooppera sijaitsee Helsingissä. - The Finnish National Opera is located in Helsinki.
+Konsertti oli mukava. - The concert was nice.
+Kansallisidentiteetti rakentuu historiasta. - National identity is built on history.
+Kutsuin naapurit kahville. - I invited the neighbors for coffee.
