@@ -24,7 +24,6 @@ jos - if
 olla - to be / to exist
 kenkä - shoe / boot
 se - it / that
-koira - dog
 lehmä - cow
 lintu - bird / poultry
 rapu - crab / crayfish / Cancer (star sign)
@@ -44,17 +43,13 @@ käsi - arm / hand
 lehti - leaf / newspaper / magazine
 
 pankki - bank
-talvi - winter
 uusi - new
 kieli - language / tongue / indicator / pointer
-järvi - lake
 nojatuoli - armchair
 hissi - lift / elevator
-
 kahvi - coffee
 suomi - Finnish, the Finnish language
 Suomi - Finland
-lumi - snow
 huone - room
 vene - boat
 vuosi - year / annual / yearly / annum
@@ -63,7 +58,7 @@ nimi - name / title
 raha - money
 aika - time / moment / appointment / interval / pretty (as in 'pretty big')
 riisi - rice
-kunta - minicipality
+kunta - minicipality / municipality
 sija - place / position / ranking
 sänky - bed
 sijamuoto - grammar case
@@ -76,7 +71,7 @@ puu - wood / tree / timber
 sukka - sock
 lippu - ticket / flag / banner
 hattu - hat / lid
-tauko - a break / pause / hiatus
+tauko - a break / pause / hiatus / break
 kampa - comb
 ilta - evening / night
 ranta - (river) bank / shore / beach / coast
@@ -95,7 +90,7 @@ perhe - family
 ruumiinosa - part of the body
 ruumis - body / corpse
 posti - postal service / post office / mail
-poliisi - the police / police officer
+poliisi - the police / police officer / police
 hotelli - hotel
 baari - bar / cafeteria
 taksi - taxi
@@ -103,7 +98,7 @@ helikopteri - helicopter
 kaupunki - city / town
 tomaatti - tomato
 banaani - banana
-kahvila - cafe / coffee shop
+kahvila - cafe / coffee shop / café
 appelsiini - orange (fruit) / orange tree
 viini - wine
 siili - hedgehog / heat sink
@@ -141,7 +136,7 @@ meri - sea / marine / nautical
 vuori - mountain
 pieni - tiny / small / little / minor
 suuri - large / big / great / grand
-nuori - youth / teen / teenager / young person
+nuori - youth / teen / teenager / young person / young
 tuli - fire
 tuuli - wind / mood / breeze
 sateenkaari - rainbow
@@ -166,7 +161,7 @@ ranne - wrist
 murre - dialect / dog
 hevonen - horse / knight
 nainen - woman / lady / female
-iloinen - happy / cheerful
+iloinen - happy / cheerful / glad
 
 perhonen - butterfly / moth
 uutinen - news item / piece of news
@@ -202,7 +197,7 @@ vastaus - answer / reply / response
 kerros - floor / storey / layer / tier
 vihannes - vegetable
 harjoitus - exercise / rehearsal / practice
-yritys - attempt / company/firm
+yritys - attempt / company/firm / company / business
 kokous - meeting / assembly / gathering
 rakkaus - love / affection / darling / beloved
 salaisuus - secret / mystery
@@ -214,7 +209,7 @@ kirjallisuus - literature / literary
 kissa - cat / feline
 laukku - bag / case
 metsä - wood / forest
-työ - occupation/employment / job / task / profession
+työ - occupation/employment / job / task / profession / work/job
 kaappi - cabinet / closet / cupboard / locker
 hinta - cost / price
 täysin - absolutely / whole / completely / perfectly
@@ -253,7 +248,6 @@ maa - country / soil / earth / countryside / land
 tie - path / road / direction / trail
 pää - head / chief/principal/prime
 sää - weather / you (puhekieli)
-jää - ice
 syy - fibre / reason / cause / motive
 suo - bog / swamp / marsh
 vai - or
@@ -281,7 +275,7 @@ ruumiinneste - bodily fluid
 pääte - terminal / ending / suffix / computer terminal / termination
 vaate - apparel / piece of clothing / fabric
 liike - motion / movement / shop / business / maneuver
-liite - annex / attachment / appendix / supplement
+liite - annex / attachment / appendix / supplement / enclosure
 aine - matter / material / essay / substance / subject
 äänne - phone / sound / speech sound
 kolme - three
@@ -303,7 +297,7 @@ ensimmäinen - first / prime / primary
 huolellinen - careful / thorough / meticulous / precise
 ampiainen - wasp
 valkoinen - white (colour) / Caucasian person
-suomalainen - Finn / Finnish
+suomalainen - Finn / Finnish / Finnish/a Finn
 mehiläinen - bee / honeybee
 laskin - calculator
 kirjoitin - printer
@@ -319,7 +313,7 @@ ystävyys - friendship
 viisas - wise / sensible
 kallis - expensive / pricey / dear / costly
 juures - root vegetable / root crop
-hallitus - government/regime / cabinet / board of directors / administration
+hallitus - government/regime / cabinet / board of directors / administration / government
 ilves - lynx
 varis - crow
 yllätys - surprise
@@ -366,7 +360,7 @@ pieli - doorpost / gatepost / mast
 julkinen - public / unrestricted
 yhtä - as / like / equally / same / equal
 koti - home / residence / domestic / native
-tori - marketplace / town square
+tori - marketplace / town square / market square
 uimaranta - beach
 puisto - park / garden
 bussipysäkki - bus stop
@@ -377,8 +371,8 @@ Tampere - Tampere
 Irlanti - Ireland
 Itävalta - Austria
 eteinen - lobby / vestible / hallway
-noin - approximately / voilà / around / roughly
-tuntea - to know / to be acquainted with sb/smth / to sense/feel
+noin - approximately / voilà / around / roughly / about
+tuntea - to know / to be acquainted with sb/smth / to sense/feel / to know (a person) / to feel
 Tornio - Tornio
 Lontoo - London
 Thaimaa - Thailand
@@ -393,8 +387,8 @@ terassi - terrace / patio
 maaseutu - country / countryside / rural area
 kukka - flower
 paikka - place / location
-päiväkoti - day care center / kindergarten / preschool
-pysäkki - (bus) stop / stage / stand
+päiväkoti - day care center / kindergarten / preschool / daycare centre
+pysäkki - (bus) stop / stage / stand / bus stop / stop
 urheilukenttä - sport field / playing field
 taivas - sky / heaven / celestial
 ulkona - outside / outdoors
@@ -404,7 +398,6 @@ etänä - remote / remotely
 sisään - inside / indoors
 usein - often / frequently
 kirjasto - library
-olohuone - living room
 museo - museum
 ilma - air / weather / wind / atmosphere
 katto - ceiling / roof
@@ -444,7 +437,7 @@ etunimi - first name
 hauska - pleasant / merry / fun / comical / funny
 henkilö - person / figure / character
 henkilötiedot - personal data/details
-henkilötunnus - social security number / ssn
+henkilötunnus - social security number / ssn / personal identity code
 häiritä - to disturb / bother / harass / annoy / distract
 ikä - age / lifetime
 ja - and
@@ -478,17 +471,17 @@ Ranska - France
 ranska - French (language)
 sanoa - to say / tell
 siviilisääty - marital status / civil status
-sukunimi - last name / family name
+sukunimi - last name / family name / surname
 sukupuoli - gender / sex / sexual
 
 syntymä - birth
-syntymäaika - date/time of birth
+syntymäaika - date/time of birth / date of birth
 sähkö - electricity / utility / power
 sähköposti - e-mail
 sähköpostiosoite - email address
 terve - healthy / well / wholesome
 tervetuloa - welcome
-tutustua - to meet / get acquainted with / familiarise oneself with
+tutustua - to meet / get acquainted with / familiarise oneself with / to get to know / to explore
 täydentää - to complete / supplement/complement / fill up / replenish
 vaimo - wife / woman
 vanha - old / former / previous / elderly/aged
@@ -505,8 +498,8 @@ jono - a line / queue / sequence
 vuorijono - mountain range
 jonotus - (the act of) queuing
 jonottaa - to queue / to stand/wait in line
-maksaa - to pay / cost / repay
-voida - (to) can / feel / be able to / to allowed to
+maksaa - to pay / cost / repay / to cost
+voida - (to) can / feel / be able to / to allowed to / to be able to / can
 antaa - to give / to allow/let
 
 ikkuna - window
@@ -524,7 +517,6 @@ kännykkä - mobile phone
 kääntäjä - translator
 liima - glue
 lounastauko - lunch break
-luokka - classroom
 lyijykynä - pencil
 läksyt - homework
 läppäri - laptop
@@ -532,21 +524,19 @@ opetus - teaching
 oppikirja - textbook
 paperi - paper
 pulpetti - desk
-reppu - backpack
+reppu - backpack / school bag
 roskakori - trash can
 sanakirja - dictionary
-tehtävä - exercise, task
+tehtävä - exercise, task / task / duty
 teippi - tape
 teroitin - pencil sharpener
 tietokone - computer
 valkotaulu - whiteboard
 valo - light
 verho - curtain / drape / window blind
-vihko - notebook
+
 virhe - mistake
 viivoitin - ruler
-välitunti - recess
-
 oletko - Are you
 onko - Is it
 milloin - When
@@ -558,7 +548,6 @@ rakas - (My) love
 näkemiin. - goodbye.
 
 menevä - active / busy / popular/fashionable
-lämmitys - heating
 kamera - camera
 talli - stall / garage / depot / stable
 merkitä - to mark / check off / tick off / annotate
@@ -568,27 +557,26 @@ esimerkki - example / sample / model / instance
 
 jo - already
 ennen - before, prior to
-täytyä - must, have to
+täytyä - must, have to / to have to
 enää - any more, any longer / only, merely, just, solely
 kaksi - two
 koko - whole, entire
 mennä - to go
 no - well! / well?
-kuten - as, like / such as, like, for example
-kukaan - anybody, anyone / no-one, none, nobody
+kuten - as, like / such as, like, for example / such as / like
+kukaan - anybody, anyone / no-one, none, nobody / anyone / nobody (with negation)
 koskaan - ever / never
-eikä - nor
 itse - ego-, self / oneself, itself / self-, auto
-myös - also, too, likewise, as well
+myös - also, too, likewise, as well / also
 vaan - but, rather / yet, but
 katsoa - to look, have a look, take a look / to watch
-saada - to get, make, produce, yield / to get or make something done, manage to do
+saada - to get, make, produce, yield / to get or make something done, manage to do / to get / to receive
 herra - lord, master / Mister / sir
 selvä - clear / clear, plain, lucid / clear, unmistakable, obvious, evident
 isä - father / forefather / ancestor
-mukaan - along / with one / on
+mukaan - along / with one / on / according to
 ettei - lest
-heti - very, quite / right away, as soon as, immediately, at once / right, immediately, directly
+heti - very, quite / right away, as soon as, immediately, at once / right, immediately, directly / immediately / right away
 takia - because of, due to
 luulla - to believe, think, suppose, guess / to mistake, take
 rakastaa - to love
@@ -620,7 +608,7 @@ huomenna - tomorrow
 tuntua - to feel / to be felt / to feel like, seem, appear
 ottaa - to take / to take, ingest or drink / to deprive of, bereave of
 tavata - to meet / to meet up / to encounter
-odottaa - to wait, await, expect, anticipate / to expect, to anticipate / to be expecting, be pregnant
+odottaa - to wait, await, expect, anticipate / to expect, to anticipate / to be expecting, be pregnant / to wait / to expect
 alkaa - to begin, start / to begin, start, initiate, set in, be initiated, originate, be originated
 hetki - moment, instant / moment, minute, while / hour
 sama - same
@@ -643,7 +631,6 @@ pääsiäinen - Easter
 perintö - inheritance / heritage / legacy
 luoda - to create
 runous - poetry / lyricism
-musiikki - music
 kulttuuriavustus - cultural grant
 perinneruoka - traditional food
 tavallinen - ordinary / usual
@@ -664,13 +651,13 @@ käsityö - handicraft
 
 jääkiekko - ice hockey
 lahja - present / gift
-laji - kind, sort / sport
+laji - kind, sort / sport / species
 jutella - to chat, talk
-jokainen - everyone, everybody
+jokainen - everyone, everybody / everyone / each
 auki - open / untied, unbuttoned / up in the air, open
 viimeksi - at the last time, previous time
 idea - idea
-helppo - easy, simple
+helppo - easy, simple / easy
 yleisö - audience / public
 hiihtää - to ski
 arvostaa - to appreciate / to value
@@ -691,7 +678,6 @@ rentoutua - to relax
 juhlapäivä - holiday/celebration day
 viettää - to spend (time) / to celebrate
 pelata - to play (a game)
-taide - art
 Kalevala - Kalevala
 juhannus - Midsummer
 
@@ -708,7 +694,7 @@ kansallisidentiteetti - national identity
 nauttia - to enjoy
 
 jalkapallo - football/soccer
-kirjallisuus - literature
+
 näyttely - exhibition
 perinne - tradition
 kulttuuripolitiikka - cultural policy
@@ -719,9 +705,8 @@ kiinnostua - to become interested
 liikunta - physical activity / sport
 kävijä - visitor
 esittää - to perform / to present
-konsertti - concert
+
 vapaa-aika - leisure time
-katsoa - to watch / to look
 taideinstituutio - arts institution
 taidenäyttely - art exhibition
 aineeton kulttuuriperintö - intangible cultural heritage
@@ -736,9 +721,8 @@ ilmainen - free (of charge)
 juhla - celebration / festivity
 pääsymaksu - entrance fee
 kulttuuritapahtuma - cultural event
-kirjasto - library
 monikulttuurisuus - multiculturalism
-ruoka - food
+
 joulu - Christmas
 juhlia - to celebrate
 aikaisin - early
@@ -749,7 +733,7 @@ joskus - sometimes
 kesämökki - summer cottage
 tapahtua - to happen / to take place
 erilainen - different
-kaunis - beautiful
+
 suomalainen kulttuuri - Finnish culture
 vappu - May Day
 riittävä - sufficient / adequate
@@ -759,12 +743,10 @@ monipuolinen - versatile / varied
 oppia - to learn
 oppimistavoite - learning objective
 kaksikielinen opetus - bilingual teaching
-vastaus - answer
-kirjoittaa - to write
-koe - exam
+
 lukuvuosi - academic year
 tutkintovaatimus - degree requirement
-opiskella - to study
+
 koulu - school
 maksullinen - subject to a fee / paid
 täyttää - to fill in
@@ -776,12 +758,11 @@ oppilas - pupil
 toistaa - to repeat
 opinnäytetyö - thesis
 matematiikka - mathematics
-kurssi - course
+
 aloittelija - beginner
 lähiopetus - contact teaching / in-person teaching
 musiikki - music
 ammattikorkeakoulu - university of applied sciences
-alkaa - to begin
 ylioppilastutkinto - matriculation examination
 taito - skill
 vihko - notebook
@@ -802,23 +783,20 @@ kielikoe - language test
 hyväksyä - to accept / to approve
 oppilaitos - educational institution
 rehtori - headteacher / principal
-kirja - book
-sanakirja - dictionary
+
 historia - history
 lukio - upper secondary school
 etäopetus - distance learning
-tunti - lesson / hour
 monikulttuurinen koulu - multicultural school
 luokkayhteisö - class community
 peruskoulu - comprehensive school
 tietää - to know (a fact)
 arvioida - to assess / to evaluate
 opiskelutodistus - student certificate
-kuunnella - to listen
+
 vapaa sivistystyö - liberal adult education
 oppilaitoksen järjestyssäännöt - school rules
 koulu-uudistus - school reform
-kysymys - question
 hylätty - failed / rejected
 elinikäinen oppiminen - lifelong learning
 kehittyä - to develop / to improve
@@ -831,7 +809,7 @@ oppimisvaikeus - learning difficulty
 todistus - certificate
 ruokala - canteen
 opintoviikko - credit / study week
-reppu - school bag
+
 oppiaine - school subject
 tuki - support
 pääsykoe - entrance examination
@@ -840,34 +818,30 @@ opintolaina - student loan
 muistaa - to remember
 valmistua - to graduate
 pääaine - major subject
-opettaja - teacher
+
 opetussuunnitelma - curriculum
 kielitaitotodistus - language proficiency certificate
 luento - lecture
 mahdollisuus - opportunity / possibility
-ymmärtää - to understand
+
 harjoitella - to practise
 osallistuja - participant
 opintorekisteri - study register
 opintopiste - credit point (ECTS)
 selvittää - to find out / to clarify
-ilmoittautuminen - enrolment
-opiskelija - student
+ilmoittautuminen - enrolment / registration
 koulukiusaaminen - school bullying
-äidinkieli - mother tongue/Finnish
 arvosana - grade
 ilmoittautua - to enrol / to register
 unohtaa - to forget
 sana - word
-harjoitus - exercise
+
 välitunti - recess
 harjoittelu - internship / practical training
 tutkinto - degree / qualification
 keskittyä - to concentrate / to focus
 taide - art
 vaativa - demanding
-liikunta - PE/physical education
-puhua - to speak
 erityisopetus - special education
 aikuiskoulutus - adult education
 tentti - university exam
@@ -886,18 +860,15 @@ lumi - snow
 heittää - to throw
 energiansäästö - energy saving
 luontokato - biodiversity loss
-luonto - nature
 tulva - flood
 päästö - emission
 jäte - waste
 hiilinielu - carbon sink
 liukas - slippery
 kala - fish
-sade - rain
 luonnonvarat - natural resources
 aurinkoinen - sunny
 hiilineutraalisuus - carbon neutrality
-joki - river
 sataa - to rain / to snow
 energiankulutus - energy consumption
 ydinvoima - nuclear power
@@ -909,8 +880,7 @@ hiilidioksidipäästöt - carbon dioxide emissions
 ympäristölupa - environmental permit
 lisääntyä - to increase
 tuulivoima - wind power
-laji - species
-sää - weather
+
 sähköauto - electric car
 jätehuolto - waste management
 suojelualue - protected area
@@ -918,32 +888,26 @@ luontokatastrofi - natural disaster
 vesistö - body of water / waterway
 aurinko - sun
 saaste - pollution
-meri - sea
 pakkaus - packaging
 syksy - autumn
-pilvinen - cloudy
 hiilijalanjälki - carbon footprint
 kulutus - consumption
 kasvihuonekaasu - greenhouse gas
 marja - berry
 ympäristö - environment
 ilmanlaatu - air quality
-tuuli - wind
 ilmasto - climate
 tuulla - to be windy
 sieni - mushroom
 talvi - winter
-lintu - bird
+
 saastuminen - pollution
 ympäristöystävällinen - environmentally friendly
-ilma - air
 tuottaa - to produce
 liikenne - traffic / transport
 kevät - spring
-ulkona - outside
 välttämätön - necessary / essential
 valoisa - light / bright
-metsä - forest
 huolehtia - to take care of
 lämmetä - to warm up
 kansallispuisto - national park
@@ -954,13 +918,9 @@ vähentää - to reduce
 energia - energy
 puhdas - clean / pure
 suojella - to protect
-vesi - water
-energiatehokkuus - energy efficiency
 kesä - summer
 aste - degree
-kukka - flower
 kuuma - hot
-eläin - animal
 ilmastonmuutos - climate change
 joukkoliikenne - public transport
 ilmastopolitiikka - climate policy
@@ -971,7 +931,6 @@ vesivoimala - hydropower plant
 aiheuttaa - to cause
 vuodenaika - season
 lajitella - to sort (waste)
-ranta - beach / shore
 pyöräily - cycling
 luonnonvara - natural resource
 luonnonsuojelualue - nature conservation area
@@ -979,14 +938,13 @@ jokamiehenoikeudet - everyman's rights
 vaikutus - effect / impact
 pullo - bottle
 roskis - rubbish bin
-puisto - park
+
 jätteiden lajittelu - waste sorting
 ekologinen jalanjälki - ecological footprint
 säästää - to save
 luonnonsuojelu - nature conservation
 myrsky - storm
 kierrättää - to recycle
-puu - tree
 kierrätys - recycling
 uusiutuva energia - renewable energy
 lämpötila - temperature
@@ -999,31 +957,25 @@ kuume - fever
 päivystys - emergency service
 lääkemääräys - prescription
 kansanterveys - public health
-tuntua - to feel (seem)
 ihottuma - rash
 parantua - to recover / to heal
-terve - healthy
 hammaslääkäri - dentist
-terveys - health
+
 ensiavun antaminen - giving first aid
-ottaa - to take
 nukkua - to sleep
 psykologi - psychologist
 aamupala - breakfast
 kärsiä - to suffer
-lääke - medicine
 vakava - serious
 herätä - to wake up
 fysioterapia - physiotherapy
 krooninen sairaus - chronic illness
 tulehdus - inflammation / infection
 ensiapupiste - first aid point
-lounas - lunch
 verenpaine - blood pressure
 terveellinen - healthy
-potilas - patient
 hoitosuunnitelma - care plan
-hyvinvointi - wellbeing
+hyvinvointi - wellbeing / welfare
 terveyshyöty - health benefit
 kipu - pain
 diabeteshoito - diabetes care
@@ -1035,7 +987,6 @@ omainen - family member / next of kin
 erikoislääkäri - specialist doctor
 resepti - prescription
 hammashoito - dental care
-sairaus - illness/disease
 oire - symptom
 päänsärky - headache
 kestää - to last / to take (time) / to endure
@@ -1054,11 +1005,9 @@ kuulolaite - hearing aid
 syödä - to eat
 apuvälineet - assistive devices
 tietosuoja - data protection
-apteekki - pharmacy
 ruokavalio - diet
 kiireellinen - urgent
 kävellä - to walk
-tarvita - to need
 oireet - symptoms
 kolesteroli - cholesterol
 ehkäistä - to prevent
@@ -1109,7 +1058,6 @@ diabetes - diabetes
 voida hyvin - to feel well
 nuha - runny nose
 verikoe - blood test
-sairas - ill / sick
 allergia - allergy
 kuntoutus - rehabilitation
 potilasturvallisuus - patient safety
@@ -1142,10 +1090,8 @@ vuokranantaja - landlord
 lattia - floor
 remontti-ilmoitus - renovation notice
 vuokra-asunto - rental flat
-talo - house
 irtisanoa - to terminate / to give notice
 varainsiirtovero - transfer tax
-keittiö - kitchen
 kiinteistö - property / real estate
 vuokravakuus - security deposit
 asumisoikeusasunto - right-of-occupancy dwelling
@@ -1170,23 +1116,19 @@ vuokralainen - tenant
 omistusasunto - owner-occupied home
 lämmitys - heating
 asuinkerros - floor / storey
-parveke - balcony
 laittaa ruokaa - to cook
 postilaatikko - mailbox
-sähkö - electricity
 vuokrata - to rent
 muuttaa - to move (house) / to change
 täynnä - full
-asua - to live (somewhere)
 pestä - to wash
-kissa - cat
 asumistuki Kelalta - housing allowance from Kela
 rakentaa - to build
 taloyhtiö - housing company
 isännöitsijä - property manager
 rappukäytävä - stairwell
 sisältyä - to be included
-seinä - wall
+
 korjata - to repair / to fix
 kuulua - to belong / to be included
 sijaita - to be located
@@ -1197,9 +1139,6 @@ toistaiseksi - until further notice / for the time being
 lämmin - warm
 muuttoilmoitus - moving notification
 irtisanomisaika vuokrasopimuksessa - notice period in tenancy agreement
-hissi - elevator
-oma - own
-avain - key
 omakotitalo - detached house
 huoneisto - flat / apartment unit
 asuntolaina - mortgage
@@ -1213,8 +1152,6 @@ siivota - to clean
 meluisa - noisy
 kiinteistövero - property tax
 häätö - eviction
-huone - room
-ovi - door
 energiatodistus - energy performance certificate
 häiriö - disturbance / fault
 rivitalo - terraced house
@@ -1235,7 +1172,6 @@ yhteistilat - common areas
 ilmoitus - notice / announcement / advertisement
 asunto-osakeyhtiö - housing cooperative / limited housing company
 asunto - apartment
-ikkuna - window
 lukko - lock
 huoltomies - maintenance man / caretaker
 varasto - storage room
@@ -1249,18 +1185,12 @@ hiljainen - quiet
 muutto - moving house
 kohtuullinen - reasonable / moderate
 vesimaksu - water charge
-naapuri - neighbour
 edullinen - affordable / inexpensive
 tilava - spacious
 pyykki - laundry
 asumistuki - housing allowance
-kansalaisuus - nationality
-osoite - address
 tottua - to get used to
-nuori - young
-surullinen - sad
 kotoutumissuunnitelma - integration plan
-perhe - family
 kokemus - experience
 joutua - to have to / to end up
 pian - soon
@@ -1269,52 +1199,41 @@ puoliso - spouse/partner
 avioero - divorce
 eronnut - divorced
 siirtolainen - migrant
-äidinkieli - mother tongue
+
 kulttuuritausta - cultural background
 saavuttaa - to achieve / to reach
 kotoisin - originally from
 yksinäisyys - loneliness
-iloinen - happy / glad
-sukupuoli - gender / sex
 tavoite - goal
 uskontokunta - religious affiliation
 muuttoliike - population movement
-ikä - age
 yrittää - to try
-naimaton - single / unmarried
 kotoutuminen - integration
-sukunimi - surname
 kansalaisidentiteetti - civic identity
 tuttava - acquaintance
 ulkomaalainen - foreigner
 onnistua - to succeed / to manage
 ystävystyä - to make friends
 syntymäkaupunki - city of birth
-syntymäaika - date of birth
 toivoa - to hope / to wish
 elämänhallinta - life management / self-management
 työhistoria - work history
 koulutustausta - educational background
 kaivata - to miss / to long for
 naimisissa - married
-lapsi - child
-sitten - ago / then
 paluumuutto - return migration
-ystävällinen - friendly
 itsenäinen - independent
 asuinpaikka - place of residence
 sukupolvi - generation
-henkilötunnus - personal identity code
 arki - everyday life
 elämäntapa - lifestyle
 kotiseutu - home region
 monikielisyys - multilingualism
 elämänkerta - biography / life story
 ajatella - to think
-kieli - language
 tytär - daughter
 työlupa - work permit
-henkilöllisyystodistus - identity card
+henkilöllisyystodistus - identity card / identity document
 maahanmuuttaja - immigrant
 kaksikielinen - bilingual
 sisarus - sibling
@@ -1326,27 +1245,18 @@ tulevaisuus - future
 ammatillinen tausta - professional background
 arvot - values
 myöhemmin - later
-nimi - name
-perinne - tradition
 kotipaikka - home town / domicile
-tuntea - to know (a person) / to feel
-puhelinnumero - phone number
 nykyään - nowadays
 kasvattaa - to raise / to bring up
-passi - passport
-lapsuus - childhood
 kotoutua - to integrate
-vanha - old
 perheen yhdistäminen - family reunification
 syntymäpäivä - birthday
-ammatti - profession
+ammatti - profession / occupation
 sukulainen - relative
 koulutus - education
-haluta - to want
 sopeutua - to adapt
 siirtolaisuus - emigration / migration
 syntyä - to be born
-siviilisääty - marital status
 harrastus - hobby
 isovanhemmat - grandparents
 heikkous - weakness
@@ -1363,39 +1273,32 @@ selviytyä - to cope / to manage
 ensi - next
 elämänkokemus - life experience
 huoltajuus - custody
-heti - immediately / right away
 rekisteröinti - registration
 elää - to live (a life)
 kaksoiskansalaisuus - dual citizenship
 kielitaito - language skills
 naimisiin meneminen - getting married
-poika - son / boy
 syntyperä - origin / descent
 identiteetti - identity
 viime - last (previous)
 avoliitto - cohabitation
-tärkeä - important
 haave - dream / aspiration
 toimittaa - to deliver / to submit
 varhaiskasvatuspalvelut - early childhood education and care services
 vahvistaa - to confirm / to strengthen
-apteekki - pharmacy
+
 Migri - Finnish Immigration Service
 palveluvalikoima - service range
 jonotusnumero - queue number
 korvata - to compensate / to replace
 tilata - to order
 hyvinvointipalvelut - welfare services
-kirjasto - library
-kotoutumissuunnitelma - integration plan
 lasku - bill / invoice
 siivous - cleaning
 rautatieasema - train station
 saatavilla - available
 verkkohakemus - online application
 myyjä - shop assistant / seller
-pysäkki - bus stop
-hinta - price
 ehto - condition / term
 toimeentulotuki - income support
 tuote - product
@@ -1404,35 +1307,26 @@ lentokenttä - airport
 DVV - Digital and Population Data Services Agency
 viimeistään - at the latest
 valittaa - to complain / to appeal
-ilmoittautuminen - registration
 ilmaiseksi - for free
 palvelumaksu - service charge / fee
 kuluessa - within (a time)
-kahvila - café
 palvelupiste - service point
 lapsilisä - child benefit
 maksuton palvelu - free-of-charge service
 lähettää - to send
-kauppa - shop
 Suomi.fi - Suomi.fi (digital public services portal)
 hakemuksen käsittelyaika - application processing time
 kampaamo - hairdresser
-numero - number
 digitaalinen palvelu - digital service
-koulu - school
 asioida - to run errands / to deal with (an office)
 etukäteen - in advance
 aukioloaika - opening hours
-ajanvaraus - appointment booking
 etuus - benefit/allowance
 palveluseteli - service voucher
 neuvontapalvelu - advisory service
 peruutus - cancellation
 asiakasmaksu - customer fee
-kuitti - receipt
 hammashoitola - dental clinic
-jono - queue
-liite - attachment / enclosure
 tarkistaa - to check
 määräaika - deadline
 summa - sum / amount
@@ -1447,23 +1341,16 @@ kauppakeskus - shopping centre
 tilisiirto - bank transfer
 neuvola - child health clinic
 asiointi - running errands / dealings
-pankki - bank
 asiointitili - e-services account
 etuuden hakeminen - applying for a benefit
 työllisyyspalvelut - employment services (municipal)
-sairaala - hospital
-posti - post office
 parturi - barber/hairdresser
-kallis - expensive
-auki - open
 vanhempainvapaa - parental leave
 Kela - Social Insurance Institution of Finland
 takuu - warranty / guarantee
 kortti - card
-asiakas - customer / client
 vanhusten palvelut - services for the elderly
 kuluttaja - consumer
-henkilöllisyystodistus - identity document
 suljettu - closed
 vammaispalvelut - disability services
 huolto - maintenance / service
@@ -1471,10 +1358,8 @@ ilmoittaa - to notify / to report
 palauttaa - to return (something)
 kirjastopalvelut - library services
 Digi- ja väestötietovirasto - Digital and Population Data Services Agency (DVV)
-maksaa - to pay / to cost
 myydä - to sell
 hakemus - application
-odottaa - to wait / to expect
 päivähoito - day care / childcare
 noutaa - to pick up / to collect
 paketti - parcel / package
@@ -1486,9 +1371,7 @@ asiointipalvelu - customer service / public service desk
 asiakaspalvelu - customer service
 sosiaalitoimisto - social services office
 toimitus - delivery
-asumistuki - housing allowance
 sovellus - app
-päiväkoti - daycare centre
 tilaus - order
 postipalvelut - postal services
 uimahalli - swimming hall
@@ -1517,8 +1400,6 @@ käsitellä - to process / to handle
 pankkipalvelut - banking services
 palaute - feedback
 sosiaalivirasto - social welfare office
-tori - market square
-poliisi - police
 ihmisoikeus - human right
 yhdessä - together
 kansalaisaloite - citizens' initiative
@@ -1527,7 +1408,6 @@ kasvaa - to grow / to increase
 perusoikeudet - fundamental rights
 vaikuttaa - to influence / to affect / to seem
 valitus - appeal/complaint
-poliisi - police
 perustuslaki - constitution
 julkisuusperiaate - principle of publicity
 pakko - must / necessity
@@ -1536,9 +1416,7 @@ kotouttaminen - integration
 päättää - to decide
 kotikunta - home municipality
 sääntö - rule
-maahanmuuttaja - immigrant
 pakolainen - refugee
-hyvinvointi - welfare
 syyttäjä - prosecutor
 syrjintä - discrimination
 edelleen - still / further
@@ -1550,11 +1428,8 @@ ennakkoäänestys - advance voting
 demokratia - democracy
 prosentti - per cent
 turvapaikka - asylum
-Helsinki - Helsinki
-oikeusapu - legal aid
 muutos - change
 esimerkiksi - for example
-jokainen - everyone / each
 kieltää - to forbid / to ban
 keskustelu - discussion / debate
 edistää - to promote / to advance
@@ -1562,37 +1437,27 @@ ihmisoikeudet - human rights
 yhteisö - community
 integraatio - integration
 valta - power
-kukaan - anyone / nobody (with negation)
 sallittu - allowed
 päätös - decision
 osuus - share / proportion
 sen sijaan - instead
 viranomainen - authority / official
 erityisesti - especially
-kansalaisuus - citizenship
-henkilötunnus - personal identity code
 vaikuttaminen - influencing / advocacy
 kaupunginvaltuusto - city council
-täytyä - to have to
 poliittinen osallistuminen - political participation
 yleensä - usually
 kunnallinen - municipal
 määrä - amount / number
 todennäköisesti - probably
-yksityinen sektori - private sector
-pitää - to have to / to like
 tarkoittaa - to mean
-vain - only
-kotoutuminen - integration
 yhteiskunnallinen vastuu - social responsibility
 oleskelulupa - residence permit
 pakollinen - compulsory / mandatory
 hyvinvointivaltio - welfare state
 alle - under / less than
 asetus - decree / regulation
-ongelma - problem
 alaikäinen - minor / under-age
-voida - to be able to / can
 media - media
 sosiaaliturva - social security
 uskonnollinen vapaus - religious freedom
@@ -1602,16 +1467,12 @@ velvollisuus - duty/obligation
 vapaus - freedom
 huomattavasti - considerably
 keskimäärin - on average
-asuinpaikka - place of residence
-julkinen sektori - public sector
 kunnallisvero - municipal tax
 puolue - political party
 enintään - at most
-kansalainen - citizen
 lainsäädäntö - legislation
 verokortti - tax card
 yksin - alone
-passi - passport
 luottaa - to trust
 yhdenvertaisuus - equality / non-discrimination
 vähemmistö - minority
@@ -1620,32 +1481,25 @@ väestö - population
 koskea - to concern / to apply to
 melko - quite / fairly
 kehitys - development
-suomalainen - Finnish/a Finn
 ratkaisu - solution
 tilastot - statistics
 mielipide - opinion
 vähentyä - to decrease
 sallia - to allow / to permit
-hallitus - government
 yhteiskunta - society
 rangaistus - punishment / sentence
-Suomi - Finland
 lisäksi - in addition
 tasa-arvo - equality
 ehdokas - candidate
 tuloveroprosentti - income tax rate
 rikosoikeus - criminal law
-ministeri - minister
 tilanne - situation
-noin - about / approximately
 perusoikeus - fundamental right
 mitään - anything / nothing (with negation)
-kuten - such as / like
 vähintään - at least
 osallistua - to participate
 kokonaan - completely
 enemmistö - majority
-myös - also
 kuntavaalit - municipal elections
 merkittävä - significant
 osallistuminen - participation
@@ -1678,10 +1532,8 @@ lakisääteinen - statutory
 äänestäminen - voting
 tuomioistuin - court of law
 yli - over / more than
-talous - economy
 väestörekisteri - population register
 budjetti - budget
-kunta - municipality
 liian - too
 etsiä - to look for
 rautatieliikenne - rail transport
@@ -1692,14 +1544,12 @@ palata - to return / to come back
 matkailija - tourist / traveller
 lähellä - near
 kuulutus - announcement
-vakuutus - insurance
 matkavakuutus - travel insurance
 kohdemaa - destination country
 matkustusasiakirja - travel document
 lähtöselvitys - check-in
 julkinen liikenne - public transport
 aamiainen - breakfast
-hidas - slow
 kielimuuri - language barrier
 raitiovaunu - tram
 vaihtaa - to change / to exchange
@@ -1714,40 +1564,29 @@ seuraava - next
 voimassa - valid / in force
 suoraan - straight / directly
 takaisin - back
-tulla - to come
 hankala - awkward / difficult
 pysähtyä - to stop
 nopea - fast
 juna - train
 lennon myöhästyminen - flight delay
-mukaan - according to / along
 liikkuvuus - mobility
 kestävä matkailu - sustainable tourism
 matkailuesite - tourism leaflet
 käsimatkatavara - hand luggage
-bussi - bus
 suunnitella - to plan
 aikataulu - timetable
-passi - passport
-rautatieasema - train station
 rajaliikenne - border traffic
 päästä - to get (somewhere)
-taksi - taxi
 matkaesite - travel brochure
 lähtöportti - departure gate
 lähteä - to leave / to depart
 kertalippu - single ticket
-lentokenttä - airport
 hätänumero - emergency number
-pysäkki - stop
 nousta - to get on / to rise
-mennä - to go
 myöhässä - late / delayed
 viisumi - visa
-lippu - ticket
 lähtöaika - departure time
 saapuminen - arrival
-auto - car
 edestakainen - return (ticket)
 pyörä - bicycle
 raideyhteys - rail connection
@@ -1756,10 +1595,8 @@ matkustusrajoitukset - travel restrictions
 matkailu - tourism / travel
 matkaopas - travel guide
 vuokra-auto - hire car / rental car
-joukkoliikenne - public transport
 matkatoimisto - travel agency
 peruttu - cancelled
-peruutus - cancellation
 etäisyys - distance
 majoitus - accommodation
 saapua - to arrive
@@ -1771,7 +1608,6 @@ ruuhka - traffic jam / rush hour
 mukana - with (someone) / along
 ajaa - to drive
 matka - journey/trip
-tutustua - to get to know / to explore
 viivästys - delay
 kesto - duration
 maahantulosäännöt - entry rules
@@ -1785,12 +1621,10 @@ käydä - to visit / to go (and come back)
 matkalaukku - suitcase
 asema - station
 turistikortti - tourist card
-kaukana - far
 kartta - map
 sujua - to go (smoothly)
 rajatarkastus - border check
 korvaava - replacement
-hotelli - hotel
 jäädä - to stay / to get off
 check-in - check-in
 löytää - to find
@@ -1818,21 +1652,16 @@ kokopäivätyö - full-time work
 loma - holiday
 menestyä - to succeed
 työaika - working hours
-asiakaspalvelu - customer service
 hakea - to apply for / to fetch
 yrittäjä - entrepreneur
 työsopimus - employment contract
 vaikea - difficult
 jatkaa - to continue / to extend
 ammatillinen koulutus - vocational training
-tauko - break
-valmis - ready / finished
 iltavuoro - evening shift
 vastata - to answer
-vuoro - shift
 perehdyttäminen - induction / onboarding
 koulutusvaatimus - educational requirement
-kertoa - to tell
 määräaikainen työsopimus - fixed-term contract
 kannattaa - to be worth (doing) / to support
 työvoimapula - labour shortage
@@ -1840,14 +1669,11 @@ luottamus - trust
 irtisanoutua - to resign
 kokeilla - to try (out)
 kiireinen - busy
-sairausloma - sick leave
 ansiosidonnainen - earnings-related
 tulot - income
-toimisto - office
 työvuoro - work shift
 neuvotella - to negotiate
 palkkakuitti - pay slip
-työlupa - work permit
 verovähennys - tax deduction
 työssäkäynti - going to work / employment
 esimies - supervisor
@@ -1856,9 +1682,7 @@ työkokemus - work experience
 pätevyys - qualification / competence
 työehtosopimus - collective agreement
 työttömyysturva - unemployment benefit
-palaute - feedback
 haastattelu - interview
-työ - work/job
 joustava - flexible
 lomauttaminen - lay-off / temporary furlough
 ammattitaito - professional skill
@@ -1872,12 +1696,9 @@ yrittäjyys - entrepreneurship
 rauhallinen - calm / quiet
 osata - to know how to / to be able to
 työntekijä - employee
-opettaa - to teach
 lopettaa - to stop / to finish
-auttaa - to help
 irtisanomisaika - notice period
 sopia - to agree / to suit
-saada - to get / to receive
 esihenkilö - supervisor / manager
 digitalisaatio - digitalisation
 vaatia - to require / to demand
@@ -1894,23 +1715,18 @@ eläkkeelle jääminen - retiring / going on pension
 työttömyys - unemployment
 lomautus - layoff
 määräaikainen - fixed-term
-yritys - company / business
 ennakonpidätys - withholding tax
 kokoaikatyö - full-time work
 työnantaja - employer
-ammatti - occupation / profession
 vakituinen - permanent
 eläke - pension
 pomo - boss
 työnkuvaus - job description
 edellyttää - to require / to presuppose
 suorittaa - to complete / to carry out
-tehdä - to do / to make
 koeaika - probation period
 työnhaku - job seeking
 CV - curriculum vitae
-kokous - meeting
-tehtävä - task / duty
 vastuu - responsibility
 aloittaa - to start / to begin
 perehdytys - onboarding
@@ -1924,7 +1740,6 @@ työtapaturma - workplace accident
 irtisanominen - dismissal
 toimenkuva - job description
 tarjota - to offer
-helppo - easy
 ansioluettelo - curriculum vitae / CV
 henkilöstöhallinto - human resources
 osaaminen - skills / know-how
@@ -1936,8 +1751,6 @@ vasemmalla - on the left
 oikealle - to the right
 vasenmmalle - to the left
 tuolla - over there
-kaukana - far
-lähellä - near
 vastapäätä - opposite, across from
 kulmassa - on the corner
 sinne - to there
@@ -1948,3 +1761,17 @@ Hei! - Hi!
 en - I am not / I will not
 et - you are not / you will not
 ulos - out / outside / outward
+Apua! - Help!
+Katso! - Look!
+Varo! - Watch out!/Look out!
+Väistä! - Duck! Dodge!
+aamulla - in the morning
+päivällä - in the afternoon
+illalla - in the evening
+yöllä - in the night
+eikä - neither / nor
+aivan - absolutely / precisely / that's right / indeed
+uskoa - to believe (in) / have faith in / trust
+jokin - some / something
+lisää - more
+Lopeta! - Stop! / Wait!

@@ -298,6 +298,7 @@ Rules:
 - Ignore empty/whitespace-only lines and lines whose **first character** is `#` (do not treat leading-space `#` as a comment unless later agreed).
 - Require exactly one ` - ` separator between left and right, with nonempty trimmed sides.
 - Split right-hand values only on exact ` / `, require each to be nonempty after trimming; do not accept alternative separators.
+- Keep Finnish dictionary headwords unique; the one-time deduplication command merges distinct meanings into the first occurrence when imported content creates duplicates.
 - Preserve Finnish spelling and case, sentence punctuation, and translation text, except trimming outer whitespace.
 - Malformed lines are skipped and reported with filename, line number and reason; continue importing other lines.
 - Deduplicate identical Finnish sentences across files using exact text, merge unique English translations preserving first-seen order; report duplicate sentence and translation counts.

@@ -7,6 +7,7 @@
 ## Later
 
 ## Completed
+- [x] Consolidate duplicate dictionary headwords without losing meanings
 - [x] Add VPS deployment readiness with class administration and daily backups
 - [x] Add invite-only multi-user practice with independent learner progress
 - [x] Generate reviewable Kaikki meaning suggestions for dictionary words not yet entered manually
