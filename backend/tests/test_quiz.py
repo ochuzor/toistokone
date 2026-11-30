@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import json
 import random
 import sqlite3
 import tempfile
@@ -281,12 +282,18 @@ class GrammarBatchTests(unittest.TestCase):
     def setUp(self) -> None:
         self.temporary_directory = tempfile.TemporaryDirectory()
         self.root = Path(self.temporary_directory.name)
+        self.core_nouns = ("talo", "ruoka", "auto", "kirja", "koira")
+        self.core_verbs = ("tehdä", "olla", "puhua", "mennä", "tulla")
         (self.root / "sentences").mkdir()
         (self.root / "frequency").mkdir()
         (self.root / "frequency" / "fi_50k.txt").write_text("talo 100\ntehdä 90\n", encoding="utf-8")
-        (self.root / "dictionary.txt").write_text("talo - house\ntehdä - to do\n", encoding="utf-8")
+        (self.root / "dictionary.txt").write_text(
+            "".join(f"{word} - meaning\n" for word in (*self.core_nouns, *self.core_verbs)),
+            encoding="utf-8",
+        )
         (self.root / "sentences" / "lesson.txt").write_text("Talossa asun. - I live in the house.\nTalo on suuri. - The house is big.\n", encoding="utf-8")
         write_kaikki(self.root)
+        self._append_journey_compatible_kaikki_entries()
         run_import(self.root)
         self.content = self.root / "data" / "content.sqlite"
         self.progress = self.root / "data" / "progress.sqlite"
@@ -303,12 +310,76 @@ class GrammarBatchTests(unittest.TestCase):
         for attempt in range(3):
             record_answer(self.progress, CardReference(type="word_form", base_word=word, target_form=card_key), f"{word}-{card_key}-{attempt}", True, cooldown_minutes=0)
 
-    @unittest.skip("Superseded by journey-frontier eligibility tests.")
+    def _append_journey_compatible_kaikki_entries(self) -> None:
+        nominal_forms = {
+            "talo": ("talot", "talon", "taloa", "talossa", "talosta", "taloon", "talolla", "talolta", "talolle", "talona", "taloksi", "talojen", "taloja", "taloissa", "taloista", "taloihin", "taloilla", "taloilta", "taloille"),
+            "ruoka": ("ruoat", "ruoan", "ruokaa", "ruoassa", "ruoasta", "ruokaan", "ruoalla", "ruoalta", "ruoalle", "ruokana", "ruoaksi", "ruokien", "ruokia", "ruoissa", "ruoista", "ruokiin", "ruoilla", "ruoilta", "ruoille"),
+            "auto": ("autot", "auton", "autoa", "autossa", "autosta", "autoon", "autolla", "autolta", "autolle", "autona", "autoksi", "autojen", "autoja", "autoissa", "autoista", "autoihin", "autoilla", "autoilta", "autoille"),
+            "kirja": ("kirjat", "kirjan", "kirjaa", "kirjassa", "kirjasta", "kirjaan", "kirjalla", "kirjalta", "kirjalle", "kirjana", "kirjaksi", "kirjojen", "kirjoja", "kirjoissa", "kirjoista", "kirjoihin", "kirjoilla", "kirjoilta", "kirjoille"),
+            "koira": ("koirat", "koiran", "koiraa", "koirassa", "koirasta", "koiraan", "koiralla", "koiralta", "koiralle", "koirana", "koiraksi", "koirien", "koiria", "koirissa", "koirista", "koiriin", "koirilla", "koirilta", "koirille"),
+        }
+        nominal_tags = (
+            ("nominative", "plural"), ("genitive", "singular"), ("partitive", "singular"),
+            ("inessive", "singular"), ("elative", "singular"), ("illative", "singular"),
+            ("adessive", "singular"), ("ablative", "singular"), ("allative", "singular"),
+            ("essive", "singular"), ("translative", "singular"), ("genitive", "plural"),
+            ("partitive", "plural"), ("inessive", "plural"), ("elative", "plural"),
+            ("illative", "plural"), ("adessive", "plural"), ("ablative", "plural"), ("allative", "plural"),
+        )
+        entries = [
+            {"word": word, "lang_code": "fi", "pos": "noun", "forms": [
+                {"form": word, "source": "declension", "tags": ["nominative", "singular"]},
+                *[{"form": form, "source": "declension", "tags": list(tags)} for form, tags in zip(forms, nominal_tags)],
+            ]}
+            for word, forms in nominal_forms.items()
+        ]
+        for word, forms in {
+            "olla": ("olen", "olet", "on", "emme ole", "et ole", "ei ole", "ollaan"),
+            "puhua": ("puhun", "puhut", "puhuu", "emme puhu", "et puhu", "ei puhu", "puhutaan"),
+            "mennä": ("menen", "menet", "menee", "emme mene", "et mene", "ei mene", "mennään"),
+            "tulla": ("tulen", "tulet", "tulee", "emme tule", "et tule", "ei tule", "tullaan"),
+        }.items():
+            entries.append({"word": word, "lang_code": "fi", "pos": "verb", "forms": [
+                {"form": forms[0], "source": "conjugation", "tags": ["indicative", "present", "first-person", "singular"]},
+                {"form": forms[1], "source": "conjugation", "tags": ["indicative", "present", "second-person", "singular"]},
+                {"form": forms[2], "source": "conjugation", "tags": ["indicative", "present", "third-person", "singular"]},
+                {"form": forms[3], "source": "conjugation", "tags": ["indicative", "negative", "present", "first-person", "plural"]},
+                {"form": forms[4], "source": "conjugation", "tags": ["indicative", "negative", "present", "second-person", "singular"]},
+                {"form": forms[5], "source": "conjugation", "tags": ["indicative", "negative", "present", "third-person", "singular"]},
+                {"form": forms[6], "source": "conjugation", "tags": ["indicative", "present", "passive"]},
+            ]})
+        path = self.root / "lexicon" / "kaikki.org-dictionary-Finnish-words.jsonl"
+        with path.open("a", encoding="utf-8") as source:
+            source.write("".join(json.dumps(entry, ensure_ascii=False) + "\n" for entry in entries))
+
+    def activate_journey(self, thresholds: tuple[int, ...], extra_words: tuple[str, ...] = ()) -> None:
+        words = (*self.core_nouns, *self.core_verbs, *extra_words)
+        learning_sets = self.root / "learning-sets"
+        learning_sets.mkdir(exist_ok=True)
+        learning_sets.joinpath("test-core.md").write_text(
+            "---\nid: test-core\n---\n# Test core\n\n" + "".join(f"- {word}\n" for word in words),
+            encoding="utf-8",
+        )
+        learning_paths = self.root / "learning-paths"
+        learning_paths.mkdir(exist_ok=True)
+        learning_paths.joinpath("test-path.md").write_text(
+            "---\nid: test-path\ngrammar-thresholds: " + ", ".join(str(value) for value in thresholds)
+            + "\n---\n# Test path\n\n- test-core\n",
+            encoding="utf-8",
+        )
+        run_import(self.root)
+        set_active_learning_path(self.content, self.progress, "test-path")
+
+    def master_words(self, words: tuple[str, ...]) -> None:
+        for word in words:
+            self.master(word)
+
     def test_mastered_forms_use_contextual_sentences_and_fall_back_to_grammar_prompts(self) -> None:
         before = build_batch(self.content, self.progress, 20, random.Random(3))
         self.assertFalse(any(question["card"]["type"] == "word_form" for question in before))
-        self.master("talo")
-        self.master("tehdä")
+        self.activate_journey((1, 2))
+        self.master_words(self.core_nouns)
+        self.master_words(self.core_verbs)
         _, _, _, _, _, _, candidates = _load_content(self.content, self.progress)
         self.assertTrue(any(
             candidate.card_type == "word_form"
@@ -318,7 +389,7 @@ class GrammarBatchTests(unittest.TestCase):
         ))
         self.master_form("talo", "nominal:inessive")
         self.master_form("tehdä", "verb:present-3sg")
-        questions = build_batch(self.content, self.progress, 20, random.Random(3))
+        questions = build_batch(self.content, self.progress, 100, random.Random(3))
         inessive = next(question for question in questions if question["card"]["target_form"] == "nominal:inessive")
         verb = next(question for question in questions if question["card"]["target_form"] == "verb:present-3sg")
         self.assertEqual(inessive["prompt"], "____ asun.")
@@ -336,13 +407,14 @@ class GrammarBatchTests(unittest.TestCase):
         self.assertTrue(any(question["card"] == {"type": "vocabulary", "base_word": "talo", "target_form": ""} for question in questions))
         self.assertEqual(list_focus_words(self.content, self.progress), [])
 
-    @unittest.skip("Superseded by journey-frontier eligibility tests.")
     def test_forms_only_entries_unlock_forms_without_a_vocabulary_card(self) -> None:
         path = self.root / "lexicon" / "kaikki.org-dictionary-Finnish-words.jsonl"
         with path.open("a", encoding="utf-8") as source:
             source.write('{"word":"Helsinki","lang_code":"fi","pos":"name","forms":[{"form":"Helsinki","source":"declension","tags":["nominative","singular"]},{"form":"Helsingin","source":"declension","tags":["genitive","singular"]},{"form":"Helsingissä","source":"declension","tags":["inessive","singular"]}]}\n')
-        (self.root / "dictionary.txt").write_text("talo - house\ntehdä - to do\nHelsinki - Helsinki\n", encoding="utf-8")
-        run_import(self.root)
+        with (self.root / "dictionary.txt").open("a", encoding="utf-8") as dictionary:
+            dictionary.write("Helsinki - Helsinki\n")
+        self.activate_journey((1, 2), ("Helsinki",))
+        self.master_words(self.core_nouns)
 
         vocabulary, quizzable_vocabulary, _, _, _, _, candidates = _load_content(self.content, self.progress)
 
@@ -419,7 +491,6 @@ class GrammarBatchTests(unittest.TestCase):
         self.assertNotIn(("talo", "nominal:inessive"), set_forms)
         self.assertIn(("outside", ""), {(candidate.base_word, candidate.target_form) for candidate in set_candidates})
 
-    @unittest.skip("Superseded by journey-frontier eligibility tests.")
     def test_matching_form_cards_include_grammar_guide_metadata(self) -> None:
         directory = self.root / "grammar-guides"
         directory.mkdir()
@@ -431,9 +502,8 @@ class GrammarBatchTests(unittest.TestCase):
                 f"# {title}\n\nMore detail.\n",
                 encoding="utf-8",
             )
-        run_import(self.root)
-        self.master("talo")
-        self.master("tehdä")
+        self.activate_journey((1, 2, 3, 4))
+        self.master_words(self.core_nouns)
         with sqlite3.connect(self.content) as database:
             form_cards = database.execute(
                 "SELECT vocabulary.finnish, word_forms.card_key FROM word_forms JOIN vocabulary ON vocabulary.id = word_forms.vocabulary_id"
@@ -443,7 +513,7 @@ class GrammarBatchTests(unittest.TestCase):
             if base_word == "talo" and card_key in plural_inner_cards:
                 continue
             self.master_form(base_word, card_key)
-        questions = build_batch(self.content, self.progress, 50, random.Random(4))
+        questions = build_batch(self.content, self.progress, 100, random.Random(4))
         guides = {
             question["card"]["target_form"]: question["grammar_guides"]
             for question in questions if question["grammar_guides"]
@@ -462,7 +532,6 @@ class GrammarBatchTests(unittest.TestCase):
             "seen": False,
         }])
 
-    @unittest.skip("Superseded by journey-frontier eligibility tests.")
     def test_present_passive_cards_include_grammar_guide_metadata(self) -> None:
         directory = self.root / "grammar-guides"
         directory.mkdir()
@@ -473,8 +542,8 @@ class GrammarBatchTests(unittest.TestCase):
             "# Present passive\n\nMore detail.\n",
             encoding="utf-8",
         )
-        run_import(self.root)
-        self.master("tehdä")
+        self.activate_journey((1, 2, 3, 4))
+        self.master_words(self.core_verbs)
         record_answer(
             self.progress,
             CardReference(type="word_form", base_word="tehdä", target_form="verb:present-passive"),
@@ -482,8 +551,8 @@ class GrammarBatchTests(unittest.TestCase):
         )
 
         passive = next(
-            question for question in build_batch(self.content, self.progress, 20, random.Random(8))
-            if question["card"]["target_form"] == "verb:present-passive"
+            question for question in build_batch(self.content, self.progress, 100, random.Random(8))
+            if question["card"] == {"type": "word_form", "base_word": "tehdä", "target_form": "verb:present-passive"}
         )
 
         self.assertEqual(passive["prompt"], "passiivi ____")
@@ -496,7 +565,6 @@ class GrammarBatchTests(unittest.TestCase):
             "seen": False,
         }])
 
-    @unittest.skip("Superseded by journey-frontier eligibility tests.")
     def test_negative_present_cards_include_grammar_guide_metadata(self) -> None:
         directory = self.root / "grammar-guides"
         directory.mkdir()
@@ -509,14 +577,19 @@ class GrammarBatchTests(unittest.TestCase):
             "# Present negatives\n\nMore detail.\n",
             encoding="utf-8",
         )
-        run_import(self.root)
-        self.master("tehdä")
+        self.activate_journey((1,))
+        self.master_words(self.core_verbs)
+        record_answer(
+            self.progress,
+            CardReference(type="word_form", base_word="tehdä", target_form="verb:negative-present-1sg"),
+            "negative-progress", True, cooldown_minutes=0,
+        )
         self.master_form("tehdä", "verb:present-1sg")
         self.master_form("tehdä", "verb:present-2sg")
 
         negative = next(
-            question for question in build_batch(self.content, self.progress, 20, random.Random(8))
-            if question["card"]["target_form"] == "verb:negative-present-1sg"
+            question for question in build_batch(self.content, self.progress, 100, random.Random(8))
+            if question["card"] == {"type": "word_form", "base_word": "tehdä", "target_form": "verb:negative-present-1sg"}
         )
 
         self.assertEqual(negative["prompt"], "minä ____")
@@ -524,7 +597,6 @@ class GrammarBatchTests(unittest.TestCase):
         self.assertIn("en tee", [option["text"] for option in negative["options"]])
         self.assertEqual(negative["grammar_guides"][0]["key"], "verb-present-negative")
 
-    @unittest.skip("Superseded by journey-frontier eligibility tests.")
     def test_possessive_suffix_guide_matches_a_contextual_sentence(self) -> None:
         directory = self.root / "grammar-guides"
         directory.mkdir()
@@ -534,19 +606,18 @@ class GrammarBatchTests(unittest.TestCase):
             encoding="utf-8",
         )
         (self.root / "sentences" / "possessive.txt").write_text("Talossa taloni on. - My house is in the house.\n", encoding="utf-8")
-        run_import(self.root)
-        self.master("talo")
+        self.activate_journey((1, 2))
+        self.master_words(self.core_nouns)
         self.master_form("talo", "nominal:inessive")
 
         question = next(
-            item for item in build_batch(self.content, self.progress, 20, random.Random(4))
+            item for item in build_batch(self.content, self.progress, 100, random.Random(4))
             if item["card"]["target_form"] == "nominal:inessive" and item["hint"] is None and "taloni" in item["prompt"].casefold()
         )
 
         self.assertEqual(question["grammar_guides"][0]["key"], "possessive-suffixes")
         self.assertTrue(question["grammar_guides"][0]["sentence_specific"])
 
-    @unittest.skip("Superseded by journey-frontier eligibility tests.")
     def test_form_cards_include_multiple_grammar_guides_in_key_order(self) -> None:
         directory = self.root / "grammar-guides"
         directory.mkdir()
@@ -558,17 +629,21 @@ class GrammarBatchTests(unittest.TestCase):
                 f"# {title}\n\nMore detail.\n",
                 encoding="utf-8",
             )
-        run_import(self.root)
-        self.master("talo")
+        self.activate_journey((1,))
+        self.master_words(self.core_nouns)
+        record_answer(
+            self.progress,
+            CardReference(type="word_form", base_word="talo", target_form="nominal:partitive"),
+            "partitive-progress", True, cooldown_minutes=0,
+        )
         partitive = next(
-            question for question in build_batch(self.content, self.progress, 20, random.Random(9))
-            if question["card"]["target_form"] == "nominal:partitive"
+            question for question in build_batch(self.content, self.progress, 100, random.Random(9))
+            if question["card"] == {"type": "word_form", "base_word": "talo", "target_form": "nominal:partitive"}
         )
         self.assertEqual([guide["key"] for guide in partitive["grammar_guides"]], [
             "nominal-partitive", "nominal-partitive-extra",
         ])
 
-    @unittest.skip("Superseded by journey-frontier eligibility tests.")
     def test_direct_guides_precede_awareness_guides_for_the_same_card(self) -> None:
         directory = self.root / "grammar-guides"
         directory.mkdir()
@@ -585,11 +660,16 @@ class GrammarBatchTests(unittest.TestCase):
             "example: Teetkö ruokaa? | Do you make food?\n---\n\n# Question particle\n\nDetails.\n",
             encoding="utf-8",
         )
-        run_import(self.root)
-        self.master("tehdä")
+        self.activate_journey((1,))
+        self.master_words(self.core_verbs)
+        record_answer(
+            self.progress,
+            CardReference(type="word_form", base_word="tehdä", target_form="verb:present-1sg"),
+            "present-progress", True, cooldown_minutes=0,
+        )
         present = next(
-            question for question in build_batch(self.content, self.progress, 20, random.Random(10))
-            if question["card"]["target_form"] == "verb:present-1sg"
+            question for question in build_batch(self.content, self.progress, 100, random.Random(10))
+            if question["card"] == {"type": "word_form", "base_word": "tehdä", "target_form": "verb:present-1sg"}
         )
         self.assertEqual([(guide["key"], guide["kind"]) for guide in present["grammar_guides"]], [
             ("verb-present-first-person", "form"), ("question-particle", "awareness"),
