@@ -208,6 +208,11 @@ of its introduced form cards reach score 2 or above. Paths remain optional:
 start one to make its current available set active, then explicitly continue
 when that set is complete. Leave the path to return to free practice.
 
+Without an active path, free practice opens the same grammar waves globally at
+the default thresholds. A selected standalone learning set keeps its usual
+new-card priority and unlocks only its members' core form family once 70% of
+that set's base cards reach score 2; deeper families are path-guided.
+
 ### Grammar guides
 
 Grammar guides are short, imported teaching notes for selected form-card types.

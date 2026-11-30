@@ -9,7 +9,7 @@ from pathlib import Path
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 from .models import CardReference
-from .journey import JourneyFrontier, calculate_frontier
+from .journey import DEFAULT_GRAMMAR_THRESHOLDS, JourneyFrontier, calculate_frontier
 
 
 PROGRESS_SCHEMA = """
@@ -103,22 +103,71 @@ def get_content_revision(path: Path) -> str:
 
 
 @dataclass(frozen=True)
-class ActivePathJourney:
-    path_key: str
-    active_set_key: str
+class JourneyScope:
+    released_words: frozenset[str]
+    meaning_quizzable_words: frozenset[str]
+    score_two_words: frozenset[str]
+    mastered_base_words: frozenset[str]
+    form_keys_by_word: dict[str, set[str]]
+    form_scores: dict[tuple[str, str], int]
+
+
+@dataclass(frozen=True)
+class JourneyEligibility:
     released_words: frozenset[str]
     mastered_base_words: frozenset[str]
     frontier: JourneyFrontier
 
 
-def _journey_scope(connection: sqlite3.Connection, path_key: str, set_keys: tuple[str, ...]) -> tuple[set[str], set[str], set[str], dict[str, set[str]], dict[tuple[str, str], int]]:
-    placeholders = ", ".join("?" for _ in set_keys)
+@dataclass(frozen=True)
+class ActivePathJourney(JourneyEligibility):
+    path_key: str
+    active_set_key: str
+
+
+@dataclass(frozen=True)
+class ActiveSetJourney(JourneyEligibility):
+    set_key: str
+
+
+def _scope_from_rows(rows: list[tuple[object, ...]]) -> JourneyScope:
+    released_words: set[str] = set()
+    meaning_quizzable_words: set[str] = set()
+    score_two_words: set[str] = set()
+    mastered_base_words: set[str] = set()
+    form_keys_by_word: dict[str, set[str]] = {}
+    form_scores: dict[tuple[str, str], int] = {}
+    for word, meaning_quizzable, vocabulary_score, card_key, form_score in rows:
+        released_words.add(word)
+        if meaning_quizzable:
+            meaning_quizzable_words.add(word)
+        if not meaning_quizzable or vocabulary_score >= 2:
+            score_two_words.add(word)
+        if not meaning_quizzable or vocabulary_score == 3:
+            mastered_base_words.add(word)
+        if card_key is not None:
+            form_keys_by_word.setdefault(word, set()).add(card_key)
+            form_scores[(word, card_key)] = form_score
+    return JourneyScope(
+        frozenset(released_words), frozenset(meaning_quizzable_words), frozenset(score_two_words),
+        frozenset(mastered_base_words), form_keys_by_word, form_scores,
+    )
+
+
+def _journey_scope(connection: sqlite3.Connection, set_keys: tuple[str, ...] | None = None) -> JourneyScope:
+    source = "vocabulary"
+    where = ""
+    parameters: tuple[str, ...] = ()
+    if set_keys is not None:
+        placeholders = ", ".join("?" for _ in set_keys)
+        source = "learning_set_words JOIN vocabulary ON vocabulary.id = learning_set_words.vocabulary_id"
+        where = f"WHERE learning_set_words.set_key IN ({placeholders})"
+        parameters = set_keys
     rows = connection.execute(
         f"""SELECT vocabulary.finnish, vocabulary.meaning_quizzable,
                     COALESCE(vocabulary_progress.score, 0), word_forms.card_key,
                     COALESCE(form_progress.score, 0)
-             FROM learning_set_words
-             JOIN vocabulary ON vocabulary.id = learning_set_words.vocabulary_id
+             FROM {source}
              LEFT JOIN word_forms ON word_forms.vocabulary_id = vocabulary.id
              LEFT JOIN progress.card_progress AS vocabulary_progress
                ON vocabulary_progress.card_type = 'vocabulary'
@@ -128,24 +177,15 @@ def _journey_scope(connection: sqlite3.Connection, path_key: str, set_keys: tupl
                ON form_progress.card_type = 'word_form'
               AND form_progress.base_word = vocabulary.finnish
               AND form_progress.target_form = word_forms.card_key
-             WHERE learning_set_words.set_key IN ({placeholders})""",
-        set_keys,
+             {where}""",
+        parameters,
     ).fetchall()
-    released_words: set[str] = set()
-    score_two_words: set[str] = set()
-    mastered_base_words: set[str] = set()
-    form_keys_by_word: dict[str, set[str]] = {}
-    form_scores: dict[tuple[str, str], int] = {}
-    for word, meaning_quizzable, vocabulary_score, card_key, form_score in rows:
-        released_words.add(word)
-        if not meaning_quizzable or vocabulary_score >= 2:
-            score_two_words.add(word)
-        if not meaning_quizzable or vocabulary_score == 3:
-            mastered_base_words.add(word)
-        if card_key is not None:
-            form_keys_by_word.setdefault(word, set()).add(card_key)
-            form_scores[(word, card_key)] = form_score
-    return released_words, score_two_words, mastered_base_words, form_keys_by_word, form_scores
+    return _scope_from_rows(rows)
+
+
+def _frontier(scope: JourneyScope, thresholds: tuple[int, ...]) -> JourneyEligibility:
+    frontier = calculate_frontier(thresholds, scope.released_words, scope.score_two_words, scope.form_keys_by_word)
+    return JourneyEligibility(scope.released_words, scope.mastered_base_words, frontier)
 
 
 def get_active_path_journey(content_path: Path, progress_path: Path) -> ActivePathJourney | None:
@@ -171,19 +211,49 @@ def get_active_path_journey(content_path: Path, progress_path: Path) -> ActivePa
             if active_set_key not in set_keys:
                 return None
             released_set_keys = set_keys[:set_keys.index(active_set_key) + 1]
-            released_words, score_two_words, mastered_base_words, form_keys_by_word, _ = _journey_scope(
-                connection, path_key, released_set_keys
-            )
+            scope = _journey_scope(connection, released_set_keys)
+            eligibility = _frontier(scope, tuple(json.loads(path[0])))
             return ActivePathJourney(
+                eligibility.released_words,
+                eligibility.mastered_base_words,
+                eligibility.frontier,
                 path_key,
                 active_set_key,
-                frozenset(released_words),
-                frozenset(mastered_base_words),
-                calculate_frontier(json.loads(path[0]), released_words, score_two_words, form_keys_by_word),
             )
     except sqlite3.OperationalError:
         # Content imported before learning paths remains usable.
-            return None
+        return None
+
+
+def get_active_set_journey(content_path: Path, progress_path: Path) -> ActiveSetJourney | None:
+    """Return the capped core frontier for a standalone selected learning set."""
+    try:
+        with sqlite3.connect(content_path) as connection:
+            connection.execute("ATTACH DATABASE ? AS progress", (str(progress_path),))
+            if connection.execute("SELECT 1 FROM progress.active_learning_path WHERE singleton = 1").fetchone():
+                return None
+            active_set = connection.execute(
+                "SELECT set_key FROM progress.active_learning_set WHERE singleton = 1"
+            ).fetchone()
+            if active_set is None:
+                return None
+            scope = _journey_scope(connection, (active_set[0],))
+            qualified_base_words = len(scope.meaning_quizzable_words.intersection(scope.score_two_words))
+            base_total = len(scope.meaning_quizzable_words)
+            if base_total and qualified_base_words / base_total < 0.7:
+                frontier = JourneyFrontier(0, frozenset(), frozenset())
+            else:
+                frontier = calculate_frontier((1,), scope.released_words, scope.score_two_words, scope.form_keys_by_word)
+            return ActiveSetJourney(scope.released_words, scope.mastered_base_words, frontier, active_set[0])
+    except sqlite3.OperationalError:
+        return None
+
+
+def get_free_practice_journey(content_path: Path, progress_path: Path) -> JourneyEligibility:
+    """Return the global free-practice grammar frontier."""
+    with sqlite3.connect(content_path) as connection:
+        connection.execute("ATTACH DATABASE ? AS progress", (str(progress_path),))
+        return _frontier(_journey_scope(connection), DEFAULT_GRAMMAR_THRESHOLDS)
 
 
 def _path_form_progress(connection: sqlite3.Connection, path_key: str) -> dict[str, object]:
@@ -197,17 +267,15 @@ def _path_form_progress(connection: sqlite3.Connection, path_key: str) -> dict[s
     )
     if path is None or not set_keys:
         return {"total": 0, "qualified": 0, "percent": 100.0}
-    released_words, score_two_words, mastered_base_words, form_keys_by_word, form_scores = _journey_scope(
-        connection, path_key, set_keys
-    )
-    frontier = calculate_frontier(json.loads(path[0]), released_words, score_two_words, form_keys_by_word)
+    scope = _journey_scope(connection, set_keys)
+    frontier = calculate_frontier(json.loads(path[0]), scope.released_words, scope.score_two_words, scope.form_keys_by_word)
     introduced = [
         (word, form_key)
-        for word in mastered_base_words
-        for form_key in form_keys_by_word.get(word, set())
+        for word in scope.mastered_base_words
+        for form_key in scope.form_keys_by_word.get(word, set())
         if form_key in frontier.available_form_keys
     ]
-    qualified = sum(form_scores.get(card, 0) >= 2 for card in introduced)
+    qualified = sum(scope.form_scores.get(card, 0) >= 2 for card in introduced)
     total = len(introduced)
     return {
         "total": total,
@@ -223,6 +291,8 @@ def get_practice_context_revision(content_path: Path, progress_path: Path) -> st
         active_set = connection.execute("SELECT set_key FROM active_learning_set WHERE singleton = 1").fetchone()
     state.extend(path or ("", "")); state.append(active_set[0] if active_set else "")
     journey = get_active_path_journey(content_path, progress_path)
+    if journey is None:
+        journey = get_active_set_journey(content_path, progress_path) or get_free_practice_journey(content_path, progress_path)
     if journey is not None:
         state.extend(sorted(journey.released_words))
         state.extend(sorted(journey.frontier.available_form_keys))

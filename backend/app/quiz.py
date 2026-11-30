@@ -10,7 +10,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import TypeVar
 
-from .db import consume_focus_words, get_active_path_journey
+from .db import consume_focus_words, get_active_path_journey, get_active_set_journey, get_free_practice_journey
 from .sentences import blank_form, matches_form, tokens
 
 
@@ -40,36 +40,6 @@ class FormCard:
     form: str
     profile: str
     prompt_label: str
-
-
-VERB_FORM_STAGES = (
-    frozenset({"verb:present-1sg", "verb:present-2sg", "verb:present-3sg"}),
-    frozenset({"verb:negative-present-1sg", "verb:negative-present-2sg", "verb:negative-present-3sg"}),
-    frozenset({"verb:past-1sg", "verb:past-2sg", "verb:past-3sg"}),
-    frozenset({"verb:present-1pl", "verb:present-2pl", "verb:present-3pl"}),
-    frozenset({"verb:negative-present-1pl", "verb:negative-present-2pl", "verb:negative-present-3pl"}),
-    frozenset({"verb:past-1pl", "verb:past-2pl", "verb:past-3pl"}),
-    frozenset({"verb:conditional-1sg", "verb:conditional-2sg", "verb:conditional-3sg"}),
-    frozenset({"verb:conditional-1pl", "verb:conditional-2pl", "verb:conditional-3pl"}),
-    frozenset({"verb:present-passive"}),
-)
-ADJECTIVE_COMPARISON_STAGES = (frozenset({"adjective:comparative"}), frozenset({"adjective:superlative"}))
-NOMINAL_FORM_STAGES = (
-    frozenset({"nominal:genitive", "nominal:partitive", "nominal:nominative-plural", "nominal:accusative"}),
-    frozenset({"nominal:inessive", "nominal:elative", "nominal:illative"}),
-    frozenset({"nominal:adessive", "nominal:ablative", "nominal:allative"}),
-    frozenset({"nominal:essive"}),
-    frozenset({"nominal:translative"}),
-    frozenset({"nominal:genitive-plural", "nominal:partitive-plural"}),
-    frozenset({"nominal:inessive-plural", "nominal:elative-plural", "nominal:illative-plural"}),
-    frozenset({"nominal:adessive-plural", "nominal:ablative-plural", "nominal:allative-plural"}),
-)
-NOMINAL_PLURAL_FORM_STAGES = (
-    frozenset({"nominal-plural:nominative", "nominal-plural:genitive", "nominal-plural:partitive", "nominal-plural:accusative"}),
-    frozenset({"nominal-plural:inessive", "nominal-plural:elative", "nominal-plural:illative"}),
-    frozenset({"nominal-plural:adessive", "nominal-plural:ablative", "nominal-plural:allative"}),
-)
-STAGE_MASTERY_THRESHOLD = 2
 
 
 def select_candidates(candidates: list[Candidate], batch_size: int, rng: random.Random) -> list[Candidate]:
@@ -177,57 +147,6 @@ def _profile_options(cards: list[FormCard], profile: str) -> list[str]:
     return list(dict.fromkeys(card.form for card in cards if card.profile == profile))
 
 
-def _unlocked_verb_cards(cards: list[FormCard], progress: dict[str, tuple[int, str | None]]) -> list[FormCard]:
-    """Keep previously introduced cards available and stage new verb forms."""
-    unlocked_keys = {card_key for card_key, (_, practiced_at) in progress.items() if practiced_at is not None}
-    for stage in VERB_FORM_STAGES:
-        stage_cards = [card for card in cards if card.card_key in stage]
-        if not stage_cards:
-            continue
-        unlocked_keys.update(card.card_key for card in stage_cards)
-        unlocked_cards = [card for card in cards if card.card_key in unlocked_keys]
-        if len(_profile_options(unlocked_cards, "verb")) < 2:
-            continue
-        mastered_count = sum(progress.get(card.card_key, (0, None))[0] == 3 for card in stage_cards)
-        if mastered_count < min(STAGE_MASTERY_THRESHOLD, len(stage_cards)):
-            break
-    return [card for card in cards if card.card_key in unlocked_keys]
-
-
-def _unlocked_nominal_cards(cards: list[FormCard], progress: dict[str, tuple[int, str | None]]) -> list[FormCard]:
-    """Keep previously introduced cards available and stage new nominal forms."""
-    unlocked_keys = {card_key for card_key, (_, practiced_at) in progress.items() if practiced_at is not None}
-    for profile, stages in (("nominal", NOMINAL_FORM_STAGES), ("nominal-plural", NOMINAL_PLURAL_FORM_STAGES)):
-        profile_cards = [card for card in cards if card.profile == profile]
-        for stage in stages:
-            stage_cards = [card for card in profile_cards if card.card_key in stage]
-            if not stage_cards:
-                continue
-            unlocked_keys.update(card.card_key for card in stage_cards)
-            unlocked_profile_cards = [card for card in profile_cards if card.card_key in unlocked_keys]
-            if len(_profile_options(unlocked_profile_cards, profile)) < 2:
-                continue
-            mastered_count = sum(progress.get(card.card_key, (0, None))[0] == 3 for card in stage_cards)
-            threshold = min(STAGE_MASTERY_THRESHOLD, len(stage_cards))
-            if mastered_count < threshold:
-                break
-    return [card for card in cards if card.card_key in unlocked_keys]
-
-
-def _unlocked_adjective_comparison_cards(cards: list[FormCard], progress: dict[str, tuple[int, str | None]], base_word: str) -> list[FormCard]:
-    unlocked_keys = {card_key for card_key, (_, practiced_at) in progress.items() if practiced_at is not None}
-    for stage in ADJECTIVE_COMPARISON_STAGES:
-        stage_cards = [card for card in cards if card.card_key in stage]
-        if not stage_cards:
-            continue
-        unlocked_keys.update(card.card_key for card in stage_cards)
-        if len({base_word, *(card.form for card in cards if card.card_key in unlocked_keys)}) < 2:
-            continue
-        if sum(progress.get(card.card_key, (0, None))[0] == 3 for card in stage_cards) < 1:
-            break
-    return [card for card in cards if card.card_key in unlocked_keys]
-
-
 def _single_token(value: str) -> str | None:
     value_tokens = tokens(value)
     if len(value_tokens) != 1:
@@ -297,6 +216,8 @@ def _direct_chain_families(connection: sqlite3.Connection, token_families: dict[
 
 def _load_content(content_path: Path, progress_path: Path) -> tuple[dict[str, list[str]], set[str], dict[str, list[FormCard]], dict[str, list[FormCard]], dict[str, set[str]], set[str], list[Candidate]]:
     active_path_journey = get_active_path_journey(content_path, progress_path)
+    active_set_journey = get_active_set_journey(content_path, progress_path) if active_path_journey is None else None
+    free_practice_journey = get_free_practice_journey(content_path, progress_path) if active_path_journey is None else None
     with sqlite3.connect(content_path) as connection:
         connection.execute("ATTACH DATABASE ? AS progress", (str(progress_path),))
         vocabulary: dict[str, list[str]] = {}
@@ -308,44 +229,19 @@ def _load_content(content_path: Path, progress_path: Path) -> tuple[dict[str, li
         forms: dict[str, list[FormCard]] = {}
         for word, card_key, form, profile, prompt_label in connection.execute("SELECT vocabulary.finnish, word_forms.card_key, word_forms.form, word_forms.profile, word_forms.prompt_label FROM vocabulary JOIN word_forms ON vocabulary.id = word_forms.vocabulary_id ORDER BY vocabulary.id, word_forms.id"):
             forms.setdefault(word, []).append(FormCard(card_key, form, profile, prompt_label))
-        vocabulary_scores = {
-            word: score for word, score in connection.execute(
-                """SELECT vocabulary.finnish, COALESCE(progress.card_progress.score, 0)
-                   FROM vocabulary LEFT JOIN progress.card_progress
-                   ON progress.card_progress.card_type = 'vocabulary'
-                   AND progress.card_progress.base_word = vocabulary.finnish
-                   AND progress.card_progress.target_form = ''"""
-            )
-        }
-        form_progress: dict[str, dict[str, tuple[int, str | None]]] = defaultdict(dict)
-        for base_word, card_key, score, practiced_at in connection.execute(
-            """SELECT base_word, target_form, score, last_practiced_at
-               FROM progress.card_progress WHERE card_type = 'word_form'"""
-        ):
-            form_progress[base_word][card_key] = (score, practiced_at)
         unlocked_forms: dict[str, list[FormCard]] = {}
         for base_word, form_cards in forms.items():
-            if active_path_journey is not None:
-                unlocked_forms[base_word] = [
-                    card for card in form_cards
-                    if base_word in active_path_journey.mastered_base_words
-                    and card.card_key in active_path_journey.frontier.available_form_keys
-                ]
-            elif base_word not in quizzable_vocabulary or vocabulary_scores.get(base_word) == 3:
-                verb_cards = [card for card in form_cards if card.profile == "verb"]
-                nominal_cards = [card for card in form_cards if card.profile in {"nominal", "nominal-plural"}]
-                comparison_cards = [card for card in form_cards if card.profile == "adjective-comparison"]
-                unlocked_verb_cards = _unlocked_verb_cards(verb_cards, form_progress[base_word])
-                unlocked_nominal_cards = _unlocked_nominal_cards(nominal_cards, form_progress[base_word])
-                unlocked_comparison_cards = _unlocked_adjective_comparison_cards(comparison_cards, form_progress[base_word], base_word)
-                unlocked_forms[base_word] = [
-                    card for card in form_cards
-                    if (card.profile == "verb" and card in unlocked_verb_cards)
-                    or (card.profile in {"nominal", "nominal-plural"} and card in unlocked_nominal_cards)
-                    or (card.profile == "adjective-comparison" and card in unlocked_comparison_cards)
-                ]
-            else:
-                unlocked_forms[base_word] = []
+            journey = active_path_journey
+            if journey is None and active_set_journey is not None and base_word in active_set_journey.released_words:
+                journey = active_set_journey
+            if journey is None:
+                journey = free_practice_journey
+            unlocked_forms[base_word] = [
+                card for card in form_cards
+                if journey is not None
+                and base_word in journey.mastered_base_words
+                and card.card_key in journey.frontier.available_form_keys
+            ]
         unlocked_form_keys = {
             base_word: {card.card_key for card in form_cards}
             for base_word, form_cards in unlocked_forms.items()

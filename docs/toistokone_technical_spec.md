@@ -175,6 +175,16 @@ path mode. Missing paths after an import are ignored as inactive.
 Each path summary includes its first available step, if any, so Home can show
 the recommended next set without fetching every path detail.
 
+**Journey modes:** `journey.py` owns the shared grammar-family wave policy.
+Active paths use their configured thresholds over released path vocabulary.
+Without a path, free practice uses the default `20, 50, 100, 180, 300`
+thresholds over all vocabulary. A standalone active set retains global candidate
+selection but overrides its own member forms with the core wave after 70% of its
+meaning-quizzable base cards reach score 2. Every mode requires five compatible
+qualified words before opening a family and a score-3 base card before a word's
+forms become eligible. The practice-context revision includes the active mode's
+frontier so stale browser queues are replaced after eligibility changes.
+
 **Grammar guides:** Direct-child `grammar-guides/*.md` files use metadata for a
 stable guide ID, a concise summary, and at least two
 Finnish-English examples, followed by an H1 title and Markdown detail text. The

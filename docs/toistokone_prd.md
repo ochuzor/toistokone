@@ -77,7 +77,7 @@ Build a small browser-based app for intensive Finnish vocabulary memorization fo
 
 ### Word-form cards
 
-- Kaikki generates labelled grammar cards for applicable dictionary words: configured nominal forms, comparative and superlative adjective forms, six active affirmative present-indicative, past-indicative, and conditional verb forms, and one affirmative present passive form. Comparison cards unlock Comparative after base-word mastery, then Superlative after Comparative mastery; their answer options include the base adjective. Existing nominal and verb staging remains unchanged. Singular nominative is practised by the vocabulary meaning card and has no separate form card.
+- Kaikki generates labelled grammar cards for applicable dictionary words: configured nominal forms, comparative and superlative adjective forms, six active affirmative present-indicative, past-indicative, and conditional verb forms, and one affirmative present passive form. Form families are introduced by the learning journey frontier; their answer options include compatible forms from the same profile. Singular nominative is practised by the vocabulary meaning card and has no separate form card.
 - Form cards unlock after their base vocabulary card reaches score 3, except
   forms-only entries, whose form cards are eligible immediately.
 - Prompt: score-0–2 cards use the base word plus its grammar cue, for example `talo — Inessiivi (missä?)` or `tehdä — hän ____`. Nominal prompts retain their Finnish question word and add a concise English semantic cue, such as `mistä? (from where? / out of)`. Direct verb-form prompts explicitly identify present tense (`preesens`), past tense (`imperfekti`), or conditional (`konditionaali`). Score-3 cards use a matching sentence with the target form blanked and display its English translations when coverage exists; otherwise they use the grammar prompt.
@@ -100,8 +100,10 @@ Build a small browser-based app for intensive Finnish vocabulary memorization fo
   at least ten existing dictionary headwords. Each declares an immutable
   lower-case kebab-case ID before its title; one set may be active at a time.
 - The active set prefers its eligible score-0 vocabulary and generated form
-  cards after explicit focus-word requests; normal review selection, mastery,
-  cooldown, and form staging remain unchanged.
+  cards after explicit focus-word requests. Once 70% of its meaning-quizzable
+  base cards reach score 2, its members may use compatible core grammar-family
+  cards; deeper form families require an active learning path. Vocabulary outside
+  the active set continues to use the global free-practice frontier.
 - Active-set word/form surfaces join the contextual reading-break pool and
   receive a modest ranking preference. The learning-set page reports mastered
   word and form-card totals, and each set has a detail page listing its words,
@@ -131,6 +133,14 @@ Build a small browser-based app for intensive Finnish vocabulary memorization fo
   unrelated set also leaves path mode.
 - Home shows each imported path's next available set, linking to the set detail
   page. Completed paths link to their path detail instead.
+
+### Free practice
+
+- Without an active path, free practice uses the global vocabulary frontier.
+  Its grammar waves open after 20, 50, 100, 180, and 300 base words reach score
+  2, subject to the five-compatible-word guard for each family. Global mastery
+  and the existing new-card ranking continue to determine which words arrive in
+  practice.
 
 ## 4. Mastery rules
 

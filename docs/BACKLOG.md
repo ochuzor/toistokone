@@ -3,11 +3,10 @@
 
 ## Next
 
-- [ ] Extend the learning journey engine to standalone-set and free-range progression
-
 ## Later
 
 ## Completed
+- [x] Introduce the learning journey engine for path, standalone-set, and free-range progression
 - [x] Recognize `-ko/-kö` question-particle surfaces in Content Health
 - [x] Count Kaikki-verified possessive forms as tracked Content Health surfaces
 - [x] Recognize Kaikki-verified singular and plural imperative commands across dictionary verbs
