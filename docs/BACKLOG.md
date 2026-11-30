@@ -6,6 +6,7 @@
 ## Later
 
 ## Completed
+- [x] Add an awareness guide for Finnish partitive and total objects
 - [x] Introduce the learning journey engine for path, standalone-set, and free-range progression
 - [x] Recognize `-ko/-kö` question-particle surfaces in Content Health
 - [x] Count Kaikki-verified possessive forms as tracked Content Health surfaces

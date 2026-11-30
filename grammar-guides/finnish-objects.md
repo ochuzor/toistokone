@@ -1,0 +1,34 @@
+---
+id: finnish-objects
+kind: awareness
+triggers: nominal:genitive, nominal:partitive, nominal:nominative-plural, nominal:partitive-plural, nominal:accusative, nominal-plural:partitive, nominal-plural:accusative
+summary: Finnish objects can use different forms. Partitive often marks something unfinished, partial, or negated; a whole completed object often takes another form.
+example: Luen kirjan. | I read the book.
+example: Luen kirjaa. | I am reading the book.
+---
+
+# Finnish objects: partitive or total?
+
+## Quick guide
+
+Finnish does not always use one fixed form for the thing a verb acts on.
+
+The **partitive** often appears when an action is unfinished, ongoing, partial,
+or negated: *Luen kirjaa* (“I am reading the book”) and *En lue kirjaa* (“I do
+not read the book”).
+
+When the object is seen as a whole, completed thing, Finnish often uses the
+**genitive singular** or **nominative plural** instead: *Luen kirjan* (“I read
+the book”) and *Luen kirjat* (“I read the books”). Personal pronouns have their
+own accusative forms: *Näen hänet* (“I see him/her”).
+
+## More detail
+
+This is a useful pattern, not a complete formula. Finnish object choice also
+depends on the verb, aspect, quantity, and sentence structure. For now, notice
+the contrast between *kirjan* and *kirjaa*, and treat common verb-plus-object
+combinations as phrases worth learning together.
+
+The separate **Verbs that use the partitive** tip covers another important
+pattern: some verbs, such as *haluta*, normally take a partitive object even
+when the action is not being described as unfinished.

@@ -85,7 +85,8 @@ Build a small browser-based app for intensive Finnish vocabulary memorization fo
 - Sentences are not required for form practice: missing coverage falls back to the grammar prompt.
 - Grammar guides currently cover Genetiivi, Partitiivi, Inessiivi, Elatiivi,
   Illatiivi, Allatiivi, Essiivi, Translatiivi, plural local-case form cards,
-  present passive verb cards, and Comparative/Superlative adjective cards.
+  present passive verb cards, Comparative/Superlative adjective cards, and an
+  awareness-only introduction to Finnish partitive versus total objects.
 - A guided card uses one `?` control; when several guides apply, it opens a
   chooser instead of showing multiple help controls.
 - Awareness guides teach useful deducible patterns without creating cards or

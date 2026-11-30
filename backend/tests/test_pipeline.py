@@ -234,6 +234,35 @@ class PipelineTests(unittest.TestCase):
                 "SELECT target_form FROM grammar_guide_triggers WHERE guide_key = 'question-particle' ORDER BY ordinal"
             )], ["verb:present-1sg", "verb:present-2sg", "verb:present-3sg"])
 
+    def test_object_awareness_guide_accepts_existing_object_form_triggers(self) -> None:
+        self.write_sources("talo - house\n")
+        directory = self.root / "grammar-guides"
+        directory.mkdir()
+        (directory / "finnish-objects.md").write_text(
+            "---\nid: finnish-objects\nkind: awareness\n"
+            "triggers: nominal:genitive, nominal:partitive, nominal:nominative-plural, nominal:partitive-plural, nominal:accusative, nominal-plural:partitive, nominal-plural:accusative\n"
+            "summary: Finnish object forms.\n"
+            "example: Luen kirjan. | I read the book.\n"
+            "example: Luen kirjaa. | I am reading the book.\n---\n\n# Finnish objects\n",
+            encoding="utf-8",
+        )
+
+        run_import(self.root)
+
+        with sqlite3.connect(self.root / "data" / "content.sqlite") as database:
+            triggers = [row[0] for row in database.execute(
+                "SELECT target_form FROM grammar_guide_triggers WHERE guide_key = 'finnish-objects' ORDER BY ordinal"
+            )]
+        self.assertEqual(triggers, [
+            "nominal:genitive",
+            "nominal:partitive",
+            "nominal:nominative-plural",
+            "nominal:partitive-plural",
+            "nominal:accusative",
+            "nominal-plural:partitive",
+            "nominal-plural:accusative",
+        ])
+
     def test_invalid_grammar_guide_stops_before_import(self) -> None:
         self.write_sources("talo - house\n")
         directory = self.root / "grammar-guides"

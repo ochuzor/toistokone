@@ -212,11 +212,17 @@ help for score-3 sentence-cloze cards.
 `GET /api/grammar-guides/{guide_key}` returns the full guide and
 `POST /api/grammar-guides/{guide_key}/seen` idempotently records acknowledgement.
 The frontend interstitial leaves the queued card in place; later help uses the
-same summary. Supported targets are `nominal:genitive`, `nominal:partitive`,
-`nominal:inessive`, `nominal:elative`, `nominal:illative`, `nominal:allative`,
-`nominal:essive`, `nominal:translative`, and the six ordinary plural local
-case targets, plus `verb:present-passive`, the three active present singular
-verb forms (for awareness-guide triggers), `adjective:comparative`, and
+same summary. The Finnish-object awareness guide uses existing Genetiivi,
+Partitiivi, nominative-plural, plural-Partitiivi, and personal-pronoun
+accusative form cards; it introduces no new card, parser, or scoring rule.
+Supported targets are `nominal:genitive`, `nominal:partitive`,
+`nominal:nominative-plural`, `nominal:accusative`,
+`nominal:partitive-plural`, `nominal-plural:accusative`,
+`nominal-plural:partitive`, `nominal:inessive`, `nominal:elative`,
+`nominal:illative`, `nominal:allative`, `nominal:essive`,
+`nominal:translative`, and the six ordinary plural local case targets, plus
+`verb:present-passive`, the three active present singular verb forms (for
+awareness-guide triggers), `adjective:comparative`, and
 `adjective:superlative`.
 
 **Import preflight:** Dictionary entries, learning-set membership, Kaikki

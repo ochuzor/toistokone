@@ -259,9 +259,10 @@ unchanged queued question. Awareness guides introduce themselves only from a
 normal grammar prompt, not a sentence-cloze reinforcement card. A later `?`
 opens the same summary and links to its full page. Acknowledging a guide is
 stored in `progress.sqlite`, independently of card score and attempts. The
-current guides support `nominal:genitive`,
-`nominal:partitive`, `nominal:inessive`, `nominal:elative`,
-`nominal:illative`, and `nominal:allative`.
+current guides include form-specific explanations and awareness notes such as
+the relationship between partitive and total objects. The object note appears
+on existing Genetiivi, Partitiivi, nominative-plural, and personal-pronoun
+accusative cards; it does not add a new card type or change scoring.
 
 ### Word recommendations
 

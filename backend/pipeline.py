@@ -26,7 +26,10 @@ LEARNING_SET_ID_PATTERN = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
 SUPPORTED_GRAMMAR_GUIDE_FORMS = frozenset({
     "nominal:genitive",
     "nominal:partitive",
+    "nominal:nominative-plural",
+    "nominal:accusative",
     "nominal:partitive-plural",
+    "nominal-plural:accusative",
     "nominal-plural:partitive",
     "nominal:inessive",
     "nominal:elative",
