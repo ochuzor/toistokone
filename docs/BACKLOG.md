@@ -7,6 +7,7 @@
 ## Later
 
 ## Completed
+- [x] Recognize Kaikki-verified singular and plural imperative commands across dictionary verbs
 - [x] Add Kaikki-verified possessive-suffix awareness guidance
 - [x] Add present-tense negative verb constructions and grammar guide
 - [x] Consolidate duplicate dictionary headwords without losing meanings

@@ -22,7 +22,7 @@ CREATE TABLE imperative_surfaces (lemma TEXT NOT NULL, surface TEXT NOT NULL, PR
 CREATE TABLE possessive_surfaces (lemma TEXT NOT NULL, surface TEXT NOT NULL, PRIMARY KEY (lemma, surface));
 CREATE INDEX idx_candidates_lookup ON candidates(lemma, profile, slot, source_order);
 """
-INDEX_VERSION = 18
+INDEX_VERSION = 19
 RECOMMENDATION_INDEX_VERSION = 5
 PRONOUN_TEMPLATE_PREFIX = "fi-decl-pron/"
 PERSONAL_PRONOUNS = frozenset({"minä", "sinä", "hän", "me", "te", "he"})
@@ -300,7 +300,12 @@ def ensure_index(source_path: Path, index_path: Path, words: set[str], *, impera
                             continue
                         raw_tags = raw_form.get("tags", [])
                         tags = {tag for tag in raw_tags if isinstance(tag, str)} if isinstance(raw_tags, list) else set()
-                        if raw_form.get("source") == "conjugation" and {"imperative", "second-person", "singular"}.issubset(tags):
+                        if (
+                            raw_form.get("source") == "conjugation"
+                            and {"imperative", "second-person"}.issubset(tags)
+                            and tags.intersection({"singular", "plural"})
+                            and "negative" not in tags
+                        ):
                             for lemma in entry_lemmas.intersection(imperative_lemmas):
                                 surface = raw_form.get("form")
                                 if isinstance(surface, str) and surface and " " not in surface:

@@ -126,6 +126,7 @@ def analyze_content_health(
     forms: Iterable[tuple[str, str, str]],
     sentences: Mapping[str, list[str]],
     *,
+    recognized_surfaces: Iterable[str] = (),
     progress_path: Path | None = None,
     frequency_ranks: Mapping[str, int] | None = None,
 ) -> ContentHealth:
@@ -138,7 +139,7 @@ def analyze_content_health(
         for token in sentence_token_set:
             by_token[token].add(sentence)
 
-    tracked_surfaces = [*vocabulary_words, *(form for _, form, _ in form_rows)]
+    tracked_surfaces = [*vocabulary_words, *(form for _, form, _ in form_rows), *recognized_surfaces]
 
     def matching_sentences(surface: str) -> set[str]:
         token = _single_token(surface)
@@ -182,6 +183,10 @@ def get_content_health(content_path: Path, progress_path: Path | None = None) ->
                FROM word_forms JOIN vocabulary ON vocabulary.id = word_forms.vocabulary_id
                ORDER BY word_forms.id"""
         ))
+        imperative_surfaces = [
+            surface
+            for surface, in connection.execute("SELECT DISTINCT surface FROM grammar_guide_imperative_surfaces")
+        ]
         sentences: dict[str, list[str]] = {}
         for finnish, english in connection.execute(
             """SELECT sentences.finnish, sentence_translations.english
@@ -192,4 +197,11 @@ def get_content_health(content_path: Path, progress_path: Path | None = None) ->
         frequency_ranks = {token: rank for token, rank in connection.execute(
             "SELECT token_casefold, frequency_rank FROM frequency_words"
         )}
-    return analyze_content_health(vocabulary, forms, sentences, progress_path=progress_path, frequency_ranks=frequency_ranks)
+    return analyze_content_health(
+        vocabulary,
+        forms,
+        sentences,
+        recognized_surfaces=imperative_surfaces,
+        progress_path=progress_path,
+        frequency_ranks=frequency_ranks,
+    )

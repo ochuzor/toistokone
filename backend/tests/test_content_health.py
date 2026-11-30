@@ -75,6 +75,16 @@ class ContentHealthTests(unittest.TestCase):
         self.assertEqual(health.untracked_sentences, [])
         self.assertEqual(health.under_supported_forms[0].sentence_count, 1)
 
+    def test_recognized_command_surfaces_track_only_matching_sentences(self) -> None:
+        health = analyze_content_health(
+            ["olla"],
+            [],
+            {"Ole hiljaa.": ["Be quiet."], "Olisit hiljaa.": ["You should be quiet."]},
+            recognized_surfaces=["ole"],
+        )
+
+        self.assertEqual([finding.finnish for finding in health.untracked_sentences], ["Olisit hiljaa."])
+
 
 class ContentHealthApiTests(unittest.TestCase):
     def setUp(self) -> None:

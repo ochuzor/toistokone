@@ -493,7 +493,7 @@ def _parse_grammar_guides(root: Path, report: ImportReport) -> list[GrammarGuide
             report.fatal_errors.append(f"{path}: awareness guides require triggers and no form")
         if government_lemmas and kind != "awareness":
             report.fatal_errors.append(f"{path}: verb-government entries require an awareness guide")
-        if sentence_trigger is not None and (kind != "awareness" or sentence_trigger not in {"imperative", "possessive"} or (sentence_trigger == "imperative" and not government_lemmas)):
+        if sentence_trigger is not None and (kind != "awareness" or sentence_trigger not in {"imperative", "possessive"}):
             report.fatal_errors.append(f"{path}: sentence guides require awareness kind and a supported sentence trigger")
         if len(set(government_lemmas)) != len(government_lemmas):
             report.fatal_errors.append(f"{path}: verb-government lemmas must be unique")
@@ -685,7 +685,7 @@ def parse_content(project_root: Path, *, progress: ProgressReporter | None = Non
         )
 
     government_lemmas = {lemma for guide in grammar_guides for lemma in guide.government_lemmas}
-    imperative_lemmas = {lemma for guide in grammar_guides if guide.sentence_trigger == "imperative" for lemma in guide.government_lemmas}
+    imperative_lemmas = set(vocabulary) if any(guide.sentence_trigger == "imperative" for guide in grammar_guides) else set()
     if source_path.exists():
         index_path.parent.mkdir(parents=True, exist_ok=True)
         report.kaikki_index_rebuilt = ensure_index(source_path, index_path, set(vocabulary).union(government_lemmas), imperative_lemmas=imperative_lemmas, progress=progress)
@@ -756,6 +756,7 @@ def parse_content(project_root: Path, *, progress: ProgressReporter | None = Non
         vocabulary,
         ((base_word, form.form, form.prompt_label) for base_word, entries in forms.items() for form in entries),
         sentences,
+        recognized_surfaces=(surface for surfaces in imperative_surfaces.values() for surface in surfaces),
         progress_path=project_root / "data" / "progress.sqlite",
         frequency_ranks={token: rank for rank, token in enumerate(frequency_words, start=1)},
     )
@@ -844,7 +845,7 @@ def _build_database(path: Path, content: ImportedContent, revision: str) -> None
             )
             connection.executemany(
                 "INSERT INTO grammar_guide_imperative_surfaces (guide_key, surface) VALUES (?, ?)",
-                list({(guide.key, surface) for guide in content.grammar_guides if guide.sentence_trigger == "imperative" for lemma in guide.government_lemmas for surface in content.imperative_verb_surfaces.get(lemma, set())}),
+                list({(guide.key, surface) for guide in content.grammar_guides if guide.sentence_trigger == "imperative" for surfaces in content.imperative_verb_surfaces.values() for surface in surfaces}),
             )
             connection.executemany(
                 "INSERT INTO grammar_guide_possessive_surfaces (guide_key, surface) VALUES (?, ?)",

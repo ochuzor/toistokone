@@ -96,6 +96,33 @@ class PipelineTests(unittest.TestCase):
             surfaces = [surface for surface, in database.execute("SELECT surface FROM grammar_guide_possessive_surfaces WHERE guide_key = 'possessive-suffixes' ORDER BY surface")]
         self.assertEqual(surfaces, ["talomme", "taloni", "talonne", "talonsa", "talosi"])
 
+    def test_imperative_guide_tracks_all_dictionary_verb_commands(self) -> None:
+        self.write_sources(
+            "olla - to be\ntehdä - to do\n",
+            {"lesson.txt": "Ole hiljaa. - Be quiet.\nOlkaa hiljaa. - Be quiet, everyone.\n"},
+        )
+        directory = self.root / "grammar-guides"
+        directory.mkdir()
+        (directory / "imperative.md").write_text(
+            "---\nid: imperative\nkind: awareness\nsentence: imperative\nsummary: Commands.\n"
+            "example: Ole hiljaa. | Be quiet.\nexample: Olkaa hiljaa. | Be quiet, everyone.\n---\n\n# Commands\n",
+            encoding="utf-8",
+        )
+
+        report = run_import(self.root)
+
+        self.assertNotIn("Ole hiljaa.", [finding.finnish for finding in report.content_health.untracked_sentences])
+        self.assertNotIn("Olkaa hiljaa.", [finding.finnish for finding in report.content_health.untracked_sentences])
+        with sqlite3.connect(self.root / "data" / "content.sqlite") as database:
+            surfaces = [
+                surface
+                for surface, in database.execute(
+                    "SELECT surface FROM grammar_guide_imperative_surfaces WHERE guide_key = 'imperative' ORDER BY surface"
+                )
+            ]
+        self.assertEqual(surfaces, ["ole", "olkaa", "tee", "tehkää"])
+
+
     def test_normal_import_assigns_a_new_content_revision(self) -> None:
         self.write_sources("talo - house\n")
         run_import(self.root)
