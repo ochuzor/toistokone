@@ -80,6 +80,22 @@ class PipelineTests(unittest.TestCase):
         self.assertIn(("verb:negative-present-3pl", "eivät ole"), forms)
         self.assertNotIn("Eivät ole.", [finding.finnish for finding in report.content_health.untracked_sentences])
 
+    def test_imports_possessive_surfaces_for_a_sentence_guide(self) -> None:
+        self.write_sources("talo - house\n")
+        directory = self.root / "grammar-guides"
+        directory.mkdir()
+        (directory / "possessive.md").write_text(
+            "---\nid: possessive-suffixes\nkind: awareness\nsentence: possessive\nsummary: Possession.\n"
+            "example: Taloni on pieni. | My house is small.\nexample: Talonsa on uusi. | Their house is new.\n---\n\n# Possession\n",
+            encoding="utf-8",
+        )
+
+        run_import(self.root)
+
+        with sqlite3.connect(self.root / "data" / "content.sqlite") as database:
+            surfaces = [surface for surface, in database.execute("SELECT surface FROM grammar_guide_possessive_surfaces WHERE guide_key = 'possessive-suffixes' ORDER BY surface")]
+        self.assertEqual(surfaces, ["talomme", "taloni", "talonne", "talonsa", "talosi"])
+
     def test_normal_import_assigns_a_new_content_revision(self) -> None:
         self.write_sources("talo - house\n")
         run_import(self.root)

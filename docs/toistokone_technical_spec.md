@@ -177,6 +177,10 @@ stable guide ID, a concise summary, and at least two
 Finnish-English examples, followed by an H1 title and Markdown detail text. The
 default form-guide metadata uses one supported `form`; an awareness guide uses
 `kind: awareness` plus one or more supported comma-separated `triggers`.
+Sentence-specific awareness guides instead use a supported `sentence` trigger;
+their Kaikki-verified surfaces are compared only with a selected score-3
+sentence-cloze prompt. Possessive guidance recognises single-word possessive
+nominal surfaces for dictionary entries, without creating cards.
 The content database stores guide text and its form associations. The pipeline
 rejects malformed metadata, duplicate IDs, missing examples, and
 unsupported form keys during preflight. `progress.sqlite` stores a guide key and

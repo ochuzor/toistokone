@@ -639,6 +639,27 @@ class GrammarBatchTests(unittest.TestCase):
         self.assertIn("en tee", [option["text"] for option in negative["options"]])
         self.assertEqual(negative["grammar_guides"][0]["key"], "verb-present-negative")
 
+    def test_possessive_suffix_guide_matches_a_contextual_sentence(self) -> None:
+        directory = self.root / "grammar-guides"
+        directory.mkdir()
+        (directory / "possessive.md").write_text(
+            "---\nid: possessive-suffixes\nkind: awareness\nsentence: possessive\nsummary: Possession.\n"
+            "example: Taloni on pieni. | My house is small.\nexample: Talonsa on uusi. | Their house is new.\n---\n\n# Possession\n",
+            encoding="utf-8",
+        )
+        (self.root / "sentences" / "possessive.txt").write_text("Talossa taloni on. - My house is in the house.\n", encoding="utf-8")
+        run_import(self.root)
+        self.master("talo")
+        self.master_form("talo", "nominal:inessive")
+
+        question = next(
+            item for item in build_batch(self.content, self.progress, 20, random.Random(4))
+            if item["card"]["target_form"] == "nominal:inessive" and item["hint"] is None and "taloni" in item["prompt"].casefold()
+        )
+
+        self.assertEqual(question["grammar_guides"][0]["key"], "possessive-suffixes")
+        self.assertTrue(question["grammar_guides"][0]["sentence_specific"])
+
     def test_form_cards_include_multiple_grammar_guides_in_key_order(self) -> None:
         directory = self.root / "grammar-guides"
         directory.mkdir()

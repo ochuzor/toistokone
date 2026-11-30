@@ -29,6 +29,11 @@ def write_kaikki(root: Path) -> None:
             {"form": "taloilla", "source": "declension", "tags": ["adessive", "plural"]},
             {"form": "taloilta", "source": "declension", "tags": ["ablative", "plural"]},
             {"form": "taloille", "source": "declension", "tags": ["allative", "plural"]},
+            {"form": "taloni", "source": "declension", "tags": ["nominative", "singular", "possessive", "first-person"]},
+            {"form": "talosi", "source": "declension", "tags": ["nominative", "singular", "possessive", "second-person"]},
+            {"form": "talonsa", "source": "declension", "tags": ["nominative", "singular", "possessive", "third-person"]},
+            {"form": "talomme", "source": "declension", "tags": ["nominative", "singular", "possessive", "first-person", "plural"]},
+            {"form": "talonne", "source": "declension", "tags": ["nominative", "singular", "possessive", "second-person", "plural"]},
         ]},
         {"word": "ruoka", "lang_code": "fi", "forms": [
             {"form": "ruoka", "source": "declension", "tags": ["nominative", "singular"]},

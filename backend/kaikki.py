@@ -19,9 +19,10 @@ CREATE TABLE candidates (
     source_order INTEGER NOT NULL
 );
 CREATE TABLE imperative_surfaces (lemma TEXT NOT NULL, surface TEXT NOT NULL, PRIMARY KEY (lemma, surface));
+CREATE TABLE possessive_surfaces (lemma TEXT NOT NULL, surface TEXT NOT NULL, PRIMARY KEY (lemma, surface));
 CREATE INDEX idx_candidates_lookup ON candidates(lemma, profile, slot, source_order);
 """
-INDEX_VERSION = 17
+INDEX_VERSION = 18
 RECOMMENDATION_INDEX_VERSION = 5
 PRONOUN_TEMPLATE_PREFIX = "fi-decl-pron/"
 PERSONAL_PRONOUNS = frozenset({"minä", "sinä", "hän", "me", "te", "he"})
@@ -304,6 +305,11 @@ def ensure_index(source_path: Path, index_path: Path, words: set[str], *, impera
                                 surface = raw_form.get("form")
                                 if isinstance(surface, str) and surface and " " not in surface:
                                     connection.execute("INSERT OR IGNORE INTO imperative_surfaces (lemma, surface) VALUES (?, ?)", (lemma, surface.casefold()))
+                        if raw_form.get("source") in {"declension", "inflection"} and "possessive" in tags and not tags.intersection({"rare", "archaic", "obsolete"}):
+                            surface = raw_form.get("form")
+                            if isinstance(surface, str) and surface and " " not in surface and surface != "-":
+                                for lemma in entry_lemmas:
+                                    connection.execute("INSERT OR IGNORE INTO possessive_surfaces (lemma, surface) VALUES (?, ?)", (lemma, surface.casefold()))
                         for lemma, number in pronoun_owners.items():
                             if number not in tags:
                                 continue
@@ -404,6 +410,16 @@ def imperative_verb_surfaces(index_path: Path, lemmas: set[str]) -> dict[str, se
     if not result or not index_path.exists(): return result
     with sqlite3.connect(index_path) as connection:
         for lemma, surface in connection.execute("SELECT lemma, surface FROM imperative_surfaces WHERE lemma IN (%s)" % ",".join("?" for _ in result), tuple(result)):
+            result[lemma].add(surface)
+    return result
+
+
+def possessive_form_surfaces(index_path: Path, lemmas: set[str]) -> dict[str, set[str]]:
+    result = {lemma.casefold(): set() for lemma in lemmas}
+    if not result or not index_path.exists():
+        return result
+    with sqlite3.connect(index_path) as connection:
+        for lemma, surface in connection.execute("SELECT lemma, surface FROM possessive_surfaces WHERE lemma IN (%s)" % ",".join("?" for _ in result), tuple(result)):
             result[lemma].add(surface)
     return result
 

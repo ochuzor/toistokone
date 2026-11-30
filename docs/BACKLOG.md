@@ -7,6 +7,7 @@
 ## Later
 
 ## Completed
+- [x] Add Kaikki-verified possessive-suffix awareness guidance
 - [x] Add present-tense negative verb constructions and grammar guide
 - [x] Consolidate duplicate dictionary headwords without losing meanings
 - [x] Add VPS deployment readiness with class administration and daily backups
