@@ -580,6 +580,7 @@ class PipelineTests(unittest.TestCase):
         self.assertEqual(report.learning_path_file_count, 1)
         with sqlite3.connect(self.root / "data" / "content.sqlite") as database:
             self.assertEqual(database.execute("SELECT key, title FROM learning_paths").fetchall(), [("journey", "My journey")])
+            self.assertEqual(database.execute("SELECT grammar_thresholds_json FROM learning_paths WHERE key = 'journey'").fetchone()[0], "[20, 50, 100, 180, 300]")
             self.assertEqual(database.execute("SELECT set_key FROM learning_path_sets WHERE path_key = 'journey' ORDER BY ordinal").fetchall(), [("first",), ("second",)])
 
         (paths / "invalid.md").write_text("---\nid: invalid\n---\n# Invalid\n- missing\n- first\n- first\n", encoding="utf-8")
@@ -587,6 +588,28 @@ class PipelineTests(unittest.TestCase):
             run_import(self.root, dry_run=True)
         self.assertTrue(any("unknown learning-set ID 'missing'" in error for error in raised.exception.report.fatal_errors))
         self.assertTrue(any("duplicate learning-set ID 'first'" in error for error in raised.exception.report.fatal_errors))
+
+    def test_learning_path_grammar_thresholds_are_validated_and_persisted(self) -> None:
+        words = ["talo", "ruoka", *[f"word-{number}" for number in range(1, 9)]]
+        self.write_sources("".join(f"{word} - meaning\n" for word in words))
+        sets = self.root / "learning-sets"
+        sets.mkdir()
+        (sets / "first.md").write_text(
+            "---\nid: first\n---\n# First set\n" + "".join(f"- {word}\n" for word in words), encoding="utf-8"
+        )
+        paths = self.root / "learning-paths"
+        paths.mkdir()
+        path = paths / "journey.md"
+        path.write_text("---\nid: journey\ngrammar-thresholds: 15, 40, 80\n---\n# My journey\n- first\n", encoding="utf-8")
+
+        run_import(self.root)
+        with sqlite3.connect(self.root / "data" / "content.sqlite") as database:
+            self.assertEqual(database.execute("SELECT grammar_thresholds_json FROM learning_paths WHERE key = 'journey'").fetchone()[0], "[15, 40, 80]")
+
+        path.write_text("---\nid: journey\ngrammar-thresholds: 20, 20\n---\n# My journey\n- first\n", encoding="utf-8")
+        with self.assertRaises(ImportValidationError) as raised:
+            run_import(self.root, dry_run=True)
+        self.assertTrue(any("grammar-thresholds must be one to five positive, strictly increasing integers" in error for error in raised.exception.report.fatal_errors))
 
     def test_frequency_error_preserves_existing_databases(self) -> None:
         self.write_sources("talo - house\n")

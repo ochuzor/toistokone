@@ -15,6 +15,7 @@ from typing import Callable
 
 from backend.app.config import PROJECT_ROOT
 from backend.app.content_health import ContentHealth, analyze_content_health
+from backend.app.journey import DEFAULT_GRAMMAR_THRESHOLDS, grammar_waves
 from backend.app.sentences import tokens
 from backend.kaikki import GeneratedForm, ensure_index, ensure_recommendation_index, generated_forms, government_verb_surfaces, imperative_verb_surfaces, possessive_form_surfaces, recommendation_lemmas
 
@@ -196,6 +197,7 @@ class LearningPath:
     key: str
     title: str
     learning_set_keys: tuple[str, ...]
+    grammar_thresholds: tuple[int, ...]
 
 
 @dataclass(frozen=True)
@@ -341,6 +343,8 @@ def _parse_learning_paths(root: Path, learning_sets: list[LearningSet], report: 
         lines = list(_read_lines(path))
         key: str | None = None
         key_line: int | None = None
+        grammar_thresholds = DEFAULT_GRAMMAR_THRESHOLDS
+        grammar_thresholds_seen = False
         title: str | None = None
         learning_set_keys: list[str] = []
         seen: set[str] = set()
@@ -365,8 +369,20 @@ def _parse_learning_paths(root: Path, learning_sets: list[LearningSet], report: 
                     else:
                         key = line[4:].strip()
                         key_line = number
+                elif line.startswith("grammar-thresholds: ") and line[20:].strip():
+                    if grammar_thresholds_seen:
+                        report.fatal_errors.append(f"{path}: line {number}: duplicate grammar-thresholds")
+                    else:
+                        grammar_thresholds_seen = True
+                        try:
+                            grammar_thresholds = tuple(int(value.strip()) for value in line[20:].split(","))
+                            grammar_waves(grammar_thresholds)
+                        except ValueError:
+                            report.fatal_errors.append(
+                                f"{path}: line {number}: grammar-thresholds must be one to five positive, strictly increasing integers"
+                            )
                 else:
-                    report.fatal_errors.append(f"{path}: line {number}: expected 'id: lower-case-kebab-id'")
+                    report.fatal_errors.append(f"{path}: line {number}: expected learning-path metadata")
             if not closed:
                 report.fatal_errors.append(f"{path}: missing closing '---' for learning-path ID")
             elif key is None:
@@ -406,7 +422,7 @@ def _parse_learning_paths(root: Path, learning_sets: list[LearningSet], report: 
         elif not learning_set_keys:
             report.fatal_errors.append(f"{path}: learning path must contain at least one learning-set ID")
         elif key is not None and LEARNING_SET_ID_PATTERN.fullmatch(key) and known_ids.get(key, (None, None))[0] == path:
-            learning_paths.append(LearningPath(key, title, tuple(learning_set_keys)))
+            learning_paths.append(LearningPath(key, title, tuple(learning_set_keys), grammar_thresholds))
     return learning_paths
 
 
@@ -779,7 +795,7 @@ CREATE INDEX idx_word_forms_vocab ON word_forms(vocabulary_id);
 CREATE TABLE learning_sets (key TEXT PRIMARY KEY, title TEXT NOT NULL);
 CREATE TABLE learning_set_words (set_key TEXT NOT NULL REFERENCES learning_sets(key) ON DELETE CASCADE, vocabulary_id INTEGER NOT NULL REFERENCES vocabulary(id) ON DELETE CASCADE, PRIMARY KEY (set_key, vocabulary_id));
 CREATE INDEX idx_learning_set_words_vocab ON learning_set_words(vocabulary_id);
-CREATE TABLE learning_paths (key TEXT PRIMARY KEY, title TEXT NOT NULL);
+CREATE TABLE learning_paths (key TEXT PRIMARY KEY, title TEXT NOT NULL, grammar_thresholds_json TEXT NOT NULL);
 CREATE TABLE learning_path_sets (path_key TEXT NOT NULL REFERENCES learning_paths(key) ON DELETE CASCADE, set_key TEXT NOT NULL REFERENCES learning_sets(key) ON DELETE CASCADE, ordinal INTEGER NOT NULL, PRIMARY KEY (path_key, set_key), UNIQUE (path_key, ordinal));
 CREATE INDEX idx_learning_path_sets_set ON learning_path_sets(set_key);
 CREATE TABLE grammar_guides (key TEXT PRIMARY KEY, kind TEXT NOT NULL CHECK (kind IN ('form', 'awareness')), title TEXT NOT NULL, summary TEXT NOT NULL, examples_json TEXT NOT NULL, details_markdown TEXT NOT NULL);
@@ -819,8 +835,8 @@ def _build_database(path: Path, content: ImportedContent, revision: str) -> None
             )
             connection.executemany("INSERT INTO learning_landmarks (key, target_type, target_key, title, summary, examples_json, details_markdown) VALUES (?, ?, ?, ?, ?, ?, ?)", [(item.key, item.target_type, item.target_key, item.title, item.summary, json.dumps(item.examples, ensure_ascii=False), item.details_markdown) for item in content.learning_landmarks])
             connection.executemany(
-                "INSERT INTO learning_paths (key, title) VALUES (?, ?)",
-                [(learning_path.key, learning_path.title) for learning_path in content.learning_paths],
+                "INSERT INTO learning_paths (key, title, grammar_thresholds_json) VALUES (?, ?, ?)",
+                [(learning_path.key, learning_path.title, json.dumps(learning_path.grammar_thresholds)) for learning_path in content.learning_paths],
             )
             connection.executemany(
                 "INSERT INTO learning_path_sets (path_key, set_key, ordinal) VALUES (?, ?, ?)",
