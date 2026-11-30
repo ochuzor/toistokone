@@ -547,16 +547,24 @@ class GrammarBatchTests(unittest.TestCase):
         self.master_form("tehdä", "verb:present-2sg")
         self.assertEqual(self.verb_candidates(), {
             "verb:present-1sg", "verb:present-2sg", "verb:present-3sg",
-            "verb:past-1sg", "verb:past-2sg", "verb:past-3sg",
+            "verb:negative-present-1sg", "verb:negative-present-2sg", "verb:negative-present-3sg",
         })
+
+        self.master_form("tehdä", "verb:negative-present-1sg")
+        self.master_form("tehdä", "verb:negative-present-2sg")
+        self.assertTrue({"verb:past-1sg", "verb:past-2sg", "verb:past-3sg"}.issubset(self.verb_candidates()))
+        self.assertFalse({"verb:present-1pl", "verb:present-2pl", "verb:present-3pl"}.intersection(self.verb_candidates()))
 
         self.master_form("tehdä", "verb:past-1sg")
         self.master_form("tehdä", "verb:past-2sg")
         self.assertTrue({"verb:present-1pl", "verb:present-2pl", "verb:present-3pl"}.issubset(self.verb_candidates()))
-        self.assertFalse({"verb:past-1pl", "verb:past-2pl", "verb:past-3pl"}.intersection(self.verb_candidates()))
 
         self.master_form("tehdä", "verb:present-1pl")
         self.master_form("tehdä", "verb:present-2pl")
+        self.assertTrue({"verb:negative-present-1pl", "verb:negative-present-2pl", "verb:negative-present-3pl"}.issubset(self.verb_candidates()))
+
+        self.master_form("tehdä", "verb:negative-present-1pl")
+        self.master_form("tehdä", "verb:negative-present-2pl")
         self.assertTrue({"verb:past-1pl", "verb:past-2pl", "verb:past-3pl"}.issubset(self.verb_candidates()))
 
         self.master_form("tehdä", "verb:past-1pl")
@@ -603,6 +611,33 @@ class GrammarBatchTests(unittest.TestCase):
             ],
             "seen": False,
         }])
+
+    def test_negative_present_cards_include_grammar_guide_metadata(self) -> None:
+        directory = self.root / "grammar-guides"
+        directory.mkdir()
+        (directory / "present-negative.md").write_text(
+            "---\nid: verb-present-negative\nkind: awareness\n"
+            "triggers: verb:negative-present-1sg, verb:negative-present-2sg, verb:negative-present-3sg, verb:negative-present-1pl, verb:negative-present-2pl, verb:negative-present-3pl\n"
+            "summary: Present negative summary.\n"
+            "example: En tee töitä. | I am not working.\n"
+            "example: He eivät ole kotona. | They are not at home.\n---\n\n"
+            "# Present negatives\n\nMore detail.\n",
+            encoding="utf-8",
+        )
+        run_import(self.root)
+        self.master("tehdä")
+        self.master_form("tehdä", "verb:present-1sg")
+        self.master_form("tehdä", "verb:present-2sg")
+
+        negative = next(
+            question for question in build_batch(self.content, self.progress, 20, random.Random(8))
+            if question["card"]["target_form"] == "verb:negative-present-1sg"
+        )
+
+        self.assertEqual(negative["prompt"], "minä ____")
+        self.assertEqual(negative["hint"], "tehdä")
+        self.assertIn("en tee", [option["text"] for option in negative["options"]])
+        self.assertEqual(negative["grammar_guides"][0]["key"], "verb-present-negative")
 
     def test_form_cards_include_multiple_grammar_guides_in_key_order(self) -> None:
         directory = self.root / "grammar-guides"

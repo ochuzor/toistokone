@@ -15,6 +15,7 @@ function splitNominalPrompt(prompt: string): { formName: string; questionCue: st
 
 function verbTenseLabel(targetForm: string): string | null {
   if (targetForm === 'verb:present-passive') return 'Present passive · passiivi'
+  if (targetForm.startsWith('verb:negative-present-')) return 'Present negative · kielteinen (do not)'
   if (targetForm.startsWith('verb:present-')) return 'Present tense · preesens'
   if (targetForm.startsWith('verb:past-')) return 'Past tense · imperfekti'
   if (targetForm.startsWith('verb:conditional-')) return 'Conditional · konditionaali'

@@ -45,6 +45,12 @@ SUPPORTED_GRAMMAR_GUIDE_FORMS = frozenset({
     "verb:present-1sg",
     "verb:present-2sg",
     "verb:present-3sg",
+    "verb:negative-present-1sg",
+    "verb:negative-present-2sg",
+    "verb:negative-present-3sg",
+    "verb:negative-present-1pl",
+    "verb:negative-present-2pl",
+    "verb:negative-present-3pl",
     "adjective:comparative",
     "adjective:superlative",
 })

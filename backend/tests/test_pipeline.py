@@ -34,7 +34,7 @@ class PipelineTests(unittest.TestCase):
         report = run_import(self.root)
         self.assertTrue(report.kaikki_index_rebuilt)
         self.assertTrue(report.recommendation_lemma_index_rebuilt)
-        self.assertEqual(report.form_count, 40)
+        self.assertEqual(report.form_count, 46)
         self.assertEqual(report.missing_lexicon_profiles, ["particle"])
         with sqlite3.connect(self.root / "data" / "content.sqlite") as database:
             talo = database.execute("SELECT card_key, form, profile, prompt_label FROM word_forms JOIN vocabulary ON vocabulary.id = vocabulary_id WHERE finnish = 'talo' ORDER BY card_key").fetchall()
@@ -54,6 +54,8 @@ class PipelineTests(unittest.TestCase):
         self.assertIn(("verb:past-3sg", "teki", "hän ____"), verb)
         self.assertIn(("verb:conditional-3sg", "tekisi", "hän ____"), verb)
         self.assertIn(("verb:present-passive", "tehdään", "passiivi ____"), verb)
+        self.assertIn(("verb:negative-present-1sg", "en tee", "minä ____"), verb)
+        self.assertIn(("verb:negative-present-3pl", "eivät tee", "he ____"), verb)
         self.assertEqual(len([card for card in verb if card[0].startswith("verb:past-")]), 6)
         self.assertEqual(len([card for card in verb if card[0].startswith("verb:conditional-")]), 6)
         self.assertNotIn(("verb:past-1sg", "en tehnyt", "minä ____"), verb)
@@ -64,6 +66,19 @@ class PipelineTests(unittest.TestCase):
         second = run_import(self.root, dry_run=True)
         self.assertFalse(second.kaikki_index_rebuilt)
         self.assertFalse(second.recommendation_lemma_index_rebuilt)
+
+    def test_negative_present_form_tracks_a_matching_sentence(self) -> None:
+        self.write_sources("olla - to be\n", {"lesson.txt": "Eivät ole. - They are not.\n"})
+
+        report = run_import(self.root)
+
+        with sqlite3.connect(self.root / "data" / "content.sqlite") as database:
+            forms = database.execute(
+                """SELECT card_key, form FROM word_forms JOIN vocabulary ON vocabulary.id = word_forms.vocabulary_id
+                   WHERE vocabulary.finnish = 'olla' ORDER BY card_key"""
+            ).fetchall()
+        self.assertIn(("verb:negative-present-3pl", "eivät ole"), forms)
+        self.assertNotIn("Eivät ole.", [finding.finnish for finding in report.content_health.untracked_sentences])
 
     def test_normal_import_assigns_a_new_content_revision(self) -> None:
         self.write_sources("talo - house\n")

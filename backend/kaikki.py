@@ -21,7 +21,7 @@ CREATE TABLE candidates (
 CREATE TABLE imperative_surfaces (lemma TEXT NOT NULL, surface TEXT NOT NULL, PRIMARY KEY (lemma, surface));
 CREATE INDEX idx_candidates_lookup ON candidates(lemma, profile, slot, source_order);
 """
-INDEX_VERSION = 16
+INDEX_VERSION = 17
 RECOMMENDATION_INDEX_VERSION = 5
 PRONOUN_TEMPLATE_PREFIX = "fi-decl-pron/"
 PERSONAL_PRONOUNS = frozenset({"minä", "sinä", "hän", "me", "te", "he"})
@@ -82,6 +82,14 @@ VERB_SLOTS = (
     ("conditional-2pl", "te ____", {"conditional", "present", "second-person", "plural"}),
     ("conditional-3pl", "he ____", {"conditional", "present", "third-person", "plural"}),
 )
+NEGATIVE_PRESENT_VERB_SLOTS = (
+    ("negative-present-1sg", "minä ____", {"indicative", "negative", "present", "first-person", "singular"}),
+    ("negative-present-2sg", "sinä ____", {"indicative", "negative", "present", "second-person", "singular"}),
+    ("negative-present-3sg", "hän ____", {"indicative", "negative", "present", "third-person", "singular"}),
+    ("negative-present-1pl", "me ____", {"indicative", "negative", "present", "first-person", "plural"}),
+    ("negative-present-2pl", "te ____", {"indicative", "negative", "present", "second-person", "plural"}),
+    ("negative-present-3pl", "he ____", {"indicative", "negative", "present", "third-person", "plural"}),
+)
 PRESENT_PASSIVE_SLOT = ("present-passive", "passiivi ____", {"indicative", "present", "passive"})
 ADJECTIVE_COMPARISON_SLOTS = (("comparative", "Comparative", {"comparative"}), ("superlative", "Superlative", {"superlative"}))
 DISALLOWED_TAGS = {"rare", "possessive", "singular-possessive", "plural-possessive", "negative", "passive", "connegative", "accusative"}
@@ -112,7 +120,17 @@ def _slots_for(
     if not isinstance(text, str) or not isinstance(raw_tags, list):
         return []
     tags = {tag for tag in raw_tags if isinstance(tag, str)}
-    if not text or text == "-" or " " in text or tags.intersection(DISALLOWED_TAGS - {"accusative", "passive"}):
+    if not text or text == "-":
+        return []
+    if source == "conjugation" and "negative" in tags:
+        if len(text.split()) != 2 or tags.intersection({"conditional", "passive", "perfect", "past", "pluperfect", "imperative", "potential"}):
+            return []
+        return [
+            ("verb", slot, label)
+            for slot, label, required in NEGATIVE_PRESENT_VERB_SLOTS
+            if required.issubset(tags)
+        ]
+    if " " in text or tags.intersection(DISALLOWED_TAGS - {"accusative", "passive"}):
         return []
     if allow_adjective_comparison:
         comparison = [(slot, label) for slot, label, required in ADJECTIVE_COMPARISON_SLOTS if required.issubset(tags)]
@@ -347,6 +365,7 @@ def generated_forms(index_path: Path, word: str) -> tuple[list[GeneratedForm], d
     labels.update({("nominal-plural", slot): label for slot, label, _ in NOMINAL_PLURAL_SLOTS})
     labels.update({(profile, PERSONAL_PRONOUN_ACCUSATIVE_SLOT[0]): PERSONAL_PRONOUN_ACCUSATIVE_SLOT[1] for profile in ("nominal", "nominal-plural")})
     labels.update({("verb", slot): label for slot, label, _ in VERB_SLOTS})
+    labels.update({("verb", slot): label for slot, label, _ in NEGATIVE_PRESENT_VERB_SLOTS})
     labels[("verb", PRESENT_PASSIVE_SLOT[0])] = PRESENT_PASSIVE_SLOT[1]
     labels.update({("adjective-comparison", slot): label for slot, label, _ in ADJECTIVE_COMPARISON_SLOTS})
     with sqlite3.connect(index_path) as connection:

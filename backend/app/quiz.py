@@ -44,8 +44,10 @@ class FormCard:
 
 VERB_FORM_STAGES = (
     frozenset({"verb:present-1sg", "verb:present-2sg", "verb:present-3sg"}),
+    frozenset({"verb:negative-present-1sg", "verb:negative-present-2sg", "verb:negative-present-3sg"}),
     frozenset({"verb:past-1sg", "verb:past-2sg", "verb:past-3sg"}),
     frozenset({"verb:present-1pl", "verb:present-2pl", "verb:present-3pl"}),
+    frozenset({"verb:negative-present-1pl", "verb:negative-present-2pl", "verb:negative-present-3pl"}),
     frozenset({"verb:past-1pl", "verb:past-2pl", "verb:past-3pl"}),
     frozenset({"verb:conditional-1sg", "verb:conditional-2sg", "verb:conditional-3sg"}),
     frozenset({"verb:conditional-1pl", "verb:conditional-2pl", "verb:conditional-3pl"}),

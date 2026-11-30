@@ -65,6 +65,16 @@ class ContentHealthTests(unittest.TestCase):
             ["yleinen.", "yleinen pieni.", "yleinen tuntematon."],
         )
 
+    def test_multiword_negative_form_tracks_its_exact_sentence(self) -> None:
+        health = analyze_content_health(
+            ["olla"],
+            [("olla", "eivät ole", "he ____")],
+            {"Eivät ole.": ["They are not."]},
+        )
+
+        self.assertEqual(health.untracked_sentences, [])
+        self.assertEqual(health.under_supported_forms[0].sentence_count, 1)
+
 
 class ContentHealthApiTests(unittest.TestCase):
     def setUp(self) -> None:

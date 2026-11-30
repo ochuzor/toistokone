@@ -302,7 +302,7 @@ Rules:
 - Preserve Finnish spelling and case, sentence punctuation, and translation text, except trimming outer whitespace.
 - Malformed lines are skipped and reported with filename, line number and reason; continue importing other lines.
 - Deduplicate identical Finnish sentences across files using exact text, merge unique English translations preserving first-seen order; report duplicate sentence and translation counts.
-- Generate Kaikki cards only for the configured nominal and verb profiles. Skip rare, possessive, negative, multi-word, and passive forms other than the affirmative present-indicative passive; report words without a usable profile and alternate candidates.
+- Generate Kaikki cards only for the configured nominal and verb profiles. Include six two-word present-indicative negative verb constructions, but skip other negative, multi-word, rare, possessive, and passive forms other than the affirmative present-indicative passive; report words without a usable profile and alternate candidates.
 - Require `frequency/fi_50k.txt`. Each line has one word and a positive integer count. Store case-folded tokens in source order as frequency ranks; a missing, malformed, non-positive, or duplicate entry is fatal.
 
 ### Output and safety
