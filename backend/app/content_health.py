@@ -121,12 +121,22 @@ def _single_token(value: str) -> str | None:
     return token if token == value.casefold() else None
 
 
+def _has_recognized_question_particle(sentence_tokens: set[str], tracked_tokens: set[str]) -> bool:
+    return any(
+        len(token) > 2
+        and token.endswith(("ko", "kö"))
+        and token[:-2] in tracked_tokens
+        for token in sentence_tokens
+    )
+
+
 def analyze_content_health(
     vocabulary: Iterable[str],
     forms: Iterable[tuple[str, str, str]],
     sentences: Mapping[str, list[str]],
     *,
     recognized_surfaces: Iterable[str] = (),
+    recognize_question_particles: bool = False,
     progress_path: Path | None = None,
     frequency_ranks: Mapping[str, int] | None = None,
 ) -> ContentHealth:
@@ -140,6 +150,7 @@ def analyze_content_health(
             by_token[token].add(sentence)
 
     tracked_surfaces = [*vocabulary_words, *(form for _, form, _ in form_rows), *recognized_surfaces]
+    tracked_tokens = {token for surface in tracked_surfaces if (token := _single_token(surface)) is not None}
 
     def matching_sentences(surface: str) -> set[str]:
         token = _single_token(surface)
@@ -166,6 +177,12 @@ def analyze_content_health(
         key=lambda item: _coverage_priority(priority_context, item.base_word, item.form)[0],
     )
     tracked_sentences = set().union(*supported_by_surface.values()) if supported_by_surface else set()
+    if recognize_question_particles:
+        tracked_sentences.update(
+            sentence
+            for sentence, sentence_token_set in sentence_tokens.items()
+            if _has_recognized_question_particle(sentence_token_set, tracked_tokens)
+        )
     untracked_sentences = [
         SentenceHealthFinding(sentence, list(translations), _sentence_priority(priority_context, sentence)[1])
         for sentence, translations in sentences.items()
@@ -201,11 +218,15 @@ def get_content_health(content_path: Path, progress_path: Path | None = None) ->
         frequency_ranks = {token: rank for token, rank in connection.execute(
             "SELECT token_casefold, frequency_rank FROM frequency_words"
         )}
+        recognize_question_particles = connection.execute(
+            "SELECT 1 FROM grammar_guides WHERE key = 'question-particle'"
+        ).fetchone() is not None
     return analyze_content_health(
         vocabulary,
         forms,
         sentences,
         recognized_surfaces=recognized_surfaces,
+        recognize_question_particles=recognize_question_particles,
         progress_path=progress_path,
         frequency_ranks=frequency_ranks,
     )

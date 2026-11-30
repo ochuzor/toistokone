@@ -95,6 +95,16 @@ class ContentHealthTests(unittest.TestCase):
 
         self.assertEqual([finding.finnish for finding in health.untracked_sentences], ["Taloinen on pieni."])
 
+    def test_question_particle_tracks_known_stems_without_question_punctuation(self) -> None:
+        health = analyze_content_health(
+            ["haluta"],
+            [("haluta", "haluat", "sinä ____")],
+            {"Haluatko kahvia.": ["Do you want coffee?"], "Tunnetko minut?": ["Do you know me?"]},
+            recognize_question_particles=True,
+        )
+
+        self.assertEqual([finding.finnish for finding in health.untracked_sentences], ["Tunnetko minut?"])
+
 
 class ContentHealthApiTests(unittest.TestCase):
     def setUp(self) -> None:

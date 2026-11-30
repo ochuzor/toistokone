@@ -7,6 +7,7 @@
 ## Later
 
 ## Completed
+- [x] Recognize `-ko/-kö` question-particle surfaces in Content Health
 - [x] Count Kaikki-verified possessive forms as tracked Content Health surfaces
 - [x] Recognize Kaikki-verified singular and plural imperative commands across dictionary verbs
 - [x] Add Kaikki-verified possessive-suffix awareness guidance

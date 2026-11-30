@@ -762,6 +762,7 @@ def parse_content(project_root: Path, *, progress: ProgressReporter | None = Non
             for surfaces in surface_sets.values()
             for surface in surfaces
         ),
+        recognize_question_particles=any(guide.key == "question-particle" for guide in grammar_guides),
         progress_path=project_root / "data" / "progress.sqlite",
         frequency_ranks={token: rank for rank, token in enumerate(frequency_words, start=1)},
     )

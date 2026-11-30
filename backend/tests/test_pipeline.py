@@ -8,6 +8,7 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
+from backend.app.content_health import get_content_health
 from backend.pipeline import ImportReport, ImportValidationError, main, run_import
 from backend.tests.kaikki_fixture import write_kaikki
 
@@ -123,6 +124,23 @@ class PipelineTests(unittest.TestCase):
                 )
             ]
         self.assertEqual(surfaces, ["ole", "olkaa", "tee", "tehkää"])
+
+    def test_question_particle_guide_tracks_question_surface(self) -> None:
+        self.write_sources("olla - to be\n", {"lesson.txt": "Onko talo suuri? - Is the house big?\n"})
+        directory = self.root / "grammar-guides"
+        directory.mkdir()
+        (directory / "question-particle.md").write_text(
+            "---\nid: question-particle\nkind: awareness\ntriggers: verb:present-3sg\n"
+            "summary: Questions.\nexample: Onko talo suuri? | Is the house big?\n"
+            "example: Onko tämä hyvä? | Is this good?\n---\n\n# Questions\n",
+            encoding="utf-8",
+        )
+
+        report = run_import(self.root)
+
+        self.assertNotIn("Onko talo suuri?", [finding.finnish for finding in report.content_health.untracked_sentences])
+        health = get_content_health(self.root / "data" / "content.sqlite")
+        self.assertNotIn("Onko talo suuri?", [finding.finnish for finding in health.untracked_sentences])
 
 
     def test_normal_import_assigns_a_new_content_revision(self) -> None:
