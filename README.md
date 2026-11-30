@@ -199,9 +199,14 @@ id: beginner-class
 The pipeline rejects missing, malformed, or duplicate path IDs; unknown set IDs;
 and duplicate set references within one path. A set may appear in more than one
 path. A path opens its next set when the prior set has at least 70% of its
-meaning cards and 40% of its form cards at score 2 or above. Paths remain
-optional: start one to make its current available set active, then explicitly
-continue when that set is complete. Leave the path to return to free practice.
+meaning cards at score 2 or above. Paths may set one to five increasing
+grammar-wave thresholds with `grammar-thresholds: 20, 50, 100`; otherwise the
+defaults are `20, 50, 100, 180, 300`. While active, a path limits practice to
+its current and completed sets, and opens compatible form families as those
+thresholds are reached. The path completes when all sets are released and 40%
+of its introduced form cards reach score 2 or above. Paths remain optional:
+start one to make its current available set active, then explicitly continue
+when that set is complete. Leave the path to return to free practice.
 
 ### Grammar guides
 

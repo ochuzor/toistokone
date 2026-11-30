@@ -162,13 +162,16 @@ IDs; unknown referenced set IDs; and duplicates within a path. It stores paths
 and their ordered memberships in the content database; a set may be reused in
 different paths. `GET /api/learning-paths` lists live summaries and
 `GET /api/learning-paths/{path_key}` returns ordered steps. A step completes
-when at least 70% of meaning-quizzable vocabulary cards and 40% of form cards
-have score at least 2; a zero-card category is considered complete. The first
-incomplete step after a fully completed prefix is available; later incomplete
-steps are locked. A learner may optionally activate a path: doing so selects its
-available step, and the learner explicitly continues after completing it. Leaving
-the path clears its selected set. Selecting an unrelated set also leaves path
-mode. Missing paths after an import are ignored as inactive.
+when at least 70% of meaning-quizzable vocabulary cards have score at least 2;
+the first incomplete step after a fully completed prefix is available and later
+steps are locked. A learner may optionally activate a path: batches then use
+only the current set and earlier completed sets. The journey policy reads the
+path's imported grammar thresholds, opens compatible shared form families when
+their breadth threshold is reached, and still requires a score-3 base card for
+each form. The path completes once all steps are released and 40% of the form
+cards actually introduced by its reached frontier have score at least 2.
+Leaving the path clears its selected set. Selecting an unrelated set also leaves
+path mode. Missing paths after an import are ignored as inactive.
 Each path summary includes its first available step, if any, so Home can show
 the recommended next set without fetching every path detail.
 

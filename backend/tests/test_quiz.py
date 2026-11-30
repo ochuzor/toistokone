@@ -6,7 +6,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from backend.app.db import initialize_progress_database, list_focus_words, record_answer, request_focus_word
+from backend.app.db import get_practice_context_revision, initialize_progress_database, list_focus_words, record_answer, request_focus_word, set_active_learning_path
 from backend.app.models import CardReference
 from backend.app.quiz import Candidate, FormCard, _context_support, _government_guide_keys, _load_content, _select_diverse_new_vocabulary, _select_new_forms, _sentence_break_weight, _sentence_weight, _unlocked_nominal_cards, build_batch, build_sentence_break, select_candidates
 from backend.pipeline import run_import
@@ -391,6 +391,54 @@ class GrammarBatchTests(unittest.TestCase):
         self.master_form("talo", "nominal:genitive-plural")
         self.master_form("talo", "nominal:partitive-plural")
         self.assertTrue({"nominal:inessive-plural", "nominal:elative-plural", "nominal:illative-plural"}.issubset(self.nominal_candidates()))
+
+    def test_active_path_uses_its_frontier_instead_of_local_form_stages(self) -> None:
+        (self.root / "dictionary.txt").write_text(
+            "talo - house\nruoka - food\nauto - car\nkirja - book\nkoira - dog\nextra-one - one\nextra-two - two\nextra-three - three\nextra-four - four\nextra-five - five\noutside - outside\n",
+            encoding="utf-8",
+        )
+        with (self.root / "lexicon" / "kaikki.org-dictionary-Finnish-words.jsonl").open("a", encoding="utf-8") as source:
+            source.write(
+                '{"word":"kirja","lang_code":"fi","pos":"noun","forms":['
+                '{"form":"kirja","source":"declension","tags":["nominative","singular"]},'
+                '{"form":"kirjan","source":"declension","tags":["genitive","singular"]},'
+                '{"form":"kirjaa","source":"declension","tags":["partitive","singular"]},'
+                '{"form":"kirjat","source":"declension","tags":["nominative","plural"]},'
+                '{"form":"kirjassa","source":"declension","tags":["inessive","singular"]}]}' + "\n"
+                '{"word":"koira","lang_code":"fi","pos":"noun","forms":['
+                '{"form":"koira","source":"declension","tags":["nominative","singular"]},'
+                '{"form":"koiran","source":"declension","tags":["genitive","singular"]},'
+                '{"form":"koiraa","source":"declension","tags":["partitive","singular"]},'
+                '{"form":"koirat","source":"declension","tags":["nominative","plural"]},'
+                '{"form":"koirassa","source":"declension","tags":["inessive","singular"]}]}' + "\n"
+            )
+        learning_sets = self.root / "learning-sets"
+        learning_sets.mkdir()
+        learning_sets.joinpath("core.md").write_text(
+            "---\nid: core\n---\n# Core\n- talo\n- ruoka\n- auto\n- kirja\n- koira\n- extra-one\n- extra-two\n- extra-three\n- extra-four\n- extra-five\n",
+            encoding="utf-8",
+        )
+        learning_paths = self.root / "learning-paths"
+        learning_paths.mkdir()
+        learning_paths.joinpath("path.md").write_text(
+            "---\nid: path\ngrammar-thresholds: 1, 2\n---\n# Path\n- core\n",
+            encoding="utf-8",
+        )
+        run_import(self.root)
+        set_active_learning_path(self.content, self.progress, "path")
+        revision_before = get_practice_context_revision(self.content, self.progress)
+        for word in ("talo", "ruoka", "auto", "kirja", "koira"):
+            self.master(word)
+
+        _, _, _, _, _, _, candidates = _load_content(self.content, self.progress)
+        form_candidates = {
+            (candidate.base_word, candidate.target_form)
+            for candidate in candidates if candidate.card_type == "word_form"
+        }
+        self.assertIn(("talo", "nominal:inessive"), form_candidates)
+        self.assertNotIn(("outside", ""), {(candidate.base_word, candidate.target_form) for candidate in candidates})
+        self.assertNotIn(("talo", "nominal:adessive"), form_candidates)
+        self.assertNotEqual(revision_before, get_practice_context_revision(self.content, self.progress))
 
     def test_matching_form_cards_include_grammar_guide_metadata(self) -> None:
         directory = self.root / "grammar-guides"

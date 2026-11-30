@@ -3,7 +3,7 @@
 
 ## Next
 
-- [ ] Introduce the learning journey engine for path, standalone-set, and free-range progression
+- [ ] Extend the learning journey engine to standalone-set and free-range progression
 
 ## Later
 

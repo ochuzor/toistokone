@@ -113,17 +113,24 @@ Build a small browser-based app for intensive Finnish vocabulary memorization fo
   of one or more stable learning-set IDs. A set may appear in more than one
   path; duplicate references within one path and missing referenced set IDs are
   fatal pipeline errors.
-- A step completes when at least 70% of its meaning cards and 40% of its form
-  cards have score 2 or higher. Forms-only entries are excluded from the
-  meaning-card denominator.
+- A step completes and releases the next set when at least 70% of its
+  meaning-quizzable cards have score 2 or higher. Forms-only entries are
+  excluded from that denominator.
+- An active path limits batches to its current set and already completed sets.
+  Its grammar frontier opens shared form families after its configured
+  vocabulary-breadth thresholds are reached; a family also needs at least five
+  compatible released words. A base word must still reach score 3 before its
+  eligible forms appear.
+- A path is complete only after every set is released and 40% of its actually
+  introduced form cards have score 2 or higher. Forms outside reached families
+  are not part of that requirement.
 - The first incomplete step whose predecessors are complete is available; later
   incomplete steps are locked. Paths are optional: starting one activates its
   current available set, and completing that step offers an explicit continue
   action. Leaving the path restores ordinary free practice; selecting an
   unrelated set also leaves path mode.
-- Home shows each imported path's next available set with its base-card and
-  form-card threshold progress, linking to the set detail page. Completed paths
-  link to their path detail instead.
+- Home shows each imported path's next available set, linking to the set detail
+  page. Completed paths link to their path detail instead.
 
 ## 4. Mastery rules
 

@@ -10,7 +10,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import TypeVar
 
-from .db import consume_focus_words
+from .db import consume_focus_words, get_active_path_journey
 from .sentences import blank_form, matches_form, tokens
 
 
@@ -296,6 +296,7 @@ def _direct_chain_families(connection: sqlite3.Connection, token_families: dict[
 
 
 def _load_content(content_path: Path, progress_path: Path) -> tuple[dict[str, list[str]], set[str], dict[str, list[FormCard]], dict[str, list[FormCard]], dict[str, set[str]], set[str], list[Candidate]]:
+    active_path_journey = get_active_path_journey(content_path, progress_path)
     with sqlite3.connect(content_path) as connection:
         connection.execute("ATTACH DATABASE ? AS progress", (str(progress_path),))
         vocabulary: dict[str, list[str]] = {}
@@ -324,7 +325,13 @@ def _load_content(content_path: Path, progress_path: Path) -> tuple[dict[str, li
             form_progress[base_word][card_key] = (score, practiced_at)
         unlocked_forms: dict[str, list[FormCard]] = {}
         for base_word, form_cards in forms.items():
-            if base_word not in quizzable_vocabulary or vocabulary_scores.get(base_word) == 3:
+            if active_path_journey is not None:
+                unlocked_forms[base_word] = [
+                    card for card in form_cards
+                    if base_word in active_path_journey.mastered_base_words
+                    and card.card_key in active_path_journey.frontier.available_form_keys
+                ]
+            elif base_word not in quizzable_vocabulary or vocabulary_scores.get(base_word) == 3:
                 verb_cards = [card for card in form_cards if card.profile == "verb"]
                 nominal_cards = [card for card in form_cards if card.profile in {"nominal", "nominal-plural"}]
                 comparison_cards = [card for card in form_cards if card.profile == "adjective-comparison"]
@@ -391,12 +398,22 @@ def _load_content(content_path: Path, progress_path: Path) -> tuple[dict[str, li
                                     WHERE active_path_content.key = active_path.path_key))"""
             )
         } if has_learning_sets else set()
+        if active_path_journey is not None:
+            active_learning_set_words = {
+                word for (word,) in connection.execute(
+                    """SELECT vocabulary.finnish FROM learning_set_words
+                       JOIN vocabulary ON vocabulary.id = learning_set_words.vocabulary_id
+                       WHERE learning_set_words.set_key = ?""",
+                    (active_path_journey.active_set_key,),
+                )
+            }
         candidates: list[Candidate] = []
         for word, score, last_practiced_at in connection.execute("SELECT vocabulary.finnish, COALESCE(progress.card_progress.score, 0), progress.card_progress.last_practiced_at FROM vocabulary LEFT JOIN progress.card_progress ON progress.card_progress.card_type = 'vocabulary' AND progress.card_progress.base_word = vocabulary.finnish AND progress.card_progress.target_form = '' WHERE vocabulary.meaning_quizzable = 1"):
             breadth, sentence_count, related_families, reinforcement_quality = context_support.get(word, (0, 0, frozenset(), 0))
-            candidates.append(Candidate("vocabulary", word, "", score, last_practiced_at, frequency_ranks.get(word.casefold()), breadth, sentence_count, related_families, reinforcement_quality, direct_chain_families.get(word, frozenset()), focus_requests.get(word), word in active_learning_set_words))
+            if active_path_journey is None or word in active_path_journey.released_words:
+                candidates.append(Candidate("vocabulary", word, "", score, last_practiced_at, frequency_ranks.get(word.casefold()), breadth, sentence_count, related_families, reinforcement_quality, direct_chain_families.get(word, frozenset()), focus_requests.get(word), word in active_learning_set_words))
         for base_word, card_key, form, profile, score, last_practiced_at, vocabulary_score, meaning_quizzable in connection.execute("SELECT vocabulary.finnish, word_forms.card_key, word_forms.form, word_forms.profile, COALESCE(form_progress.score, 0), form_progress.last_practiced_at, COALESCE(vocabulary_progress.score, 0), vocabulary.meaning_quizzable FROM word_forms JOIN vocabulary ON vocabulary.id = word_forms.vocabulary_id LEFT JOIN progress.card_progress AS form_progress ON form_progress.card_type = 'word_form' AND form_progress.base_word = vocabulary.finnish AND form_progress.target_form = word_forms.card_key LEFT JOIN progress.card_progress AS vocabulary_progress ON vocabulary_progress.card_type = 'vocabulary' AND vocabulary_progress.base_word = vocabulary.finnish AND vocabulary_progress.target_form = ''"):
-            if card_key in unlocked_form_keys[base_word] and len(_profile_options(unlocked_forms[base_word], profile)) >= 2:
+            if (active_path_journey is None or base_word in active_path_journey.released_words) and card_key in unlocked_form_keys[base_word] and len(_profile_options(unlocked_forms[base_word], profile)) >= 2:
                 form_token = _single_token(form)
                 candidates.append(Candidate("word_form", base_word, card_key, score, last_practiced_at, frequency_ranks.get(form_token) if form_token else None, in_active_learning_set=base_word in active_learning_set_words))
     return vocabulary, quizzable_vocabulary, forms, unlocked_forms, token_families, mastered_families, candidates

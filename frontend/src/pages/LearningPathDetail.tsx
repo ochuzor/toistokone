@@ -47,12 +47,13 @@ export default function LearningPathDetailPage() {
         <h1>{path.title}</h1>
         {path.active ? <span className="active-set-label">Active{path.completed ? ' · complete' : ''}</span> : path.completed && <span className="active-set-label">Complete</span>}
       </div>
-      <p className="notice">Each step needs 70% of base cards and 40% of forms at score 2 or above. You can still make any set active from its own page.</p>
+      <p className="notice">Each set unlocks at 70% of base cards at score 2 or above. Complete the path by reaching 40% of its introduced form cards at score 2 or above.</p>
       <div className="learning-path-actions">
         {!path.active && <button type="button" className="button" disabled={updating} onClick={() => updatePath(() => setActiveLearningPath(path.key))}>Start path</button>}
         {path.active && nextStep && nextStep.key !== path.active_set_key && <button type="button" className="button" disabled={updating} onClick={() => updatePath(continueActiveLearningPath)}>Continue to {nextStep.title}</button>}
         {path.active && <button type="button" className="text-button" disabled={updating} onClick={() => updatePath(() => setActiveLearningPath(null))}>Leave path</button>}
       </div>
+      <p>{progressText('Path form cards', path.word_forms)}</p>
       <ol className="learning-path-step-list">
         {path.steps.map((step) => <li className={`learning-path-step ${step.state}`} key={step.key}>
           <div className="learning-path-step-heading">

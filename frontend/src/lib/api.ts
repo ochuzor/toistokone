@@ -136,6 +136,7 @@ export type LearningPath = {
   key: string
   title: string
   sets: { total: number; mastered: number }
+  word_forms: { total: number; qualified: number; percent: number }
   completed: boolean
   next_step: LearningPathDetail['steps'][number] | null
   active: boolean
@@ -146,6 +147,7 @@ export type LearningPathDetail = {
   key: string
   title: string
   completed: boolean
+  word_forms: { total: number; qualified: number; percent: number }
   active: boolean
   active_set_key: string | null
   steps: Array<{

@@ -245,22 +245,16 @@ class ProgressApiTests(unittest.TestCase):
 
         initial = learning_path_detail("journey")
         self.assertEqual([step.state for step in initial.steps], ["available", "locked"])
-        with sqlite3.connect(self.settings.content_db_path) as content:
-            form_keys = [row[0] for row in content.execute("SELECT card_key FROM word_forms JOIN vocabulary ON vocabulary.id = word_forms.vocabulary_id WHERE finnish = 'talo' ORDER BY card_key LIMIT 8")]
         with sqlite3.connect(self.settings.progress_db_path) as progress:
             progress.executemany(
                 "INSERT INTO card_progress (card_type, base_word, target_form, score) VALUES ('vocabulary', ?, '', 2)",
                 ((word,) for word in first_words[:7]),
             )
-            progress.executemany(
-                "INSERT INTO card_progress (card_type, base_word, target_form, score) VALUES ('word_form', 'talo', ?, 2)",
-                ((form_key,) for form_key in form_keys),
-            )
 
         progressed = learning_path_detail("journey")
         self.assertEqual([step.state for step in progressed.steps], ["completed", "available"])
         self.assertEqual(progressed.steps[0].vocabulary.model_dump(), {"total": 10, "qualified": 7, "percent": 70.0})
-        self.assertEqual(progressed.steps[0].word_forms.model_dump(), {"total": 19, "qualified": 8, "percent": 42.11})
+        self.assertEqual(progressed.steps[0].word_forms.model_dump(), {"total": 19, "qualified": 0, "percent": 0.0})
         self.assertFalse(progressed.completed)
         summary = learning_paths().learning_paths[0]
         self.assertEqual(summary.sets.model_dump(), {"total": 2, "mastered": 1})
@@ -301,16 +295,10 @@ class ProgressApiTests(unittest.TestCase):
         self.assertFalse(learning_path_detail("journey").active)
 
         active_learning_path(ActiveLearningPathRequest(path_key="journey"))
-        with sqlite3.connect(self.settings.content_db_path) as content:
-            form_keys = [row[0] for row in content.execute("SELECT card_key FROM word_forms JOIN vocabulary ON vocabulary.id = word_forms.vocabulary_id WHERE finnish = 'talo' ORDER BY card_key LIMIT 8")]
         with sqlite3.connect(self.settings.progress_db_path) as progress:
             progress.executemany(
                 "INSERT INTO card_progress (card_type, base_word, target_form, score) VALUES ('vocabulary', ?, '', 2)",
                 ((word,) for word in first_words[:7]),
-            )
-            progress.executemany(
-                "INSERT INTO card_progress (card_type, base_word, target_form, score) VALUES ('word_form', 'talo', ?, 2)",
-                ((form_key,) for form_key in form_keys),
             )
         self.assertEqual(continue_learning_path().model_dump(), {"path_key": "journey", "set_key": "second"})
         detail = learning_path_detail("journey")

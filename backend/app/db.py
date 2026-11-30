@@ -3,11 +3,13 @@ from __future__ import annotations
 import json
 import sqlite3
 import hashlib
+from dataclasses import dataclass
 from datetime import date, datetime, time, timedelta, timezone
 from pathlib import Path
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 from .models import CardReference
+from .journey import JourneyFrontier, calculate_frontier
 
 
 PROGRESS_SCHEMA = """
@@ -100,12 +102,130 @@ def get_content_revision(path: Path) -> str:
     return row[0] if row else fallback
 
 
+@dataclass(frozen=True)
+class ActivePathJourney:
+    path_key: str
+    active_set_key: str
+    released_words: frozenset[str]
+    mastered_base_words: frozenset[str]
+    frontier: JourneyFrontier
+
+
+def _journey_scope(connection: sqlite3.Connection, path_key: str, set_keys: tuple[str, ...]) -> tuple[set[str], set[str], set[str], dict[str, set[str]], dict[tuple[str, str], int]]:
+    placeholders = ", ".join("?" for _ in set_keys)
+    rows = connection.execute(
+        f"""SELECT vocabulary.finnish, vocabulary.meaning_quizzable,
+                    COALESCE(vocabulary_progress.score, 0), word_forms.card_key,
+                    COALESCE(form_progress.score, 0)
+             FROM learning_set_words
+             JOIN vocabulary ON vocabulary.id = learning_set_words.vocabulary_id
+             LEFT JOIN word_forms ON word_forms.vocabulary_id = vocabulary.id
+             LEFT JOIN progress.card_progress AS vocabulary_progress
+               ON vocabulary_progress.card_type = 'vocabulary'
+              AND vocabulary_progress.base_word = vocabulary.finnish
+              AND vocabulary_progress.target_form = ''
+             LEFT JOIN progress.card_progress AS form_progress
+               ON form_progress.card_type = 'word_form'
+              AND form_progress.base_word = vocabulary.finnish
+              AND form_progress.target_form = word_forms.card_key
+             WHERE learning_set_words.set_key IN ({placeholders})""",
+        set_keys,
+    ).fetchall()
+    released_words: set[str] = set()
+    score_two_words: set[str] = set()
+    mastered_base_words: set[str] = set()
+    form_keys_by_word: dict[str, set[str]] = {}
+    form_scores: dict[tuple[str, str], int] = {}
+    for word, meaning_quizzable, vocabulary_score, card_key, form_score in rows:
+        released_words.add(word)
+        if not meaning_quizzable or vocabulary_score >= 2:
+            score_two_words.add(word)
+        if not meaning_quizzable or vocabulary_score == 3:
+            mastered_base_words.add(word)
+        if card_key is not None:
+            form_keys_by_word.setdefault(word, set()).add(card_key)
+            form_scores[(word, card_key)] = form_score
+    return released_words, score_two_words, mastered_base_words, form_keys_by_word, form_scores
+
+
+def get_active_path_journey(content_path: Path, progress_path: Path) -> ActivePathJourney | None:
+    """Return the active path's released vocabulary and grammar frontier."""
+    try:
+        with sqlite3.connect(content_path) as connection:
+            connection.execute("ATTACH DATABASE ? AS progress", (str(progress_path),))
+            active_path = connection.execute(
+                "SELECT path_key, set_key FROM progress.active_learning_path WHERE singleton = 1"
+            ).fetchone()
+            if active_path is None or active_path[1] is None:
+                return None
+            path_key, active_set_key = active_path
+            path = connection.execute(
+                "SELECT grammar_thresholds_json FROM learning_paths WHERE key = ?", (path_key,)
+            ).fetchone()
+            if path is None:
+                return None
+            path_sets = connection.execute(
+                "SELECT set_key FROM learning_path_sets WHERE path_key = ? ORDER BY ordinal", (path_key,)
+            ).fetchall()
+            set_keys = tuple(set_key for (set_key,) in path_sets)
+            if active_set_key not in set_keys:
+                return None
+            released_set_keys = set_keys[:set_keys.index(active_set_key) + 1]
+            released_words, score_two_words, mastered_base_words, form_keys_by_word, _ = _journey_scope(
+                connection, path_key, released_set_keys
+            )
+            return ActivePathJourney(
+                path_key,
+                active_set_key,
+                frozenset(released_words),
+                frozenset(mastered_base_words),
+                calculate_frontier(json.loads(path[0]), released_words, score_two_words, form_keys_by_word),
+            )
+    except sqlite3.OperationalError:
+        # Content imported before learning paths remains usable.
+            return None
+
+
+def _path_form_progress(connection: sqlite3.Connection, path_key: str) -> dict[str, object]:
+    path = connection.execute(
+        "SELECT grammar_thresholds_json FROM learning_paths WHERE key = ?", (path_key,)
+    ).fetchone()
+    set_keys = tuple(
+        set_key for (set_key,) in connection.execute(
+            "SELECT set_key FROM learning_path_sets WHERE path_key = ? ORDER BY ordinal", (path_key,)
+        )
+    )
+    if path is None or not set_keys:
+        return {"total": 0, "qualified": 0, "percent": 100.0}
+    released_words, score_two_words, mastered_base_words, form_keys_by_word, form_scores = _journey_scope(
+        connection, path_key, set_keys
+    )
+    frontier = calculate_frontier(json.loads(path[0]), released_words, score_two_words, form_keys_by_word)
+    introduced = [
+        (word, form_key)
+        for word in mastered_base_words
+        for form_key in form_keys_by_word.get(word, set())
+        if form_key in frontier.available_form_keys
+    ]
+    qualified = sum(form_scores.get(card, 0) >= 2 for card in introduced)
+    total = len(introduced)
+    return {
+        "total": total,
+        "qualified": qualified,
+        "percent": round((qualified / total * 100) if total else 100, 2),
+    }
+
+
 def get_practice_context_revision(content_path: Path, progress_path: Path) -> str:
     state = [get_content_revision(content_path)]
     with sqlite3.connect(progress_path) as connection:
         path = connection.execute("SELECT path_key, set_key FROM active_learning_path WHERE singleton = 1").fetchone()
         active_set = connection.execute("SELECT set_key FROM active_learning_set WHERE singleton = 1").fetchone()
     state.extend(path or ("", "")); state.append(active_set[0] if active_set else "")
+    journey = get_active_path_journey(content_path, progress_path)
+    if journey is not None:
+        state.extend(sorted(journey.released_words))
+        state.extend(sorted(journey.frontier.available_form_keys))
     return hashlib.sha256("\0".join(state).encode()).hexdigest()
 
 
@@ -480,7 +600,12 @@ def _set_active_learning_set(connection: sqlite3.Connection, set_key: str | None
 
 def _path_next_step(content_path: Path, progress_path: Path, path_key: str) -> dict[str, object] | None:
     path = get_learning_path_detail(content_path, progress_path, path_key)
-    return next((step for step in path["steps"] if step["state"] == "available"), None)
+    available = next((step for step in path["steps"] if step["state"] == "available"), None)
+    if available is not None:
+        return available
+    if not path["completed"] and path["steps"]:
+        return path["steps"][-1]
+    return None
 
 
 def set_active_learning_path(content_path: Path, progress_path: Path, path_key: str | None) -> dict[str, str | None]:
@@ -609,7 +734,7 @@ def _learning_path_steps(connection: sqlite3.Connection, path_key: str) -> list[
     for ordinal, key, title, vocabulary_total, vocabulary_qualified, forms_total, forms_qualified in rows:
         vocabulary_percent = round((vocabulary_qualified / vocabulary_total * 100) if vocabulary_total else 100, 2)
         forms_percent = round((forms_qualified / forms_total * 100) if forms_total else 100, 2)
-        completed = vocabulary_percent >= 70 and forms_percent >= 40
+        completed = vocabulary_percent >= 70
         state = "completed" if completed else "available" if preceding_steps_completed else "locked"
         steps.append({
             "ordinal": ordinal,
@@ -636,11 +761,13 @@ def list_learning_paths(content_path: Path, progress_path: Path) -> list[dict[st
         summaries = []
         for key, title in paths:
             steps = _learning_path_steps(connection, key)
-            completed = bool(steps) and all(step["state"] == "completed" for step in steps)
+            form_progress = _path_form_progress(connection, key)
+            completed = bool(steps) and all(step["state"] == "completed" for step in steps) and form_progress["percent"] >= 40
             summaries.append({
                 "key": key,
                 "title": title,
                 "sets": {"total": len(steps), "mastered": sum(step["state"] == "completed" for step in steps)},
+                "word_forms": form_progress,
                 "completed": completed,
                 "next_step": next((step for step in steps if step["state"] == "available"), None),
                 "active": active_path is not None and active_path[0] == key,
@@ -659,6 +786,7 @@ def get_learning_path_detail(content_path: Path, progress_path: Path, path_key: 
             raise LookupError("Learning path does not exist in current content")
         connection.execute("ATTACH DATABASE ? AS progress", (str(progress_path),))
         steps = _learning_path_steps(connection, path_key)
+        form_progress = _path_form_progress(connection, path_key)
         active_path = connection.execute(
             "SELECT set_key FROM progress.active_learning_path WHERE singleton = 1 AND path_key = ?", (path_key,)
         ).fetchone()
@@ -666,7 +794,8 @@ def get_learning_path_detail(content_path: Path, progress_path: Path, path_key: 
         "key": learning_path[0],
         "title": learning_path[1],
         "steps": steps,
-        "completed": bool(steps) and all(step["state"] == "completed" for step in steps),
+        "completed": bool(steps) and all(step["state"] == "completed" for step in steps) and form_progress["percent"] >= 40,
+        "word_forms": form_progress,
         "active": active_path is not None,
         "active_set_key": active_path[0] if active_path is not None else None,
     }

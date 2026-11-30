@@ -158,6 +158,7 @@ class LearningPath(BaseModel):
     key: str
     title: str
     sets: LearningSetCardStats
+    word_forms: LearningPathProgress
     completed: bool
     next_step: LearningPathStep | None = None
     active: bool = False
@@ -173,6 +174,7 @@ class LearningPathDetail(BaseModel):
     title: str
     steps: list[LearningPathStep]
     completed: bool
+    word_forms: LearningPathProgress
     active: bool = False
     active_set_key: str | None = None
 

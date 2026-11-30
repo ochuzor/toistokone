@@ -11,7 +11,8 @@ Use a distinct journey engine to coordinate sequential path sets, grammar waves,
 ## Scope
 
 - Slice 1: add the standalone policy module and path-level grammar-threshold metadata.
-- Later slices: use the policy for active-path, standalone-set, and free-range card eligibility and completion.
+- Slice 2: apply the policy to active-path card eligibility, set release, path completion, and queue revisions.
+- Later slice: use the policy for standalone-set and free-range card eligibility.
 
 ## Constraints
 
@@ -26,4 +27,4 @@ Initial wave thresholds are `20, 50, 100, 180, 300`; path Markdown may override 
 
 ## Status
 
-Slice 1 implemented; later slices planned.
+Slices 1 and 2 implemented; standalone-set and free-range behavior remain planned.
