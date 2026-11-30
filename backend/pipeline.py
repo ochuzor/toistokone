@@ -756,7 +756,12 @@ def parse_content(project_root: Path, *, progress: ProgressReporter | None = Non
         vocabulary,
         ((base_word, form.form, form.prompt_label) for base_word, entries in forms.items() for form in entries),
         sentences,
-        recognized_surfaces=(surface for surfaces in imperative_surfaces.values() for surface in surfaces),
+        recognized_surfaces=(
+            surface
+            for surface_sets in (imperative_surfaces, possessive_surfaces)
+            for surfaces in surface_sets.values()
+            for surface in surfaces
+        ),
         progress_path=project_root / "data" / "progress.sqlite",
         frequency_ranks={token: rank for rank, token in enumerate(frequency_words, start=1)},
     )

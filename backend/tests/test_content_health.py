@@ -85,6 +85,16 @@ class ContentHealthTests(unittest.TestCase):
 
         self.assertEqual([finding.finnish for finding in health.untracked_sentences], ["Olisit hiljaa."])
 
+    def test_recognized_possessive_surfaces_track_only_matching_sentences(self) -> None:
+        health = analyze_content_health(
+            ["talo"],
+            [],
+            {"Taloni on pieni.": ["My house is small."], "Taloinen on pieni.": ["A house-like one is small."]},
+            recognized_surfaces=["taloni"],
+        )
+
+        self.assertEqual([finding.finnish for finding in health.untracked_sentences], ["Taloinen on pieni."])
+
 
 class ContentHealthApiTests(unittest.TestCase):
     def setUp(self) -> None:

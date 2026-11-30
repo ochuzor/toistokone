@@ -183,10 +183,14 @@ def get_content_health(content_path: Path, progress_path: Path | None = None) ->
                FROM word_forms JOIN vocabulary ON vocabulary.id = word_forms.vocabulary_id
                ORDER BY word_forms.id"""
         ))
-        imperative_surfaces = [
+        recognized_surfaces = [
             surface
             for surface, in connection.execute("SELECT DISTINCT surface FROM grammar_guide_imperative_surfaces")
         ]
+        recognized_surfaces.extend(
+            surface
+            for surface, in connection.execute("SELECT DISTINCT surface FROM grammar_guide_possessive_surfaces")
+        )
         sentences: dict[str, list[str]] = {}
         for finnish, english in connection.execute(
             """SELECT sentences.finnish, sentence_translations.english
@@ -201,7 +205,7 @@ def get_content_health(content_path: Path, progress_path: Path | None = None) ->
         vocabulary,
         forms,
         sentences,
-        recognized_surfaces=imperative_surfaces,
+        recognized_surfaces=recognized_surfaces,
         progress_path=progress_path,
         frequency_ranks=frequency_ranks,
     )

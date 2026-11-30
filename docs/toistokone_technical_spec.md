@@ -183,7 +183,8 @@ sentence-cloze prompt. Imperative guidance recognises affirmative second-person
 singular and plural command forms for every dictionary verb, and treats those
 surfaces as tracked by content health without creating cards. Possessive
 guidance recognises single-word possessive nominal surfaces for dictionary
-entries, without creating cards.
+entries and also treats them as tracked by content health, without creating
+cards.
 The content database stores guide text and its form associations. The pipeline
 rejects malformed metadata, duplicate IDs, missing examples, and
 unsupported form keys during preflight. `progress.sqlite` stores a guide key and

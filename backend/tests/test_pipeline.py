@@ -81,7 +81,7 @@ class PipelineTests(unittest.TestCase):
         self.assertNotIn("Eivät ole.", [finding.finnish for finding in report.content_health.untracked_sentences])
 
     def test_imports_possessive_surfaces_for_a_sentence_guide(self) -> None:
-        self.write_sources("talo - house\n")
+        self.write_sources("talo - house\n", {"lesson.txt": "Taloni on pieni. - My house is small.\n"})
         directory = self.root / "grammar-guides"
         directory.mkdir()
         (directory / "possessive.md").write_text(
@@ -90,7 +90,9 @@ class PipelineTests(unittest.TestCase):
             encoding="utf-8",
         )
 
-        run_import(self.root)
+        report = run_import(self.root)
+
+        self.assertNotIn("Taloni on pieni.", [finding.finnish for finding in report.content_health.untracked_sentences])
 
         with sqlite3.connect(self.root / "data" / "content.sqlite") as database:
             surfaces = [surface for surface, in database.execute("SELECT surface FROM grammar_guide_possessive_surfaces WHERE guide_key = 'possessive-suffixes' ORDER BY surface")]
