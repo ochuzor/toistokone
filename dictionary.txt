@@ -1527,7 +1527,7 @@ oikeusvaltioperiaate - rule of law
 turvallisuus - safety/security
 asukas - resident / inhabitant
 sakko - fine
-vaalit - elections
+
 lakisääteinen - statutory
 äänestäminen - voting
 tuomioistuin - court of law
@@ -1775,3 +1775,7 @@ uskoa - to believe (in) / have faith in / trust
 jokin - some / something
 lisää - more
 Lopeta! - Stop! / Wait!
+vaali - election / poll
+nämä - these
+täältä - from here
+usko - faith / trust / belief
