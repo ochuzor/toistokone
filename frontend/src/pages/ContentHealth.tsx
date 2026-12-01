@@ -33,6 +33,7 @@ function renderFinding(category: ContentHealthCategory, finding: ContentHealthFi
 }
 
 export default function ContentHealth() {
+  const [view, setView] = useState<'global' | 'paths'>('global')
   const [category, setCategory] = useState<ContentHealthCategory>('missing_profiles')
   const [summary, setSummary] = useState<ContentHealthSummary | null>(null)
   const [findings, setFindings] = useState<ContentHealthFinding[]>([])
@@ -41,6 +42,7 @@ export default function ContentHealth() {
   const [error, setError] = useState<string | null>(null)
   const [pathReadiness, setPathReadiness] = useState<LearningPathReadinessSummary[]>([])
   const [selectedPath, setSelectedPath] = useState<LearningPathReadinessDetail | null>(null)
+  const [readinessLoading, setReadinessLoading] = useState(false)
 
   const load = async (nextCategory: ContentHealthCategory, offset = 0) => {
     setLoading(true)
@@ -57,11 +59,15 @@ export default function ContentHealth() {
     }
   }
 
-  useEffect(() => { void load(category) }, [category])
-  useEffect(() => { void fetchLearningPathReadiness().then((paths) => {
-    setPathReadiness(paths)
-    if (paths[0]) return fetchLearningPathReadinessDetail(paths[0].key).then(setSelectedPath)
-  }).catch(() => undefined) }, [])
+  useEffect(() => { if (view === 'global') void load(category) }, [category, view])
+  useEffect(() => {
+    if (view !== 'paths' || pathReadiness.length > 0) return
+    setReadinessLoading(true)
+    void fetchLearningPathReadiness().then((paths) => {
+      setPathReadiness(paths)
+      if (paths[0]) return fetchLearningPathReadinessDetail(paths[0].key).then(setSelectedPath)
+    }).catch((caught) => setError(caught instanceof Error ? caught.message : 'Unable to load learning-path readiness.')).finally(() => setReadinessLoading(false))
+  }, [view, pathReadiness.length])
   const selected = categories.find((item) => item.key === category)!
 
   return <section className="card health-card">
@@ -69,15 +75,15 @@ export default function ContentHealth() {
     <h1>Review your learning content</h1>
     <p className="notice">Findings are shown in priority order: focus words, recent practice, frequency, and sentence simplicity.</p>
     {error ? <p className="error" role="alert">{error}</p> : <>
-      <div className="health-summary" aria-label="Content health summary">{categories.map((item) => <button className={`health-summary-item${category === item.key ? ' active' : ''}`} key={item.key} onClick={() => setCategory(item.key)}><strong>{summary?.[item.key] ?? '–'}</strong><span>{item.label}</span></button>)}</div>
-      <section aria-live="polite" aria-label={selected.label}>
+      <div className="health-summary" aria-label="Content health summary">{categories.map((item) => <button className={`health-summary-item${view === 'global' && category === item.key ? ' active' : ''}`} key={item.key} onClick={() => { setView('global'); setCategory(item.key) }}><strong>{summary?.[item.key] ?? '–'}</strong><span>{item.label}</span></button>)}<button className={`health-summary-item${view === 'paths' ? ' active' : ''}`} onClick={() => setView('paths')}><strong>→</strong><span>Learning path readiness</span></button></div>
+      {view === 'global' && <section aria-live="polite" aria-label={selected.label}>
         <p className="notice">{loading ? 'Loading findings…' : `${total} finding${total === 1 ? '' : 's'}`}</p>
         {!loading && findings.length === 0 ? <p>{selected.empty}</p> : <ul className="health-list">{category === 'under_supported_forms' ? renderFormGroups(findings) : findings.map((finding, index) => <li key={`${category}-${index}`}>{renderFinding(category, finding)}</li>)}</ul>}
         {!loading && findings.length < total && <button className="button" onClick={() => void load(category, findings.length)}>Show more</button>}
-      </section>
-      {pathReadiness.length > 0 && <section className="path-readiness" aria-labelledby="path-readiness-heading">
+      </section>}
+      {view === 'paths' && <section className="path-readiness" aria-labelledby="path-readiness-heading">
         <p className="eyebrow">Learning path readiness</p><h2 id="path-readiness-heading">Check path support before learners start</h2>
-        <div className="path-readiness-list">{pathReadiness.map((path) => <button className={selectedPath?.key === path.key ? 'active' : ''} key={path.key} onClick={() => void fetchLearningPathReadinessDetail(path.key).then(setSelectedPath)} type="button"><strong>{path.title}</strong><span>{path.warning_count} warning{path.warning_count === 1 ? '' : 's'}</span></button>)}</div>
+        {readinessLoading ? <p className="notice">Loading path readiness…</p> : <><div className="path-readiness-list">{pathReadiness.map((path) => <button className={selectedPath?.key === path.key ? 'active' : ''} key={path.key} onClick={() => void fetchLearningPathReadinessDetail(path.key).then(setSelectedPath)} type="button"><strong>{path.title}</strong><span>{path.warning_count} warning{path.warning_count === 1 ? '' : 's'}</span></button>)}</div>
         {selectedPath && <div className="path-readiness-detail">
           <p>Reachable grammar families: {selectedPath.reachable_families.join(', ') || 'none'}.</p>
           {selectedPath.missing_profiles.length > 0 && <p><strong>Missing grammar profiles:</strong> {selectedPath.missing_profiles.join(', ')}.</p>}
@@ -85,7 +91,7 @@ export default function ContentHealth() {
           {selectedPath.blocked_families.length > 0 && <ul>{selectedPath.blocked_families.map(([family, count]) => <li key={family}>{family}: {count} of 5 compatible words</li>)}</ul>}
           {selectedPath.under_supported_forms.length > 0 && <ul>{renderFormGroups(selectedPath.under_supported_forms)}</ul>}
           {selectedPath.warning_count === 0 && <p>This path has support for every reachable card.</p>}
-        </div>}
+        </div>}</>}
       </section>}
     </>}
   </section>

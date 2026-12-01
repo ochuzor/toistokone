@@ -887,8 +887,14 @@ def parse_content(project_root: Path, *, progress: ProgressReporter | None = Non
     report.translation_count = sum(len(translations) for translations in sentences.values())
     report.frequency_entry_count = len(frequency_words)
     report.learning_set_coverage = _learning_set_coverage(learning_sets, forms, sentences)
+    words_by_learning_set = {learning_set.key: learning_set.words for learning_set in learning_sets}
     report.learning_path_readiness = analyze_learning_path_readiness(
-        [(path.key, path.title, path.learning_set_keys, path.grammar_thresholds) for path in learning_paths],
+        [
+            (path.key, path.title, tuple(dict.fromkeys(
+                word for set_key in path.learning_set_keys for word in words_by_learning_set[set_key]
+            )), path.grammar_thresholds)
+            for path in learning_paths
+        ],
         ((base_word, form.card_key, form.form, form.prompt_label) for base_word, entries in forms.items() for form in entries),
         sentences,
     )

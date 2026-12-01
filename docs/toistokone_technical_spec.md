@@ -514,7 +514,7 @@ member base words and only grammar families that can eventually open under that
 path's thresholds and five-compatible-word gate. It reports missing profiles,
 base words without a sentence, blocked families, and reachable forms with fewer
 than two sentences. Findings are advisory and appear under a per-path heading
-in the import report as well as the Content Health page. The pipeline persists
+in the import report as well as a dedicated Content Health tab. The pipeline persists
 both global Content Health and path-readiness snapshots in content SQLite; the
 browser never recomputes sentence/form coverage. APIs apply focus-word and
 recent-practice ranking to the stored global findings for the requesting admin.

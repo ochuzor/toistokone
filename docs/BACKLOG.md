@@ -6,6 +6,7 @@
 ## Later
 
 ## Completed
+- [x] Correct path readiness membership and give it a dedicated Content Health tab
 - [x] Persist Content Health findings during content imports
 - [x] Add path-level content readiness diagnostics
 - [x] Add learning-path completion recaps and Markdown-defined successor transitions

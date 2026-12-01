@@ -639,6 +639,10 @@ class PipelineTests(unittest.TestCase):
         report = run_import(self.root)
 
         self.assertEqual(report.learning_path_file_count, 2)
+        readiness = next(item for item in report.learning_path_readiness if item.key == "journey")
+        self.assertNotIn("first", readiness.missing_profiles)
+        self.assertNotIn("second", readiness.base_without_sentences)
+        self.assertIn("word-1", readiness.missing_profiles)
         with sqlite3.connect(self.root / "data" / "content.sqlite") as database:
             self.assertEqual(database.execute("SELECT key, title, next_path_key FROM learning_paths ORDER BY key").fetchall(), [("journey", "My journey", "next-journey"), ("next-journey", "Next journey", None)])
             self.assertEqual(database.execute("SELECT grammar_thresholds_json FROM learning_paths WHERE key = 'journey'").fetchone()[0], "[20, 50, 100, 180, 300]")
