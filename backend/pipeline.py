@@ -782,7 +782,6 @@ def parse_content(project_root: Path, *, progress: ProgressReporter | None = Non
             for surface in surfaces
         ),
         recognize_question_particles=any(guide.key == "question-particle" for guide in grammar_guides),
-        progress_path=project_root / "data" / "progress.sqlite",
         frequency_ranks={token: rank for rank, token in enumerate(frequency_words, start=1)},
     )
     return ImportedContent(vocabulary, forms_only_words, forms, sentences, frequency_words, lemma_mappings, learning_sets, learning_paths, grammar_guides, government_surfaces, imperative_surfaces, possessive_surfaces, learning_landmarks, report)

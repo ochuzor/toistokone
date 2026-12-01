@@ -35,6 +35,9 @@ def _verify(password: str, stored: str) -> bool:
 def initialize(path: Path) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     with sqlite3.connect(path) as db:
+        db.execute("PRAGMA journal_mode=WAL")
+        db.execute("PRAGMA busy_timeout=5000")
+        db.execute("PRAGMA foreign_keys=ON")
         db.executescript(SCHEMA)
         columns = {column[1] for column in db.execute("PRAGMA table_info(users)")}
         for name, definition in (("is_admin", "INTEGER NOT NULL DEFAULT 0"), ("is_active", "INTEGER NOT NULL DEFAULT 1"), ("must_change_password", "INTEGER NOT NULL DEFAULT 0")):

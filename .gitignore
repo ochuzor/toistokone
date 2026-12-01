@@ -9,6 +9,8 @@ frontend/dist/
 *.tsbuildinfo
 .playwright-mcp/
 data/content.sqlite
+data/users.sqlite
+data/users.sqlite-*
 data/progress.sqlite
 data/progress-user-*.sqlite
 data/accounts.sqlite

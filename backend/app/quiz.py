@@ -10,7 +10,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import TypeVar
 
-from .db import consume_focus_words, get_active_path_journey, get_active_set_journey, get_free_practice_journey
+from .db import attach_user_progress, consume_focus_words, get_active_path_journey, get_active_set_journey, get_free_practice_journey
 from .sentences import blank_form, matches_form, tokens
 
 
@@ -219,7 +219,7 @@ def _load_content(content_path: Path, progress_path: Path) -> tuple[dict[str, li
     active_set_journey = get_active_set_journey(content_path, progress_path) if active_path_journey is None else None
     free_practice_journey = get_free_practice_journey(content_path, progress_path) if active_path_journey is None else None
     with sqlite3.connect(content_path) as connection:
-        connection.execute("ATTACH DATABASE ? AS progress", (str(progress_path),))
+        attach_user_progress(connection, progress_path)
         vocabulary: dict[str, list[str]] = {}
         for word, meaning in connection.execute("SELECT vocabulary.finnish, vocabulary_meanings.meaning FROM vocabulary JOIN vocabulary_meanings ON vocabulary.id = vocabulary_meanings.vocabulary_id ORDER BY vocabulary.id, vocabulary_meanings.ordinal"):
             vocabulary.setdefault(word, []).append(meaning)
@@ -262,11 +262,11 @@ def _load_content(content_path: Path, progress_path: Path) -> tuple[dict[str, li
                     contextual_token_families.setdefault(token, set()).add(base_word)
         mastered_families = {
             base_word for (base_word,) in connection.execute(
-                """SELECT progress.card_progress.base_word FROM progress.card_progress
-                   JOIN vocabulary ON vocabulary.finnish = progress.card_progress.base_word
-                   WHERE progress.card_progress.card_type = 'vocabulary'
-                     AND progress.card_progress.target_form = ''
-                     AND progress.card_progress.score = 3
+                """SELECT user_card_progress.base_word FROM user_card_progress
+                   JOIN vocabulary ON vocabulary.finnish = user_card_progress.base_word
+                   WHERE user_card_progress.card_type = 'vocabulary'
+                     AND user_card_progress.target_form = ''
+                     AND user_card_progress.score = 3
                      AND vocabulary.meaning_quizzable = 1"""
             )
         }
@@ -275,7 +275,7 @@ def _load_content(content_path: Path, progress_path: Path) -> tuple[dict[str, li
         frequency_ranks = {token: rank for token, rank in connection.execute("SELECT token_casefold, frequency_rank FROM frequency_words")}
         focus_requests = {
             base_word: requested_at for base_word, requested_at in connection.execute(
-                "SELECT base_word, requested_at FROM progress.focus_vocabulary"
+                "SELECT base_word, requested_at FROM user_focus_vocabulary"
             )
         }
         has_learning_sets = connection.execute(
@@ -283,13 +283,13 @@ def _load_content(content_path: Path, progress_path: Path) -> tuple[dict[str, li
         ).fetchone() is not None
         active_learning_set_words = {
             word for (word,) in connection.execute(
-                """SELECT vocabulary.finnish FROM progress.active_learning_set
+                """SELECT vocabulary.finnish FROM user_active_learning_set AS active_learning_set
                    JOIN learning_set_words ON learning_set_words.set_key = active_learning_set.set_key
                    JOIN vocabulary ON vocabulary.id = learning_set_words.vocabulary_id
                    WHERE active_learning_set.singleton = 1
-                     AND (NOT EXISTS (SELECT 1 FROM progress.active_learning_path)
+                     AND (NOT EXISTS (SELECT 1 FROM user_active_learning_path)
                           OR EXISTS (SELECT 1 FROM learning_paths AS active_path_content
-                                     JOIN progress.active_learning_path AS active_path
+                                     JOIN user_active_learning_path AS active_path
                                        ON active_path.singleton = 1
                                     WHERE active_path_content.key = active_path.path_key))"""
             )
@@ -304,11 +304,11 @@ def _load_content(content_path: Path, progress_path: Path) -> tuple[dict[str, li
                 )
             }
         candidates: list[Candidate] = []
-        for word, score, last_practiced_at in connection.execute("SELECT vocabulary.finnish, COALESCE(progress.card_progress.score, 0), progress.card_progress.last_practiced_at FROM vocabulary LEFT JOIN progress.card_progress ON progress.card_progress.card_type = 'vocabulary' AND progress.card_progress.base_word = vocabulary.finnish AND progress.card_progress.target_form = '' WHERE vocabulary.meaning_quizzable = 1"):
+        for word, score, last_practiced_at in connection.execute("SELECT vocabulary.finnish, COALESCE(user_card_progress.score, 0), user_card_progress.last_practiced_at FROM vocabulary LEFT JOIN user_card_progress ON user_card_progress.card_type = 'vocabulary' AND user_card_progress.base_word = vocabulary.finnish AND user_card_progress.target_form = '' WHERE vocabulary.meaning_quizzable = 1"):
             breadth, sentence_count, related_families, reinforcement_quality = context_support.get(word, (0, 0, frozenset(), 0))
             if active_path_journey is None or word in active_path_journey.released_words:
                 candidates.append(Candidate("vocabulary", word, "", score, last_practiced_at, frequency_ranks.get(word.casefold()), breadth, sentence_count, related_families, reinforcement_quality, direct_chain_families.get(word, frozenset()), focus_requests.get(word), word in active_learning_set_words))
-        for base_word, card_key, form, profile, score, last_practiced_at, vocabulary_score, meaning_quizzable in connection.execute("SELECT vocabulary.finnish, word_forms.card_key, word_forms.form, word_forms.profile, COALESCE(form_progress.score, 0), form_progress.last_practiced_at, COALESCE(vocabulary_progress.score, 0), vocabulary.meaning_quizzable FROM word_forms JOIN vocabulary ON vocabulary.id = word_forms.vocabulary_id LEFT JOIN progress.card_progress AS form_progress ON form_progress.card_type = 'word_form' AND form_progress.base_word = vocabulary.finnish AND form_progress.target_form = word_forms.card_key LEFT JOIN progress.card_progress AS vocabulary_progress ON vocabulary_progress.card_type = 'vocabulary' AND vocabulary_progress.base_word = vocabulary.finnish AND vocabulary_progress.target_form = ''"):
+        for base_word, card_key, form, profile, score, last_practiced_at, vocabulary_score, meaning_quizzable in connection.execute("SELECT vocabulary.finnish, word_forms.card_key, word_forms.form, word_forms.profile, COALESCE(form_progress.score, 0), form_progress.last_practiced_at, COALESCE(vocabulary_progress.score, 0), vocabulary.meaning_quizzable FROM word_forms JOIN vocabulary ON vocabulary.id = word_forms.vocabulary_id LEFT JOIN user_card_progress AS form_progress ON form_progress.card_type = 'word_form' AND form_progress.base_word = vocabulary.finnish AND form_progress.target_form = word_forms.card_key LEFT JOIN user_card_progress AS vocabulary_progress ON vocabulary_progress.card_type = 'vocabulary' AND vocabulary_progress.base_word = vocabulary.finnish AND vocabulary_progress.target_form = ''"):
             if (active_path_journey is None or base_word in active_path_journey.released_words) and card_key in unlocked_form_keys[base_word] and len(_profile_options(unlocked_forms[base_word], profile)) >= 2:
                 form_token = _single_token(form)
                 candidates.append(Candidate("word_form", base_word, card_key, score, last_practiced_at, frequency_ranks.get(form_token) if form_token else None, in_active_learning_set=base_word in active_learning_set_words))
@@ -394,22 +394,22 @@ def build_sentence_break(
     """Return mastery-aware contextual sentences for recently practised mastered cards."""
     rng = rng or random.Random()
     with sqlite3.connect(content_path) as connection:
-        connection.execute("ATTACH DATABASE ? AS progress", (str(progress_path),))
+        attach_user_progress(connection, progress_path)
         mastered_rows = connection.execute(
-            """SELECT CASE progress.card_progress.card_type
+            """SELECT CASE user_card_progress.card_type
                        WHEN 'vocabulary' THEN vocabulary.finnish
                        ELSE word_forms.form
                      END
-               FROM progress.card_progress
-               LEFT JOIN vocabulary ON progress.card_progress.base_word = vocabulary.finnish
-               LEFT JOIN word_forms ON progress.card_progress.card_type = 'word_form'
+               FROM user_card_progress
+               LEFT JOIN vocabulary ON user_card_progress.base_word = vocabulary.finnish
+               LEFT JOIN word_forms ON user_card_progress.card_type = 'word_form'
                   AND word_forms.vocabulary_id = vocabulary.id
-                  AND progress.card_progress.target_form = word_forms.card_key
-               WHERE progress.card_progress.score = 3
-                 AND ((progress.card_progress.card_type = 'vocabulary'
-                       AND progress.card_progress.target_form = '' AND vocabulary.id IS NOT NULL)
+                  AND user_card_progress.target_form = word_forms.card_key
+               WHERE user_card_progress.score = 3
+                 AND ((user_card_progress.card_type = 'vocabulary'
+                       AND user_card_progress.target_form = '' AND vocabulary.id IS NOT NULL)
                       OR word_forms.id IS NOT NULL)
-               ORDER BY progress.card_progress.last_practiced_at DESC
+               ORDER BY user_card_progress.last_practiced_at DESC
                LIMIT 30"""
         ).fetchall()
         recent_surfaces = [
@@ -419,23 +419,23 @@ def build_sentence_break(
             "SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'learning_sets'"
         ).fetchone() is not None
         active_rows = connection.execute(
-            """SELECT vocabulary.finnish FROM progress.active_learning_set
+            """SELECT vocabulary.finnish FROM user_active_learning_set AS active_learning_set
                JOIN learning_set_words ON learning_set_words.set_key = active_learning_set.set_key
                JOIN vocabulary ON vocabulary.id = learning_set_words.vocabulary_id
                WHERE active_learning_set.singleton = 1
-                 AND (NOT EXISTS (SELECT 1 FROM progress.active_learning_path)
+                 AND (NOT EXISTS (SELECT 1 FROM user_active_learning_path)
                       OR EXISTS (SELECT 1 FROM learning_paths AS active_path_content
-                                 JOIN progress.active_learning_path AS active_path
+                                 JOIN user_active_learning_path AS active_path
                                    ON active_path.singleton = 1
                                 WHERE active_path_content.key = active_path.path_key))
                UNION
-               SELECT word_forms.form FROM progress.active_learning_set
+               SELECT word_forms.form FROM user_active_learning_set AS active_learning_set
                JOIN learning_set_words ON learning_set_words.set_key = active_learning_set.set_key
                JOIN word_forms ON word_forms.vocabulary_id = learning_set_words.vocabulary_id
                WHERE active_learning_set.singleton = 1
-                 AND (NOT EXISTS (SELECT 1 FROM progress.active_learning_path)
+                 AND (NOT EXISTS (SELECT 1 FROM user_active_learning_path)
                       OR EXISTS (SELECT 1 FROM learning_paths AS active_path_content
-                                 JOIN progress.active_learning_path AS active_path
+                                 JOIN user_active_learning_path AS active_path
                                    ON active_path.singleton = 1
                                 WHERE active_path_content.key = active_path.path_key))"""
         ).fetchall() if has_learning_sets else []
@@ -480,11 +480,11 @@ def build_sentence_break(
                 token_families[token].add(base_word)
         mastered_families = {
             base_word for (base_word,) in connection.execute(
-                """SELECT progress.card_progress.base_word FROM progress.card_progress
-                   JOIN vocabulary ON vocabulary.finnish = progress.card_progress.base_word
-                   WHERE progress.card_progress.card_type = 'vocabulary'
-                     AND progress.card_progress.target_form = ''
-                     AND progress.card_progress.score = 3
+                """SELECT user_card_progress.base_word FROM user_card_progress
+                   JOIN vocabulary ON vocabulary.finnish = user_card_progress.base_word
+                   WHERE user_card_progress.card_type = 'vocabulary'
+                     AND user_card_progress.target_form = ''
+                     AND user_card_progress.score = 3
                      AND vocabulary.meaning_quizzable = 1"""
             )
         }
@@ -530,14 +530,14 @@ def build_batch(content_path: Path, progress_path: Path, batch_size: int, rng: r
         possessive_guides: dict[str, dict[str, object]] = {}
         learning_landmarks: list[dict[str, object]] = []
         try:
-            connection.execute("ATTACH DATABASE ? AS progress", (str(progress_path),))
+            attach_user_progress(connection, progress_path)
             guide_rows = connection.execute(
                 """SELECT grammar_guides.key, grammar_guides.kind, grammar_guide_triggers.target_form, grammar_guides.title,
                           grammar_guides.summary, grammar_guides.examples_json,
                           grammar_guide_progress.guide_key IS NOT NULL
                    FROM grammar_guides
                    JOIN grammar_guide_triggers ON grammar_guide_triggers.guide_key = grammar_guides.key
-                   LEFT JOIN progress.grammar_guide_progress
+                   LEFT JOIN user_grammar_guide_progress AS grammar_guide_progress
                      ON grammar_guide_progress.guide_key = grammar_guides.key
                    ORDER BY grammar_guide_triggers.target_form,
                             CASE grammar_guides.kind WHEN 'form' THEN 0 ELSE 1 END,
@@ -555,7 +555,7 @@ def build_batch(content_path: Path, progress_path: Path, batch_size: int, rng: r
                 """SELECT grammar_guides.key, grammar_guides.title, grammar_guides.summary, grammar_guides.examples_json,
                           grammar_guide_progress.guide_key IS NOT NULL, grammar_guide_imperative_surfaces.surface
                    FROM grammar_guides JOIN grammar_guide_imperative_surfaces ON grammar_guide_imperative_surfaces.guide_key = grammar_guides.key
-                   LEFT JOIN progress.grammar_guide_progress ON grammar_guide_progress.guide_key = grammar_guides.key"""
+                   LEFT JOIN user_grammar_guide_progress AS grammar_guide_progress ON grammar_guide_progress.guide_key = grammar_guides.key"""
             ):
                 imperative_surfaces.setdefault(key, set()).add(surface)
                 imperative_guides[key] = {"key": key, "kind": "awareness", "title": title, "summary": summary, "examples": [{"finnish": a, "english": b} for a,b in json.loads(examples_json)], "seen": bool(seen), "sentence_specific": True}
@@ -563,7 +563,7 @@ def build_batch(content_path: Path, progress_path: Path, batch_size: int, rng: r
                 """SELECT grammar_guides.key, grammar_guides.title, grammar_guides.summary, grammar_guides.examples_json,
                           grammar_guide_progress.guide_key IS NOT NULL, grammar_guide_possessive_surfaces.surface
                    FROM grammar_guides JOIN grammar_guide_possessive_surfaces ON grammar_guide_possessive_surfaces.guide_key = grammar_guides.key
-                   LEFT JOIN progress.grammar_guide_progress ON grammar_guide_progress.guide_key = grammar_guides.key"""
+                   LEFT JOIN user_grammar_guide_progress AS grammar_guide_progress ON grammar_guide_progress.guide_key = grammar_guides.key"""
             ):
                 possessive_surfaces.setdefault(key, set()).add(surface)
                 possessive_guides[key] = {"key": key, "kind": "awareness", "title": title, "summary": summary, "examples": [{"finnish": a, "english": b} for a,b in json.loads(examples_json)], "seen": bool(seen), "sentence_specific": True}
@@ -572,9 +572,9 @@ def build_batch(content_path: Path, progress_path: Path, batch_size: int, rng: r
                           learning_landmarks.title, learning_landmarks.summary, learning_landmarks.examples_json,
                           learning_landmark_progress.landmark_key IS NOT NULL
                    FROM learning_landmarks
-                   LEFT JOIN progress.learning_landmark_progress ON learning_landmark_progress.landmark_key = learning_landmarks.key
-                   WHERE (learning_landmarks.target_type = 'path' AND learning_landmarks.target_key = (SELECT path_key FROM progress.active_learning_path WHERE singleton = 1))
-                      OR (learning_landmarks.target_type = 'set' AND learning_landmarks.target_key = (SELECT set_key FROM progress.active_learning_set WHERE singleton = 1))
+                   LEFT JOIN user_learning_landmark_progress AS learning_landmark_progress ON learning_landmark_progress.landmark_key = learning_landmarks.key
+                   WHERE (learning_landmarks.target_type = 'path' AND learning_landmarks.target_key = (SELECT path_key FROM user_active_learning_path WHERE singleton = 1))
+                      OR (learning_landmarks.target_type = 'set' AND learning_landmarks.target_key = (SELECT set_key FROM user_active_learning_set WHERE singleton = 1))
                    ORDER BY CASE learning_landmarks.target_type WHEN 'path' THEN 0 ELSE 1 END"""
             ).fetchall()
             learning_landmarks = [{"key": key, "target_type": target_type, "target_key": target_key, "title": title, "summary": summary, "examples": [{"finnish": a, "english": b} for a,b in json.loads(examples)], "seen": bool(seen)} for key, target_type, target_key, title, summary, examples, seen in landmark_rows]

@@ -582,14 +582,14 @@ class PipelineTests(unittest.TestCase):
         (self.root / "lexicon" / "kaikki.org-dictionary-Finnish-words.jsonl").unlink()
         data_dir = self.root / "data"
         data_dir.mkdir()
-        content_path, progress_path = data_dir / "content.sqlite", data_dir / "progress.sqlite"
+        content_path, user_path = data_dir / "content.sqlite", data_dir / "users.sqlite"
         content_path.write_bytes(b"existing-content")
-        progress_path.write_bytes(b"persistent-progress")
+        user_path.write_bytes(b"persistent-user-data")
         with self.assertRaises(ImportValidationError) as raised:
             run_import(self.root)
         self.assertIn("missing Kaikki source and index", raised.exception.report.fatal_errors[0])
         self.assertEqual(content_path.read_bytes(), b"existing-content")
-        self.assertEqual(progress_path.read_bytes(), b"persistent-progress")
+        self.assertEqual(user_path.read_bytes(), b"persistent-user-data")
 
     def test_learning_paths_import_ordered_set_membership_and_reject_invalid_references(self) -> None:
         words = ["talo", "ruoka", *[f"word-{number}" for number in range(1, 9)]]
@@ -654,16 +654,16 @@ class PipelineTests(unittest.TestCase):
         ensure_recommendation_index.assert_not_called()
         self.assertEqual(content_path.read_bytes(), b"existing-content")
 
-    def test_sentence_import_and_dry_run_preserve_content_and_progress(self) -> None:
+    def test_sentence_import_and_dry_run_preserve_content_and_user_data(self) -> None:
         self.write_sources("talo - house\n", {"lesson.txt": "Talo on suuri. - The house is big. / A large house.\n"})
         data_dir = self.root / "data"
         data_dir.mkdir()
-        content_path, progress_path = data_dir / "content.sqlite", data_dir / "progress.sqlite"
+        content_path, user_path = data_dir / "content.sqlite", data_dir / "users.sqlite"
         content_path.write_bytes(b"existing-content")
-        progress_path.write_bytes(b"persistent-progress")
+        user_path.write_bytes(b"persistent-user-data")
         run_import(self.root, dry_run=True)
         self.assertEqual(content_path.read_bytes(), b"existing-content")
-        self.assertEqual(progress_path.read_bytes(), b"persistent-progress")
+        self.assertEqual(user_path.read_bytes(), b"persistent-user-data")
 
     def test_main_exits_non_zero_for_fatal_error(self) -> None:
         report = ImportReport(fatal_errors=["missing Kaikki source"])

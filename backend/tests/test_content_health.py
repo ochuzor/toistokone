@@ -133,7 +133,7 @@ class ContentHealthApiTests(unittest.TestCase):
         self.assertEqual(response.category, "under_supported_forms")
         self.assertGreater(response.summary.under_supported_forms, 0)
         self.assertEqual(len(response.findings), 1)
-        self.assertEqual(response.total, len(get_content_health(app.state.settings.content_db_path, app.state.settings.progress_db_path).under_supported_forms))
+        self.assertEqual(response.total, len(get_content_health(app.state.settings.content_db_path, app.state.settings.user_db_path).under_supported_forms))
         self.assertEqual(response.findings[0].base_word, "talo")
         self.assertEqual(response.findings[0].priority_reason, "Focus word")
 
@@ -145,7 +145,7 @@ class ContentHealthApiTests(unittest.TestCase):
         self.assertIn("## Base words without supporting sentences", report)
         self.assertIn("## Form cards with fewer than two supporting sentences", report)
         self.assertIn("## Sentences without tracked vocabulary or forms", report)
-        self.assertIn("Focus word", report)
+        self.assertNotIn("Focus word", report)
         self.assertEqual(
             hashlib.sha256((self.root / "data" / "progress.sqlite").read_bytes()).hexdigest(),
             self.progress_hash_before_import,

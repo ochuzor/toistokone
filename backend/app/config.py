@@ -16,11 +16,20 @@ class Settings:
     quiz_batch_size: int
     card_score_cooldown_minutes: int
     content_db_path: Path
-    progress_db_path: Path
-    accounts_db_path: Path | None = None
+    user_db_path: Path
     app_env: str = "development"
     allowed_hosts: tuple[str, ...] = ("localhost", "127.0.0.1")
     admin_username: str | None = None
+
+    # Transitional read-only aliases keep local test helpers and third-party
+    # scripts working while all runtime configuration uses USER_DB_PATH.
+    @property
+    def progress_db_path(self) -> Path:
+        return self.user_db_path
+
+    @property
+    def accounts_db_path(self) -> Path:
+        return self.user_db_path
 
     @property
     def cookie_secure(self) -> bool:
@@ -63,8 +72,7 @@ def load_settings(env: dict[str, str] | None = None) -> Settings:
     if card_score_cooldown_minutes < 0:
         raise ConfigurationError("CARD_SCORE_COOLDOWN_MINUTES must be a non-negative integer")
     content_db_path = environment.get("CONTENT_DB_PATH", dotenv_values.get("CONTENT_DB_PATH", "data/content.sqlite"))
-    progress_db_path = environment.get("PROGRESS_DB_PATH", dotenv_values.get("PROGRESS_DB_PATH", "data/progress.sqlite"))
-    accounts_db_path = environment.get("ACCOUNTS_DB_PATH", dotenv_values.get("ACCOUNTS_DB_PATH", "data/accounts.sqlite"))
+    user_db_path = environment.get("USER_DB_PATH", dotenv_values.get("USER_DB_PATH", "data/users.sqlite"))
     app_env = environment.get("APP_ENV", dotenv_values.get("APP_ENV", "development")).lower()
     if app_env not in {"development", "production"}:
         raise ConfigurationError("APP_ENV must be development or production")
@@ -77,8 +85,7 @@ def load_settings(env: dict[str, str] | None = None) -> Settings:
         quiz_batch_size=quiz_batch_size,
         card_score_cooldown_minutes=card_score_cooldown_minutes,
         content_db_path=PROJECT_ROOT / content_db_path,
-        progress_db_path=PROJECT_ROOT / progress_db_path,
-        accounts_db_path=PROJECT_ROOT / accounts_db_path,
+        user_db_path=PROJECT_ROOT / user_db_path,
         app_env=app_env,
         allowed_hosts=allowed_hosts,
         admin_username=admin_username,

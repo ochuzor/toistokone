@@ -34,9 +34,9 @@ class ProgressApiTests(unittest.TestCase):
             quiz_batch_size=20,
             card_score_cooldown_minutes=15,
             content_db_path=root / "data" / "content.sqlite",
-            progress_db_path=root / "data" / "progress.sqlite",
+            user_db_path=root / "data" / "users.sqlite",
         )
-        initialize_progress_database(self.settings.progress_db_path)
+        initialize_progress_database(self.settings.user_db_path)
         app.state.settings = self.settings
 
     def issue_vocabulary_question(self, question_id: str = "question-1") -> None:

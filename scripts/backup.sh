@@ -11,7 +11,7 @@ mkdir -p "$snapshot"
 chmod 700 "$backup_dir" "$snapshot"
 
 shopt -s nullglob
-for database in "$data_dir"/accounts.sqlite "$data_dir"/content.sqlite "$data_dir"/progress.sqlite "$data_dir"/progress-user-*.sqlite; do
+for database in "$data_dir"/users.sqlite "$data_dir"/content.sqlite; do
   sqlite3 "$database" ".backup '$snapshot/$(basename "$database")'"
 done
 

@@ -1,14 +1,13 @@
 from __future__ import annotations
 
 from contextlib import asynccontextmanager
-from contextvars import ContextVar
 
 from fastapi import FastAPI, HTTPException, Query, Request, Response
 from fastapi.responses import JSONResponse
 from fastapi.middleware.trustedhost import TrustedHostMiddleware
 
 from .config import Settings, load_settings
-from .db import answer_issued_question, card_exists, clear_issued_questions, continue_active_learning_path, get_content_revision, get_practice_context_revision, get_grammar_guide, get_learning_landmark, get_learning_path_detail, get_learning_set_detail, get_stats, initialize_progress_database, issue_questions, list_focus_words, list_learning_paths, list_learning_sets, list_vocabulary, mark_grammar_guide_seen, mark_learning_landmark_seen, remove_focus_word, request_focus_word, reset_card, set_active_learning_path, set_active_learning_set
+from .db import answer_issued_question, card_exists, clear_issued_questions, continue_active_learning_path, get_content_revision, get_practice_context_revision, get_grammar_guide, get_learning_landmark, get_learning_path_detail, get_learning_set_detail, get_stats, initialize_progress_database, issue_questions, list_focus_words, list_learning_paths, list_learning_sets, list_vocabulary, mark_grammar_guide_seen, mark_learning_landmark_seen, remove_focus_word, request_focus_word, reset_card, set_active_learning_path, set_active_learning_set, set_current_user_id
 from .content_health import get_content_health
 from .models import ActiveLearningPathRequest, ActiveLearningPathResponse, ActiveLearningSetRequest, ActiveLearningSetResponse, AdminUser, AdminUsersResponse, AnswerRequest, AnswerResult, ChangePasswordRequest, ContentHealthCategory, ContentHealthResponse, ContentVersionResponse, CreateAdminUserRequest, FocusWordRequest, FocusWordResponse, GrammarGuideDetail, GrammarGuideSeenResponse, LearningLandmarkDetail, LearningPathDetail, LearningPathsResponse, LearningSetDetail, LearningSetsResponse, RecommendationsResponse, ResetRequest, ResetResult, SentenceBreakResponse, StatsResponse, TemporaryPasswordResponse, VocabularyResponse
 from .models import QuizBatchResponse
@@ -17,17 +16,14 @@ from .recommendations import get_recommendations
 from .auth import authenticate, change_password, configure_admin, create_session, create_temporary_user, deactivate_user, initialize as initialize_accounts, list_users, reset_temporary_password, revoke_session, user_for_session
 from .models import CurrentUserResponse, LoginRequest
 
-_progress_path: ContextVar[object | None] = ContextVar("progress_path", default=None)
-
-
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     app.state.settings = load_settings()
-    initialize_progress_database(app.state.settings.progress_db_path)
-    initialize_accounts(app.state.settings.accounts_db_path or app.state.settings.progress_db_path.with_name("accounts.sqlite"))
+    initialize_progress_database(app.state.settings.user_db_path)
+    initialize_accounts(app.state.settings.user_db_path)
     try:
         configure_admin(
-            app.state.settings.accounts_db_path or app.state.settings.progress_db_path.with_name("accounts.sqlite"),
+            app.state.settings.user_db_path,
             app.state.settings.admin_username,
         )
     except ValueError as error:
@@ -40,12 +36,10 @@ app = FastAPI(title="ToistoKone", lifespan=lifespan)
 app.add_middleware(TrustedHostMiddleware, allowed_hosts=list(_initial_settings.allowed_hosts))
 
 def current_progress_path():
-    selected = _progress_path.get()
-    return selected if selected is not None else get_settings().progress_db_path
+    return get_settings().user_db_path
 
 def _accounts_path():
-    settings = get_settings()
-    return settings.accounts_db_path or settings.progress_db_path.with_name("accounts.sqlite")
+    return get_settings().user_db_path
 
 
 def _user_response(user) -> CurrentUserResponse:
@@ -80,16 +74,13 @@ async def require_authenticated_user(request: Request, call_next):
     user = user_for_session(_accounts_path(), request.cookies.get("toistokone_session"))
     if user is None:
         return JSONResponse({"detail": "Sign in is required."}, status_code=401)
-    base = get_settings().progress_db_path
-    path = base if user.id == 1 else base.with_name(f"{base.stem}-user-{user.id}{base.suffix}")
-    initialize_progress_database(path)
-    token = _progress_path.set(path)
+    token = set_current_user_id(user.id)
     request.state.user = user
     if user.must_change_password and request.url.path not in {"/api/auth/me", "/api/auth/change-password", "/api/auth/logout"}:
-        _progress_path.reset(token)
+        set_current_user_id(None, token)
         return JSONResponse({"detail": "Change your temporary password before continuing."}, status_code=403)
     try: return await call_next(request)
-    finally: _progress_path.reset(token)
+    finally: set_current_user_id(None, token)
 
 @app.post("/api/auth/login", response_model=CurrentUserResponse)
 def login(request: LoginRequest, response: Response) -> CurrentUserResponse:
@@ -264,7 +255,7 @@ def content_health(
     settings = get_settings()
     if not settings.content_db_path.exists():
         raise HTTPException(status_code=503, detail="Content database is missing; run the import pipeline.")
-    health = get_content_health(settings.content_db_path, current_progress_path())
+    health = get_content_health(settings.content_db_path, current_progress_path(), request.state.user.id)
     findings_by_category = {
         "missing_profiles": [finding.__dict__ for finding in health.missing_profiles],
         "base_without_sentences": [finding.__dict__ for finding in health.base_without_sentences],

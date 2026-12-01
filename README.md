@@ -78,7 +78,7 @@ Kaikki index scans also show approximate percentage updates. When it finishes,
 the command points to `data/import-report.md`, which contains the full report.
 Its Markdown headings make long audits navigable from editors such as VS Code.
 
-The pipeline replaces only `data/content.sqlite` and `data/import-report.md`. It never modifies `data/progress.sqlite`.
+The pipeline replaces only `data/content.sqlite` and `data/import-report.md`. It never modifies `data/users.sqlite`.
 
 ### One-time dictionary deduplication
 
@@ -133,13 +133,13 @@ To prepare optional meanings for review without changing the dictionary, run `.v
 
 ## Class accounts
 
-Create the first (owner) account before starting the hosted app with `.venv/bin/python -m backend.users create USERNAME`; the command securely prompts for a password. Create additional learners the same way, or reset a password with `backend.users reset-password USERNAME`. The owner uses the existing `data/progress.sqlite`; later accounts receive separate ignored progress files while sharing imported course content. Quiz answers are graded from questions stored in the signed-in learner's progress database for 24 hours; signing out clears both that server-side question state and the browser's saved queue.
+Create the first (owner) account before starting the hosted app with `.venv/bin/python -m backend.users create USERNAME`; the command securely prompts for a password. Create additional learners the same way, or reset a password with `backend.users reset-password USERNAME`. Accounts, sessions, and every learner's isolated progress live in `data/users.sqlite`, while all learners share imported course content. Quiz answers are graded from questions stored for the signed-in learner for 24 hours; signing out clears both that server-side question state and the browser's saved queue.
 
 ## VPS deployment
 
 ToistoKone can run on one small Linux VPS behind Caddy. The supplied deployment files assume an application checkout at `/opt/toistokone/current`, a non-root `toistokone` system user, and a public domain. Keep the backend bound to `127.0.0.1`; Caddy serves `frontend/dist`, proxies `/api/*`, and manages HTTPS.
 
-1. Create the `toistokone` user, `/etc/toistokone/toistokone.env`, and `/var/lib/toistokone/backups`; make the environment file root-owned/readable by the service user and the backup directory owned by `toistokone` with mode `700`. Set `APP_ENV=production`, `ALLOWED_HOSTS=your-domain.example`, database paths, and `ADMIN_USERNAME=OWNER_USERNAME`. `ADMIN_USERNAME` must already exist and be active; on each startup it becomes the sole administrator. If it is omitted or blank, all in-app administration is disabled. Do not commit this file.
+1. Create the `toistokone` user, `/etc/toistokone/toistokone.env`, and `/var/lib/toistokone/backups`; make the environment file root-owned/readable by the service user and the backup directory owned by `toistokone` with mode `700`. Set `APP_ENV=production`, `ALLOWED_HOSTS=your-domain.example`, `CONTENT_DB_PATH`, `USER_DB_PATH`, and `ADMIN_USERNAME=OWNER_USERNAME`. `ADMIN_USERNAME` must already exist and be active; on each startup it becomes the sole administrator. If it is omitted or blank, all in-app administration is disabled. Do not commit this file.
 2. Install Python, Node.js, SQLite, and Caddy; create `.venv`, install backend requirements, run `npm --prefix frontend ci`, build the frontend, and run `.venv/bin/python -m backend.pipeline`.
 3. Bootstrap the first owner account with `.venv/bin/python -m backend.users create OWNER_USERNAME`.
 4. Replace `your-domain.example` in `deploy/Caddyfile`, install the Caddy and systemd unit templates from `deploy/`, then enable `toistokone.service` and `toistokone-backup.timer`.
@@ -147,9 +147,9 @@ ToistoKone can run on one small Linux VPS behind Caddy. The supplied deployment 
 
 The **Admin** page is visible only to the owner/admin. It creates learner accounts with server-generated temporary passwords, resets them, and deactivates accounts without deleting their progress. A learner must replace a temporary password before using practice features.
 
-The daily timer runs `scripts/backup.sh`, retaining 14 dated snapshots in `/var/lib/toistokone/backups`. Snapshots use SQLite's backup mechanism for `accounts.sqlite`, content, and all progress databases, plus a course-input archive. To restore: stop `toistokone.service`, copy the selected database snapshot and unpack its course-input archive into a staging checkout, verify ownership as `toistokone`, then restart and sign in to verify progress. These backups are on the same VPS; copy snapshots off-server separately if protection from VPS loss is required.
+The daily timer runs `scripts/backup.sh`, retaining 14 dated snapshots in `/var/lib/toistokone/backups`. Snapshots use SQLite's backup mechanism for `users.sqlite` and content, plus a course-input archive. To restore: stop `toistokone.service`, copy the selected database snapshot and unpack its course-input archive into a staging checkout, verify ownership as `toistokone`, then restart and sign in to verify progress. These backups are on the same VPS; copy snapshots off-server separately if protection from VPS loss is required.
 
-Nominal forms unlock from core forms through singular cases, essive, translative, plural genitive/partitive, then plural inner and outer local cases; personal-pronoun accusatives join the first stage. After base-verb mastery, verb forms unlock in present singular, past singular, present plural, past plural, conditional singular, conditional plural, then present passive stages. Most stages require two mastered cards; the one-card passive stage requires its card to be mastered. Direct prompts label present (`preesens`), past (`imperfekti`), conditional (`konditionaali`), or present passive (`passiivi`). Score-3 form cards use a matching blanked sentence and translation when available, otherwise they keep the grammar prompt. The report lists unsupported words and alternate valid forms; it selects the first ordinary single-word form. `frequency/fi_50k.txt` is required: every line must contain one word and a positive frequency count, and duplicate words are rejected. Only direct-child `.txt` files under `sentences/` are imported. Re-running a normal import replaces the disposable content database, so restart `npm run dev` afterward. The app detects that new content revision and refreshes any saved practice queue before showing it; learning history remains in `data/progress.sqlite`, so back it up periodically if it matters to you.
+Nominal forms unlock from core forms through singular cases, essive, translative, plural genitive/partitive, then plural inner and outer local cases; personal-pronoun accusatives join the first stage. After base-verb mastery, verb forms unlock in present singular, past singular, present plural, past plural, conditional singular, conditional plural, then present passive stages. Most stages require two mastered cards; the one-card passive stage requires its card to be mastered. Direct prompts label present (`preesens`), past (`imperfekti`), conditional (`konditionaali`), or present passive (`passiivi`). Score-3 form cards use a matching blanked sentence and translation when available, otherwise they keep the grammar prompt. The report lists unsupported words and alternate valid forms; it selects the first ordinary single-word form. `frequency/fi_50k.txt` is required: every line must contain one word and a positive frequency count, and duplicate words are rejected. Only direct-child `.txt` files under `sentences/` are imported. Re-running a normal import replaces the disposable content database, so restart `npm run dev` afterward. The app detects that new content revision and refreshes any saved practice queue before showing it; learning history remains in `data/users.sqlite`, so back it up periodically if it matters to you.
 
 ### Learning sets
 
@@ -258,7 +258,7 @@ a learner encounters a guided form, Practice shows its short guide before the
 unchanged queued question. Awareness guides introduce themselves only from a
 normal grammar prompt, not a sentence-cloze reinforcement card. A later `?`
 opens the same summary and links to its full page. Acknowledging a guide is
-stored in `progress.sqlite`, independently of card score and attempts. The
+stored in `users.sqlite`, independently of card score and attempts. The
 current guides include form-specific explanations and awareness notes such as
 the relationship between partitive and total objects. The object note appears
 on existing Genetiivi, Partitiivi, nominative-plural, and personal-pronoun

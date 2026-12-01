@@ -11,7 +11,7 @@
 
 - **Frontend:** React + TypeScript + Vite + React Router. Routes `/` (home) and `/practice` (continuous quiz).
 - **Backend:** Python 3.11+ with FastAPI, Pydantic, standard-library `sqlite3` (no ORM required for v1).
-- **Databases:** `data/content.sqlite` (replaced by pipeline) and `data/progress.sqlite` (owned by running backend, never touched by pipeline).
+- **Databases:** `data/content.sqlite` (replaced by pipeline) and `data/users.sqlite` (accounts, sessions, and user-scoped progress; owned by the running backend and never touched by pipeline).
 - **Pipeline:** Python CLI reading plain-text inputs and producing `content.sqlite` and `import-report.md`; dry-run produces only report.
 - **Development:** root `npm run dev` starts backend and frontend together; Vite proxies `/api` to FastAPI. Bind to localhost only.
 - **Configuration:** root `.env`, with `QUIZ_BATCH_SIZE=20`. Backend reads it on startup; no settings UI.
@@ -30,7 +30,7 @@ toistokone/
   sentences/                   # any number of *.txt files
   data/
     content.sqlite             # generated, disposable
-    progress.sqlite            # persistent, never pipeline-owned
+    users.sqlite               # accounts, sessions, and user progress; never pipeline-owned
     import-report.md           # generated
     kaikki-forms.sqlite        # generated local morphology index
   backend/
@@ -145,7 +145,7 @@ malformed entries; duplicates within a set; and words absent from
 `dictionary.txt`. It stores the declared ID as the stable set key in the
 content database with vocabulary membership; generated forms inherit their base
 word's membership. The import report warns about set-specific sentence coverage.
-`progress.sqlite` stores at most one selected set key. It may also store one
+Each user's rows in `users.sqlite` store at most one selected set key. They may also store one
 optional active path and that path's current set. Score-0 candidate ranking
 prefers active-set vocabulary after focus requests and active-set forms before
 other forms; review quotas are unchanged. Reading breaks add active-set surfaces
@@ -204,7 +204,7 @@ cards. When the `question-particle` awareness guide is present, Content Health
 also recognises a single terminal `-ko/-kö` on an otherwise tracked surface.
 The content database stores guide text and its form associations. The pipeline
 rejects malformed metadata, duplicate IDs, missing examples, and
-unsupported form keys during preflight. `progress.sqlite` stores a guide key and
+unsupported form keys during preflight. `users.sqlite` stores a user-scoped guide key and
 acknowledgement timestamp in `grammar_guide_progress`; it is independent of
 card progress. A batch includes optional guide summary metadata for matching
 form cards. More than one guide may target the same form; quiz responses return
@@ -237,12 +237,13 @@ diagnostics and are skipped as before.
 
 **Sentence storage:** The pipeline populates `sentence_tokens` with distinct case-folded Unicode tokens for contextual recommendations and score-3 form reinforcement. No sentence-to-form association table is persisted. `frequency_words` stores the required frequency source for contextual word recommendations; it is content-only and has no progress state.
 
-## 3. Progress database (`progress.sqlite`)
+## 3. User database (`users.sqlite`)
 
-The backend creates this database on first launch and retains it across all content imports. Progress keys are based on spelling, not IDs from the regenerated content database.
+The backend creates this database on first launch and retains it across all content imports. It contains accounts, sessions, and user-scoped progress. Progress keys are based on spelling, not IDs from the regenerated content database; each progress table has a `user_id` scope. SQLite uses WAL mode and a five-second busy timeout for the small classroom workload.
 
 ```sql
 CREATE TABLE card_progress (
+  user_id INTEGER NOT NULL,
   card_type TEXT NOT NULL CHECK (card_type IN ('vocabulary', 'word_form')),
   base_word TEXT NOT NULL,
   target_form TEXT NOT NULL DEFAULT '',
@@ -251,12 +252,13 @@ CREATE TABLE card_progress (
   last_score_increased_at TEXT,     -- UTC ISO-8601; nullable until first increase
   attempt_count INTEGER NOT NULL DEFAULT 0,
   correct_count INTEGER NOT NULL DEFAULT 0,
-  PRIMARY KEY (card_type, base_word, target_form)
+  PRIMARY KEY (user_id, card_type, base_word, target_form)
 );
-CREATE INDEX idx_card_progress_score_time ON card_progress(score, last_practiced_at);
+CREATE INDEX idx_card_progress_user_score_time ON card_progress(user_id, score, last_practiced_at);
 
 CREATE TABLE practice_attempts (
   id INTEGER PRIMARY KEY,
+  user_id INTEGER NOT NULL,
   attempt_id TEXT NOT NULL UNIQUE, -- client-generated UUID for retry safety
   card_type TEXT NOT NULL,
   base_word TEXT NOT NULL,
@@ -266,10 +268,11 @@ CREATE TABLE practice_attempts (
   score_after INTEGER NOT NULL,
   answered_at TEXT NOT NULL
 );
-CREATE INDEX idx_attempts_card ON practice_attempts(card_type, base_word, target_form, answered_at);
+CREATE INDEX idx_attempts_user_card ON practice_attempts(user_id, card_type, base_word, target_form, answered_at);
 
 CREATE TABLE issued_questions (
   question_id TEXT PRIMARY KEY,
+  user_id INTEGER NOT NULL,
   card_json TEXT NOT NULL,
   options_json TEXT NOT NULL,
   correct_option_id TEXT NOT NULL,
@@ -345,7 +348,7 @@ Normal run:
 4. Atomically replace `data/content.sqlite` only after successful build.
 5. Replace `data/import-report.md` with a human-readable Markdown report.
 
-Dry run (`python -m backend.pipeline --dry-run`): parse/validate and replace `data/import-report.md`; do not create, open for writing, or replace `data/content.sqlite`. It may build or refresh the ignored reusable Kaikki index. Neither mode ever writes to `progress.sqlite`.
+Dry run (`python -m backend.pipeline --dry-run`): parse/validate and replace `data/import-report.md`; do not create, open for writing, or replace `data/content.sqlite`. It may build or refresh the ignored reusable Kaikki index. Neither mode ever writes to `users.sqlite`.
 
 Suggested CLI: `python -m backend.pipeline [--dry-run]`. Running the pipeline while the backend is active is unsupported for v1; restart the app after rebuilding.
 
@@ -574,7 +577,7 @@ Example `.env`:
 QUIZ_BATCH_SIZE=20
 CARD_SCORE_COOLDOWN_MINUTES=15
 CONTENT_DB_PATH=data/content.sqlite
-PROGRESS_DB_PATH=data/progress.sqlite
+USER_DB_PATH=data/users.sqlite
 API_HOST=127.0.0.1
 API_PORT=8000
 ```

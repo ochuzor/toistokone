@@ -36,3 +36,7 @@ class SettingsTests(unittest.TestCase):
     def test_reads_optional_admin_username(self) -> None:
         self.assertEqual(load_settings({"ADMIN_USERNAME": " teacher "}).admin_username, "teacher")
         self.assertIsNone(load_settings({"ADMIN_USERNAME": ""}).admin_username)
+
+    def test_uses_one_configurable_user_database_path(self) -> None:
+        self.assertEqual(load_settings({}).user_db_path.name, "users.sqlite")
+        self.assertEqual(load_settings({"USER_DB_PATH": "state/class.sqlite"}).user_db_path.name, "class.sqlite")

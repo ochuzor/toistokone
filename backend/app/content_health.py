@@ -55,21 +55,21 @@ class PriorityContext:
     frequency_ranks: Mapping[str, int]
 
 
-def _priority_context(progress_path: Path | None, frequency_ranks: Mapping[str, int] | None) -> PriorityContext:
+def _priority_context(progress_path: Path | None, frequency_ranks: Mapping[str, int] | None, user_id: int = 1) -> PriorityContext:
     focus_words: set[str] = set()
     last_practised: dict[str, str] = {}
     if progress_path and progress_path.exists():
         try:
             with sqlite3.connect(f"file:{progress_path}?mode=ro", uri=True) as connection:
-                focus_words = {word for word, in connection.execute("SELECT base_word FROM focus_vocabulary")}
+                focus_words = {word for word, in connection.execute("SELECT base_word FROM focus_vocabulary WHERE user_id = ?", (user_id,))}
                 last_practised = {
                     word: practiced_at
                     for word, practiced_at in connection.execute(
                         """SELECT base_word, MAX(last_practiced_at)
                            FROM card_progress
-                           WHERE last_practiced_at IS NOT NULL
+                           WHERE user_id = ? AND last_practiced_at IS NOT NULL
                            GROUP BY base_word"""
-                    )
+                    , (user_id,))
                 }
         except sqlite3.Error:
             pass
@@ -138,11 +138,12 @@ def analyze_content_health(
     recognized_surfaces: Iterable[str] = (),
     recognize_question_particles: bool = False,
     progress_path: Path | None = None,
+    user_id: int = 1,
     frequency_ranks: Mapping[str, int] | None = None,
 ) -> ContentHealth:
     vocabulary_words = list(vocabulary)
     form_rows = list(forms)
-    priority_context = _priority_context(progress_path, frequency_ranks)
+    priority_context = _priority_context(progress_path, frequency_ranks, user_id)
     sentence_tokens: dict[str, set[str]] = {sentence: tokens(sentence) for sentence in sentences}
     by_token: dict[str, set[str]] = defaultdict(set)
     for sentence, sentence_token_set in sentence_tokens.items():
@@ -192,7 +193,7 @@ def analyze_content_health(
     return ContentHealth(missing_profiles, base_without_sentences, under_supported_forms, untracked_sentences)
 
 
-def get_content_health(content_path: Path, progress_path: Path | None = None) -> ContentHealth:
+def get_content_health(content_path: Path, progress_path: Path | None = None, user_id: int = 1) -> ContentHealth:
     with sqlite3.connect(content_path) as connection:
         vocabulary = [word for word, in connection.execute("SELECT finnish FROM vocabulary ORDER BY id")]
         forms = list(connection.execute(
@@ -227,6 +228,6 @@ def get_content_health(content_path: Path, progress_path: Path | None = None) ->
         sentences,
         recognized_surfaces=recognized_surfaces,
         recognize_question_particles=recognize_question_particles,
-        progress_path=progress_path,
+        progress_path=progress_path, user_id=user_id,
         frequency_ranks=frequency_ranks,
     )

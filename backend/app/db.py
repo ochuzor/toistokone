@@ -3,6 +3,7 @@ from __future__ import annotations
 import json
 import sqlite3
 import hashlib
+from contextvars import ContextVar, Token
 from dataclasses import dataclass
 from datetime import date, datetime, time, timedelta, timezone
 from pathlib import Path
@@ -14,6 +15,7 @@ from .journey import DEFAULT_GRAMMAR_THRESHOLDS, JourneyFrontier, calculate_fron
 
 PROGRESS_SCHEMA = """
 CREATE TABLE IF NOT EXISTS card_progress (
+  user_id INTEGER NOT NULL DEFAULT 1,
   card_type TEXT NOT NULL CHECK (card_type IN ('vocabulary', 'word_form')),
   base_word TEXT NOT NULL,
   target_form TEXT NOT NULL DEFAULT '',
@@ -22,11 +24,12 @@ CREATE TABLE IF NOT EXISTS card_progress (
   last_score_increased_at TEXT,
   attempt_count INTEGER NOT NULL DEFAULT 0,
   correct_count INTEGER NOT NULL DEFAULT 0,
-  PRIMARY KEY (card_type, base_word, target_form)
+  PRIMARY KEY (user_id, card_type, base_word, target_form)
 );
-CREATE INDEX IF NOT EXISTS idx_card_progress_score_time ON card_progress(score, last_practiced_at);
+CREATE INDEX IF NOT EXISTS idx_card_progress_user_score_time ON card_progress(user_id, score, last_practiced_at);
 CREATE TABLE IF NOT EXISTS practice_attempts (
   id INTEGER PRIMARY KEY,
+  user_id INTEGER NOT NULL DEFAULT 1,
   attempt_id TEXT NOT NULL UNIQUE,
   card_type TEXT NOT NULL,
   base_word TEXT NOT NULL,
@@ -36,32 +39,43 @@ CREATE TABLE IF NOT EXISTS practice_attempts (
   score_after INTEGER NOT NULL,
   answered_at TEXT NOT NULL
 );
-CREATE INDEX IF NOT EXISTS idx_attempts_card ON practice_attempts(card_type, base_word, target_form, answered_at);
-CREATE INDEX IF NOT EXISTS idx_attempts_answered_at ON practice_attempts(answered_at);
+CREATE INDEX IF NOT EXISTS idx_attempts_user_card ON practice_attempts(user_id, card_type, base_word, target_form, answered_at);
+CREATE INDEX IF NOT EXISTS idx_attempts_user_answered_at ON practice_attempts(user_id, answered_at);
 CREATE TABLE IF NOT EXISTS focus_vocabulary (
-  base_word TEXT PRIMARY KEY,
+  user_id INTEGER NOT NULL DEFAULT 1,
+  base_word TEXT NOT NULL,
   requested_at TEXT NOT NULL
+  , PRIMARY KEY (user_id, base_word)
 );
-CREATE INDEX IF NOT EXISTS idx_focus_vocabulary_requested ON focus_vocabulary(requested_at);
+CREATE INDEX IF NOT EXISTS idx_focus_vocabulary_user_requested ON focus_vocabulary(user_id, requested_at);
 CREATE TABLE IF NOT EXISTS active_learning_set (
-  singleton INTEGER PRIMARY KEY CHECK (singleton = 1),
+  user_id INTEGER NOT NULL DEFAULT 1,
+  singleton INTEGER NOT NULL DEFAULT 1 CHECK (singleton = 1),
   set_key TEXT NOT NULL
+  , PRIMARY KEY (user_id, singleton)
 );
 CREATE TABLE IF NOT EXISTS active_learning_path (
-  singleton INTEGER PRIMARY KEY CHECK (singleton = 1),
+  user_id INTEGER NOT NULL DEFAULT 1,
+  singleton INTEGER NOT NULL DEFAULT 1 CHECK (singleton = 1),
   path_key TEXT NOT NULL,
-  set_key TEXT
+  set_key TEXT,
+  PRIMARY KEY (user_id, singleton)
 );
 CREATE TABLE IF NOT EXISTS grammar_guide_progress (
-  guide_key TEXT PRIMARY KEY,
+  user_id INTEGER NOT NULL DEFAULT 1,
+  guide_key TEXT NOT NULL,
   seen_at TEXT NOT NULL
+  , PRIMARY KEY (user_id, guide_key)
 );
 CREATE TABLE IF NOT EXISTS learning_landmark_progress (
-  landmark_key TEXT PRIMARY KEY,
+  user_id INTEGER NOT NULL DEFAULT 1,
+  landmark_key TEXT NOT NULL,
   seen_at TEXT NOT NULL
+  , PRIMARY KEY (user_id, landmark_key)
 );
 CREATE TABLE IF NOT EXISTS issued_questions (
   question_id TEXT PRIMARY KEY,
+  user_id INTEGER NOT NULL DEFAULT 1,
   card_json TEXT NOT NULL,
   options_json TEXT NOT NULL,
   correct_option_id TEXT NOT NULL,
@@ -71,13 +85,15 @@ CREATE TABLE IF NOT EXISTS issued_questions (
   answered_attempt_id TEXT,
   answered_selected_option_id TEXT
 );
-CREATE INDEX IF NOT EXISTS idx_issued_questions_expiry ON issued_questions(expires_at);
+CREATE INDEX IF NOT EXISTS idx_issued_questions_user_expiry ON issued_questions(user_id, expires_at);
 """
 
 
 def initialize_progress_database(path: Path) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     with sqlite3.connect(path) as connection:
+        connection.execute("PRAGMA journal_mode=WAL")
+        connection.execute("PRAGMA busy_timeout=5000")
         connection.executescript(PROGRESS_SCHEMA)
         columns = {row[1] for row in connection.execute("PRAGMA table_info(card_progress)")}
         if "last_score_increased_at" not in columns:
@@ -87,6 +103,35 @@ def initialize_progress_database(path: Path) -> None:
             connection.execute("ALTER TABLE issued_questions ADD COLUMN answered_attempt_id TEXT")
         if issued_columns and "answered_selected_option_id" not in issued_columns:
             connection.execute("ALTER TABLE issued_questions ADD COLUMN answered_selected_option_id TEXT")
+
+
+_USER_SCOPED_TABLES = (
+    "card_progress", "focus_vocabulary", "active_learning_set", "active_learning_path",
+    "grammar_guide_progress", "learning_landmark_progress", "issued_questions",
+)
+_current_user_id: ContextVar[int | None] = ContextVar("current_user_id", default=None)
+
+
+def set_current_user_id(user_id: int | None, token: Token[int | None] | None = None) -> Token[int | None] | None:
+    """Set/reset request-local user scope; direct callers retain user 1 for tests."""
+    if token is not None:
+        _current_user_id.reset(token)
+        return None
+    return _current_user_id.set(user_id)
+
+
+def current_user_id() -> int:
+    return _current_user_id.get() or 1
+
+
+def attach_user_progress(connection: sqlite3.Connection, path: Path, user_id: int | None = None) -> None:
+    """Attach the unified user database with request-local, user-filtered views."""
+    user_id = user_id or current_user_id()
+    connection.execute("ATTACH DATABASE ? AS progress", (str(path),))
+    for table in _USER_SCOPED_TABLES:
+        connection.execute(
+            f"CREATE TEMP VIEW user_{table} AS SELECT * FROM progress.{table} WHERE user_id = {int(user_id)}"
+        )
 
 
 def get_content_revision(path: Path) -> str:
@@ -169,11 +214,11 @@ def _journey_scope(connection: sqlite3.Connection, set_keys: tuple[str, ...] | N
                     COALESCE(form_progress.score, 0)
              FROM {source}
              LEFT JOIN word_forms ON word_forms.vocabulary_id = vocabulary.id
-             LEFT JOIN progress.card_progress AS vocabulary_progress
+             LEFT JOIN user_card_progress AS vocabulary_progress
                ON vocabulary_progress.card_type = 'vocabulary'
               AND vocabulary_progress.base_word = vocabulary.finnish
               AND vocabulary_progress.target_form = ''
-             LEFT JOIN progress.card_progress AS form_progress
+             LEFT JOIN user_card_progress AS form_progress
                ON form_progress.card_type = 'word_form'
               AND form_progress.base_word = vocabulary.finnish
               AND form_progress.target_form = word_forms.card_key
@@ -188,13 +233,13 @@ def _frontier(scope: JourneyScope, thresholds: tuple[int, ...]) -> JourneyEligib
     return JourneyEligibility(scope.released_words, scope.mastered_base_words, frontier)
 
 
-def get_active_path_journey(content_path: Path, progress_path: Path) -> ActivePathJourney | None:
+def get_active_path_journey(content_path: Path, progress_path: Path, user_id: int | None = None) -> ActivePathJourney | None:
     """Return the active path's released vocabulary and grammar frontier."""
     try:
         with sqlite3.connect(content_path) as connection:
-            connection.execute("ATTACH DATABASE ? AS progress", (str(progress_path),))
+            attach_user_progress(connection, progress_path, user_id)
             active_path = connection.execute(
-                "SELECT path_key, set_key FROM progress.active_learning_path WHERE singleton = 1"
+                "SELECT path_key, set_key FROM user_active_learning_path WHERE singleton = 1"
             ).fetchone()
             if active_path is None or active_path[1] is None:
                 return None
@@ -225,15 +270,15 @@ def get_active_path_journey(content_path: Path, progress_path: Path) -> ActivePa
         return None
 
 
-def get_active_set_journey(content_path: Path, progress_path: Path) -> ActiveSetJourney | None:
+def get_active_set_journey(content_path: Path, progress_path: Path, user_id: int | None = None) -> ActiveSetJourney | None:
     """Return the capped core frontier for a standalone selected learning set."""
     try:
         with sqlite3.connect(content_path) as connection:
-            connection.execute("ATTACH DATABASE ? AS progress", (str(progress_path),))
-            if connection.execute("SELECT 1 FROM progress.active_learning_path WHERE singleton = 1").fetchone():
+            attach_user_progress(connection, progress_path, user_id)
+            if connection.execute("SELECT 1 FROM user_active_learning_path WHERE singleton = 1").fetchone():
                 return None
             active_set = connection.execute(
-                "SELECT set_key FROM progress.active_learning_set WHERE singleton = 1"
+                "SELECT set_key FROM user_active_learning_set WHERE singleton = 1"
             ).fetchone()
             if active_set is None:
                 return None
@@ -249,10 +294,10 @@ def get_active_set_journey(content_path: Path, progress_path: Path) -> ActiveSet
         return None
 
 
-def get_free_practice_journey(content_path: Path, progress_path: Path) -> JourneyEligibility:
+def get_free_practice_journey(content_path: Path, progress_path: Path, user_id: int | None = None) -> JourneyEligibility:
     """Return the global free-practice grammar frontier."""
     with sqlite3.connect(content_path) as connection:
-        connection.execute("ATTACH DATABASE ? AS progress", (str(progress_path),))
+        attach_user_progress(connection, progress_path, user_id)
         return _frontier(_journey_scope(connection), DEFAULT_GRAMMAR_THRESHOLDS)
 
 
@@ -300,8 +345,9 @@ def _set_form_progress(scope: JourneyScope, words: set[str] | None = None) -> di
 def get_practice_context_revision(content_path: Path, progress_path: Path) -> str:
     state = [get_content_revision(content_path)]
     with sqlite3.connect(progress_path) as connection:
-        path = connection.execute("SELECT path_key, set_key FROM active_learning_path WHERE singleton = 1").fetchone()
-        active_set = connection.execute("SELECT set_key FROM active_learning_set WHERE singleton = 1").fetchone()
+        user_id = current_user_id()
+        path = connection.execute("SELECT path_key, set_key FROM active_learning_path WHERE singleton = 1 AND user_id = ?", (user_id,)).fetchone()
+        active_set = connection.execute("SELECT set_key FROM active_learning_set WHERE singleton = 1 AND user_id = ?", (user_id,)).fetchone()
     state.extend(path or ("", "")); state.append(active_set[0] if active_set else "")
     journey = get_active_path_journey(content_path, progress_path)
     if journey is None:
@@ -319,14 +365,14 @@ def get_learning_landmark(content_path: Path, progress_path: Path, landmark_key:
     except sqlite3.OperationalError: return None
     if not row: return None
     with sqlite3.connect(progress_path) as progress:
-        seen = progress.execute("SELECT 1 FROM learning_landmark_progress WHERE landmark_key = ?", (landmark_key,)).fetchone()
+        seen = progress.execute("SELECT 1 FROM learning_landmark_progress WHERE landmark_key = ? AND user_id = ?", (landmark_key, current_user_id())).fetchone()
     return {"key": row[0], "target_type": row[1], "target_key": row[2], "title": row[3], "summary": row[4], "examples": [{"finnish": a, "english": b} for a,b in json.loads(row[5])], "details_markdown": row[6], "seen": bool(seen)}
 
 
 def mark_learning_landmark_seen(content_path: Path, progress_path: Path, landmark_key: str) -> bool:
     if get_learning_landmark(content_path, progress_path, landmark_key) is None: return False
     with sqlite3.connect(progress_path) as connection:
-        connection.execute("INSERT INTO learning_landmark_progress (landmark_key, seen_at) VALUES (?, ?) ON CONFLICT(landmark_key) DO NOTHING", (landmark_key, _now().isoformat()))
+        connection.execute("INSERT INTO learning_landmark_progress (user_id, landmark_key, seen_at) VALUES (?, ?, ?) ON CONFLICT(user_id, landmark_key) DO NOTHING", (current_user_id(), landmark_key, _now().isoformat()))
     return True
 
 
@@ -344,7 +390,7 @@ def get_grammar_guide(content_path: Path, progress_path: Path, guide_key: str) -
         return None
     with sqlite3.connect(progress_path) as progress:
         seen = progress.execute(
-            "SELECT seen_at FROM grammar_guide_progress WHERE guide_key = ?", (guide_key,)
+            "SELECT seen_at FROM grammar_guide_progress WHERE guide_key = ? AND user_id = ?", (guide_key, current_user_id())
         ).fetchone()
     with sqlite3.connect(content_path) as content:
         target_forms = [form for (form,) in content.execute(
@@ -364,8 +410,8 @@ def mark_grammar_guide_seen(content_path: Path, progress_path: Path, guide_key: 
         return False
     with sqlite3.connect(progress_path) as connection:
         connection.execute(
-            "INSERT INTO grammar_guide_progress (guide_key, seen_at) VALUES (?, ?) ON CONFLICT(guide_key) DO NOTHING",
-            (guide_key, _now().isoformat()),
+            "INSERT INTO grammar_guide_progress (user_id, guide_key, seen_at) VALUES (?, ?, ?) ON CONFLICT(user_id, guide_key) DO NOTHING",
+            (current_user_id(), guide_key, _now().isoformat()),
         )
     return True
 
@@ -399,27 +445,28 @@ def record_answer(
 ) -> dict[str, int | bool]:
     now = now or _now()
     now_text = now.isoformat()
+    user_id = current_user_id()
     with sqlite3.connect(path) as connection:
         connection.execute("BEGIN IMMEDIATE")
         previous = connection.execute(
-            "SELECT correct, score_before, score_after FROM practice_attempts WHERE attempt_id = ?", (attempt_id,)
+            "SELECT correct, score_before, score_after FROM practice_attempts WHERE attempt_id = ? AND user_id = ?", (attempt_id, user_id)
         ).fetchone()
         if previous:
             return {"correct": bool(previous[0]), "score_before": previous[1], "score_after": previous[2]}
 
         row = connection.execute(
             """SELECT score, last_score_increased_at FROM card_progress
-               WHERE card_type = ? AND base_word = ? AND target_form = ?""",
-            (card.type, card.base_word, card.target_form),
+               WHERE user_id = ? AND card_type = ? AND base_word = ? AND target_form = ?""",
+            (user_id, card.type, card.base_word, card.target_form),
         ).fetchone()
         score_before = row[0] if row else 0
         score_after = score_before if _cooldown_active(row[1] if row else None, now, cooldown_minutes) else _score_after(score_before, correct)
         increased_at = now_text if score_after > score_before else None
         connection.execute(
             """INSERT INTO card_progress
-               (card_type, base_word, target_form, score, last_practiced_at, last_score_increased_at, attempt_count, correct_count)
-               VALUES (?, ?, ?, ?, ?, ?, 1, ?)
-               ON CONFLICT(card_type, base_word, target_form) DO UPDATE SET
+               (user_id, card_type, base_word, target_form, score, last_practiced_at, last_score_increased_at, attempt_count, correct_count)
+               VALUES (?, ?, ?, ?, ?, ?, ?, 1, ?)
+               ON CONFLICT(user_id, card_type, base_word, target_form) DO UPDATE SET
                  score = excluded.score,
                  last_practiced_at = excluded.last_practiced_at,
                  last_score_increased_at = CASE
@@ -428,13 +475,13 @@ def record_answer(
                  END,
                  attempt_count = card_progress.attempt_count + 1,
                  correct_count = card_progress.correct_count + excluded.correct_count""",
-            (card.type, card.base_word, card.target_form, score_after, now_text, increased_at, int(correct)),
+            (user_id, card.type, card.base_word, card.target_form, score_after, now_text, increased_at, int(correct)),
         )
         connection.execute(
             """INSERT INTO practice_attempts
-               (attempt_id, card_type, base_word, target_form, correct, score_before, score_after, answered_at)
-               VALUES (?, ?, ?, ?, ?, ?, ?, ?)""",
-            (attempt_id, card.type, card.base_word, card.target_form, int(correct), score_before, score_after, now_text),
+               (user_id, attempt_id, card_type, base_word, target_form, correct, score_before, score_after, answered_at)
+               VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)""",
+            (user_id, attempt_id, card.type, card.base_word, card.target_form, int(correct), score_before, score_after, now_text),
         )
         return {"correct": correct, "score_before": score_before, "score_after": score_after}
 
@@ -444,16 +491,17 @@ def issue_questions(path: Path, questions: list[dict[str, object]]) -> list[dict
     now = _now()
     now_text = now.isoformat()
     expiry = (now + timedelta(hours=24)).isoformat()
+    user_id = current_user_id()
     with sqlite3.connect(path) as connection:
-        connection.execute("DELETE FROM issued_questions WHERE expires_at <= ?", (now_text,))
+        connection.execute("DELETE FROM issued_questions WHERE user_id = ? AND expires_at <= ?", (user_id, now_text))
         connection.executemany(
             """INSERT OR REPLACE INTO issued_questions
-               (question_id, card_json, options_json, correct_option_id, issued_at, expires_at)
-               VALUES (?, ?, ?, ?, ?, ?)""",
+               (question_id, user_id, card_json, options_json, correct_option_id, issued_at, expires_at)
+               VALUES (?, ?, ?, ?, ?, ?, ?)""",
             [
                 (
                     str(question["question_id"]),
-                    json.dumps(question["card"]),
+                    user_id, json.dumps(question["card"]),
                     json.dumps(question["options"]),
                     str(question["correct_option_id"]),
                     now_text,
@@ -483,8 +531,8 @@ def answer_issued_question(
         row = connection.execute(
             """SELECT card_json, options_json, correct_option_id, expires_at,
                       answered_attempt_id, answered_selected_option_id
-               FROM issued_questions WHERE question_id = ?""",
-            (question_id,),
+               FROM issued_questions WHERE question_id = ? AND user_id = ?""",
+            (question_id, current_user_id()),
         ).fetchone()
     if row is None:
         raise LookupError("Question is unavailable. Load a fresh practice queue.")
@@ -508,23 +556,23 @@ def answer_issued_question(
                SET answered_at = COALESCE(answered_at, ?),
                    answered_attempt_id = COALESCE(answered_attempt_id, ?),
                    answered_selected_option_id = COALESCE(answered_selected_option_id, ?)
-               WHERE question_id = ?""",
-            (now.isoformat(), attempt_id, selected_option_id, question_id),
+               WHERE question_id = ? AND user_id = ?""",
+            (now.isoformat(), attempt_id, selected_option_id, question_id, current_user_id()),
         )
     return {**result, "correct_option_id": row[2]}
 
 
 def clear_issued_questions(path: Path) -> None:
     with sqlite3.connect(path) as connection:
-        connection.execute("DELETE FROM issued_questions")
+        connection.execute("DELETE FROM issued_questions WHERE user_id = ?", (current_user_id(),))
 
 
 def reset_card(path: Path, card: CardReference) -> int:
     with sqlite3.connect(path) as connection:
         connection.execute(
             """UPDATE card_progress SET score = 0
-               WHERE card_type = ? AND base_word = ? AND target_form = ?""",
-            (card.type, card.base_word, card.target_form),
+               WHERE user_id = ? AND card_type = ? AND base_word = ? AND target_form = ?""",
+            (current_user_id(), card.type, card.base_word, card.target_form),
         )
     return 0
 
@@ -533,16 +581,16 @@ def list_vocabulary(content_path: Path, progress_path: Path, query: str = "", li
     """Return current dictionary entries with progress and focus-request state."""
     normalized_query = query.casefold().strip()
     with sqlite3.connect(content_path) as connection:
-        connection.execute("ATTACH DATABASE ? AS progress", (str(progress_path),))
+        attach_user_progress(connection, progress_path)
         rows = connection.execute(
             """SELECT vocabulary.finnish, vocabulary_meanings.meaning,
                       COALESCE(card_progress.score, 0), card_progress.last_practiced_at,
                       focus_vocabulary.requested_at
                FROM vocabulary
                JOIN vocabulary_meanings ON vocabulary_meanings.vocabulary_id = vocabulary.id
-               LEFT JOIN progress.card_progress ON card_progress.card_type = 'vocabulary'
+               LEFT JOIN user_card_progress AS card_progress ON card_progress.card_type = 'vocabulary'
                   AND card_progress.base_word = vocabulary.finnish AND card_progress.target_form = ''
-               LEFT JOIN progress.focus_vocabulary ON focus_vocabulary.base_word = vocabulary.finnish
+               LEFT JOIN user_focus_vocabulary AS focus_vocabulary ON focus_vocabulary.base_word = vocabulary.finnish
                WHERE vocabulary.meaning_quizzable = 1
                ORDER BY vocabulary.finnish, vocabulary_meanings.ordinal"""
         ).fetchall()
@@ -568,15 +616,15 @@ def list_vocabulary(content_path: Path, progress_path: Path, query: str = "", li
 def list_focus_words(content_path: Path, progress_path: Path) -> list[dict[str, object]]:
     """Return every outstanding focus request, oldest first."""
     with sqlite3.connect(content_path) as connection:
-        connection.execute("ATTACH DATABASE ? AS progress", (str(progress_path),))
+        attach_user_progress(connection, progress_path)
         rows = connection.execute(
             """SELECT vocabulary.finnish, vocabulary_meanings.meaning,
                       COALESCE(card_progress.score, 0), card_progress.last_practiced_at,
                       focus_vocabulary.requested_at
-               FROM progress.focus_vocabulary
+               FROM user_focus_vocabulary AS focus_vocabulary
                JOIN vocabulary ON vocabulary.finnish = focus_vocabulary.base_word
                JOIN vocabulary_meanings ON vocabulary_meanings.vocabulary_id = vocabulary.id
-               LEFT JOIN progress.card_progress ON card_progress.card_type = 'vocabulary'
+               LEFT JOIN user_card_progress AS card_progress ON card_progress.card_type = 'vocabulary'
                   AND card_progress.base_word = vocabulary.finnish AND card_progress.target_form = ''
                WHERE vocabulary.meaning_quizzable = 1
                ORDER BY focus_vocabulary.requested_at, vocabulary.finnish, vocabulary_meanings.ordinal"""
@@ -608,21 +656,22 @@ def request_focus_word(
     if not exists:
         raise LookupError("Vocabulary word does not exist in current content")
     with sqlite3.connect(progress_path) as connection:
+        user_id = current_user_id()
         row = connection.execute(
             """SELECT score, last_practiced_at FROM card_progress
-               WHERE card_type = 'vocabulary' AND base_word = ? AND target_form = ''""",
-            (base_word,),
+               WHERE user_id = ? AND card_type = 'vocabulary' AND base_word = ? AND target_form = ''""",
+            (user_id, base_word),
         ).fetchone()
         if row and (row[0] != 0 or row[1] is not None):
             raise ValueError("Only new, never-practised vocabulary words can be focused")
         existing = connection.execute(
-            "SELECT requested_at FROM focus_vocabulary WHERE base_word = ?", (base_word,)
+            "SELECT requested_at FROM focus_vocabulary WHERE user_id = ? AND base_word = ?", (user_id, base_word)
         ).fetchone()
         if existing:
             return {"base_word": base_word, "requested_at": existing[0]}
         requested_at = (now or _now()).isoformat()
         connection.execute(
-            "INSERT INTO focus_vocabulary (base_word, requested_at) VALUES (?, ?)", (base_word, requested_at)
+            "INSERT INTO focus_vocabulary (user_id, base_word, requested_at) VALUES (?, ?, ?)", (user_id, base_word, requested_at)
         )
     return {"base_word": base_word, "requested_at": requested_at}
 
@@ -630,11 +679,11 @@ def request_focus_word(
 def remove_focus_word(progress_path: Path, base_word: str) -> dict[str, str] | None:
     with sqlite3.connect(progress_path) as connection:
         row = connection.execute(
-            "SELECT requested_at FROM focus_vocabulary WHERE base_word = ?", (base_word,)
+            "SELECT requested_at FROM focus_vocabulary WHERE user_id = ? AND base_word = ?", (current_user_id(), base_word)
         ).fetchone()
         if not row:
             return None
-        connection.execute("DELETE FROM focus_vocabulary WHERE base_word = ?", (base_word,))
+        connection.execute("DELETE FROM focus_vocabulary WHERE user_id = ? AND base_word = ?", (current_user_id(), base_word))
     return {"base_word": base_word, "requested_at": row[0]}
 
 
@@ -642,7 +691,7 @@ def consume_focus_words(progress_path: Path, base_words: list[str]) -> None:
     if not base_words:
         return
     with sqlite3.connect(progress_path) as connection:
-        connection.executemany("DELETE FROM focus_vocabulary WHERE base_word = ?", ((word,) for word in base_words))
+        connection.executemany("DELETE FROM focus_vocabulary WHERE user_id = ? AND base_word = ?", ((current_user_id(), word) for word in base_words))
 
 
 def set_active_learning_set(content_path: Path, progress_path: Path, set_key: str | None) -> str | None:
@@ -654,30 +703,32 @@ def set_active_learning_set(content_path: Path, progress_path: Path, set_key: st
             if content.execute("SELECT 1 FROM learning_sets WHERE key = ?", (set_key,)).fetchone() is None:
                 raise LookupError("Learning set does not exist in current content")
     with sqlite3.connect(progress_path) as connection:
+        user_id = current_user_id()
         active_path = connection.execute(
-            "SELECT set_key FROM active_learning_path WHERE singleton = 1"
+            "SELECT set_key FROM active_learning_path WHERE singleton = 1 AND user_id = ?", (user_id,)
         ).fetchone()
         if active_path is not None and active_path[0] != set_key:
-            connection.execute("DELETE FROM active_learning_path WHERE singleton = 1")
+            connection.execute("DELETE FROM active_learning_path WHERE singleton = 1 AND user_id = ?", (user_id,))
         if set_key is None:
-            connection.execute("DELETE FROM active_learning_set WHERE singleton = 1")
+            connection.execute("DELETE FROM active_learning_set WHERE singleton = 1 AND user_id = ?", (user_id,))
         else:
             connection.execute(
-                "INSERT INTO active_learning_set (singleton, set_key) VALUES (1, ?) "
-                "ON CONFLICT(singleton) DO UPDATE SET set_key = excluded.set_key",
-                (set_key,),
+                "INSERT INTO active_learning_set (user_id, singleton, set_key) VALUES (?, 1, ?) "
+                "ON CONFLICT(user_id, singleton) DO UPDATE SET set_key = excluded.set_key",
+                (user_id, set_key),
             )
     return set_key
 
 
 def _set_active_learning_set(connection: sqlite3.Connection, set_key: str | None) -> None:
+    user_id = current_user_id()
     if set_key is None:
-        connection.execute("DELETE FROM active_learning_set WHERE singleton = 1")
+        connection.execute("DELETE FROM active_learning_set WHERE singleton = 1 AND user_id = ?", (user_id,))
     else:
         connection.execute(
-            "INSERT INTO active_learning_set (singleton, set_key) VALUES (1, ?) "
-            "ON CONFLICT(singleton) DO UPDATE SET set_key = excluded.set_key",
-            (set_key,),
+            "INSERT INTO active_learning_set (user_id, singleton, set_key) VALUES (?, 1, ?) "
+            "ON CONFLICT(user_id, singleton) DO UPDATE SET set_key = excluded.set_key",
+            (user_id, set_key),
         )
 
 
@@ -695,7 +746,7 @@ def set_active_learning_path(content_path: Path, progress_path: Path, path_key: 
     """Activate a path and its current step, or leave path-guided practice."""
     if path_key is None:
         with sqlite3.connect(progress_path) as connection:
-            connection.execute("DELETE FROM active_learning_path WHERE singleton = 1")
+            connection.execute("DELETE FROM active_learning_path WHERE singleton = 1 AND user_id = ?", (current_user_id(),))
             _set_active_learning_set(connection, None)
         return {"path_key": None, "set_key": None}
 
@@ -703,9 +754,9 @@ def set_active_learning_path(content_path: Path, progress_path: Path, path_key: 
     set_key = str(next_step["key"]) if next_step is not None else None
     with sqlite3.connect(progress_path) as connection:
         connection.execute(
-            "INSERT INTO active_learning_path (singleton, path_key, set_key) VALUES (1, ?, ?) "
-            "ON CONFLICT(singleton) DO UPDATE SET path_key = excluded.path_key, set_key = excluded.set_key",
-            (path_key, set_key),
+            "INSERT INTO active_learning_path (user_id, singleton, path_key, set_key) VALUES (?, 1, ?, ?) "
+            "ON CONFLICT(user_id, singleton) DO UPDATE SET path_key = excluded.path_key, set_key = excluded.set_key",
+            (current_user_id(), path_key, set_key),
         )
         _set_active_learning_set(connection, set_key)
     return {"path_key": path_key, "set_key": set_key}
@@ -715,7 +766,7 @@ def continue_active_learning_path(content_path: Path, progress_path: Path) -> di
     """Move an active path to its next newly available set."""
     with sqlite3.connect(progress_path) as connection:
         active_path = connection.execute(
-            "SELECT path_key, set_key FROM active_learning_path WHERE singleton = 1"
+            "SELECT path_key, set_key FROM active_learning_path WHERE singleton = 1 AND user_id = ?", (current_user_id(),)
         ).fetchone()
     if active_path is None:
         raise ValueError("No learning path is active.")
@@ -733,7 +784,7 @@ def continue_active_learning_path(content_path: Path, progress_path: Path) -> di
     set_key = str(next_step["key"])
     with sqlite3.connect(progress_path) as connection:
         connection.execute(
-            "UPDATE active_learning_path SET set_key = ? WHERE singleton = 1", (set_key,)
+            "UPDATE active_learning_path SET set_key = ? WHERE singleton = 1 AND user_id = ?", (set_key, current_user_id())
         )
         _set_active_learning_set(connection, set_key)
     return {"path_key": path_key, "set_key": set_key}
@@ -744,12 +795,12 @@ def list_learning_sets(content_path: Path, progress_path: Path) -> list[dict[str
     with sqlite3.connect(content_path) as connection:
         if connection.execute("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'learning_sets'").fetchone() is None:
             return []
-        connection.execute("ATTACH DATABASE ? AS progress", (str(progress_path),))
+        attach_user_progress(connection, progress_path)
         sets = connection.execute(
             "SELECT key, title FROM learning_sets ORDER BY title COLLATE NOCASE, key"
         ).fetchall()
         active_set = connection.execute(
-            "SELECT set_key FROM progress.active_learning_set WHERE singleton = 1"
+            "SELECT set_key FROM user_active_learning_set WHERE singleton = 1"
         ).fetchone()
         summaries = []
         for key, title in sets:
@@ -780,7 +831,7 @@ def _learning_path_steps(connection: sqlite3.Connection, path_key: str) -> list[
            JOIN learning_sets ON learning_sets.key = learning_path_sets.set_key
            JOIN learning_set_words ON learning_set_words.set_key = learning_sets.key
            JOIN vocabulary ON vocabulary.id = learning_set_words.vocabulary_id
-           LEFT JOIN progress.card_progress AS vocabulary_progress
+           LEFT JOIN user_card_progress AS vocabulary_progress
              ON vocabulary_progress.card_type = 'vocabulary'
             AND vocabulary_progress.base_word = vocabulary.finnish
             AND vocabulary_progress.target_form = ''
@@ -837,10 +888,10 @@ def list_learning_paths(content_path: Path, progress_path: Path) -> list[dict[st
     with sqlite3.connect(content_path) as connection:
         if connection.execute("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'learning_paths'").fetchone() is None:
             return []
-        connection.execute("ATTACH DATABASE ? AS progress", (str(progress_path),))
+        attach_user_progress(connection, progress_path)
         paths = connection.execute("SELECT key, title FROM learning_paths ORDER BY title COLLATE NOCASE, key").fetchall()
         active_path = connection.execute(
-            "SELECT path_key, set_key FROM progress.active_learning_path WHERE singleton = 1"
+            "SELECT path_key, set_key FROM user_active_learning_path WHERE singleton = 1"
         ).fetchone()
         summaries = []
         for key, title in paths:
@@ -868,11 +919,11 @@ def get_learning_path_detail(content_path: Path, progress_path: Path, path_key: 
         learning_path = connection.execute("SELECT key, title FROM learning_paths WHERE key = ?", (path_key,)).fetchone()
         if learning_path is None:
             raise LookupError("Learning path does not exist in current content")
-        connection.execute("ATTACH DATABASE ? AS progress", (str(progress_path),))
+        attach_user_progress(connection, progress_path)
         steps = _learning_path_steps(connection, path_key)
         form_progress = _path_form_progress(connection, path_key, steps)
         active_path = connection.execute(
-            "SELECT set_key FROM progress.active_learning_path WHERE singleton = 1 AND path_key = ?", (path_key,)
+            "SELECT set_key FROM user_active_learning_path WHERE singleton = 1 AND path_key = ?", (path_key,)
         ).fetchone()
     return {
         "key": learning_path[0],
@@ -895,9 +946,9 @@ def get_learning_set_detail(content_path: Path, progress_path: Path, set_key: st
         ).fetchone()
         if learning_set is None:
             raise LookupError("Learning set does not exist in current content")
-        connection.execute("ATTACH DATABASE ? AS progress", (str(progress_path),))
+        attach_user_progress(connection, progress_path)
         active = connection.execute(
-            "SELECT 1 FROM progress.active_learning_set WHERE singleton = 1 AND set_key = ?", (set_key,)
+            "SELECT 1 FROM user_active_learning_set WHERE singleton = 1 AND set_key = ?", (set_key,)
         ).fetchone() is not None
         scope = _journey_scope(connection, (set_key,))
         forms_by_word: dict[str, set[str]] = {}
@@ -908,7 +959,7 @@ def get_learning_set_detail(content_path: Path, progress_path: Path, set_key: st
                       COALESCE(vocabulary_progress.score, 0)
                FROM learning_set_words
                JOIN vocabulary ON vocabulary.id = learning_set_words.vocabulary_id
-               LEFT JOIN progress.card_progress AS vocabulary_progress
+               LEFT JOIN user_card_progress AS vocabulary_progress
                  ON vocabulary_progress.card_type = 'vocabulary'
                 AND vocabulary_progress.base_word = vocabulary.finnish
                 AND vocabulary_progress.target_form = ''
@@ -992,10 +1043,11 @@ def _local_activity(
         for offset in range(14)
     }
     with sqlite3.connect(progress_path) as connection:
+        user_id = current_user_id()
         rows = connection.execute(
             """SELECT card_type, base_word, target_form, correct, score_before, score_after, answered_at
-               FROM practice_attempts WHERE answered_at >= ? AND answered_at < ?""",
-            (start.isoformat(), end.isoformat()),
+               FROM practice_attempts WHERE user_id = ? AND answered_at >= ? AND answered_at < ?""",
+            (user_id, start.isoformat(), end.isoformat()),
         )
         for card_type, base_word, target_form, correct, score_before, score_after, answered_at in rows:
             local_day = datetime.fromisoformat(answered_at).astimezone(local_timezone).date()
@@ -1009,7 +1061,7 @@ def _local_activity(
         active_days = {
             datetime.fromisoformat(answered_at).astimezone(local_timezone).date()
             for (answered_at,) in connection.execute(
-                "SELECT answered_at FROM practice_attempts WHERE answered_at < ?", (end.isoformat(),)
+                "SELECT answered_at FROM practice_attempts WHERE user_id = ? AND answered_at < ?", (user_id, end.isoformat())
             )
         }
 
