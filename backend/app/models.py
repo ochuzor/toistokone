@@ -289,6 +289,7 @@ class QuizBatchResponse(BaseModel):
 class PracticeSentence(BaseModel):
     finnish: str
     english_translations: list[str]
+    grammar_guides: list[GrammarGuideSummary] = Field(default_factory=list)
 
 
 class SentenceBreakResponse(BaseModel):

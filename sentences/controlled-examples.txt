@@ -1798,3 +1798,8 @@ Eri syöpien hoidot voivat olla erilaisia. - Treatments for different cancers ca
 
 Tällä verolla rahoitetaan kouluja. - This tax funds schools.
 Uudella verolla kerätään rahaa sairaaloille. - The new tax raises money for hospitals.
+
+Mä oon Helsingistä. - I'm from Helsinki.
+Sä oot Suomessa. - You're in Finland.
+Mulla on uusi osoite. - I have a new address.
+Sulla on kysymys. - You have a question.

@@ -415,6 +415,34 @@ def build_sentence_break(
         recent_surfaces = [
             token for (surface,) in mastered_rows if surface and (token := _single_token(surface)) is not None
         ]
+        spoken_guides_by_surface: dict[str, list[dict[str, object]]] = defaultdict(list)
+        try:
+            spoken_rows = connection.execute(
+                """SELECT grammar_guide_spoken_surfaces.surface,
+                          grammar_guide_spoken_surfaces.standard_surface,
+                          grammar_guides.key, grammar_guides.kind, grammar_guides.title,
+                          grammar_guides.summary, grammar_guides.examples_json,
+                          grammar_guide_progress.guide_key IS NOT NULL
+                   FROM grammar_guide_spoken_surfaces
+                   JOIN grammar_guides ON grammar_guides.key = grammar_guide_spoken_surfaces.guide_key
+                   LEFT JOIN user_grammar_guide_progress AS grammar_guide_progress
+                     ON grammar_guide_progress.guide_key = grammar_guides.key"""
+            ).fetchall()
+        except sqlite3.OperationalError:
+            spoken_rows = []
+        mastered_surface_set = set(recent_surfaces)
+        eligible_spoken_surfaces = {
+            surface
+            for surface, standard, key, kind, title, summary, examples_json, seen in spoken_rows
+            if standard in mastered_surface_set
+        }
+        for surface, standard, key, kind, title, summary, examples_json, seen in spoken_rows:
+            if surface in eligible_spoken_surfaces:
+                spoken_guides_by_surface[surface].append({
+                    "key": key, "kind": kind, "title": title, "summary": summary,
+                    "examples": [{"finnish": finnish, "english": english} for finnish, english in json.loads(examples_json)],
+                    "seen": bool(seen), "sentence_specific": True,
+                })
         has_learning_sets = connection.execute(
             "SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'learning_sets'"
         ).fetchone() is not None
@@ -442,7 +470,7 @@ def build_sentence_break(
         active_learning_set_tokens = {
             token for (surface,) in active_rows if surface and (token := _single_token(surface)) is not None
         }
-        surfaces = list(dict.fromkeys([*recent_surfaces, *active_learning_set_tokens]))
+        surfaces = list(dict.fromkeys([*recent_surfaces, *active_learning_set_tokens, *eligible_spoken_surfaces]))
         if not surfaces:
             return []
         placeholders = ", ".join("?" for _ in surfaces)
@@ -498,7 +526,19 @@ def build_sentence_break(
             translations = [english for (english,) in connection.execute(
                 "SELECT english FROM sentence_translations WHERE sentence_id = ? ORDER BY ordinal", (sentence_id,)
             )]
-            result.append({"finnish": finnish, "english_translations": translations})
+            guide_keys = {
+                guide["key"]
+                for token in sentence_token_sets[sentence_id]
+                for guide in spoken_guides_by_surface.get(token, [])
+            }
+            guides = [
+                guide
+                for token in sentence_token_sets[sentence_id]
+                for guide in spoken_guides_by_surface.get(token, [])
+                if guide["key"] in guide_keys
+            ]
+            deduplicated_guides = list({str(guide["key"]): guide for guide in guides}.values())
+            result.append({"finnish": finnish, "english_translations": translations, "grammar_guides": deduplicated_guides})
         return result
 
 

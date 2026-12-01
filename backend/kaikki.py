@@ -251,6 +251,10 @@ def ensure_index(source_path: Path, index_path: Path, words: set[str], *, impera
     temporary_path.unlink(missing_ok=True)
     try:
         with sqlite3.connect(temporary_path) as connection:
+            # This is a disposable build artifact.  Avoid a separate rollback
+            # journal while scanning the large Kaikki source; an interrupted
+            # build is discarded before it can replace the reusable index.
+            connection.execute("PRAGMA journal_mode = OFF")
             connection.executescript(INDEX_SCHEMA)
             batch: list[tuple[str, str, str, str, int]] = []
             pronoun_numbers: dict[str, set[str]] = {}

@@ -99,6 +99,37 @@ class PipelineTests(unittest.TestCase):
             surfaces = [surface for surface, in database.execute("SELECT surface FROM grammar_guide_possessive_surfaces WHERE guide_key = 'possessive-suffixes' ORDER BY surface")]
         self.assertEqual(surfaces, ["talomme", "taloni", "talonne", "talonsa", "talosi"])
 
+    def test_spoken_mappings_are_tracked_and_require_known_standard_surfaces(self) -> None:
+        self.write_sources("olla - to be\n", {"lesson.txt": "Mä oon täällä. - I am here.\n"})
+        (self.root / "puhekieli").mkdir()
+        (self.root / "puhekieli" / "mappings.md").write_text(
+            "# Puhekieli mappings\n\nRecognition-only mappings for reading breaks.\n\n| Kirjakieli | Puhekieli |\n| --- | --- |\n| olen | oon |\n",
+            encoding="utf-8",
+        )
+        directory = self.root / "grammar-guides"
+        directory.mkdir()
+        (directory / "spoken.md").write_text(
+            "---\nid: puhekieli\nkind: awareness\nsentence: spoken\nsummary: Spoken Finnish.\n"
+            "example: Mä oon täällä. | I am here.\nexample: Sä oot täällä. | You are here.\n---\n\n# Spoken Finnish\n",
+            encoding="utf-8",
+        )
+
+        report = run_import(self.root)
+
+        self.assertNotIn("Mä oon täällä.", [finding.finnish for finding in report.content_health.untracked_sentences])
+        with sqlite3.connect(self.root / "data" / "content.sqlite") as database:
+            self.assertEqual(database.execute(
+                "SELECT surface, standard_surface FROM grammar_guide_spoken_surfaces WHERE guide_key = 'puhekieli'"
+            ).fetchall(), [("oon", "olen")])
+
+        (self.root / "puhekieli" / "mappings.md").write_text(
+            "| Kirjakieli | Puhekieli |\n| --- | --- |\n| puuttuu | puhekieli |\n",
+            encoding="utf-8",
+        )
+        with self.assertRaises(ImportValidationError) as raised:
+            run_import(self.root, dry_run=True)
+        self.assertTrue(any("kirjakieli surface 'puuttuu' is not a known vocabulary or form surface" in error for error in raised.exception.report.fatal_errors))
+
     def test_imperative_guide_tracks_all_dictionary_verb_commands(self) -> None:
         self.write_sources(
             "olla - to be\ntehdä - to do\n",

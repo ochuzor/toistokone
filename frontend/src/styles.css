@@ -115,8 +115,11 @@ button.button { border: 0; cursor: pointer; font: inherit; }
 .sentence-break h1 { margin-bottom: 1.5rem; }
 .sentence-list { display: grid; gap: .85rem; margin: 1.5rem 0; }
 .practice-sentence { padding: .9rem 1rem; border-left: 3px solid #86efac; border-radius: 0 .55rem .55rem 0; background: #f0fdf4; }
+.practice-sentence-heading { display: flex; align-items: center; justify-content: space-between; gap: .75rem; }
 .practice-sentence p { margin: 0 0 .2rem; color: #1f2937; font-weight: 650; }
 .practice-sentence small { display: block; color: #52616f; line-height: 1.45; }
+.sentence-guide-help { flex: 0 0 auto; width: 1.55rem; height: 1.55rem; padding: 0; border: 1px solid #16704b; border-radius: 50%; background: #fff; color: #16704b; cursor: pointer; font-size: .95rem; font-weight: 750; line-height: 1; }
+.sentence-guide-help:hover { background: #e8f5eb; }
 .text-button { margin-right: 1rem; border: 0; background: none; color: #16704b; cursor: pointer; font: inherit; font-weight: 700; text-decoration: underline; }
 .error { color: #b91c1c; font-weight: 600; }
 .notice { color: #64748b; font-size: .9rem; }

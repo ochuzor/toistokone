@@ -202,6 +202,11 @@ guidance recognises single-word possessive nominal surfaces for dictionary
 entries and also treats them as tracked by content health, without creating
 cards. When the `question-particle` awareness guide is present, Content Health
 also recognises a single terminal `-ko/-kö` on an otherwise tracked surface.
+The `puhekieli/mappings.md` table maps standard Finnish single-token surfaces
+to manually curated spoken equivalents. A `sentence: spoken` awareness guide
+uses these mappings only for selected reading-break sentences when the mapped
+standard surface is mastered. It neither creates cards nor changes quiz answer
+forms, while treating mapped spoken surfaces as tracked by Content Health.
 The content database stores guide text and its form associations. The pipeline
 rejects malformed metadata, duplicate IDs, missing examples, and
 unsupported form keys during preflight. `users.sqlite` stores a user-scoped guide key and

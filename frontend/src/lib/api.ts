@@ -48,6 +48,7 @@ export type AnswerResult = {
 export type PracticeSentence = {
   finnish: string
   english_translations: string[]
+  grammar_guides: GrammarGuideSummary[]
 }
 
 export type Stats = {

@@ -1411,7 +1411,7 @@ valitus - appeal/complaint
 perustuslaki - constitution
 julkisuusperiaate - principle of publicity
 pakko - must / necessity
-oikeus - right / court
+oikeus - right / court / law
 kotouttaminen - integration
 päättää - to decide
 kotikunta - home municipality
@@ -1798,3 +1798,15 @@ ette - you (pl) don't / you are not
 taitaa - may / know (how to) / be able to / can
 irti - on the loose / free / unleased
 sinkku - single
+emme - we are not / we do not
+kiva - nice / fun / pleasant
+hengitys - (the act of) breathing / respiration / breath
+hengittää - to breathe / respire / inhale
+ympäri - around / over / round (about)
+kääntyä - to turn / change direction / bend / convert
+vasen - left
+viikko - week
+kerta - time / occasion / instance
+kertaus - recapitulation / recap / iteration
+Kiirehdi! - Hurry up!
+Onneksiolkoon! - Congradulations!

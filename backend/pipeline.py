@@ -61,6 +61,14 @@ SUPPORTED_GRAMMAR_GUIDE_FORMS = frozenset({
 ProgressReporter = Callable[[str], None]
 
 
+def _single_token(value: str) -> str | None:
+    value_tokens = tokens(value)
+    if len(value_tokens) != 1:
+        return None
+    token = next(iter(value_tokens))
+    return token if token == value.casefold() else None
+
+
 @dataclass
 class ImportReport:
     dictionary_file_count: int = 0
@@ -184,6 +192,7 @@ class ImportedContent:
     government_verb_surfaces: dict[str, set[str]]
     imperative_verb_surfaces: dict[str, set[str]]
     possessive_form_surfaces: dict[str, set[str]]
+    spoken_mappings: dict[str, str]
     learning_landmarks: list["LearningLandmark"]
     report: ImportReport
 
@@ -214,6 +223,41 @@ class GrammarGuide:
     details_markdown: str
     government_lemmas: tuple[str, ...] = ()
     sentence_trigger: str | None = None
+
+
+def _parse_spoken_mappings(root: Path, report: ImportReport) -> dict[str, str]:
+    """Read manually curated kirjakieli-to-puhekieli token mappings."""
+    path = root / "puhekieli" / "mappings.md"
+    if not path.exists():
+        return {}
+    mappings: dict[str, str] = {}
+    table_started = False
+    for number, raw_line in _read_lines(path):
+        line = raw_line.strip()
+        if not line or line.startswith("#"):
+            continue
+        if line == "| Kirjakieli | Puhekieli |":
+            table_started = True
+            continue
+        if table_started and re.fullmatch(r"\|\s*:?-+:?\s*\|\s*:?-+:?\s*\|", line):
+            continue
+        if not table_started:
+            continue
+        if not (line.startswith("|") and line.endswith("|")):
+            report.fatal_errors.append(f"{path}: line {number}: expected a '| Kirjakieli | Puhekieli |' row")
+            continue
+        cells = [cell.strip() for cell in line[1:-1].split("|")]
+        if len(cells) != 2 or not all(cells):
+            report.fatal_errors.append(f"{path}: line {number}: expected non-empty kirjakieli and puhekieli cells")
+            continue
+        standard, spoken = (cell.casefold() for cell in cells)
+        if len(tokens(standard)) != 1 or len(tokens(spoken)) != 1:
+            report.fatal_errors.append(f"{path}: line {number}: mappings must contain one Finnish token per cell")
+        elif spoken in mappings:
+            report.fatal_errors.append(f"{path}: line {number}: duplicate puhekieli surface '{spoken}'")
+        else:
+            mappings[spoken] = standard
+    return mappings
 
 
 @dataclass(frozen=True)
@@ -509,10 +553,10 @@ def _parse_grammar_guides(root: Path, report: ImportReport) -> list[GrammarGuide
         elif kind == "form" and trigger_forms:
             report.fatal_errors.append(f"{path}: form guides require one supported form and no triggers")
         if kind == "awareness" and (target_form is not None or (not trigger_forms and sentence_trigger is None)):
-            report.fatal_errors.append(f"{path}: awareness guides require triggers and no form")
+            report.fatal_errors.append(f"{path}: awareness guides require triggers or a sentence trigger, and no form")
         if government_lemmas and kind != "awareness":
             report.fatal_errors.append(f"{path}: verb-government entries require an awareness guide")
-        if sentence_trigger is not None and (kind != "awareness" or sentence_trigger not in {"imperative", "possessive"}):
+        if sentence_trigger is not None and (kind != "awareness" or sentence_trigger not in {"imperative", "possessive", "spoken"}):
             report.fatal_errors.append(f"{path}: sentence guides require awareness kind and a supported sentence trigger")
         if len(set(government_lemmas)) != len(government_lemmas):
             report.fatal_errors.append(f"{path}: verb-government lemmas must be unique")
@@ -528,7 +572,7 @@ def _parse_grammar_guides(root: Path, report: ImportReport) -> list[GrammarGuide
         if title is None:
             report.fatal_errors.append(f"{path}: expected a '# Title' heading")
         effective_triggers = (target_form,) if kind == "form" and target_form in SUPPORTED_GRAMMAR_GUIDE_FORMS else trigger_forms
-        if key and kind in {"form", "awareness"} and (effective_triggers or sentence_trigger in {"imperative", "possessive"}) and not invalid_triggers and title and "summary" in fields and len(examples) >= 2 and known_ids.get(key, (None,))[0] == path:
+        if key and kind in {"form", "awareness"} and (effective_triggers or sentence_trigger in {"imperative", "possessive", "spoken"}) and not invalid_triggers and title and "summary" in fields and len(examples) >= 2 and known_ids.get(key, (None,))[0] == path:
             guides.append(GrammarGuide(key, kind, effective_triggers, title, fields["summary"], tuple(examples), "\n".join(details).strip(), government_lemmas, sentence_trigger))
     return guides
 
@@ -700,7 +744,7 @@ def parse_content(project_root: Path, *, progress: ProgressReporter | None = Non
     if report.fatal_errors:
         return ImportedContent(
             vocabulary, forms_only_words, OrderedDict((word, []) for word in vocabulary),
-            sentences, frequency_words, {}, learning_sets, learning_paths, grammar_guides, {}, {}, {}, learning_landmarks, report,
+            sentences, frequency_words, {}, learning_sets, learning_paths, grammar_guides, {}, {}, {}, {}, learning_landmarks, report,
         )
 
     government_lemmas = {lemma for guide in grammar_guides for lemma in guide.government_lemmas}
@@ -730,6 +774,19 @@ def parse_content(project_root: Path, *, progress: ProgressReporter | None = Non
                 report.form_alternatives[word] = alternatives
     else:
         forms = OrderedDict((word, []) for word in vocabulary)
+
+    if progress:
+        progress("Reading puhekieli mappings")
+    spoken_mappings = _parse_spoken_mappings(project_root, report)
+    known_surfaces = {
+        token
+        for surface in [*vocabulary, *(form.form for entries in forms.values() for form in entries)]
+        if (token := _single_token(surface)) is not None
+    }
+    mapping_path = project_root / "puhekieli" / "mappings.md"
+    for spoken, standard in spoken_mappings.items():
+        if standard not in known_surfaces:
+            report.fatal_errors.append(f"{mapping_path}: kirjakieli surface '{standard}' is not a known vocabulary or form surface")
 
     sentences_dir = project_root / "sentences"
     sentence_paths = sorted(sentences_dir.glob("*.txt")) if sentences_dir.exists() else []
@@ -775,16 +832,16 @@ def parse_content(project_root: Path, *, progress: ProgressReporter | None = Non
         vocabulary,
         ((base_word, form.form, form.prompt_label) for base_word, entries in forms.items() for form in entries),
         sentences,
-        recognized_surfaces=(
+        recognized_surfaces=tuple(
             surface
             for surface_sets in (imperative_surfaces, possessive_surfaces)
             for surfaces in surface_sets.values()
             for surface in surfaces
-        ),
+        ) + tuple(spoken_mappings),
         recognize_question_particles=any(guide.key == "question-particle" for guide in grammar_guides),
         frequency_ranks={token: rank for rank, token in enumerate(frequency_words, start=1)},
     )
-    return ImportedContent(vocabulary, forms_only_words, forms, sentences, frequency_words, lemma_mappings, learning_sets, learning_paths, grammar_guides, government_surfaces, imperative_surfaces, possessive_surfaces, learning_landmarks, report)
+    return ImportedContent(vocabulary, forms_only_words, forms, sentences, frequency_words, lemma_mappings, learning_sets, learning_paths, grammar_guides, government_surfaces, imperative_surfaces, possessive_surfaces, spoken_mappings, learning_landmarks, report)
 
 
 SCHEMA = """
@@ -807,6 +864,8 @@ CREATE TABLE grammar_guide_government_surfaces (guide_key TEXT NOT NULL REFERENC
 CREATE INDEX idx_grammar_guide_government_surfaces_surface ON grammar_guide_government_surfaces(surface, guide_key);
 CREATE TABLE grammar_guide_imperative_surfaces (guide_key TEXT NOT NULL REFERENCES grammar_guides(key) ON DELETE CASCADE, surface TEXT NOT NULL, PRIMARY KEY (guide_key, surface));
 CREATE TABLE grammar_guide_possessive_surfaces (guide_key TEXT NOT NULL REFERENCES grammar_guides(key) ON DELETE CASCADE, surface TEXT NOT NULL, PRIMARY KEY (guide_key, surface));
+CREATE TABLE grammar_guide_spoken_surfaces (guide_key TEXT NOT NULL REFERENCES grammar_guides(key) ON DELETE CASCADE, surface TEXT NOT NULL, standard_surface TEXT NOT NULL, PRIMARY KEY (guide_key, surface));
+CREATE INDEX idx_grammar_guide_spoken_surfaces_surface ON grammar_guide_spoken_surfaces(surface, guide_key);
 CREATE TABLE learning_landmarks (key TEXT PRIMARY KEY, target_type TEXT NOT NULL CHECK (target_type IN ('path', 'set')), target_key TEXT NOT NULL, title TEXT NOT NULL, summary TEXT NOT NULL, examples_json TEXT NOT NULL, details_markdown TEXT NOT NULL, UNIQUE(target_type, target_key));
 CREATE TABLE sentences (id INTEGER PRIMARY KEY, finnish TEXT NOT NULL UNIQUE);
 CREATE TABLE sentence_translations (sentence_id INTEGER NOT NULL REFERENCES sentences(id) ON DELETE CASCADE, english TEXT NOT NULL, ordinal INTEGER NOT NULL, PRIMARY KEY (sentence_id, english));
@@ -874,6 +933,14 @@ def _build_database(path: Path, content: ImportedContent, revision: str) -> None
             connection.executemany(
                 "INSERT INTO grammar_guide_possessive_surfaces (guide_key, surface) VALUES (?, ?)",
                 list({(guide.key, surface) for guide in content.grammar_guides if guide.sentence_trigger == "possessive" for surfaces in content.possessive_form_surfaces.values() for surface in surfaces}),
+            )
+            connection.executemany(
+                "INSERT INTO grammar_guide_spoken_surfaces (guide_key, surface, standard_surface) VALUES (?, ?, ?)",
+                [
+                    (guide.key, surface, standard)
+                    for guide in content.grammar_guides if guide.sentence_trigger == "spoken"
+                    for surface, standard in content.spoken_mappings.items()
+                ],
             )
             connection.executemany("INSERT INTO sentences (finnish) VALUES (?)", ((finnish,) for finnish in content.sentences))
             sentence_ids = {finnish: sentence_id for sentence_id, finnish in connection.execute("SELECT id, finnish FROM sentences")}

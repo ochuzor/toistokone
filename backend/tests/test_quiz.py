@@ -695,6 +695,35 @@ class GrammarBatchTests(unittest.TestCase):
         self.assertEqual(by_finnish["Talossa asun."], ["I live in the house."])
         self.assertEqual(by_finnish["Talo on suuri."], ["The house is big."])
 
+    def test_sentence_break_attaches_spoken_finnish_guide_after_standard_form_is_mastered(self) -> None:
+        (self.root / "sentences" / "spoken.txt").write_text("Mä oon täällä. - I am here.\n", encoding="utf-8")
+        (self.root / "puhekieli").mkdir()
+        (self.root / "puhekieli" / "mappings.md").write_text(
+            "| Kirjakieli | Puhekieli |\n| --- | --- |\n| olen | oon |\n", encoding="utf-8"
+        )
+        directory = self.root / "grammar-guides"
+        directory.mkdir()
+        (directory / "spoken.md").write_text(
+            "---\nid: puhekieli\nkind: awareness\nsentence: spoken\nsummary: Spoken Finnish.\n"
+            "example: Mä oon täällä. | I am here.\nexample: Sä oot täällä. | You are here.\n---\n\n# Spoken Finnish\n",
+            encoding="utf-8",
+        )
+        run_import(self.root)
+        self.master_form("olla", "verb:present-1sg")
+
+        sentences = build_sentence_break(self.content, self.progress, limit=10, rng=random.Random(1))
+
+        spoken = next(sentence for sentence in sentences if sentence["finnish"] == "Mä oon täällä.")
+        self.assertEqual(spoken["grammar_guides"], [{
+            "key": "puhekieli", "kind": "awareness", "title": "Spoken Finnish", "summary": "Spoken Finnish.",
+            "examples": [
+                {"finnish": "Mä oon täällä.", "english": "I am here."},
+                {"finnish": "Sä oot täällä.", "english": "You are here."},
+            ],
+            "seen": False,
+            "sentence_specific": True,
+        }])
+
 
 if __name__ == "__main__":
     unittest.main()

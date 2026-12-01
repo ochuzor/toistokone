@@ -264,6 +264,15 @@ the relationship between partitive and total objects. The object note appears
 on existing Genetiivi, Partitiivi, nominative-plural, and personal-pronoun
 accusative cards; it does not add a new card type or change scoring.
 
+For spoken-Finnish recognition in reading breaks, maintain the two-column table
+in `puhekieli/mappings.md`. Each row maps one standard Finnish surface to one
+spoken surface, for example `olen | oon`. These mappings do not create cards or
+change accepted answers. If a selected reading-break sentence contains a mapped
+spoken surface whose standard counterpart is mastered, the `puhekieli`
+awareness guide appears once before the sentences and is later available from
+that sentence's `?` control. Mapped spoken surfaces count as tracked in Content
+Health.
+
 ### Word recommendations
 
 The **Word recommendations** page suggests common three-or-more-character

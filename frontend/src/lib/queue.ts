@@ -14,7 +14,7 @@ export type SavedAnswer = {
 }
 
 export type SavedPracticeState = {
-  schemaVersion: 9
+  schemaVersion: 10
   contentRevision: string
   queue: QuizQuestion[]
   capacity: number
@@ -43,7 +43,7 @@ function isQuestion(value: unknown): value is QuizQuestion {
 function isSentence(value: unknown): value is PracticeSentence {
   if (!value || typeof value !== 'object') return false
   const sentence = value as Partial<PracticeSentence>
-  return typeof sentence.finnish === 'string' && Array.isArray(sentence.english_translations) && sentence.english_translations.every((translation) => typeof translation === 'string')
+  return typeof sentence.finnish === 'string' && Array.isArray(sentence.english_translations) && sentence.english_translations.every((translation) => typeof translation === 'string') && Array.isArray(sentence.grammar_guides)
 }
 
 export function loadPracticeState(): SavedPracticeState | null {
@@ -51,7 +51,7 @@ export function loadPracticeState(): SavedPracticeState | null {
     const raw = localStorage.getItem(storageKey())
     if (!raw) return null
     const saved = JSON.parse(raw) as RawSavedPracticeState
-    if (saved.schemaVersion !== 9 || typeof saved.contentRevision !== 'string' || !Array.isArray(saved.queue) || !saved.queue.every(isQuestion) || typeof saved.capacity !== 'number' || saved.capacity < saved.queue.length) return null
+    if (saved.schemaVersion !== 10 || typeof saved.contentRevision !== 'string' || !Array.isArray(saved.queue) || !saved.queue.every(isQuestion) || typeof saved.capacity !== 'number' || saved.capacity < saved.queue.length) return null
     if (saved.currentAnswer && (typeof saved.currentAnswer.questionId !== 'string' || typeof saved.currentAnswer.selectedOptionId !== 'string' || typeof saved.currentAnswer.attemptId !== 'string' || typeof saved.currentAnswer.submitted !== 'boolean' || saved.queue[0]?.question_id !== saved.currentAnswer.questionId)) return null
     if (typeof saved.quizzesSinceSentenceBreak !== 'number' || saved.quizzesSinceSentenceBreak < 0 || !Number.isInteger(saved.quizzesSinceSentenceBreak) || typeof saved.nextSentenceBreakAt !== 'number' || saved.nextSentenceBreakAt < 3 || saved.nextSentenceBreakAt > 10 || !Number.isInteger(saved.nextSentenceBreakAt) || (saved.sentenceBreak !== undefined && (!Array.isArray(saved.sentenceBreak) || !saved.sentenceBreak.length || !saved.sentenceBreak.every(isSentence)))) return null
     return saved as SavedPracticeState

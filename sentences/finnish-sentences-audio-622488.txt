@@ -15,7 +15,6 @@ Nuku hyvin. - Sleep well.
 Ei se mitään. - No problem.
 Hyvää päivänjatkoa! - Have a nice day!
 Turvaliista matkaa. - Safe journey.
-Onneksiolkoon! - Congradulations!
 Hyvää syntymäpäivää! - Happy Birthday!
 Ei kestä. - Don't mention it.
 Terveydeksi. - Bless you (sneeze).
@@ -330,7 +329,6 @@ Seuraa sinun sydän. - Follow your heart.
 
 
 # Imperative
-Kiirehdi! - Hurry up!
 Matkusta ympäri maailmaa. - Travel around the world.
 Vapauta mielesi. - Free your mind.
 Lue usein. - Read often.
