@@ -6,11 +6,7 @@ Otetaan luku, kuinka monta opiskelijaa on paikalla. - Let's count how many stude
 
 Lapset leikkivät. - Children are playing.
 Sofia ja toinen lapsi leikkivät. - Sofia and another child are playing.
-leikkipuisto - playground
-Hieno juttu! - That's great!
 Haluatko tulla meille? - Would you like to come over to our place?
-lähellä - near
-kaukana - far
 
 Yöllä oli lämmin. - It was warm at night.
 Sofia on Kaisan tyttö. - Sofia is Kaisa's daughter.
@@ -41,8 +37,6 @@ Mä puhun englantia. - I speak English.
 Mun äidinkieli on suomi. - My native language is Finnish.
 Mun pitää mennä! - I have to go!
 
-noppa - dice
-nopan silmäluku - die value
 valkoinen noppa - white die
 punainen noppa - red die
 sininen noppa - blue die

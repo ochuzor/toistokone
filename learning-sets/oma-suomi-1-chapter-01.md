@@ -1,0 +1,96 @@
+---
+id: oma-suomi-1-chapter-01
+---
+
+# Oma Suomi 1 — Chapter 1: Introductions
+
+- Helsinki
+- vastata
+
+- allekirjoitus
+- anteeksi
+- asua
+- ei
+- ei se mitään
+- englanti
+- Englanti
+- entä
+- että
+- etunimi
+- hauska
+- he
+- hei
+- henkilötiedot
+- henkilötunnus
+- häiritä
+- hän
+- ikä
+
+- joku
+- Kanada
+- kansalaisuus
+- kaupunki
+- kieli
+- kiitos
+- kirjoittaa
+- koti
+- kuinka
+- kuka
+- kysymys
+- maa
+- me
+- mies
+- mikä
+- minkä ikäinen
+- minkä maalainen
+- minä
+- missä
+
+- miten
+- naapuri
+- naimaton
+- nainen
+- nimi
+- numero
+- nähdä
+- ole hyvä
+- olla
+- ongelma
+- opettaja
+- opiskella
+- osoite
+- postinumero
+- postitoimipaikka
+- puhelin
+- puhelinnumero
+- puhua
+- raha
+
+- vaimo
+- vain
+- vanha
+- Venäjä
+- venäläinen
+- vuosi
+- vähän
+- Yhdysvallat
+- ymmärtää
+- äidinkieli
+
+- sanoa
+- se
+- sinä
+- siviilisääty
+- sukunimi
+- sukupuoli
+- suomalainen
+- suomi
+- syntymäaika
+- sähköposti
+- sähköpostiosoite
+- talo
+- te
+- tervetuloa
+- tutustua
+- täydentää
+- uusi

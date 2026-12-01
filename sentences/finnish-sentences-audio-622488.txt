@@ -44,8 +44,7 @@ Mistä kaupungista? - From which town?
 Oletteko Suomesta? - Are you from Finland? (formal)
 Oletko Oulusta? - Are you from Oulu? (informal)
 Olen kotoisin Venäjältä. - I am from Russia.
-Yhdysvalloista. - From the United States
-Ruotsista. - From Sweden.
+
 Missä te asutte? - Where do you live? (plural, formal)
 Missä sinä asut? - Where do you live? (singular, informal)
 Asutteko Savonlinnassa? - Are you living in Savonlinna? (formal)
@@ -204,10 +203,8 @@ Sä oot seksikas. - You are sexy.
 Seksikäs peto. - Sexy beast.
 Olet tärkeä minulle. - You are important to me.
 Mun rakkaani. - My beloved.
-Rakkaimpani. - Most beloved.
 Ilo on puolellani. - The pleasure is mine.
 Kauniita unia. - Sweet dreams.
-poskisuukko - kiss on the cheek
 
 # Food Talk 
 Mitä haluaisit syödä? - What would you like to eat?
@@ -260,8 +257,6 @@ Sauna on valmis sinulle. - The sauna is ready for you.
 # Entertainment
 Onks sul jotain lempi bändejä? - What are your favorite bands?
 Millaisesta musiikista tykkäät? - What kind of music you like?
-räpistä - rap (music)
-punkista - punk (music)
 Mä tykkään konemusiikista yleisesti. - I like electronic music in general.
 Onko teillä wi-fi? - Do you have wi-fi?
 Mikä on salasana? - What is the password?
