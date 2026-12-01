@@ -187,6 +187,13 @@ meaning-quizzable base cards reach score 2. Every mode requires five compatible
 qualified words before opening a family and a score-3 base card before a word's
 forms become eligible. The practice-context revision includes the active mode's
 frontier so stale browser queues are replaced after eligibility changes.
+`GET /api/learning-journey` exposes the authenticated learner's current mode,
+base-card progress, open families, next threshold, and families waiting for
+compatible words. Active learning-path and standalone-set detail pages show it
+as an expandable explanation; Home does the same during free practice. Each
+queued quiz card also includes read-only journey-explanation metadata, which
+Practice presents on demand. These explanations describe eligibility and the
+card's review role; they do not affect selection or progression.
 
 **Grammar guides:** Direct-child `grammar-guides/*.md` files use metadata for a
 stable guide ID, a concise summary, and at least two

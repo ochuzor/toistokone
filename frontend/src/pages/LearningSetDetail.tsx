@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 
-import { fetchLearningSet, setActiveLearningSet, type LearningSetDetail } from '../lib/api'
+import { fetchLearningJourney, fetchLearningSet, setActiveLearningSet, type LearningJourneySummary, type LearningSetDetail } from '../lib/api'
+import JourneySummary from '../components/JourneySummary'
 
 function masteryIcon(score: number): string { return ['○', '◔', '◑', '✓'][score] ?? '○' }
 function masteryLabel(score: number): string { return ['Not started', 'One correct answer', 'Two correct answers', 'Mastered'][score] ?? 'Not started' }
@@ -11,12 +12,15 @@ export default function LearningSetDetailPage() {
   const [learningSet, setLearningSet] = useState<LearningSetDetail | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [loading, setLoading] = useState(true)
+  const [journey, setJourney] = useState<LearningJourneySummary | null>(null)
 
   const refresh = async () => {
     setLoading(true)
     setError(null)
     try {
-      setLearningSet(await fetchLearningSet(setKey))
+      const [detail, summary] = await Promise.all([fetchLearningSet(setKey), fetchLearningJourney()])
+      setLearningSet(detail)
+      setJourney(summary)
     } catch (caught) {
       setError(caught instanceof Error ? caught.message : 'Unable to load this learning set.')
     } finally {
@@ -47,6 +51,7 @@ export default function LearningSetDetailPage() {
       </div>
       <p className="notice">Form progress includes only cards introduced by this set’s current curriculum. A form appears after its base word is mastered and its grammar family is open.</p>
       <button className="button small-button" onClick={() => void select()}>{learningSet.active ? 'Clear active set' : 'Make active'}</button>
+      {journey?.mode === 'learning_set' && journey.active_set_key === learningSet.key && <JourneySummary journey={journey} />}
       <ul className="learning-set-word-list">
         {learningSet.words.map((word) => <li key={word.finnish}>
           <span aria-label={masteryLabel(word.score)} className="learning-set-mastery-icon" title={masteryLabel(word.score)}>{masteryIcon(word.score)}</span>

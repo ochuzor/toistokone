@@ -43,6 +43,7 @@ export default function Practice() {
   const [introducedLandmarkQuestionId, setIntroducedLandmarkQuestionId] = useState<string | null>(null)
   const [sentenceGuideHelpOpen, setSentenceGuideHelpOpen] = useState(false)
   const [selectedSentenceGuideKey, setSelectedSentenceGuideKey] = useState<string | null>(null)
+  const [journeyHelpOpen, setJourneyHelpOpen] = useState(false)
   const refillInFlight = useRef(false)
   const initialLoadInFlight = useRef(false)
   const initializationInFlight = useRef(false)
@@ -74,10 +75,11 @@ export default function Practice() {
     setSelectedGuideKey(null)
     setIntroducedGuideQuestionId(null)
     setIntroducedLandmarkQuestionId(null)
+    setJourneyHelpOpen(false)
   }, [current?.question_id])
 
   useEffect(() => {
-    if (contentRevision && (queue.length || sentenceBreak)) savePracticeState({ schemaVersion: 10, contentRevision, queue, capacity: Math.max(capacity, queue.length), quizzesSinceSentenceBreak, nextSentenceBreakAt, ...(answer ? { currentAnswer: answer } : {}), ...(sentenceBreak ? { sentenceBreak } : {}) })
+    if (contentRevision && (queue.length || sentenceBreak)) savePracticeState({ schemaVersion: 11, contentRevision, queue, capacity: Math.max(capacity, queue.length), quizzesSinceSentenceBreak, nextSentenceBreakAt, ...(answer ? { currentAnswer: answer } : {}), ...(sentenceBreak ? { sentenceBreak } : {}) })
     else if (!loading) clearPracticeState()
   }, [answer, capacity, contentRevision, loading, nextSentenceBreakAt, queue, quizzesSinceSentenceBreak, sentenceBreak])
 
@@ -181,7 +183,7 @@ export default function Practice() {
     if (!current || answer) return
     const pending: SavedAnswer = { questionId: current.question_id, selectedOptionId: optionId, attemptId: crypto.randomUUID(), submitted: false }
     setAnswer(pending)
-    if (contentRevision) savePracticeState({ schemaVersion: 10, contentRevision, queue, capacity, quizzesSinceSentenceBreak, nextSentenceBreakAt, currentAnswer: pending, ...(sentenceBreak ? { sentenceBreak } : {}) })
+    if (contentRevision) savePracticeState({ schemaVersion: 11, contentRevision, queue, capacity, quizzesSinceSentenceBreak, nextSentenceBreakAt, currentAnswer: pending, ...(sentenceBreak ? { sentenceBreak } : {}) })
     void submitPendingAnswer(current, pending)
   }
 
@@ -309,6 +311,7 @@ export default function Practice() {
       {tenseLabel && <p className="verb-tense">{tenseLabel}</p>}
     </div>}
     {current.english_translations.length > 0 && <p className="translations">{current.english_translations.join(' / ')}</p>}
+    <button className="text-button journey-card-help" onClick={() => setJourneyHelpOpen(true)} type="button">Why this card?</button>
     {error && <p className="error" role="alert">{error}</p>}
     {refillError && <p className="notice">{refillError}</p>}
     <div className="options" aria-label="Answer choices">{current.options.map((option) => {
@@ -319,6 +322,7 @@ export default function Practice() {
     })}</div>
     {answer && <div className="feedback" role="status">{result ? <><p>{result.correct ? 'Correct!' : 'Not quite — the correct answer is highlighted.'}</p><button className="text-button" onClick={() => void reset()}>Reset mastery</button><button className="button next-button" onClick={() => void next()}>Next</button></> : <><p>Saving your answer…</p>{error && <button className="button" onClick={() => void submitPendingAnswer(current, answer)}>Retry submission</button>}</>}</div>}
     {grammarGuides.length > 0 && guideHelpOpen && <div className="grammar-guide-dialog-backdrop" role="presentation" onClick={() => setGuideHelpOpen(false)}><section aria-labelledby="grammar-guide-help-title" aria-modal="true" className="grammar-guide-dialog" onClick={(event) => event.stopPropagation()} role="dialog"><button aria-label="Close grammar help" className="grammar-guide-close" onClick={() => setGuideHelpOpen(false)} type="button">×</button>{selectedGuide ? <><p className="eyebrow">Grammar tip</p><h2 id="grammar-guide-help-title">{selectedGuide.title}</h2><p>{selectedGuide.summary}</p><div className="grammar-guide-examples">{selectedGuide.examples.map((example) => <p key={example.finnish}><strong>{example.finnish}</strong><span>{example.english}</span></p>)}</div>{grammarGuides.length > 1 && <button className="text-button" onClick={() => setSelectedGuideKey(null)} type="button">All grammar tips</button>}<Link className="text-button" to={`/grammar-guides/${selectedGuide.key}`}>Learn more</Link></> : <><p className="eyebrow">Grammar tips</p><h2 id="grammar-guide-help-title">Helpful reminders</h2><div className="grammar-guide-choice-list">{grammarGuides.map((guide) => <button key={guide.key} onClick={() => setSelectedGuideKey(guide.key)} type="button"><strong>{guide.title}</strong>{!guide.seen && <span>New</span>}</button>)}</div></>}</section></div>}
+    {journeyHelpOpen && <div className="grammar-guide-dialog-backdrop" role="presentation" onClick={() => setJourneyHelpOpen(false)}><section aria-labelledby="journey-card-help-title" aria-modal="true" className="grammar-guide-dialog" onClick={(event) => event.stopPropagation()} role="dialog"><button aria-label="Close card explanation" className="grammar-guide-close" onClick={() => setJourneyHelpOpen(false)} type="button">×</button><p className="eyebrow">Learning journey</p><h2 id="journey-card-help-title">Why this card?</h2><p><strong>{current.journey_explanation.mode_label}:</strong> {current.journey_explanation.scope_label}</p><p>{current.journey_explanation.reason}</p></section></div>}
     </>}
   </section>
 }

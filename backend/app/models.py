@@ -167,6 +167,33 @@ class LearningPathDetail(BaseModel):
     active_set_key: str | None = None
 
 
+class JourneyFamily(BaseModel):
+    key: str
+    label: str
+    state: Literal["available", "waiting_for_wave", "waiting_for_compatible_words"]
+    compatible_words: int
+
+
+class LearningJourneySummary(BaseModel):
+    mode: Literal["learning_path", "learning_set", "free_practice"]
+    mode_label: str
+    scope_label: str
+    active_path_key: str | None = None
+    active_set_key: str | None = None
+    base_words: LearningPathProgress
+    available_families: list[JourneyFamily]
+    next_threshold: int | None = None
+    remaining_score_two_words: int | None = None
+    families: list[JourneyFamily]
+
+
+class JourneyCardExplanation(BaseModel):
+    mode_label: str
+    scope_label: str
+    role: Literal["new", "review", "reinforcement", "focus"]
+    reason: str
+
+
 class ActiveLearningPathRequest(BaseModel):
     path_key: str | None = None
 
@@ -280,6 +307,7 @@ class QuizQuestion(BaseModel):
     options: list[QuizOption]
     grammar_guides: list[GrammarGuideSummary] = Field(default_factory=list)
     learning_landmarks: list[LearningLandmarkSummary] = Field(default_factory=list)
+    journey_explanation: JourneyCardExplanation
 
 
 class QuizBatchResponse(BaseModel):

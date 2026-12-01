@@ -18,6 +18,14 @@ export type QuizQuestion = {
   options: { id: string; text: string }[]
   grammar_guides: GrammarGuideSummary[]
   learning_landmarks: LearningLandmarkSummary[]
+  journey_explanation: JourneyCardExplanation
+}
+
+export type JourneyCardExplanation = {
+  mode_label: string
+  scope_label: string
+  role: 'new' | 'review' | 'reinforcement' | 'focus'
+  reason: string
 }
 
 export type GrammarGuideSummary = {
@@ -158,6 +166,26 @@ export type LearningPathDetail = {
   }>
 }
 
+export type JourneyFamily = {
+  key: string
+  label: string
+  state: 'available' | 'waiting_for_wave' | 'waiting_for_compatible_words'
+  compatible_words: number
+}
+
+export type LearningJourneySummary = {
+  mode: 'learning_path' | 'learning_set' | 'free_practice'
+  mode_label: string
+  scope_label: string
+  active_path_key: string | null
+  active_set_key: string | null
+  base_words: { total: number; qualified: number; percent: number | null }
+  available_families: JourneyFamily[]
+  next_threshold: number | null
+  remaining_score_two_words: number | null
+  families: JourneyFamily[]
+}
+
 async function request<T>(path: string, options?: RequestInit): Promise<T> {
   const response = await fetch(path, options)
   if (!response.ok) {
@@ -239,6 +267,10 @@ export async function fetchLearningPaths(): Promise<LearningPath[]> {
 
 export function fetchLearningPath(pathKey: string): Promise<LearningPathDetail> {
   return request<LearningPathDetail>(`/api/learning-paths/${encodeURIComponent(pathKey)}`)
+}
+
+export function fetchLearningJourney(): Promise<LearningJourneySummary> {
+  return request<LearningJourneySummary>('/api/learning-journey')
 }
 
 export function setActiveLearningPath(pathKey: string | null): Promise<{ path_key: string | null; set_key: string | null }> {

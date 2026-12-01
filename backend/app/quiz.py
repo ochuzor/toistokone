@@ -10,7 +10,8 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import TypeVar
 
-from .db import attach_user_progress, consume_focus_words, get_active_path_journey, get_active_set_journey, get_free_practice_journey
+from .db import attach_user_progress, consume_focus_words, get_active_path_journey, get_active_set_journey, get_free_practice_journey, get_learning_journey_summary
+from .journey import grammar_family_label, grammar_waves
 from .sentences import blank_form, matches_form, tokens
 
 
@@ -556,11 +557,40 @@ def _government_guide_keys(sentence: str, surfaces: dict[str, set[str]]) -> set[
     return {guide_key for guide_key, guide_surfaces in surfaces.items() if variants.intersection(guide_surfaces)}
 
 
+def _card_journey_explanation(card: Candidate, summary: dict[str, object]) -> dict[str, str]:
+    if card.focus_requested_at is not None:
+        role = "focus"
+        reason = "You marked this word as a focus word, so it is being brought into practice now."
+    elif card.score == 0:
+        role = "new"
+        reason = "This is a new card that is available in your current learning journey."
+    elif card.score == 3:
+        role = "reinforcement"
+        reason = "You have already mastered this card, so it is returning for reinforcement."
+    else:
+        role = "review"
+        reason = "This card is still in progress, so it is returning for another repetition."
+    if card.card_type == "word_form":
+        family = next(
+            (family for wave in grammar_waves() for family in wave.families if card.target_form in family.form_keys),
+            None,
+        )
+        family_label = grammar_family_label(family.key) if family is not None else "this grammar family"
+        reason += f" Its base word is mastered, and {family_label.lower()} is open with enough answer options to practise."
+    return {
+        "mode_label": str(summary["mode_label"]),
+        "scope_label": str(summary["scope_label"]),
+        "role": role,
+        "reason": reason,
+    }
+
+
 def build_batch(content_path: Path, progress_path: Path, batch_size: int, rng: random.Random | None = None) -> list[dict[str, object]]:
     rng = rng or random.Random()
     vocabulary, quizzable_vocabulary, forms, unlocked_forms, token_families, mastered_families, candidates = _load_content(content_path, progress_path)
     questions: list[dict[str, object]] = []
     selected_cards = select_candidates(candidates, batch_size, rng)
+    journey_summary = get_learning_journey_summary(content_path, progress_path)
     with sqlite3.connect(content_path) as connection:
         grammar_guides: dict[str, list[dict[str, object]]] = {}
         government_surfaces: dict[str, set[str]] = {}
@@ -659,7 +689,7 @@ def build_batch(content_path: Path, progress_path: Path, batch_size: int, rng: r
                 guides.extend({**guide, "sentence_specific": True} for guide in grammar_guides.get(card.target_form, []) if guide["key"] in matching_government_guides)
                 guides.extend(imperative_guides[key] for key in _government_guide_keys(prompt, imperative_surfaces))
                 guides.extend(possessive_guides[key] for key in _government_guide_keys(prompt, possessive_surfaces))
-            questions.append({"question_id": str(uuid.uuid4()), "card": {"type": card.card_type, "base_word": card.base_word, "target_form": card.target_form}, "score": card.score, "prompt": prompt, "hint": hint, "english_translations": english_translations, "options": options, "correct_option_id": correct_id, "grammar_guides": guides, "learning_landmarks": learning_landmarks})
+            questions.append({"question_id": str(uuid.uuid4()), "card": {"type": card.card_type, "base_word": card.base_word, "target_form": card.target_form}, "score": card.score, "prompt": prompt, "hint": hint, "english_translations": english_translations, "options": options, "correct_option_id": correct_id, "grammar_guides": guides, "learning_landmarks": learning_landmarks, "journey_explanation": _card_journey_explanation(card, journey_summary)})
     consume_focus_words(progress_path, [
         card.base_word for card in selected_cards
         if card.card_type == "vocabulary" and card.focus_requested_at is not None

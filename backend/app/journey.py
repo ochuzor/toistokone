@@ -66,6 +66,32 @@ GRAMMAR_WAVE_FAMILIES = (
     ),
 )
 
+GRAMMAR_FAMILY_LABELS = {
+    "nominal-core": "Core noun forms",
+    "verb-present-singular": "Present-tense singular verbs",
+    "verb-negative-present-singular": "Present-tense negative verbs",
+    "nominal-inner-local": "Inner local cases",
+    "verb-past-singular": "Past-tense singular verbs",
+    "verb-present-plural": "Present-tense plural verbs",
+    "verb-negative-present-plural": "Present-tense plural negative verbs",
+    "adjective-comparative": "Comparative adjectives",
+    "nominal-outer-local": "Outer local cases",
+    "nominal-essive": "Essive forms",
+    "nominal-translative": "Translative forms",
+    "verb-past-plural": "Past-tense plural verbs",
+    "verb-conditional-singular": "Conditional singular verbs",
+    "adjective-superlative": "Superlative adjectives",
+    "nominal-plural-genitive-partitive": "Plural genitive and partitive",
+    "nominal-plural-inner-local": "Plural inner local cases",
+    "verb-conditional-plural": "Conditional plural verbs",
+    "verb-present-passive": "Present passive verbs",
+    "nominal-plural-outer-local": "Plural outer local cases",
+}
+
+
+def grammar_family_label(key: str) -> str:
+    return GRAMMAR_FAMILY_LABELS.get(key, key.replace("-", " ").title())
+
 
 def grammar_waves(thresholds: Collection[int] = DEFAULT_GRAMMAR_THRESHOLDS) -> tuple[GrammarWave, ...]:
     values = tuple(thresholds)

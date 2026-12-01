@@ -7,7 +7,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from backend.app.db import get_practice_context_revision, initialize_progress_database, list_focus_words, record_answer, request_focus_word, set_active_learning_path, set_active_learning_set
+from backend.app.db import get_learning_journey_summary, get_practice_context_revision, initialize_progress_database, list_focus_words, record_answer, request_focus_word, set_active_learning_path, set_active_learning_set
 from backend.app.models import CardReference
 from backend.app.quiz import Candidate, _context_support, _government_guide_keys, _load_content, _select_diverse_new_vocabulary, _select_new_forms, _sentence_break_weight, _sentence_weight, build_batch, build_sentence_break, select_candidates
 from backend.pipeline import run_import
@@ -406,6 +406,35 @@ class GrammarBatchTests(unittest.TestCase):
 
         self.assertTrue(any(question["card"] == {"type": "vocabulary", "base_word": "talo", "target_form": ""} for question in questions))
         self.assertEqual(list_focus_words(self.content, self.progress), [])
+
+    def test_questions_explain_their_journey_role(self) -> None:
+        request_focus_word(self.content, self.progress, "talo")
+
+        question = next(question for question in build_batch(self.content, self.progress, 20, random.Random(3)) if question["card"]["base_word"] == "talo")
+
+        self.assertEqual(question["journey_explanation"]["role"], "focus")
+        self.assertEqual(question["journey_explanation"]["mode_label"], "Free practice")
+        self.assertIn("focus word", question["journey_explanation"]["reason"])
+
+    def test_journey_summary_reports_free_and_path_frontiers(self) -> None:
+        free = get_learning_journey_summary(self.content, self.progress)
+        self.assertEqual(free["mode"], "free_practice")
+        self.assertEqual(free["next_threshold"], 20)
+
+        self.activate_journey((1, 2))
+        self.master_words(self.core_nouns)
+        path = get_learning_journey_summary(self.content, self.progress)
+
+        self.assertEqual(path["mode"], "learning_path")
+        self.assertEqual(path["scope_label"], "Test path")
+        self.assertTrue(any(family["state"] == "available" for family in path["families"]))
+
+        set_active_learning_path(self.content, self.progress, None)
+        set_active_learning_set(self.content, self.progress, "test-core")
+        standalone = get_learning_journey_summary(self.content, self.progress)
+        self.assertEqual(standalone["mode"], "learning_set")
+        self.assertEqual(standalone["next_threshold"], 7)
+        self.assertEqual(standalone["remaining_score_two_words"], 2)
 
     def test_forms_only_entries_unlock_forms_without_a_vocabulary_card(self) -> None:
         path = self.root / "lexicon" / "kaikki.org-dictionary-Finnish-words.jsonl"

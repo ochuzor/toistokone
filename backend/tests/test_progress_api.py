@@ -12,7 +12,7 @@ from fastapi import HTTPException
 from backend.app.config import Settings
 from backend.app.auth import User
 from backend.app.db import initialize_progress_database, issue_questions, list_vocabulary
-from backend.app.main import acknowledge_grammar_guide, active_learning_path, active_learning_set, add_focus_word, answer, app, content_version, continue_learning_path, delete_focus_word, focus_words, grammar_guide, learning_path_detail, learning_paths, learning_set_detail, learning_sets, quiz_batch, recommendations, reset, sentence_break, stats, vocabulary
+from backend.app.main import acknowledge_grammar_guide, active_learning_path, active_learning_set, add_focus_word, answer, app, content_version, continue_learning_path, delete_focus_word, focus_words, grammar_guide, learning_journey, learning_path_detail, learning_paths, learning_set_detail, learning_sets, quiz_batch, recommendations, reset, sentence_break, stats, vocabulary
 from backend.app.models import ActiveLearningPathRequest, ActiveLearningSetRequest, AnswerRequest, FocusWordRequest, ResetRequest
 from backend.pipeline import run_import
 from backend.tests.kaikki_fixture import write_kaikki
@@ -55,6 +55,14 @@ class ProgressApiTests(unittest.TestCase):
                 "learning_landmarks": [],
             }],
         )
+
+    def test_learning_journey_route_reports_free_practice(self) -> None:
+        journey = learning_journey()
+
+        self.assertEqual(journey.mode, "free_practice")
+        self.assertEqual(journey.mode_label, "Free practice")
+        self.assertEqual(journey.base_words.total, 1)
+        self.assertEqual(journey.next_threshold, 20)
 
     @staticmethod
     def admin_request():

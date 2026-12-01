@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import json
+import math
 import sqlite3
 import hashlib
 from contextvars import ContextVar, Token
@@ -10,7 +11,7 @@ from pathlib import Path
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 from .models import CardReference
-from .journey import DEFAULT_GRAMMAR_THRESHOLDS, JourneyFrontier, calculate_frontier
+from .journey import DEFAULT_GRAMMAR_THRESHOLDS, JourneyFrontier, calculate_frontier, grammar_family_label, grammar_waves
 
 
 PROGRESS_SCHEMA = """
@@ -299,6 +300,104 @@ def get_free_practice_journey(content_path: Path, progress_path: Path, user_id: 
     with sqlite3.connect(content_path) as connection:
         attach_user_progress(connection, progress_path, user_id)
         return _frontier(_journey_scope(connection), DEFAULT_GRAMMAR_THRESHOLDS)
+
+
+def _journey_family_summaries(
+    scope: JourneyScope, thresholds: tuple[int, ...], frontier: JourneyFrontier, *, force_wave_closed: bool = False
+) -> list[dict[str, object]]:
+    qualified_count = len(scope.released_words.intersection(scope.score_two_words))
+    summaries: list[dict[str, object]] = []
+    for wave in grammar_waves(thresholds):
+        wave_open = not force_wave_closed and qualified_count >= wave.threshold
+        for family in wave.families:
+            compatible_words = sum(bool(family.form_keys.intersection(scope.form_keys_by_word.get(word, set()))) for word in scope.score_two_words)
+            state = (
+                "available" if family.key in frontier.available_family_keys
+                else "waiting_for_wave" if not wave_open
+                else "waiting_for_compatible_words"
+            )
+            summaries.append({
+                "key": family.key,
+                "label": grammar_family_label(family.key),
+                "state": state,
+                "compatible_words": compatible_words,
+            })
+    return summaries
+
+
+def get_learning_journey_summary(content_path: Path, progress_path: Path) -> dict[str, object]:
+    """Describe the current learner's existing journey frontier without changing it."""
+    with sqlite3.connect(content_path) as connection:
+        attach_user_progress(connection, progress_path)
+        active_path = connection.execute(
+            "SELECT path_key, set_key FROM user_active_learning_path WHERE singleton = 1"
+        ).fetchone()
+        active_set = connection.execute(
+            "SELECT set_key FROM user_active_learning_set WHERE singleton = 1"
+        ).fetchone()
+        mode = "free_practice"
+        mode_label = "Free practice"
+        scope_label = "your imported vocabulary"
+        active_path_key: str | None = None
+        active_set_key: str | None = None
+        thresholds = DEFAULT_GRAMMAR_THRESHOLDS
+        if active_path is not None:
+            path_key, set_key = active_path
+            path = connection.execute("SELECT title, grammar_thresholds_json FROM learning_paths WHERE key = ?", (path_key,)).fetchone()
+            path_sets = connection.execute("SELECT set_key FROM learning_path_sets WHERE path_key = ? ORDER BY ordinal", (path_key,)).fetchall()
+            set_keys = tuple(key for key, in path_sets)
+            if path is not None and set_key in set_keys:
+                released_set_keys = set_keys[:set_keys.index(set_key) + 1]
+                scope = _journey_scope(connection, released_set_keys)
+                thresholds = tuple(json.loads(path[1]))
+                mode = "learning_path"
+                mode_label = "Learning path"
+                scope_label = str(path[0])
+                active_path_key, active_set_key = path_key, set_key
+            else:
+                scope = _journey_scope(connection)
+        elif active_set is not None:
+            active_set_key = active_set[0]
+            title = connection.execute("SELECT title FROM learning_sets WHERE key = ?", (active_set_key,)).fetchone()
+            scope = _journey_scope(connection, (active_set_key,))
+            mode = "learning_set"
+            mode_label = "Learning set"
+            scope_label = str(title[0]) if title is not None else "your selected learning set"
+            qualified = len(scope.meaning_quizzable_words.intersection(scope.score_two_words))
+            total = len(scope.meaning_quizzable_words)
+            gate = math.ceil(total * 0.7) if total else 0
+            thresholds = (1,)
+            standalone_gate_open = qualified >= gate
+            frontier = calculate_frontier(thresholds, scope.released_words, scope.score_two_words, scope.form_keys_by_word) if standalone_gate_open else JourneyFrontier(0, frozenset(), frozenset())
+        else:
+            scope = _journey_scope(connection)
+            standalone_gate_open = True
+        if mode != "learning_set":
+            frontier = calculate_frontier(thresholds, scope.released_words, scope.score_two_words, scope.form_keys_by_word)
+            standalone_gate_open = True
+        qualified = len(scope.released_words.intersection(scope.score_two_words))
+        total = len(scope.released_words)
+        families = _journey_family_summaries(scope, thresholds, frontier, force_wave_closed=not standalone_gate_open)
+        next_threshold = next((wave.threshold for wave in grammar_waves(thresholds) if qualified < wave.threshold), None)
+        if mode == "learning_set":
+            qualified_meaning_words = len(scope.meaning_quizzable_words.intersection(scope.score_two_words))
+            total_meaning_words = len(scope.meaning_quizzable_words)
+            next_threshold = math.ceil(total_meaning_words * 0.7) if qualified_meaning_words < math.ceil(total_meaning_words * 0.7) else None
+            remaining = max(0, (next_threshold or 0) - qualified_meaning_words) if next_threshold is not None else None
+        else:
+            remaining = max(0, next_threshold - qualified) if next_threshold is not None else None
+    return {
+        "mode": mode,
+        "mode_label": mode_label,
+        "scope_label": scope_label,
+        "active_path_key": active_path_key,
+        "active_set_key": active_set_key,
+        "base_words": {"total": total, "qualified": qualified, "percent": round((qualified / total * 100) if total else 100, 2)},
+        "available_families": [family for family in families if family["state"] == "available"],
+        "next_threshold": next_threshold,
+        "remaining_score_two_words": remaining,
+        "families": families,
+    }
 
 
 def _introduced_form_cards(scope: JourneyScope, thresholds: tuple[int, ...]) -> set[tuple[str, str]]:

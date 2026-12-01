@@ -1,7 +1,8 @@
 import { type CSSProperties, useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 
-import { fetchLearningPaths, fetchStats, type LearningPath, type Stats } from '../lib/api'
+import { fetchLearningJourney, fetchLearningPaths, fetchStats, type LearningJourneySummary, type LearningPath, type Stats } from '../lib/api'
+import JourneySummary from '../components/JourneySummary'
 
 function formProgressText(progress: { total: number; qualified: number; percent: number | null }) {
   return progress.total === 0 ? 'No form cards introduced yet.' : `Form cards: ${progress.qualified} / ${progress.total} at score 2+ (${progress.percent}%)`
@@ -10,6 +11,7 @@ function formProgressText(progress: { total: number; qualified: number; percent:
 export default function Home({ isAdmin }: { isAdmin: boolean }) {
   const [stats, setStats] = useState<Stats | null>(null)
   const [paths, setPaths] = useState<LearningPath[]>([])
+  const [journey, setJourney] = useState<LearningJourneySummary | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [pathError, setPathError] = useState<string | null>(null)
 
@@ -25,6 +27,9 @@ export default function Home({ isAdmin }: { isAdmin: boolean }) {
     }).catch((caught) => {
       if (!ignore) setPathError(caught instanceof Error ? caught.message : 'Unable to load learning paths.')
     })
+    void fetchLearningJourney().then((response) => {
+      if (!ignore) setJourney(response)
+    }).catch(() => { if (!ignore) setJourney(null) })
     return () => { ignore = true }
   }, [])
 
@@ -56,6 +61,7 @@ export default function Home({ isAdmin }: { isAdmin: boolean }) {
             </article>)}
           </div>
         </section>}
+        {journey?.mode === 'free_practice' && <JourneySummary journey={journey} />}
         <section className="activity-section" aria-labelledby="activity-heading">
           <div className="activity-heading"><div><p className="eyebrow">Practice history</p><h2 id="activity-heading">Your last 14 days</h2></div></div>
           <p className="activity-detail">{stats.activity.today.score_increases} score increase{stats.activity.today.score_increases === 1 ? '' : 's'} today.</p>

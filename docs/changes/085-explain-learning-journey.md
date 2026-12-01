@@ -14,8 +14,9 @@ individual card is eligible.
 
 ## Scope
 
-- Add a compact learning-journey status view.
-- Add a contextual “Why am I seeing this?” explanation for practice cards.
+- Add a compact expandable learning-journey summary to active path/set pages
+  and Home during free practice.
+- Add an on-demand “Why this card?” explanation for practice cards.
 - Describe path, standalone-set, and free-practice behavior in plain language.
 
 ## Constraints
@@ -32,4 +33,4 @@ selection, or grammar-wave thresholds.
 
 ## Status
 
-Planned.
+Implemented.

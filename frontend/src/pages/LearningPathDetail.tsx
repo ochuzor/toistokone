@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 
-import { continueActiveLearningPath, fetchLearningPath, setActiveLearningPath, type LearningPathDetail } from '../lib/api'
+import { continueActiveLearningPath, fetchLearningJourney, fetchLearningPath, setActiveLearningPath, type LearningJourneySummary, type LearningPathDetail } from '../lib/api'
+import JourneySummary from '../components/JourneySummary'
 
 function progressText(label: string, progress: { qualified: number; total: number; percent: number | null }, emptyText: string) {
   return progress.total === 0 ? `${label}: ${emptyText}` : `${label}: ${progress.qualified} / ${progress.total} at score 2+ (${progress.percent}%)`
@@ -13,12 +14,13 @@ export default function LearningPathDetailPage() {
   const [error, setError] = useState<string | null>(null)
   const [loading, setLoading] = useState(true)
   const [updating, setUpdating] = useState(false)
+  const [journey, setJourney] = useState<LearningJourneySummary | null>(null)
 
   const loadPath = () => {
     setLoading(true)
     setError(null)
-    return fetchLearningPath(pathKey)
-      .then(setPath)
+    return Promise.all([fetchLearningPath(pathKey), fetchLearningJourney()])
+      .then(([detail, summary]) => { setPath(detail); setJourney(summary) })
       .catch((caught) => setError(caught instanceof Error ? caught.message : 'Unable to load this learning path.'))
       .finally(() => setLoading(false))
   }
@@ -54,6 +56,7 @@ export default function LearningPathDetailPage() {
         {path.active && <button type="button" className="text-button" disabled={updating} onClick={() => updatePath(() => setActiveLearningPath(null))}>Leave path</button>}
       </div>
       <p>{progressText('Path form cards introduced so far', path.word_forms, 'no form cards introduced yet')}</p>
+      {journey?.mode === 'learning_path' && journey.active_path_key === path.key && <JourneySummary journey={journey} />}
       <ol className="learning-path-step-list">
         {path.steps.map((step) => <li className={`learning-path-step ${step.state}`} key={step.key}>
           <div className="learning-path-step-heading">
