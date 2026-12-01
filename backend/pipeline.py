@@ -940,6 +940,11 @@ CREATE TABLE sentence_tokens (token_casefold TEXT NOT NULL, sentence_id INTEGER 
 CREATE TABLE frequency_words (token_casefold TEXT PRIMARY KEY, frequency_rank INTEGER NOT NULL UNIQUE, frequency_count INTEGER NOT NULL CHECK (frequency_count > 0));
 CREATE TABLE recommendation_lemmas (surface TEXT PRIMARY KEY, lemma TEXT NOT NULL);
 CREATE TABLE content_metadata (key TEXT PRIMARY KEY, value TEXT NOT NULL);
+CREATE TABLE content_health_findings (category TEXT NOT NULL, ordinal INTEGER NOT NULL, word TEXT, base_word TEXT, form TEXT, prompt_label TEXT, sentence_count INTEGER, finnish TEXT, english_translations_json TEXT, PRIMARY KEY (category, ordinal));
+CREATE INDEX idx_content_health_findings_category ON content_health_findings(category, ordinal);
+CREATE TABLE learning_path_readiness (path_key TEXT PRIMARY KEY REFERENCES learning_paths(key) ON DELETE CASCADE, reachable_families_json TEXT NOT NULL, missing_profiles_json TEXT NOT NULL, base_without_sentences_json TEXT NOT NULL, blocked_families_json TEXT NOT NULL, warning_count INTEGER NOT NULL);
+CREATE TABLE learning_path_readiness_forms (path_key TEXT NOT NULL REFERENCES learning_paths(key) ON DELETE CASCADE, ordinal INTEGER NOT NULL, base_word TEXT NOT NULL, form TEXT NOT NULL, prompt_label TEXT NOT NULL, sentence_count INTEGER NOT NULL, PRIMARY KEY (path_key, ordinal));
+CREATE INDEX idx_learning_path_readiness_forms_path ON learning_path_readiness_forms(path_key, ordinal);
 """
 
 
@@ -976,6 +981,26 @@ def _build_database(path: Path, content: ImportedContent, revision: str) -> None
                     for learning_path in content.learning_paths
                     for ordinal, set_key in enumerate(learning_path.learning_set_keys)
                 ],
+            )
+            if content.report.content_health:
+                health = content.report.content_health
+                rows = []
+                for category, findings in (
+                    ("missing_profiles", health.missing_profiles),
+                    ("base_without_sentences", health.base_without_sentences),
+                    ("under_supported_forms", health.under_supported_forms),
+                    ("untracked_sentences", health.untracked_sentences),
+                ):
+                    for ordinal, finding in enumerate(findings):
+                        rows.append((category, ordinal, getattr(finding, "word", None), getattr(finding, "base_word", None), getattr(finding, "form", None), getattr(finding, "prompt_label", None), getattr(finding, "sentence_count", None), getattr(finding, "finnish", None), json.dumps(getattr(finding, "english_translations", None), ensure_ascii=False)))
+                connection.executemany("INSERT INTO content_health_findings (category, ordinal, word, base_word, form, prompt_label, sentence_count, finnish, english_translations_json) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)", rows)
+            connection.executemany(
+                "INSERT INTO learning_path_readiness (path_key, reachable_families_json, missing_profiles_json, base_without_sentences_json, blocked_families_json, warning_count) VALUES (?, ?, ?, ?, ?, ?)",
+                [(item.key, json.dumps(item.reachable_families), json.dumps(item.missing_profiles), json.dumps(item.base_without_sentences), json.dumps(item.blocked_families), item.warning_count) for item in content.report.learning_path_readiness],
+            )
+            connection.executemany(
+                "INSERT INTO learning_path_readiness_forms (path_key, ordinal, base_word, form, prompt_label, sentence_count) VALUES (?, ?, ?, ?, ?, ?)",
+                [(item.key, ordinal, finding.base_word, finding.form, finding.prompt_label, finding.sentence_count) for item in content.report.learning_path_readiness for ordinal, finding in enumerate(item.under_supported_forms)],
             )
             connection.executemany(
                 "INSERT INTO grammar_guides (key, kind, title, summary, examples_json, details_markdown) VALUES (?, ?, ?, ?, ?, ?)",

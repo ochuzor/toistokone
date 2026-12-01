@@ -4,6 +4,7 @@ from collections import defaultdict
 from dataclasses import dataclass
 from datetime import datetime
 from typing import Iterable, Mapping
+import json
 import sqlite3
 from pathlib import Path
 
@@ -64,10 +65,20 @@ class LearningPathReadiness:
         return len(self.missing_profiles) + len(self.base_without_sentences) + len(self.blocked_families) + len(self.under_supported_forms)
 
 
-def _supporting_sentences(sentences: Mapping[str, list[str]], surface: str) -> set[str]:
+def _sentence_token_index(sentences: Mapping[str, list[str]]) -> dict[str, set[str]]:
+    by_token: dict[str, set[str]] = defaultdict(set)
+    for sentence in sentences:
+        for token in tokens(sentence):
+            by_token[token].add(sentence)
+    return by_token
+
+
+def _supporting_sentences(
+    sentences: Mapping[str, list[str]], surface: str, by_token: Mapping[str, set[str]] | None = None,
+) -> set[str]:
     token = _single_token(surface)
     if token is not None:
-        return {sentence for sentence in sentences if token in tokens(sentence)}
+        return (by_token or _sentence_token_index(sentences)).get(token, set())
     return {sentence for sentence in sentences if matches_form(sentence, surface)}
 
 
@@ -80,7 +91,13 @@ def analyze_learning_path_readiness(
     forms_by_word: dict[str, list[tuple[str, str, str]]] = defaultdict(list)
     for base_word, card_key, form, prompt_label in form_rows:
         forms_by_word[base_word].append((card_key, form, prompt_label))
-    support = {surface: _supporting_sentences(sentences, surface) for _, _, surface, _ in form_rows}
+    sentence_index = _sentence_token_index(sentences)
+    support_cache: dict[str, set[str]] = {}
+
+    def support(surface: str) -> set[str]:
+        if surface not in support_cache:
+            support_cache[surface] = _supporting_sentences(sentences, surface, sentence_index)
+        return support_cache[surface]
     results: list[LearningPathReadiness] = []
     for key, title, words, thresholds in paths:
         word_set = set(words)
@@ -98,13 +115,13 @@ def analyze_learning_path_readiness(
                 elif compatible:
                     blocked_families.append((grammar_family_label(family.key), compatible))
         missing_profiles = sorted(word for word in word_set if not forms_by_word[word])
-        base_without_sentences = sorted(word for word in word_set if not _supporting_sentences(sentences, word))
+        base_without_sentences = sorted(word for word in word_set if not _supporting_sentences(sentences, word, sentence_index))
         under_supported_forms = sorted(
             (
-                FormHealthFinding(base_word, form, prompt_label, len(support[form]), "Path-reachable form")
+                FormHealthFinding(base_word, form, prompt_label, len(support(form)), "Path-reachable form")
                 for base_word in word_set
                 for card_key, form, prompt_label in forms_by_word[base_word]
-                if card_key in available_keys and len(support[form]) < 2
+                if card_key in available_keys and len(support(form)) < 2
             ),
             key=lambda finding: (finding.base_word.casefold(), finding.form.casefold()),
         )
@@ -300,33 +317,30 @@ def get_content_health(content_path: Path, progress_path: Path | None = None, us
     )
 
 
+def get_stored_content_health(content_path: Path, progress_path: Path | None = None, user_id: int = 1) -> ContentHealth:
+    with sqlite3.connect(content_path) as connection:
+        if connection.execute("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'content_health_findings'").fetchone() is None:
+            raise LookupError("Content Health has not been generated for this content database; rerun the import pipeline.")
+        frequency_ranks = {token: rank for token, rank in connection.execute("SELECT token_casefold, frequency_rank FROM frequency_words")}
+        rows = connection.execute("SELECT category, word, base_word, form, prompt_label, sentence_count, finnish, english_translations_json FROM content_health_findings ORDER BY category, ordinal").fetchall()
+    context = _priority_context(progress_path, frequency_ranks, user_id)
+    missing = [WordHealthFinding(word, _coverage_priority(context, word)[1]) for category, word, *_ in rows if category == "missing_profiles"]
+    missing.sort(key=lambda item: _coverage_priority(context, item.word)[0])
+    bases = [WordHealthFinding(word, _coverage_priority(context, word)[1]) for category, word, *_ in rows if category == "base_without_sentences"]
+    bases.sort(key=lambda item: _coverage_priority(context, item.word)[0])
+    forms = [FormHealthFinding(base_word, form, prompt_label, sentence_count, _coverage_priority(context, base_word, form)[1]) for category, _, base_word, form, prompt_label, sentence_count, _, _ in rows if category == "under_supported_forms"]
+    forms.sort(key=lambda item: _coverage_priority(context, item.base_word, item.form)[0])
+    sentences = [SentenceHealthFinding(finnish, json.loads(translations or "[]"), _sentence_priority(context, finnish)[1]) for category, _, _, _, _, _, finnish, translations in rows if category == "untracked_sentences"]
+    sentences.sort(key=lambda item: _sentence_priority(context, item.finnish)[0])
+    return ContentHealth(missing, bases, forms, sentences)
+
+
 def get_learning_path_readiness(content_path: Path) -> list[LearningPathReadiness]:
     with sqlite3.connect(content_path) as connection:
-        if connection.execute("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'learning_paths'").fetchone() is None:
-            return []
-        paths = connection.execute("SELECT key, title, grammar_thresholds_json FROM learning_paths ORDER BY title COLLATE NOCASE, key").fetchall()
-        words_by_path: dict[str, list[str]] = defaultdict(list)
-        for path_key, word in connection.execute(
-            """SELECT learning_path_sets.path_key, vocabulary.finnish
-               FROM learning_path_sets
-               JOIN learning_set_words ON learning_set_words.set_key = learning_path_sets.set_key
-               JOIN vocabulary ON vocabulary.id = learning_set_words.vocabulary_id
-               ORDER BY learning_path_sets.path_key, learning_path_sets.ordinal, vocabulary.id"""
-        ):
-            words_by_path[path_key].append(word)
-        forms = list(connection.execute(
-            """SELECT vocabulary.finnish, word_forms.card_key, word_forms.form, word_forms.prompt_label
-               FROM word_forms JOIN vocabulary ON vocabulary.id = word_forms.vocabulary_id"""
-        ))
-        sentences: dict[str, list[str]] = {}
-        for finnish, english in connection.execute(
-            """SELECT sentences.finnish, sentence_translations.english
-               FROM sentences JOIN sentence_translations ON sentence_translations.sentence_id = sentences.id
-               ORDER BY sentences.id, sentence_translations.ordinal"""
-        ):
-            sentences.setdefault(finnish, []).append(english)
-    import json
-    return analyze_learning_path_readiness(
-        [(key, title, tuple(words_by_path[key]), tuple(json.loads(thresholds))) for key, title, thresholds in paths],
-        forms, sentences,
-    )
+        if connection.execute("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'learning_path_readiness'").fetchone() is None:
+            raise LookupError("Learning-path readiness has not been generated for this content database; rerun the import pipeline.")
+        paths = connection.execute("SELECT learning_paths.key, learning_paths.title, reachable_families_json, missing_profiles_json, base_without_sentences_json, blocked_families_json FROM learning_paths JOIN learning_path_readiness ON learning_path_readiness.path_key = learning_paths.key ORDER BY learning_paths.title COLLATE NOCASE, learning_paths.key").fetchall()
+        forms_by_path: dict[str, list[FormHealthFinding]] = defaultdict(list)
+        for path_key, base_word, form, prompt_label, sentence_count in connection.execute("SELECT path_key, base_word, form, prompt_label, sentence_count FROM learning_path_readiness_forms ORDER BY path_key, ordinal"):
+            forms_by_path[path_key].append(FormHealthFinding(base_word, form, prompt_label, sentence_count, "Path-reachable form"))
+    return [LearningPathReadiness(key, title, json.loads(families), json.loads(missing), json.loads(bases), [tuple(item) for item in json.loads(blocked)], forms_by_path[key]) for key, title, families, missing, bases, blocked in paths]

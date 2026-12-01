@@ -6,6 +6,7 @@
 ## Later
 
 ## Completed
+- [x] Persist Content Health findings during content imports
 - [x] Add path-level content readiness diagnostics
 - [x] Add learning-path completion recaps and Markdown-defined successor transitions
 - [x] Add a learner-facing journey view and per-card availability explanations

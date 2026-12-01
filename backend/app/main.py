@@ -8,7 +8,7 @@ from fastapi.middleware.trustedhost import TrustedHostMiddleware
 
 from .config import Settings, load_settings
 from .db import answer_issued_question, card_exists, clear_issued_questions, continue_active_learning_path, get_content_revision, get_learning_journey_summary, get_practice_context_revision, get_grammar_guide, get_learning_landmark, get_learning_path_detail, get_learning_set_detail, get_stats, initialize_progress_database, issue_questions, list_focus_words, list_learning_paths, list_learning_sets, list_vocabulary, mark_grammar_guide_seen, mark_learning_landmark_seen, remove_focus_word, request_focus_word, reset_card, set_active_learning_path, set_active_learning_set, set_current_user_id
-from .content_health import get_content_health, get_learning_path_readiness
+from .content_health import get_learning_path_readiness, get_stored_content_health
 from .models import ActiveLearningPathRequest, ActiveLearningPathResponse, ActiveLearningSetRequest, ActiveLearningSetResponse, AdminUser, AdminUsersResponse, AnswerRequest, AnswerResult, ChangePasswordRequest, ContentHealthCategory, ContentHealthResponse, ContentVersionResponse, CreateAdminUserRequest, FocusWordRequest, FocusWordResponse, GrammarGuideDetail, GrammarGuideSeenResponse, LearningJourneySummary, LearningLandmarkDetail, LearningPathDetail, LearningPathReadinessDetail, LearningPathReadinessResponse, LearningPathsResponse, LearningSetDetail, LearningSetsResponse, RecommendationsResponse, ResetRequest, ResetResult, SentenceBreakResponse, StatsResponse, TemporaryPasswordResponse, VocabularyResponse
 from .models import QuizBatchResponse
 from .quiz import build_batch, build_sentence_break
@@ -255,7 +255,10 @@ def content_health(
     settings = get_settings()
     if not settings.content_db_path.exists():
         raise HTTPException(status_code=503, detail="Content database is missing; run the import pipeline.")
-    health = get_content_health(settings.content_db_path, current_progress_path(), request.state.user.id)
+    try:
+        health = get_stored_content_health(settings.content_db_path, current_progress_path(), request.state.user.id)
+    except LookupError as error:
+        raise HTTPException(status_code=503, detail=str(error)) from error
     findings_by_category = {
         "missing_profiles": [finding.__dict__ for finding in health.missing_profiles],
         "base_without_sentences": [finding.__dict__ for finding in health.base_without_sentences],
@@ -274,7 +277,10 @@ def learning_path_readiness(request: Request) -> LearningPathReadinessResponse:
     settings = get_settings()
     if not settings.content_db_path.exists():
         raise HTTPException(status_code=503, detail="Content database is missing; run the import pipeline.")
-    readiness = get_learning_path_readiness(settings.content_db_path)
+    try:
+        readiness = get_learning_path_readiness(settings.content_db_path)
+    except LookupError as error:
+        raise HTTPException(status_code=503, detail=str(error)) from error
     return LearningPathReadinessResponse(learning_paths=[{
         "key": item.key, "title": item.title, "reachable_families": item.reachable_families,
         "warning_count": item.warning_count,
@@ -287,7 +293,10 @@ def learning_path_readiness_detail(path_key: str, request: Request) -> LearningP
     settings = get_settings()
     if not settings.content_db_path.exists():
         raise HTTPException(status_code=503, detail="Content database is missing; run the import pipeline.")
-    item = next((candidate for candidate in get_learning_path_readiness(settings.content_db_path) if candidate.key == path_key), None)
+    try:
+        item = next((candidate for candidate in get_learning_path_readiness(settings.content_db_path) if candidate.key == path_key), None)
+    except LookupError as error:
+        raise HTTPException(status_code=503, detail=str(error)) from error
     if item is None:
         raise HTTPException(status_code=404, detail="Learning path does not exist in current content.")
     return LearningPathReadinessDetail(
