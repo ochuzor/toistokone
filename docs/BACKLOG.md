@@ -5,6 +5,8 @@
 
 ## Later
 
+- [ ] Add a learner-facing journey view and per-card availability explanations
+
 ## Completed
 - [x] Add an awareness guide for Finnish partitive and total objects
 - [x] Introduce the learning journey engine for path, standalone-set, and free-range progression
