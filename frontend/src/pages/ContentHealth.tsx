@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 
-import { fetchContentHealth, type ContentHealthCategory, type ContentHealthFinding, type ContentHealthSummary } from '../lib/api'
+import { fetchContentHealth, fetchLearningPathReadiness, fetchLearningPathReadinessDetail, type ContentHealthCategory, type ContentHealthFinding, type ContentHealthSummary, type LearningPathReadinessDetail, type LearningPathReadinessSummary } from '../lib/api'
 
 const categories: { key: ContentHealthCategory; label: string; empty: string }[] = [
   { key: 'missing_profiles', label: 'No grammar profile', empty: 'Every dictionary entry has generated grammar forms.' },
@@ -39,6 +39,8 @@ export default function ContentHealth() {
   const [total, setTotal] = useState(0)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
+  const [pathReadiness, setPathReadiness] = useState<LearningPathReadinessSummary[]>([])
+  const [selectedPath, setSelectedPath] = useState<LearningPathReadinessDetail | null>(null)
 
   const load = async (nextCategory: ContentHealthCategory, offset = 0) => {
     setLoading(true)
@@ -56,6 +58,10 @@ export default function ContentHealth() {
   }
 
   useEffect(() => { void load(category) }, [category])
+  useEffect(() => { void fetchLearningPathReadiness().then((paths) => {
+    setPathReadiness(paths)
+    if (paths[0]) return fetchLearningPathReadinessDetail(paths[0].key).then(setSelectedPath)
+  }).catch(() => undefined) }, [])
   const selected = categories.find((item) => item.key === category)!
 
   return <section className="card health-card">
@@ -69,6 +75,18 @@ export default function ContentHealth() {
         {!loading && findings.length === 0 ? <p>{selected.empty}</p> : <ul className="health-list">{category === 'under_supported_forms' ? renderFormGroups(findings) : findings.map((finding, index) => <li key={`${category}-${index}`}>{renderFinding(category, finding)}</li>)}</ul>}
         {!loading && findings.length < total && <button className="button" onClick={() => void load(category, findings.length)}>Show more</button>}
       </section>
+      {pathReadiness.length > 0 && <section className="path-readiness" aria-labelledby="path-readiness-heading">
+        <p className="eyebrow">Learning path readiness</p><h2 id="path-readiness-heading">Check path support before learners start</h2>
+        <div className="path-readiness-list">{pathReadiness.map((path) => <button className={selectedPath?.key === path.key ? 'active' : ''} key={path.key} onClick={() => void fetchLearningPathReadinessDetail(path.key).then(setSelectedPath)} type="button"><strong>{path.title}</strong><span>{path.warning_count} warning{path.warning_count === 1 ? '' : 's'}</span></button>)}</div>
+        {selectedPath && <div className="path-readiness-detail">
+          <p>Reachable grammar families: {selectedPath.reachable_families.join(', ') || 'none'}.</p>
+          {selectedPath.missing_profiles.length > 0 && <p><strong>Missing grammar profiles:</strong> {selectedPath.missing_profiles.join(', ')}.</p>}
+          {selectedPath.base_without_sentences.length > 0 && <p><strong>Base words without sentences:</strong> {selectedPath.base_without_sentences.join(', ')}.</p>}
+          {selectedPath.blocked_families.length > 0 && <ul>{selectedPath.blocked_families.map(([family, count]) => <li key={family}>{family}: {count} of 5 compatible words</li>)}</ul>}
+          {selectedPath.under_supported_forms.length > 0 && <ul>{renderFormGroups(selectedPath.under_supported_forms)}</ul>}
+          {selectedPath.warning_count === 0 && <p>This path has support for every reachable card.</p>}
+        </div>}
+      </section>}
     </>}
   </section>
 }

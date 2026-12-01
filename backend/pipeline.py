@@ -14,7 +14,7 @@ from pathlib import Path
 from typing import Callable
 
 from backend.app.config import PROJECT_ROOT
-from backend.app.content_health import ContentHealth, analyze_content_health
+from backend.app.content_health import ContentHealth, LearningPathReadiness, analyze_content_health, analyze_learning_path_readiness
 from backend.app.journey import DEFAULT_GRAMMAR_THRESHOLDS, grammar_waves
 from backend.app.sentences import tokens
 from backend.kaikki import GeneratedForm, ensure_index, ensure_recommendation_index, generated_forms, government_verb_surfaces, imperative_verb_surfaces, possessive_form_surfaces, recommendation_lemmas
@@ -92,6 +92,7 @@ class ImportReport:
     form_alternatives: dict[str, dict[str, list[str]]] = field(default_factory=dict)
     content_health: ContentHealth | None = None
     learning_set_coverage: list["LearningSetCoverage"] = field(default_factory=list)
+    learning_path_readiness: list[LearningPathReadiness] = field(default_factory=list)
     fatal_errors: list[str] = field(default_factory=list)
     skipped_lines: list[str] = field(default_factory=list)
 
@@ -134,6 +135,25 @@ class ImportReport:
                 f"{coverage.forms_with_fewer_than_two_sentences} forms with fewer than two sentences"
                 for coverage in self.learning_set_coverage
             )
+        if self.learning_path_readiness:
+            lines.extend(["", "## Learning path readiness"])
+            for readiness in self.learning_path_readiness:
+                lines.extend([
+                    f"", f"### {readiness.title}",
+                    f"- Reachable grammar families: {', '.join(readiness.reachable_families) or 'none'}",
+                    f"- Warnings: {readiness.warning_count}",
+                ])
+                if readiness.missing_profiles:
+                    lines.append(f"- Missing grammar profiles: {', '.join(readiness.missing_profiles)}")
+                if readiness.base_without_sentences:
+                    lines.append(f"- Base words without sentences: {', '.join(readiness.base_without_sentences)}")
+                if readiness.blocked_families:
+                    lines.extend(f"- {label}: only {compatible} of 5 compatible words" for label, compatible in readiness.blocked_families)
+                if readiness.under_supported_forms:
+                    lines.extend(
+                        f"- {finding.base_word} → {finding.form}: {finding.prompt_label} ({finding.sentence_count} supporting sentences)"
+                        for finding in readiness.under_supported_forms
+                    )
         if self.form_alternatives:
             lines.extend(["", "## Alternative Kaikki forms (first candidate selected)"])
             for word in sorted(self.form_alternatives):
@@ -867,6 +887,11 @@ def parse_content(project_root: Path, *, progress: ProgressReporter | None = Non
     report.translation_count = sum(len(translations) for translations in sentences.values())
     report.frequency_entry_count = len(frequency_words)
     report.learning_set_coverage = _learning_set_coverage(learning_sets, forms, sentences)
+    report.learning_path_readiness = analyze_learning_path_readiness(
+        [(path.key, path.title, path.learning_set_keys, path.grammar_thresholds) for path in learning_paths],
+        ((base_word, form.card_key, form.form, form.prompt_label) for base_word, entries in forms.items() for form in entries),
+        sentences,
+    )
     if progress:
         progress("Analyzing content health")
     report.content_health = analyze_content_health(

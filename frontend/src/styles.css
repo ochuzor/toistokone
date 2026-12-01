@@ -223,6 +223,14 @@ button.button { border: 0; cursor: pointer; font: inherit; }
 .path-completion-summary .notice { color: #475569; }
 .path-completion-summary .text-button, .path-completion-summary .button { display: inline-block; margin-top: .35rem; }
 .health-card { width: min(100%, 58rem); min-width: 0; }
+.path-readiness { margin-top: 2rem; padding-top: 1.5rem; border-top: 1px solid #e2e8f0; }
+.path-readiness h2 { margin: .3rem 0 1rem; }
+.path-readiness-list { display: flex; flex-wrap: wrap; gap: .5rem; }
+.path-readiness-list button { display: grid; gap: .2rem; padding: .65rem .8rem; border: 1px solid #cbd5e1; border-radius: .55rem; background: #fff; color: #162b24; cursor: pointer; text-align: left; }
+.path-readiness-list button.active { border-color: #16704b; background: #e8f5eb; }
+.path-readiness-list span, .path-readiness-detail { color: #475569; font-size: .9rem; }
+.path-readiness-detail { margin-top: 1rem; }
+.path-readiness-detail p { margin: .55rem 0; }
 .health-summary { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .65rem; margin: 1.5rem 0; }
 .health-summary-item { display: grid; gap: .3rem; min-height: 5.5rem; padding: .85rem; border: 1px solid #dce7df; border-radius: .65rem; background: #f8faf9; color: #475569; cursor: pointer; font: inherit; text-align: left; }
 .health-summary-item strong { color: #162b24; font-size: 1.4rem; }

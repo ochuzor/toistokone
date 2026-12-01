@@ -8,8 +8,8 @@ from fastapi.middleware.trustedhost import TrustedHostMiddleware
 
 from .config import Settings, load_settings
 from .db import answer_issued_question, card_exists, clear_issued_questions, continue_active_learning_path, get_content_revision, get_learning_journey_summary, get_practice_context_revision, get_grammar_guide, get_learning_landmark, get_learning_path_detail, get_learning_set_detail, get_stats, initialize_progress_database, issue_questions, list_focus_words, list_learning_paths, list_learning_sets, list_vocabulary, mark_grammar_guide_seen, mark_learning_landmark_seen, remove_focus_word, request_focus_word, reset_card, set_active_learning_path, set_active_learning_set, set_current_user_id
-from .content_health import get_content_health
-from .models import ActiveLearningPathRequest, ActiveLearningPathResponse, ActiveLearningSetRequest, ActiveLearningSetResponse, AdminUser, AdminUsersResponse, AnswerRequest, AnswerResult, ChangePasswordRequest, ContentHealthCategory, ContentHealthResponse, ContentVersionResponse, CreateAdminUserRequest, FocusWordRequest, FocusWordResponse, GrammarGuideDetail, GrammarGuideSeenResponse, LearningJourneySummary, LearningLandmarkDetail, LearningPathDetail, LearningPathsResponse, LearningSetDetail, LearningSetsResponse, RecommendationsResponse, ResetRequest, ResetResult, SentenceBreakResponse, StatsResponse, TemporaryPasswordResponse, VocabularyResponse
+from .content_health import get_content_health, get_learning_path_readiness
+from .models import ActiveLearningPathRequest, ActiveLearningPathResponse, ActiveLearningSetRequest, ActiveLearningSetResponse, AdminUser, AdminUsersResponse, AnswerRequest, AnswerResult, ChangePasswordRequest, ContentHealthCategory, ContentHealthResponse, ContentVersionResponse, CreateAdminUserRequest, FocusWordRequest, FocusWordResponse, GrammarGuideDetail, GrammarGuideSeenResponse, LearningJourneySummary, LearningLandmarkDetail, LearningPathDetail, LearningPathReadinessDetail, LearningPathReadinessResponse, LearningPathsResponse, LearningSetDetail, LearningSetsResponse, RecommendationsResponse, ResetRequest, ResetResult, SentenceBreakResponse, StatsResponse, TemporaryPasswordResponse, VocabularyResponse
 from .models import QuizBatchResponse
 from .quiz import build_batch, build_sentence_break
 from .recommendations import get_recommendations
@@ -265,6 +265,36 @@ def content_health(
     findings = findings_by_category[category]
     return ContentHealthResponse(
         summary=health.summary(), category=category, offset=offset, total=len(findings), findings=findings[offset:offset + limit]
+    )
+
+
+@app.get("/api/content-health/learning-paths", response_model=LearningPathReadinessResponse)
+def learning_path_readiness(request: Request) -> LearningPathReadinessResponse:
+    _require_admin(request)
+    settings = get_settings()
+    if not settings.content_db_path.exists():
+        raise HTTPException(status_code=503, detail="Content database is missing; run the import pipeline.")
+    readiness = get_learning_path_readiness(settings.content_db_path)
+    return LearningPathReadinessResponse(learning_paths=[{
+        "key": item.key, "title": item.title, "reachable_families": item.reachable_families,
+        "warning_count": item.warning_count,
+    } for item in readiness])
+
+
+@app.get("/api/content-health/learning-paths/{path_key}", response_model=LearningPathReadinessDetail)
+def learning_path_readiness_detail(path_key: str, request: Request) -> LearningPathReadinessDetail:
+    _require_admin(request)
+    settings = get_settings()
+    if not settings.content_db_path.exists():
+        raise HTTPException(status_code=503, detail="Content database is missing; run the import pipeline.")
+    item = next((candidate for candidate in get_learning_path_readiness(settings.content_db_path) if candidate.key == path_key), None)
+    if item is None:
+        raise HTTPException(status_code=404, detail="Learning path does not exist in current content.")
+    return LearningPathReadinessDetail(
+        key=item.key, title=item.title, reachable_families=item.reachable_families, warning_count=item.warning_count,
+        missing_profiles=item.missing_profiles, base_without_sentences=item.base_without_sentences,
+        blocked_families=item.blocked_families,
+        under_supported_forms=[finding.__dict__ for finding in item.under_supported_forms],
     )
 
 

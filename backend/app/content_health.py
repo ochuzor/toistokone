@@ -8,6 +8,7 @@ import sqlite3
 from pathlib import Path
 
 from .sentences import matches_form, tokens
+from .journey import MINIMUM_COMPATIBLE_WORDS, grammar_family_label, grammar_waves
 
 
 @dataclass(frozen=True)
@@ -46,6 +47,72 @@ class ContentHealth:
             "under_supported_forms": len(self.under_supported_forms),
             "untracked_sentences": len(self.untracked_sentences),
         }
+
+
+@dataclass(frozen=True)
+class LearningPathReadiness:
+    key: str
+    title: str
+    reachable_families: list[str]
+    missing_profiles: list[str]
+    base_without_sentences: list[str]
+    blocked_families: list[tuple[str, int]]
+    under_supported_forms: list[FormHealthFinding]
+
+    @property
+    def warning_count(self) -> int:
+        return len(self.missing_profiles) + len(self.base_without_sentences) + len(self.blocked_families) + len(self.under_supported_forms)
+
+
+def _supporting_sentences(sentences: Mapping[str, list[str]], surface: str) -> set[str]:
+    token = _single_token(surface)
+    if token is not None:
+        return {sentence for sentence in sentences if token in tokens(sentence)}
+    return {sentence for sentence in sentences if matches_form(sentence, surface)}
+
+
+def analyze_learning_path_readiness(
+    paths: Iterable[tuple[str, str, tuple[str, ...], tuple[int, ...]]],
+    forms: Iterable[tuple[str, str, str, str]], sentences: Mapping[str, list[str]],
+) -> list[LearningPathReadiness]:
+    """Assess only form cards that a fully progressed path could introduce."""
+    form_rows = list(forms)
+    forms_by_word: dict[str, list[tuple[str, str, str]]] = defaultdict(list)
+    for base_word, card_key, form, prompt_label in form_rows:
+        forms_by_word[base_word].append((card_key, form, prompt_label))
+    support = {surface: _supporting_sentences(sentences, surface) for _, _, surface, _ in form_rows}
+    results: list[LearningPathReadiness] = []
+    for key, title, words, thresholds in paths:
+        word_set = set(words)
+        available_keys: set[str] = set()
+        reachable_families: list[str] = []
+        blocked_families: list[tuple[str, int]] = []
+        for wave in grammar_waves(thresholds):
+            if len(word_set) < wave.threshold:
+                continue
+            for family in wave.families:
+                compatible = sum(bool({card_key for card_key, _, _ in forms_by_word[word]}.intersection(family.form_keys)) for word in word_set)
+                if compatible >= MINIMUM_COMPATIBLE_WORDS:
+                    available_keys.update(family.form_keys)
+                    reachable_families.append(grammar_family_label(family.key))
+                elif compatible:
+                    blocked_families.append((grammar_family_label(family.key), compatible))
+        missing_profiles = sorted(word for word in word_set if not forms_by_word[word])
+        base_without_sentences = sorted(word for word in word_set if not _supporting_sentences(sentences, word))
+        under_supported_forms = sorted(
+            (
+                FormHealthFinding(base_word, form, prompt_label, len(support[form]), "Path-reachable form")
+                for base_word in word_set
+                for card_key, form, prompt_label in forms_by_word[base_word]
+                if card_key in available_keys and len(support[form]) < 2
+            ),
+            key=lambda finding: (finding.base_word.casefold(), finding.form.casefold()),
+        )
+        results.append(LearningPathReadiness(
+            key, title, reachable_families, missing_profiles, base_without_sentences,
+            blocked_families, under_supported_forms,
+        ))
+    return results
 
 
 @dataclass(frozen=True)
@@ -230,4 +297,36 @@ def get_content_health(content_path: Path, progress_path: Path | None = None, us
         recognize_question_particles=recognize_question_particles,
         progress_path=progress_path, user_id=user_id,
         frequency_ranks=frequency_ranks,
+    )
+
+
+def get_learning_path_readiness(content_path: Path) -> list[LearningPathReadiness]:
+    with sqlite3.connect(content_path) as connection:
+        if connection.execute("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'learning_paths'").fetchone() is None:
+            return []
+        paths = connection.execute("SELECT key, title, grammar_thresholds_json FROM learning_paths ORDER BY title COLLATE NOCASE, key").fetchall()
+        words_by_path: dict[str, list[str]] = defaultdict(list)
+        for path_key, word in connection.execute(
+            """SELECT learning_path_sets.path_key, vocabulary.finnish
+               FROM learning_path_sets
+               JOIN learning_set_words ON learning_set_words.set_key = learning_path_sets.set_key
+               JOIN vocabulary ON vocabulary.id = learning_set_words.vocabulary_id
+               ORDER BY learning_path_sets.path_key, learning_path_sets.ordinal, vocabulary.id"""
+        ):
+            words_by_path[path_key].append(word)
+        forms = list(connection.execute(
+            """SELECT vocabulary.finnish, word_forms.card_key, word_forms.form, word_forms.prompt_label
+               FROM word_forms JOIN vocabulary ON vocabulary.id = word_forms.vocabulary_id"""
+        ))
+        sentences: dict[str, list[str]] = {}
+        for finnish, english in connection.execute(
+            """SELECT sentences.finnish, sentence_translations.english
+               FROM sentences JOIN sentence_translations ON sentence_translations.sentence_id = sentences.id
+               ORDER BY sentences.id, sentence_translations.ordinal"""
+        ):
+            sentences.setdefault(finnish, []).append(english)
+    import json
+    return analyze_learning_path_readiness(
+        [(key, title, tuple(words_by_path[key]), tuple(json.loads(thresholds))) for key, title, thresholds in paths],
+        forms, sentences,
     )

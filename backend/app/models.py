@@ -366,3 +366,21 @@ class ContentHealthResponse(BaseModel):
     offset: int
     total: int
     findings: list[ContentHealthFinding]
+
+
+class LearningPathReadinessSummary(BaseModel):
+    key: str
+    title: str
+    reachable_families: list[str]
+    warning_count: int
+
+
+class LearningPathReadinessDetail(LearningPathReadinessSummary):
+    missing_profiles: list[str]
+    base_without_sentences: list[str]
+    blocked_families: list[tuple[str, int]]
+    under_supported_forms: list[ContentHealthFinding]
+
+
+class LearningPathReadinessResponse(BaseModel):
+    learning_paths: list[LearningPathReadinessSummary]

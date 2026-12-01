@@ -509,6 +509,13 @@ uses exact case-insensitive matching and is rendered in full by the pipeline's
 import report. It reads matching current progress rows only to rank findings;
 it never writes progress.
 
+Learning-path readiness is also administrator-only. It evaluates each path's
+member base words and only grammar families that can eventually open under that
+path's thresholds and five-compatible-word gate. It reports missing profiles,
+base words without a sentence, blocked families, and reachable forms with fewer
+than two sentences. Findings are advisory and appear under a per-path heading
+in the import report as well as the Content Health page.
+
 ### `POST /api/answers`
 
 Request:

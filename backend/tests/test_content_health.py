@@ -7,11 +7,11 @@ import hashlib
 import sqlite3
 from pathlib import Path
 
-from backend.app.content_health import analyze_content_health, get_content_health
+from backend.app.content_health import analyze_content_health, analyze_learning_path_readiness, get_content_health
 from backend.app.config import Settings
 from backend.app.auth import User
 from backend.app.db import initialize_progress_database
-from backend.app.main import app, content_health
+from backend.app.main import app, content_health, learning_path_readiness, learning_path_readiness_detail
 from backend.pipeline import run_import
 from backend.tests.kaikki_fixture import write_kaikki
 
@@ -105,6 +105,25 @@ class ContentHealthTests(unittest.TestCase):
 
         self.assertEqual([finding.finnish for finding in health.untracked_sentences], ["Tunnetko minut?"])
 
+    def test_path_readiness_checks_only_reachable_families(self) -> None:
+        words = ("talo", "kirja", "auto", "ruoka", "koulu")
+        forms = [
+            (word, "nominal:partitive", f"{word}a", "Partitiivi")
+            for word in words
+        ] + [
+            (word, "nominal:inessive", f"{word}ssa", "Inessiivi")
+            for word in words
+        ]
+        readiness = analyze_learning_path_readiness(
+            [("short-path", "Short path", words, (5, 10))], forms,
+            {"Talo on suuri.": ["The house is big."]},
+        )[0]
+
+        self.assertEqual(readiness.reachable_families, ["Core noun forms"])
+        self.assertEqual(readiness.blocked_families, [])
+        self.assertEqual({finding.form for finding in readiness.under_supported_forms}, {f"{word}a" for word in words})
+        self.assertNotIn("talossa", {finding.form for finding in readiness.under_supported_forms})
+
 
 class ContentHealthApiTests(unittest.TestCase):
     def setUp(self) -> None:
@@ -150,3 +169,26 @@ class ContentHealthApiTests(unittest.TestCase):
             hashlib.sha256((self.root / "data" / "progress.sqlite").read_bytes()).hexdigest(),
             self.progress_hash_before_import,
         )
+
+    def test_learning_path_readiness_routes_are_admin_only_and_return_path_findings(self) -> None:
+        words = ["talo", *[f"word-{number}" for number in range(1, 10)]]
+        (self.root / "dictionary.txt").write_text("".join(f"{word} - meaning\n" for word in words), encoding="utf-8")
+        sets = self.root / "learning-sets"
+        paths = self.root / "learning-paths"
+        sets.mkdir(); paths.mkdir()
+        (sets / "first.md").write_text("---\nid: first\n---\n# First\n" + "".join(f"- {word}\n" for word in words), encoding="utf-8")
+        (paths / "first.md").write_text("---\nid: first-path\ngrammar-thresholds: 5\n---\n# First path\n- first\n", encoding="utf-8")
+        run_import(self.root)
+        request = SimpleNamespace(state=SimpleNamespace(user=User(1, "admin", is_admin=True)))
+
+        summary = learning_path_readiness(request)
+        detail = learning_path_readiness_detail("first-path", request)
+
+        self.assertEqual(summary.learning_paths[0].key, "first-path")
+        self.assertEqual(detail.key, "first-path")
+        self.assertGreaterEqual(detail.warning_count, 0)
+        report = (self.root / "data" / "import-report.md").read_text(encoding="utf-8")
+        self.assertIn("## Learning path readiness", report)
+        self.assertIn("### First path", report)
+        with self.assertRaises(Exception):
+            learning_path_readiness(SimpleNamespace(state=SimpleNamespace(user=User(2, "learner"))))

@@ -118,6 +118,14 @@ export type ContentHealthResponse = {
   findings: ContentHealthFinding[]
 }
 
+export type LearningPathReadinessSummary = { key: string; title: string; reachable_families: string[]; warning_count: number }
+export type LearningPathReadinessDetail = LearningPathReadinessSummary & {
+  missing_profiles: string[]
+  base_without_sentences: string[]
+  blocked_families: [string, number][]
+  under_supported_forms: ContentHealthFinding[]
+}
+
 export type LearningSet = {
   key: string
   title: string
@@ -258,6 +266,14 @@ export async function fetchFocusWords(): Promise<VocabularyEntry[]> {
 
 export function fetchContentHealth(category: ContentHealthCategory, offset = 0): Promise<ContentHealthResponse> {
   return request(`/api/content-health?category=${category}&offset=${offset}`)
+}
+
+export async function fetchLearningPathReadiness(): Promise<LearningPathReadinessSummary[]> {
+  return (await request<{ learning_paths: LearningPathReadinessSummary[] }>('/api/content-health/learning-paths')).learning_paths
+}
+
+export function fetchLearningPathReadinessDetail(pathKey: string): Promise<LearningPathReadinessDetail> {
+  return request(`/api/content-health/learning-paths/${encodeURIComponent(pathKey)}`)
 }
 
 export async function fetchLearningSets(): Promise<LearningSet[]> {
