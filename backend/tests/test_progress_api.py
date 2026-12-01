@@ -81,7 +81,6 @@ class ProgressApiTests(unittest.TestCase):
         self.assertEqual(retry.model_dump(), result.model_dump())
 
         response = stats("Europe/Helsinki")
-        self.assertEqual(response.overall.model_dump(), {"total": 20, "mastered": 0, "mastery_percent": 0.0})
         self.assertEqual(len(response.activity.days), 14)
         self.assertEqual(
             reset(ResetRequest(card={"type": "vocabulary", "base_word": "talo", "target_form": ""})).model_dump(),
@@ -201,7 +200,7 @@ class ProgressApiTests(unittest.TestCase):
         self.assertEqual([word.finnish for word in detail.words], words)
         self.assertEqual(detail.words[0].model_dump(), {
             "finnish": "talo", "meanings": ["house"], "score": 2,
-            "word_forms": {"total": 19, "mastered": 1},
+            "word_forms": {"total": 0, "mastered": 0},
         })
         self.assertFalse(detail.active)
         active_learning_set(ActiveLearningSetRequest(set_key="home"))
@@ -254,7 +253,7 @@ class ProgressApiTests(unittest.TestCase):
         progressed = learning_path_detail("journey")
         self.assertEqual([step.state for step in progressed.steps], ["completed", "available"])
         self.assertEqual(progressed.steps[0].vocabulary.model_dump(), {"total": 10, "qualified": 7, "percent": 70.0})
-        self.assertEqual(progressed.steps[0].word_forms.model_dump(), {"total": 19, "qualified": 0, "percent": 0.0})
+        self.assertEqual(progressed.steps[0].word_forms.model_dump(), {"total": 0, "qualified": 0, "percent": None})
         self.assertFalse(progressed.completed)
         summary = learning_paths().learning_paths[0]
         self.assertEqual(summary.sets.model_dump(), {"total": 2, "mastered": 1})

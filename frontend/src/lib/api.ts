@@ -51,9 +51,6 @@ export type PracticeSentence = {
 }
 
 export type Stats = {
-  vocabulary: { total: number; mastered: number }
-  word_forms: { total: number; mastered: number }
-  overall: { total: number; mastered: number; mastery_percent: number }
   activity: {
     today: DailyActivity
     days: DailyActivity[]
@@ -136,7 +133,7 @@ export type LearningPath = {
   key: string
   title: string
   sets: { total: number; mastered: number }
-  word_forms: { total: number; qualified: number; percent: number }
+  word_forms: { total: number; qualified: number; percent: number | null }
   completed: boolean
   next_step: LearningPathDetail['steps'][number] | null
   active: boolean
@@ -147,7 +144,7 @@ export type LearningPathDetail = {
   key: string
   title: string
   completed: boolean
-  word_forms: { total: number; qualified: number; percent: number }
+  word_forms: { total: number; qualified: number; percent: number | null }
   active: boolean
   active_set_key: string | null
   steps: Array<{
@@ -156,7 +153,7 @@ export type LearningPathDetail = {
     title: string
     state: 'completed' | 'available' | 'locked'
     vocabulary: { total: number; qualified: number; percent: number }
-    word_forms: { total: number; qualified: number; percent: number }
+    word_forms: { total: number; qualified: number; percent: number | null }
   }>
 }
 

@@ -12,7 +12,9 @@ Build a small browser-based app for intensive Finnish vocabulary memorization fo
 
 ### Home (`/`)
 
-- Show total and mastered vocabulary cards, total and mastered word-form cards, and overall mastery percentage.
+- Show today’s answers, accuracy, newly mastered cards, practice streak, and a
+  14-day activity trend. Home does not compare learners against all imported
+  vocabulary or generated forms.
 - Provide a **Start Practicing** button linking to `/practice`.
 - Provide a **Word recommendations** link to `/recommendations`.
 - Returning home must not discard the active quiz queue.
@@ -107,8 +109,9 @@ Build a small browser-based app for intensive Finnish vocabulary memorization fo
   the active set continues to use the global free-practice frontier.
 - Active-set word/form surfaces join the contextual reading-break pool and
   receive a modest ranking preference. The learning-set page reports mastered
-  word and form-card totals, and each set has a detail page listing its words,
-  translations, base-card mastery state, and form-card mastery summary.
+  words and introduced-form progress; each set detail lists its words,
+  translations, base-card mastery state, and only form cards that its own
+  curriculum has introduced.
 
 ### Learning paths
 
@@ -243,7 +246,7 @@ Content database IDs are not stable progress identifiers. Regenerating content m
 - [ ] All three input sources import with exact delimiter and malformed-line rules.
 - [ ] Normal and dry-run pipeline outputs follow the two-artifact/one-report contract.
 - [ ] Regenerating content does not modify progress data.
-- [ ] Home shows accurate vocabulary/form mastery totals and percentage.
+- [ ] Home shows accurate daily practice activity and streak information.
 - [ ] Recommendations show contextual, frequency-first unknown words with examples.
 - [ ] Vocabulary questions show all meanings and randomized distractors.
 - [ ] Mastered vocabulary unlocks separate word-form cards, excluding the redundant singular base form.

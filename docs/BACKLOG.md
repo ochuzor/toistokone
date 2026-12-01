@@ -8,6 +8,7 @@
 - [ ] Add a learner-facing journey view and per-card availability explanations
 
 ## Completed
+- [x] Reframe progress reports around practice activity and introduced curriculum cards
 - [x] Add an awareness guide for Finnish partitive and total objects
 - [x] Introduce the learning journey engine for path, standalone-set, and free-range progression
 - [x] Recognize `-ko/-kö` question-particle surfaces in Content Health

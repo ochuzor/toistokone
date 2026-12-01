@@ -45,7 +45,7 @@ export default function LearningSetDetailPage() {
         <h1>{learningSet.title}</h1>
         {learningSet.active && <span className="active-set-label">Active</span>}
       </div>
-      <p className="notice">Base-card mastery is shown beside each word. Form progress counts only mastered form cards.</p>
+      <p className="notice">Form progress includes only cards introduced by this set’s current curriculum. A form appears after its base word is mastered and its grammar family is open.</p>
       <button className="button small-button" onClick={() => void select()}>{learningSet.active ? 'Clear active set' : 'Make active'}</button>
       <ul className="learning-set-word-list">
         {learningSet.words.map((word) => <li key={word.finnish}>
@@ -53,7 +53,7 @@ export default function LearningSetDetailPage() {
           <div>
             <strong>{word.finnish}</strong>
             <span>{word.meanings.join(' / ')}</span>
-            <small>{word.word_forms.mastered} / {word.word_forms.total} forms mastered</small>
+            <small>{word.word_forms.total === 0 ? 'No form cards introduced yet' : `${word.word_forms.mastered} / ${word.word_forms.total} introduced forms mastered`}</small>
           </div>
         </li>)}
       </ul>

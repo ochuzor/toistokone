@@ -3,8 +3,8 @@ import { Link, useParams } from 'react-router-dom'
 
 import { continueActiveLearningPath, fetchLearningPath, setActiveLearningPath, type LearningPathDetail } from '../lib/api'
 
-function progressText(label: string, progress: { qualified: number; total: number; percent: number }) {
-  return `${label}: ${progress.qualified} / ${progress.total} at score 2+ (${progress.percent}%)`
+function progressText(label: string, progress: { qualified: number; total: number; percent: number | null }, emptyText: string) {
+  return progress.total === 0 ? `${label}: ${emptyText}` : `${label}: ${progress.qualified} / ${progress.total} at score 2+ (${progress.percent}%)`
 }
 
 export default function LearningPathDetailPage() {
@@ -53,7 +53,7 @@ export default function LearningPathDetailPage() {
         {path.active && nextStep && nextStep.key !== path.active_set_key && <button type="button" className="button" disabled={updating} onClick={() => updatePath(continueActiveLearningPath)}>Continue to {nextStep.title}</button>}
         {path.active && <button type="button" className="text-button" disabled={updating} onClick={() => updatePath(() => setActiveLearningPath(null))}>Leave path</button>}
       </div>
-      <p>{progressText('Path form cards', path.word_forms)}</p>
+      <p>{progressText('Path form cards introduced so far', path.word_forms, 'no form cards introduced yet')}</p>
       <ol className="learning-path-step-list">
         {path.steps.map((step) => <li className={`learning-path-step ${step.state}`} key={step.key}>
           <div className="learning-path-step-heading">
@@ -63,8 +63,8 @@ export default function LearningPathDetailPage() {
               <small>{step.state === 'completed' ? 'Completed' : step.state === 'available' ? 'Ready to focus on' : 'Upcoming'}</small>
             </div>
           </div>
-          <p>{progressText('Base cards', step.vocabulary)}</p>
-          <p>{progressText('Form cards', step.word_forms)}</p>
+          <p>{progressText('Base cards', step.vocabulary, 'no base cards to practise yet')}</p>
+          <p>{progressText('Form cards introduced so far', step.word_forms, 'no form cards introduced yet')}</p>
         </li>)}
       </ol>
     </>}

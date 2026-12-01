@@ -3,6 +3,10 @@ import { Link } from 'react-router-dom'
 
 import { fetchLearningPaths, fetchStats, type LearningPath, type Stats } from '../lib/api'
 
+function formProgressText(progress: { total: number; qualified: number; percent: number | null }) {
+  return progress.total === 0 ? 'No form cards introduced yet.' : `Form cards: ${progress.qualified} / ${progress.total} at score 2+ (${progress.percent}%)`
+}
+
 export default function Home({ isAdmin }: { isAdmin: boolean }) {
   const [stats, setStats] = useState<Stats | null>(null)
   const [paths, setPaths] = useState<LearningPath[]>([])
@@ -29,10 +33,11 @@ export default function Home({ isAdmin }: { isAdmin: boolean }) {
       <p className="eyebrow">ToistoKone</p>
       <h1>Practice Finnish, one repetition at a time.</h1>
       {error ? <p className="error" role="alert">{error}</p> : !stats ? <p>Loading your progress…</p> : <>
-        <div className="stats-grid" aria-label="Mastery summary">
-          <div className="stat"><span>Vocabulary</span><strong>{stats.vocabulary.mastered} / {stats.vocabulary.total}</strong><small>mastered</small></div>
-          <div className="stat"><span>Word forms</span><strong>{stats.word_forms.mastered} / {stats.word_forms.total}</strong><small>mastered</small></div>
-          <div className="stat overall"><span>Overall mastery</span><strong>{stats.overall.mastery_percent}%</strong><small>{stats.overall.mastered} / {stats.overall.total} cards</small></div>
+        <div className="stats-grid" aria-label="Today’s practice summary">
+          <div className="stat"><span>Answers today</span><strong>{stats.activity.today.attempts}</strong></div>
+          <div className="stat"><span>Accuracy today</span><strong>{stats.activity.today.accuracy_percent}%</strong></div>
+          <div className="stat"><span>Newly mastered</span><strong>{stats.activity.today.newly_mastered}</strong><small>today</small></div>
+          <div className="stat overall"><span>Practice streak</span><strong>{stats.activity.streak_days}</strong><small>day{stats.activity.streak_days === 1 ? '' : 's'} in a row</small></div>
         </div>
         {pathError ? <p className="notice">{pathError}</p> : paths.length > 0 && <section className="home-learning-paths" aria-labelledby="learning-path-heading">
           <div className="activity-heading"><div><p className="eyebrow">Learning paths</p><h2 id="learning-path-heading">What to work on next</h2></div></div>
@@ -41,7 +46,7 @@ export default function Home({ isAdmin }: { isAdmin: boolean }) {
               <p className="eyebrow">{path.title}{path.active ? ' · Active path' : ''}</p>
               <h3>{path.active && path.active_set_key === path.next_step.key ? `Current: ${path.next_step.title}` : `Next: ${path.next_step.title}`}</h3>
               <p>Base cards: {path.next_step.vocabulary.qualified} / {path.next_step.vocabulary.total} at score 2+ ({path.next_step.vocabulary.percent}%)</p>
-              <p>Form cards: {path.next_step.word_forms.qualified} / {path.next_step.word_forms.total} at score 2+ ({path.next_step.word_forms.percent}%)</p>
+              <p>{formProgressText(path.next_step.word_forms)}</p>
               <Link className="text-button" to={`/learning-paths/${encodeURIComponent(path.key)}`}>{path.active ? 'Manage path' : 'View path'}</Link>
             </article> : <article className="home-learning-path complete" key={path.key}>
               <p className="eyebrow">{path.title}</p>
@@ -52,13 +57,7 @@ export default function Home({ isAdmin }: { isAdmin: boolean }) {
           </div>
         </section>}
         <section className="activity-section" aria-labelledby="activity-heading">
-          <div className="activity-heading"><div><p className="eyebrow">Daily activity</p><h2 id="activity-heading">Today’s practice</h2></div><strong>{stats.activity.streak_days} day{stats.activity.streak_days === 1 ? '' : 's'} in a row</strong></div>
-          <div className="activity-grid" aria-label="Today’s activity summary">
-            <div className="stat"><span>Answers</span><strong>{stats.activity.today.attempts}</strong></div>
-            <div className="stat"><span>Accuracy</span><strong>{stats.activity.today.accuracy_percent}%</strong></div>
-            <div className="stat"><span>Unique cards</span><strong>{stats.activity.today.unique_cards}</strong></div>
-            <div className="stat"><span>Newly mastered</span><strong>{stats.activity.today.newly_mastered}</strong></div>
-          </div>
+          <div className="activity-heading"><div><p className="eyebrow">Practice history</p><h2 id="activity-heading">Your last 14 days</h2></div></div>
           <p className="activity-detail">{stats.activity.today.score_increases} score increase{stats.activity.today.score_increases === 1 ? '' : 's'} today.</p>
           <div className="activity-trend" aria-label="Attempts over the last 14 days">
             {stats.activity.days.map((day) => {

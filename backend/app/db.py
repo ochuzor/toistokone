@@ -256,31 +256,44 @@ def get_free_practice_journey(content_path: Path, progress_path: Path) -> Journe
         return _frontier(_journey_scope(connection), DEFAULT_GRAMMAR_THRESHOLDS)
 
 
-def _path_form_progress(connection: sqlite3.Connection, path_key: str) -> dict[str, object]:
-    path = connection.execute(
-        "SELECT grammar_thresholds_json FROM learning_paths WHERE key = ?", (path_key,)
-    ).fetchone()
-    set_keys = tuple(
-        set_key for (set_key,) in connection.execute(
-            "SELECT set_key FROM learning_path_sets WHERE path_key = ? ORDER BY ordinal", (path_key,)
-        )
-    )
-    if path is None or not set_keys:
-        return {"total": 0, "qualified": 0, "percent": 100.0}
-    scope = _journey_scope(connection, set_keys)
-    frontier = calculate_frontier(json.loads(path[0]), scope.released_words, scope.score_two_words, scope.form_keys_by_word)
-    introduced = [
+def _introduced_form_cards(scope: JourneyScope, thresholds: tuple[int, ...]) -> set[tuple[str, str]]:
+    """Return form cards that this curriculum has genuinely made eligible."""
+    frontier = calculate_frontier(thresholds, scope.released_words, scope.score_two_words, scope.form_keys_by_word)
+    return {
         (word, form_key)
         for word in scope.mastered_base_words
         for form_key in scope.form_keys_by_word.get(word, set())
         if form_key in frontier.available_form_keys
-    ]
-    qualified = sum(scope.form_scores.get(card, 0) >= 2 for card in introduced)
+    }
+
+
+def _form_progress(scope: JourneyScope, thresholds: tuple[int, ...], words: set[str] | None = None) -> dict[str, object]:
+    introduced = _introduced_form_cards(scope, thresholds)
+    if words is not None:
+        introduced = {card for card in introduced if card[0] in words}
     total = len(introduced)
+    qualified = sum(scope.form_scores.get(card, 0) >= 2 for card in introduced)
     return {
         "total": total,
         "qualified": qualified,
-        "percent": round((qualified / total * 100) if total else 100, 2),
+        "percent": round(qualified / total * 100, 2) if total else None,
+    }
+
+
+def _standalone_set_form_cards(scope: JourneyScope) -> set[tuple[str, str]]:
+    qualified_base_words = len(scope.meaning_quizzable_words.intersection(scope.score_two_words))
+    if scope.meaning_quizzable_words and qualified_base_words / len(scope.meaning_quizzable_words) < 0.7:
+        return set()
+    return _introduced_form_cards(scope, (1,))
+
+
+def _set_form_progress(scope: JourneyScope, words: set[str] | None = None) -> dict[str, int]:
+    introduced = _standalone_set_form_cards(scope)
+    if words is not None:
+        introduced = {card for card in introduced if card[0] in words}
+    return {
+        "total": len(introduced),
+        "mastered": sum(scope.form_scores.get(card, 0) == 3 for card in introduced),
     }
 
 
@@ -727,73 +740,50 @@ def continue_active_learning_path(content_path: Path, progress_path: Path) -> di
 
 
 def list_learning_sets(content_path: Path, progress_path: Path) -> list[dict[str, object]]:
-    """Return imported learning sets with current vocabulary and form mastery."""
+    """Return imported learning sets with their own introduced-card progress."""
     with sqlite3.connect(content_path) as connection:
         if connection.execute("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'learning_sets'").fetchone() is None:
             return []
         connection.execute("ATTACH DATABASE ? AS progress", (str(progress_path),))
-        rows = connection.execute(
-            """SELECT learning_sets.key, learning_sets.title,
-                      COUNT(DISTINCT vocabulary.id),
-                      COUNT(DISTINCT CASE WHEN vocabulary.meaning_quizzable = 0
-                           OR COALESCE(vocabulary_progress.score, 0) = 3 THEN vocabulary.id END),
-                      COUNT(word_forms.id),
-                      COUNT(DISTINCT CASE WHEN COALESCE(form_progress.score, 0) = 3 THEN word_forms.id END),
-                      active_learning_set.set_key = learning_sets.key
-                      AND (NOT EXISTS (SELECT 1 FROM progress.active_learning_path)
-                           OR EXISTS (SELECT 1 FROM learning_paths AS active_path_content
-                                      JOIN progress.active_learning_path AS active_path
-                                        ON active_path.singleton = 1
-                                     WHERE active_path_content.key = active_path.path_key))
-               FROM learning_sets
-               JOIN learning_set_words ON learning_set_words.set_key = learning_sets.key
-               JOIN vocabulary ON vocabulary.id = learning_set_words.vocabulary_id
-               LEFT JOIN word_forms ON word_forms.vocabulary_id = vocabulary.id
-               LEFT JOIN progress.card_progress AS vocabulary_progress
-                 ON vocabulary_progress.card_type = 'vocabulary'
-                AND vocabulary_progress.base_word = vocabulary.finnish
-                AND vocabulary_progress.target_form = ''
-               LEFT JOIN progress.card_progress AS form_progress
-                 ON form_progress.card_type = 'word_form'
-                AND form_progress.base_word = vocabulary.finnish
-                AND form_progress.target_form = word_forms.card_key
-               LEFT JOIN progress.active_learning_set ON active_learning_set.singleton = 1
-               GROUP BY learning_sets.key, learning_sets.title
-               ORDER BY learning_sets.title COLLATE NOCASE, learning_sets.key"""
+        sets = connection.execute(
+            "SELECT key, title FROM learning_sets ORDER BY title COLLATE NOCASE, key"
         ).fetchall()
-    return [
-        {
-            "key": key,
-            "title": title,
-            "words": {"total": word_total, "mastered": word_mastered},
-            "word_forms": {"total": form_total, "mastered": form_mastered},
-            "active": bool(active),
-        }
-        for key, title, word_total, word_mastered, form_total, form_mastered, active in rows
-    ]
+        active_set = connection.execute(
+            "SELECT set_key FROM progress.active_learning_set WHERE singleton = 1"
+        ).fetchone()
+        summaries = []
+        for key, title in sets:
+            scope = _journey_scope(connection, (key,))
+            summaries.append({
+                "key": key,
+                "title": title,
+                "words": {"total": len(scope.released_words), "mastered": len(scope.mastered_base_words)},
+                "word_forms": _set_form_progress(scope),
+                "active": active_set is not None and active_set[0] == key,
+            })
+    return summaries
 
 
 def _learning_path_steps(connection: sqlite3.Connection, path_key: str) -> list[dict[str, object]]:
+    path = connection.execute(
+        "SELECT grammar_thresholds_json FROM learning_paths WHERE key = ?", (path_key,)
+    ).fetchone()
+    if path is None:
+        return []
+    thresholds = tuple(json.loads(path[0]))
     rows = connection.execute(
         """SELECT learning_path_sets.ordinal, learning_sets.key, learning_sets.title,
                   COUNT(DISTINCT CASE WHEN vocabulary.meaning_quizzable = 1 THEN vocabulary.id END),
                   COUNT(DISTINCT CASE WHEN vocabulary.meaning_quizzable = 1
-                       AND COALESCE(vocabulary_progress.score, 0) >= 2 THEN vocabulary.id END),
-                  COUNT(word_forms.id),
-                  COUNT(DISTINCT CASE WHEN COALESCE(form_progress.score, 0) >= 2 THEN word_forms.id END)
+                       AND COALESCE(vocabulary_progress.score, 0) >= 2 THEN vocabulary.id END)
            FROM learning_path_sets
            JOIN learning_sets ON learning_sets.key = learning_path_sets.set_key
            JOIN learning_set_words ON learning_set_words.set_key = learning_sets.key
            JOIN vocabulary ON vocabulary.id = learning_set_words.vocabulary_id
-           LEFT JOIN word_forms ON word_forms.vocabulary_id = vocabulary.id
            LEFT JOIN progress.card_progress AS vocabulary_progress
              ON vocabulary_progress.card_type = 'vocabulary'
             AND vocabulary_progress.base_word = vocabulary.finnish
             AND vocabulary_progress.target_form = ''
-           LEFT JOIN progress.card_progress AS form_progress
-             ON form_progress.card_type = 'word_form'
-            AND form_progress.base_word = vocabulary.finnish
-            AND form_progress.target_form = word_forms.card_key
            WHERE learning_path_sets.path_key = ?
            GROUP BY learning_path_sets.ordinal, learning_sets.key, learning_sets.title
            ORDER BY learning_path_sets.ordinal""",
@@ -801,21 +791,45 @@ def _learning_path_steps(connection: sqlite3.Connection, path_key: str) -> list[
     ).fetchall()
     steps: list[dict[str, object]] = []
     preceding_steps_completed = True
-    for ordinal, key, title, vocabulary_total, vocabulary_qualified, forms_total, forms_qualified in rows:
+    released_set_keys: list[str] = []
+    for ordinal, key, title, vocabulary_total, vocabulary_qualified in rows:
         vocabulary_percent = round((vocabulary_qualified / vocabulary_total * 100) if vocabulary_total else 100, 2)
-        forms_percent = round((forms_qualified / forms_total * 100) if forms_total else 100, 2)
         completed = vocabulary_percent >= 70
         state = "completed" if completed else "available" if preceding_steps_completed else "locked"
+        if state != "locked":
+            released_set_keys.append(key)
+            scope = _journey_scope(connection, tuple(released_set_keys))
+            form_progress = _form_progress(scope, thresholds, {key})
+        else:
+            form_progress = {"total": 0, "qualified": 0, "percent": None}
         steps.append({
             "ordinal": ordinal,
             "key": key,
             "title": title,
             "state": state,
             "vocabulary": {"total": vocabulary_total, "qualified": vocabulary_qualified, "percent": vocabulary_percent},
-            "word_forms": {"total": forms_total, "qualified": forms_qualified, "percent": forms_percent},
+            "word_forms": form_progress,
         })
         preceding_steps_completed = preceding_steps_completed and completed
     return steps
+
+
+def _path_form_progress(connection: sqlite3.Connection, path_key: str, steps: list[dict[str, object]]) -> dict[str, object]:
+    path = connection.execute(
+        "SELECT grammar_thresholds_json FROM learning_paths WHERE key = ?", (path_key,)
+    ).fetchone()
+    released_set_keys = tuple(step["key"] for step in steps if step["state"] != "locked")
+    if path is None or not released_set_keys:
+        return {"total": 0, "qualified": 0, "percent": None}
+    return _form_progress(
+        _journey_scope(connection, released_set_keys), tuple(json.loads(path[0]))
+    )
+
+
+def _path_is_complete(steps: list[dict[str, object]], form_progress: dict[str, object]) -> bool:
+    return bool(steps) and all(step["state"] == "completed" for step in steps) and (
+        form_progress["total"] == 0 or float(form_progress["percent"]) >= 40
+    )
 
 
 def list_learning_paths(content_path: Path, progress_path: Path) -> list[dict[str, object]]:
@@ -831,8 +845,8 @@ def list_learning_paths(content_path: Path, progress_path: Path) -> list[dict[st
         summaries = []
         for key, title in paths:
             steps = _learning_path_steps(connection, key)
-            form_progress = _path_form_progress(connection, key)
-            completed = bool(steps) and all(step["state"] == "completed" for step in steps) and form_progress["percent"] >= 40
+            form_progress = _path_form_progress(connection, key, steps)
+            completed = _path_is_complete(steps, form_progress)
             summaries.append({
                 "key": key,
                 "title": title,
@@ -856,7 +870,7 @@ def get_learning_path_detail(content_path: Path, progress_path: Path, path_key: 
             raise LookupError("Learning path does not exist in current content")
         connection.execute("ATTACH DATABASE ? AS progress", (str(progress_path),))
         steps = _learning_path_steps(connection, path_key)
-        form_progress = _path_form_progress(connection, path_key)
+        form_progress = _path_form_progress(connection, path_key, steps)
         active_path = connection.execute(
             "SELECT set_key FROM progress.active_learning_path WHERE singleton = 1 AND path_key = ?", (path_key,)
         ).fetchone()
@@ -864,7 +878,7 @@ def get_learning_path_detail(content_path: Path, progress_path: Path, path_key: 
         "key": learning_path[0],
         "title": learning_path[1],
         "steps": steps,
-        "completed": bool(steps) and all(step["state"] == "completed" for step in steps) and form_progress["percent"] >= 40,
+        "completed": _path_is_complete(steps, form_progress),
         "word_forms": form_progress,
         "active": active_path is not None,
         "active_set_key": active_path[0] if active_path is not None else None,
@@ -872,7 +886,7 @@ def get_learning_path_detail(content_path: Path, progress_path: Path, path_key: 
 
 
 def get_learning_set_detail(content_path: Path, progress_path: Path, set_key: str) -> dict[str, object]:
-    """Return one imported learning set with current member-card progress."""
+    """Return one imported learning set with its own introduced-form progress."""
     with sqlite3.connect(content_path) as connection:
         if connection.execute("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'learning_sets'").fetchone() is None:
             raise LookupError("Learning set does not exist in current content")
@@ -885,22 +899,19 @@ def get_learning_set_detail(content_path: Path, progress_path: Path, set_key: st
         active = connection.execute(
             "SELECT 1 FROM progress.active_learning_set WHERE singleton = 1 AND set_key = ?", (set_key,)
         ).fetchone() is not None
+        scope = _journey_scope(connection, (set_key,))
+        forms_by_word: dict[str, set[str]] = {}
+        for word, form_key in _standalone_set_form_cards(scope):
+            forms_by_word.setdefault(word, set()).add(form_key)
         member_rows = connection.execute(
             """SELECT vocabulary.id, vocabulary.finnish, vocabulary.meaning_quizzable,
-                      COALESCE(vocabulary_progress.score, 0),
-                      COUNT(word_forms.id),
-                      COUNT(DISTINCT CASE WHEN COALESCE(form_progress.score, 0) = 3 THEN word_forms.id END)
+                      COALESCE(vocabulary_progress.score, 0)
                FROM learning_set_words
                JOIN vocabulary ON vocabulary.id = learning_set_words.vocabulary_id
-               LEFT JOIN word_forms ON word_forms.vocabulary_id = vocabulary.id
                LEFT JOIN progress.card_progress AS vocabulary_progress
                  ON vocabulary_progress.card_type = 'vocabulary'
                 AND vocabulary_progress.base_word = vocabulary.finnish
                 AND vocabulary_progress.target_form = ''
-               LEFT JOIN progress.card_progress AS form_progress
-                 ON form_progress.card_type = 'word_form'
-                AND form_progress.base_word = vocabulary.finnish
-                AND form_progress.target_form = word_forms.card_key
                WHERE learning_set_words.set_key = ?
                GROUP BY vocabulary.id, vocabulary.finnish, vocabulary.meaning_quizzable, vocabulary_progress.score
                ORDER BY MIN(learning_set_words.rowid)""",
@@ -926,9 +937,15 @@ def get_learning_set_detail(content_path: Path, progress_path: Path, set_key: st
                 "finnish": finnish,
                 "meanings": meanings_by_vocabulary_id[vocabulary_id],
                 "score": 3 if not meaning_quizzable else score,
-                "word_forms": {"total": form_total, "mastered": form_mastered},
+                "word_forms": {
+                    "total": len(forms_by_word.get(finnish, set())),
+                    "mastered": sum(
+                        scope.form_scores.get((finnish, form_key), 0) == 3
+                        for form_key in forms_by_word.get(finnish, set())
+                    ),
+                },
             }
-            for vocabulary_id, finnish, meaning_quizzable, score, form_total, form_mastered in member_rows
+            for vocabulary_id, finnish, meaning_quizzable, score in member_rows
         ],
     }
 
@@ -1024,28 +1041,6 @@ def get_stats(
     timezone_name: str = "UTC",
     now: datetime | None = None,
 ) -> dict[str, object]:
-    with sqlite3.connect(content_path) as content:
-        content.execute("ATTACH DATABASE ? AS progress", (str(progress_path),))
-        vocabulary_total = content.execute("SELECT COUNT(*) FROM vocabulary WHERE meaning_quizzable = 1").fetchone()[0]
-        form_total = content.execute("SELECT COUNT(*) FROM word_forms").fetchone()[0]
-        # Progress rows for content removed by a later import must not affect current statistics.
-        vocabulary_mastered = content.execute(
-            """SELECT COUNT(*) FROM vocabulary
-               JOIN progress.card_progress p ON p.card_type = 'vocabulary'
-                  AND p.base_word = vocabulary.finnish AND p.target_form = '' AND p.score = 3
-               WHERE vocabulary.meaning_quizzable = 1"""
-        ).fetchone()[0]
-        form_mastered = content.execute(
-            """SELECT COUNT(*) FROM word_forms
-               JOIN vocabulary ON vocabulary.id = word_forms.vocabulary_id
-               JOIN progress.card_progress p ON p.card_type = 'word_form'
-                  AND p.base_word = vocabulary.finnish AND p.target_form = word_forms.card_key AND p.score = 3"""
-        ).fetchone()[0]
-    total = vocabulary_total + form_total
-    mastered = vocabulary_mastered + form_mastered
     return {
-        "vocabulary": {"total": vocabulary_total, "mastered": vocabulary_mastered},
-        "word_forms": {"total": form_total, "mastered": form_mastered},
-        "overall": {"total": total, "mastered": mastered, "mastery_percent": round((mastered / total * 100) if total else 0, 2)},
         "activity": _local_activity(progress_path, timezone_name, now),
     }

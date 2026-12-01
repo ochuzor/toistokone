@@ -52,7 +52,7 @@ class ProgressDatabaseTests(unittest.TestCase):
             self.assertEqual(connection.execute("SELECT COUNT(*) FROM practice_attempts").fetchone()[0], 1)
             self.assertIsNotNone(connection.execute("SELECT last_practiced_at FROM card_progress").fetchone()[0])
 
-    def test_reset_retains_history_and_stats_exclude_orphaned_progress(self) -> None:
+    def test_reset_retains_history_when_content_changes(self) -> None:
         for attempt_id in ("one", "two", "three"):
             record_answer(self.progress_path, self.vocabulary, attempt_id, True, cooldown_minutes=0)
         for attempt_id in ("four", "five", "six"):
@@ -62,16 +62,14 @@ class ProgressDatabaseTests(unittest.TestCase):
         )
         for attempt_id in ("seven", "eight", "nine"):
             record_answer(self.progress_path, removed_singular_nominative, attempt_id, True, cooldown_minutes=0)
-        self.assertEqual(get_stats(self.content_path, self.progress_path)["overall"], {"total": 27, "mastered": 2, "mastery_percent": 7.41})
+        self.assertEqual(len(get_stats(self.content_path, self.progress_path)["activity"]["days"]), 14)
 
         reset_card(self.progress_path, self.vocabulary)
         with sqlite3.connect(self.progress_path) as connection:
             self.assertEqual(connection.execute("SELECT COUNT(*) FROM practice_attempts").fetchone()[0], 9)
-        self.assertEqual(get_stats(self.content_path, self.progress_path)["overall"]["mastered"], 1)
 
         (self.root / "dictionary.txt").write_text("ruoka - food\n", encoding="utf-8")
         run_import(self.root)
-        self.assertEqual(get_stats(self.content_path, self.progress_path)["overall"]["mastered"], 1)
         with sqlite3.connect(self.progress_path) as connection:
             self.assertEqual(
                 connection.execute(

@@ -151,8 +151,11 @@ prefers active-set vocabulary after focus requests and active-set forms before
 other forms; review quotas are unchanged. Reading breaks add active-set surfaces
 to their candidates and apply a small matching-sentence bonus.
 The API lists set summaries at `GET /api/learning-sets` and exposes a selected
-set's member words, meanings, base-card scores, and form mastery counts at
-`GET /api/learning-sets/{set_key}`. The frontend presents that detail at
+set's member words, meanings, base-card scores, and introduced-form mastery
+counts at `GET /api/learning-sets/{set_key}`. A standalone set introduces forms
+only after 70% of its meaning-quizzable base cards reach score 2 and the core
+family has five compatible words; each individual form still requires a
+score-3 base card. The frontend presents that detail at
 `/learning-sets/:setKey`.
 
 **Learning paths:** Direct-child `learning-paths/*.md` files use the same
@@ -402,17 +405,25 @@ Returns `{ "status": "ok" }`, optionally with content database availability.
 
 ### `GET /api/stats`
 
-Returns counts based on current content and progress (missing progress = score 0):
+Returns local-time daily activity and the current practice streak. It does not
+return a global vocabulary or form-mastery denominator:
 
 ```json
 {
-  "vocabulary": { "total": 120, "mastered": 45 },
-  "word_forms": { "total": 480, "mastered": 80 },
-  "overall": { "total": 600, "mastered": 125, "mastery_percent": 20.83 }
+  "activity": {
+    "today": { "date": "2026-12-01", "attempts": 12, "correct": 10,
+      "accuracy_percent": 83.33, "unique_cards": 8, "score_increases": 4,
+      "newly_mastered": 1 },
+    "days": [],
+    "streak_days": 3
+  }
 }
 ```
 
-Word-form totals include the separate base-form card. Counts may include cards not yet eligible for practice; statistics are about content/mastery, not current eligibility.
+Learning-set and learning-path endpoints provide curriculum progress instead.
+Their form totals include only cards whose grammar family is open and whose
+base word has reached score 3; locked future path steps report no introduced
+form cards.
 
 ### `POST /api/quiz/batch`
 
@@ -510,7 +521,8 @@ The practice UI asks for browser confirmation before sending this request.
 
 ### Routes
 
-- `/`: home with vocabulary total/mastered, word-form total/mastered, overall percentage and **Start Practicing**.
+- `/`: home with daily practice activity, streak, learning-path next steps, and
+  **Start Practicing**.
 - `/practice`: current question, queue progress bar, mastery icon, clickable options, immediate grading, confirmed reset mastery after answer, contextual reading breaks, **Next**, and navigation home.
 
 ### Queue model

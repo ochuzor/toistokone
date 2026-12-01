@@ -36,15 +36,6 @@ class ResetResult(BaseModel):
     score: int
 
 
-class CardStats(BaseModel):
-    total: int
-    mastered: int
-
-
-class OverallStats(CardStats):
-    mastery_percent: float
-
-
 class DailyActivity(BaseModel):
     date: str
     attempts: int
@@ -62,9 +53,6 @@ class PracticeActivity(BaseModel):
 
 
 class StatsResponse(BaseModel):
-    vocabulary: CardStats
-    word_forms: CardStats
-    overall: OverallStats
     activity: PracticeActivity
 
 
@@ -142,7 +130,7 @@ class LearningSetDetail(BaseModel):
 class LearningPathProgress(BaseModel):
     total: int
     qualified: int
-    percent: float
+    percent: float | None
 
 
 class LearningPathStep(BaseModel):

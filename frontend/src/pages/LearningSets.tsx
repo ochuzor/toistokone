@@ -42,7 +42,7 @@ export default function LearningSets() {
         {learningSets.map((learningSet) => <li key={learningSet.key} className={learningSet.active ? 'active' : ''}>
           <div>
             <Link className="learning-set-link" to={`/learning-sets/${encodeURIComponent(learningSet.key)}`}>{learningSet.title}</Link>
-            <small>{learningSet.words.mastered} / {learningSet.words.total} words mastered · {learningSet.word_forms.mastered} / {learningSet.word_forms.total} forms mastered</small>
+            <small>{learningSet.words.mastered} / {learningSet.words.total} words mastered · {learningSet.word_forms.total === 0 ? 'no form cards introduced yet' : `${learningSet.word_forms.mastered} / ${learningSet.word_forms.total} introduced forms mastered`}</small>
           </div>
           {learningSet.active ? <span className="active-set-label">Active</span> : <button className="button small-button" onClick={() => void select(learningSet.key)}>Make active</button>}
         </li>)}
