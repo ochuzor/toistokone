@@ -216,6 +216,12 @@ button.button { border: 0; cursor: pointer; font: inherit; }
 .learning-path-actions { display: flex; align-items: center; flex-wrap: wrap; gap: .75rem; margin: 1rem 0; }
 .learning-path-actions .text-button { border: 0; background: transparent; cursor: pointer; font: inherit; }
 .learning-path-actions button:disabled { cursor: wait; opacity: .65; }
+.path-completion-summary { margin: 1.25rem 0; padding: 1rem; border: 1px solid #16704b; border-radius: .7rem; background: #e8f5eb; }
+.path-completion-summary .eyebrow { margin: 0; }
+.path-completion-summary h3 { margin: .35rem 0 .65rem; color: #162b24; }
+.path-completion-summary p:not(.eyebrow) { margin: .5rem 0; color: #475569; }
+.path-completion-summary .notice { color: #475569; }
+.path-completion-summary .text-button, .path-completion-summary .button { display: inline-block; margin-top: .35rem; }
 .health-card { width: min(100%, 58rem); min-width: 0; }
 .health-summary { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .65rem; margin: 1.5rem 0; }
 .health-summary-item { display: grid; gap: .3rem; min-height: 5.5rem; padding: .85rem; border: 1px solid #dce7df; border-radius: .65rem; background: #f8faf9; color: #475569; cursor: pointer; font: inherit; text-align: left; }

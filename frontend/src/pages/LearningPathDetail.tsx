@@ -3,6 +3,7 @@ import { Link, useParams } from 'react-router-dom'
 
 import { continueActiveLearningPath, fetchLearningJourney, fetchLearningPath, setActiveLearningPath, type LearningJourneySummary, type LearningPathDetail } from '../lib/api'
 import JourneySummary from '../components/JourneySummary'
+import PathCompletionSummary from '../components/PathCompletionSummary'
 
 function progressText(label: string, progress: { qualified: number; total: number; percent: number | null }, emptyText: string) {
   return progress.total === 0 ? `${label}: ${emptyText}` : `${label}: ${progress.qualified} / ${progress.total} at score 2+ (${progress.percent}%)`
@@ -55,6 +56,7 @@ export default function LearningPathDetailPage() {
         {path.active && nextStep && nextStep.key !== path.active_set_key && <button type="button" className="button" disabled={updating} onClick={() => updatePath(continueActiveLearningPath)}>Continue to {nextStep.title}</button>}
         {path.active && <button type="button" className="text-button" disabled={updating} onClick={() => updatePath(() => setActiveLearningPath(null))}>Leave path</button>}
       </div>
+      {path.completion_summary && <PathCompletionSummary summary={path.completion_summary} headingId={`${path.key}-completion-heading`} starting={updating} onStartSuccessor={(successorKey) => updatePath(() => setActiveLearningPath(successorKey))} />}
       <p>{progressText('Path form cards introduced so far', path.word_forms, 'no form cards introduced yet')}</p>
       {journey?.mode === 'learning_path' && journey.active_path_key === path.key && <JourneySummary journey={journey} />}
       <ol className="learning-path-step-list">

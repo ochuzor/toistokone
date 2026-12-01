@@ -147,6 +147,14 @@ export type LearningPath = {
   next_step: LearningPathDetail['steps'][number] | null
   active: boolean
   active_set_key: string | null
+  completion_summary: LearningPathCompletionSummary | null
+}
+
+export type LearningPathCompletionSummary = {
+  base_words: { total: number; qualified: number; percent: number | null }
+  word_forms: { total: number; qualified: number; percent: number | null }
+  available_families: JourneyFamily[]
+  successor: { key: string; title: string; completed: boolean } | null
 }
 
 export type LearningPathDetail = {
@@ -156,6 +164,7 @@ export type LearningPathDetail = {
   word_forms: { total: number; qualified: number; percent: number | null }
   active: boolean
   active_set_key: string | null
+  completion_summary: LearningPathCompletionSummary | null
   steps: Array<{
     ordinal: number
     key: string

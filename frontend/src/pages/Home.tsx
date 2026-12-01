@@ -1,8 +1,9 @@
 import { type CSSProperties, useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 
-import { fetchLearningJourney, fetchLearningPaths, fetchStats, type LearningJourneySummary, type LearningPath, type Stats } from '../lib/api'
+import { fetchLearningJourney, fetchLearningPaths, fetchStats, setActiveLearningPath, type LearningJourneySummary, type LearningPath, type Stats } from '../lib/api'
 import JourneySummary from '../components/JourneySummary'
+import PathCompletionSummary from '../components/PathCompletionSummary'
 
 function formProgressText(progress: { total: number; qualified: number; percent: number | null }) {
   return progress.total === 0 ? 'No form cards introduced yet.' : `Form cards: ${progress.qualified} / ${progress.total} at score 2+ (${progress.percent}%)`
@@ -12,6 +13,7 @@ export default function Home({ isAdmin }: { isAdmin: boolean }) {
   const [stats, setStats] = useState<Stats | null>(null)
   const [paths, setPaths] = useState<LearningPath[]>([])
   const [journey, setJourney] = useState<LearningJourneySummary | null>(null)
+  const [startingSuccessor, setStartingSuccessor] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [pathError, setPathError] = useState<string | null>(null)
 
@@ -32,6 +34,16 @@ export default function Home({ isAdmin }: { isAdmin: boolean }) {
     }).catch(() => { if (!ignore) setJourney(null) })
     return () => { ignore = true }
   }, [])
+
+  const startSuccessor = (pathKey: string) => {
+    setStartingSuccessor(true)
+    setPathError(null)
+    void setActiveLearningPath(pathKey)
+      .then(() => fetchLearningPaths())
+      .then(setPaths)
+      .catch((caught) => setPathError(caught instanceof Error ? caught.message : 'Unable to start the next learning path.'))
+      .finally(() => setStartingSuccessor(false))
+  }
 
   return (
     <section className="card">
@@ -56,8 +68,7 @@ export default function Home({ isAdmin }: { isAdmin: boolean }) {
             </article> : <article className="home-learning-path complete" key={path.key}>
               <p className="eyebrow">{path.title}</p>
               <h3>Learning path complete</h3>
-              <p>{path.sets.mastered} / {path.sets.total} sets completed.</p>
-              <Link className="text-button" to={`/learning-paths/${encodeURIComponent(path.key)}`}>View path</Link>
+              {path.completion_summary ? <PathCompletionSummary summary={path.completion_summary} headingId={`${path.key}-completion-heading`} starting={startingSuccessor} onStartSuccessor={startSuccessor} /> : <><p>{path.sets.mastered} / {path.sets.total} sets completed.</p><Link className="text-button" to={`/learning-paths/${encodeURIComponent(path.key)}`}>View path</Link></>}
             </article>)}
           </div>
         </section>}

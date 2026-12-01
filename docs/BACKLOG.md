@@ -6,6 +6,7 @@
 ## Later
 
 ## Completed
+- [x] Add learning-path completion recaps and Markdown-defined successor transitions
 - [x] Add a learner-facing journey view and per-card availability explanations
 - [x] Add recognition-only puhekieli guidance to contextual reading breaks
 - [x] Consolidate accounts and learner progress into one SQLite user database

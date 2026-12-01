@@ -982,18 +982,58 @@ def _path_is_complete(steps: list[dict[str, object]], form_progress: dict[str, o
     )
 
 
+def _path_successor(connection: sqlite3.Connection, path_key: str | None) -> dict[str, object] | None:
+    if path_key is None:
+        return None
+    row = connection.execute("SELECT key, title FROM learning_paths WHERE key = ?", (path_key,)).fetchone()
+    if row is None:
+        return None
+    steps = _learning_path_steps(connection, path_key)
+    form_progress = _path_form_progress(connection, path_key, steps)
+    return {"key": row[0], "title": row[1], "completed": _path_is_complete(steps, form_progress)}
+
+
+def _path_completion_summary(
+    connection: sqlite3.Connection, path_key: str, next_path_key: str | None,
+    steps: list[dict[str, object]], form_progress: dict[str, object],
+) -> dict[str, object] | None:
+    if not _path_is_complete(steps, form_progress):
+        return None
+    thresholds_row = connection.execute(
+        "SELECT grammar_thresholds_json FROM learning_paths WHERE key = ?", (path_key,)
+    ).fetchone()
+    released_set_keys = tuple(step["key"] for step in steps if step["state"] != "locked")
+    scope = _journey_scope(connection, released_set_keys)
+    base_words = scope.meaning_quizzable_words
+    base_qualified = len(base_words.intersection(scope.score_two_words))
+    frontier = calculate_frontier(
+        tuple(json.loads(thresholds_row[0])), scope.released_words, scope.score_two_words, scope.form_keys_by_word
+    )
+    families = _journey_family_summaries(scope, tuple(json.loads(thresholds_row[0])), frontier)
+    return {
+        "base_words": {
+            "total": len(base_words),
+            "qualified": base_qualified,
+            "percent": round((base_qualified / len(base_words) * 100) if base_words else 100, 2),
+        },
+        "word_forms": form_progress,
+        "available_families": [family for family in families if family["state"] == "available"],
+        "successor": _path_successor(connection, next_path_key),
+    }
+
+
 def list_learning_paths(content_path: Path, progress_path: Path) -> list[dict[str, object]]:
     """Return imported learning paths with their live completion summaries."""
     with sqlite3.connect(content_path) as connection:
         if connection.execute("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'learning_paths'").fetchone() is None:
             return []
         attach_user_progress(connection, progress_path)
-        paths = connection.execute("SELECT key, title FROM learning_paths ORDER BY title COLLATE NOCASE, key").fetchall()
+        paths = connection.execute("SELECT key, title, next_path_key FROM learning_paths ORDER BY title COLLATE NOCASE, key").fetchall()
         active_path = connection.execute(
             "SELECT path_key, set_key FROM user_active_learning_path WHERE singleton = 1"
         ).fetchone()
         summaries = []
-        for key, title in paths:
+        for key, title, next_path_key in paths:
             steps = _learning_path_steps(connection, key)
             form_progress = _path_form_progress(connection, key, steps)
             completed = _path_is_complete(steps, form_progress)
@@ -1006,6 +1046,7 @@ def list_learning_paths(content_path: Path, progress_path: Path) -> list[dict[st
                 "next_step": next((step for step in steps if step["state"] == "available"), None),
                 "active": active_path is not None and active_path[0] == key,
                 "active_set_key": active_path[1] if active_path is not None and active_path[0] == key else None,
+                "completion_summary": _path_completion_summary(connection, key, next_path_key, steps, form_progress),
             })
         return summaries
 
@@ -1015,7 +1056,7 @@ def get_learning_path_detail(content_path: Path, progress_path: Path, path_key: 
     with sqlite3.connect(content_path) as connection:
         if connection.execute("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'learning_paths'").fetchone() is None:
             raise LookupError("Learning path does not exist in current content")
-        learning_path = connection.execute("SELECT key, title FROM learning_paths WHERE key = ?", (path_key,)).fetchone()
+        learning_path = connection.execute("SELECT key, title, next_path_key FROM learning_paths WHERE key = ?", (path_key,)).fetchone()
         if learning_path is None:
             raise LookupError("Learning path does not exist in current content")
         attach_user_progress(connection, progress_path)
@@ -1032,6 +1073,7 @@ def get_learning_path_detail(content_path: Path, progress_path: Path, path_key: 
         "word_forms": form_progress,
         "active": active_path is not None,
         "active_set_key": active_path[0] if active_path is not None else None,
+        "completion_summary": _path_completion_summary(connection, path_key, learning_path[2], steps, form_progress),
     }
 
 

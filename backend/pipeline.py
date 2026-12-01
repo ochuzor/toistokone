@@ -210,6 +210,7 @@ class LearningPath:
     title: str
     learning_set_keys: tuple[str, ...]
     grammar_thresholds: tuple[int, ...]
+    next_path_key: str | None
 
 
 @dataclass(frozen=True)
@@ -384,6 +385,7 @@ def _parse_learning_paths(root: Path, learning_sets: list[LearningSet], report: 
     paths = sorted(directory.glob("*.md")) if directory.exists() else []
     report.learning_path_file_count = len(paths)
     learning_paths: list[LearningPath] = []
+    next_path_lines: dict[str, tuple[Path, int, str | None]] = {}
     known_ids: dict[str, tuple[Path, int]] = {}
     known_set_keys = {learning_set.key for learning_set in learning_sets}
     for path in paths:
@@ -392,6 +394,8 @@ def _parse_learning_paths(root: Path, learning_sets: list[LearningSet], report: 
         key_line: int | None = None
         grammar_thresholds = DEFAULT_GRAMMAR_THRESHOLDS
         grammar_thresholds_seen = False
+        next_path_key: str | None = None
+        next_path_line: int | None = None
         title: str | None = None
         learning_set_keys: list[str] = []
         seen: set[str] = set()
@@ -427,6 +431,16 @@ def _parse_learning_paths(root: Path, learning_sets: list[LearningSet], report: 
                         except ValueError:
                             report.fatal_errors.append(
                                 f"{path}: line {number}: grammar-thresholds must be one to five positive, strictly increasing integers"
+                            )
+                elif line.startswith("next-path: ") and line[11:].strip():
+                    if next_path_line is not None:
+                        report.fatal_errors.append(f"{path}: line {number}: duplicate next-path")
+                    else:
+                        next_path_key = line[11:].strip()
+                        next_path_line = number
+                        if not LEARNING_SET_ID_PATTERN.fullmatch(next_path_key):
+                            report.fatal_errors.append(
+                                f"{path}: line {number}: next-path '{next_path_key}' must use lower-case kebab-case"
                             )
                 else:
                     report.fatal_errors.append(f"{path}: line {number}: expected learning-path metadata")
@@ -469,7 +483,34 @@ def _parse_learning_paths(root: Path, learning_sets: list[LearningSet], report: 
         elif not learning_set_keys:
             report.fatal_errors.append(f"{path}: learning path must contain at least one learning-set ID")
         elif key is not None and LEARNING_SET_ID_PATTERN.fullmatch(key) and known_ids.get(key, (None, None))[0] == path:
-            learning_paths.append(LearningPath(key, title, tuple(learning_set_keys), grammar_thresholds))
+            learning_paths.append(LearningPath(key, title, tuple(learning_set_keys), grammar_thresholds, next_path_key))
+            next_path_lines[key] = (path, next_path_line or 0, next_path_key)
+
+    known_path_keys = {learning_path.key for learning_path in learning_paths}
+    successors: dict[str, str] = {}
+    for learning_path in learning_paths:
+        key = learning_path.key
+        source_path, line, successor = next_path_lines[key]
+        if successor is None:
+            continue
+        if successor not in known_path_keys:
+            report.fatal_errors.append(f"{source_path}: line {line}: unknown next-path ID '{successor}'")
+        elif successor == key:
+            report.fatal_errors.append(f"{source_path}: line {line}: next-path cannot reference itself")
+        else:
+            successors[key] = successor
+    checked: set[str] = set()
+    for start in successors:
+        chain: list[str] = []
+        current = start
+        while current in successors and current not in checked and current not in chain:
+            chain.append(current)
+            current = successors[current]
+        if current in chain:
+            cycle = chain[chain.index(current):] + [current]
+            source_path, line, _ = next_path_lines[current]
+            report.fatal_errors.append(f"{source_path}: line {line}: next-path cycle detected ({' -> '.join(cycle)})")
+        checked.update(chain)
     return learning_paths
 
 
@@ -854,7 +895,7 @@ CREATE INDEX idx_word_forms_vocab ON word_forms(vocabulary_id);
 CREATE TABLE learning_sets (key TEXT PRIMARY KEY, title TEXT NOT NULL);
 CREATE TABLE learning_set_words (set_key TEXT NOT NULL REFERENCES learning_sets(key) ON DELETE CASCADE, vocabulary_id INTEGER NOT NULL REFERENCES vocabulary(id) ON DELETE CASCADE, PRIMARY KEY (set_key, vocabulary_id));
 CREATE INDEX idx_learning_set_words_vocab ON learning_set_words(vocabulary_id);
-CREATE TABLE learning_paths (key TEXT PRIMARY KEY, title TEXT NOT NULL, grammar_thresholds_json TEXT NOT NULL);
+CREATE TABLE learning_paths (key TEXT PRIMARY KEY, title TEXT NOT NULL, grammar_thresholds_json TEXT NOT NULL, next_path_key TEXT REFERENCES learning_paths(key));
 CREATE TABLE learning_path_sets (path_key TEXT NOT NULL REFERENCES learning_paths(key) ON DELETE CASCADE, set_key TEXT NOT NULL REFERENCES learning_sets(key) ON DELETE CASCADE, ordinal INTEGER NOT NULL, PRIMARY KEY (path_key, set_key), UNIQUE (path_key, ordinal));
 CREATE INDEX idx_learning_path_sets_set ON learning_path_sets(set_key);
 CREATE TABLE grammar_guides (key TEXT PRIMARY KEY, kind TEXT NOT NULL CHECK (kind IN ('form', 'awareness')), title TEXT NOT NULL, summary TEXT NOT NULL, examples_json TEXT NOT NULL, details_markdown TEXT NOT NULL);
@@ -898,6 +939,10 @@ def _build_database(path: Path, content: ImportedContent, revision: str) -> None
             connection.executemany(
                 "INSERT INTO learning_paths (key, title, grammar_thresholds_json) VALUES (?, ?, ?)",
                 [(learning_path.key, learning_path.title, json.dumps(learning_path.grammar_thresholds)) for learning_path in content.learning_paths],
+            )
+            connection.executemany(
+                "UPDATE learning_paths SET next_path_key = ? WHERE key = ?",
+                [(learning_path.next_path_key, learning_path.key) for learning_path in content.learning_paths if learning_path.next_path_key is not None],
             )
             connection.executemany(
                 "INSERT INTO learning_path_sets (path_key, set_key, ordinal) VALUES (?, ?, ?)",

@@ -160,10 +160,11 @@ score-3 base card. The frontend presents that detail at
 
 **Learning paths:** Direct-child `learning-paths/*.md` files use the same
 stable-ID header and H1 title format as learning sets, followed by ordered
-learning-set IDs. The pipeline rejects malformed, missing, or duplicate path
-IDs; unknown referenced set IDs; and duplicates within a path. It stores paths
-and their ordered memberships in the content database; a set may be reused in
-different paths. `GET /api/learning-paths` lists live summaries and
+learning-set IDs. Optional `next-path` metadata names a successor path. The
+pipeline rejects malformed, missing, or duplicate path IDs; unknown referenced
+set or successor IDs; successor cycles; and duplicates within a path. It stores
+paths, optional successors, and ordered memberships in the content database; a
+set may be reused in different paths. `GET /api/learning-paths` lists live summaries and
 `GET /api/learning-paths/{path_key}` returns ordered steps. A step completes
 when at least 70% of meaning-quizzable vocabulary cards have score at least 2;
 the first incomplete step after a fully completed prefix is available and later
@@ -176,7 +177,12 @@ cards actually introduced by its reached frontier have score at least 2.
 Leaving the path clears its selected set. Selecting an unrelated set also leaves
 path mode. Missing paths after an import are ignored as inactive.
 Each path summary includes its first available step, if any, so Home can show
-the recommended next set without fetching every path detail.
+the recommended next set without fetching every path detail. A completed path
+also includes a live completion recap: base and introduced-form score-2 progress,
+opened grammar families, and its optional successor. Home and the path detail
+page present this recap persistently. Choosing an incomplete successor uses the
+normal path activation action; completion does not automatically leave or switch
+the active path.
 
 **Journey modes:** `journey.py` owns the shared grammar-family wave policy.
 Active paths use their configured thresholds over released path vocabulary.

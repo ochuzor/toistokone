@@ -321,6 +321,47 @@ class ProgressApiTests(unittest.TestCase):
             content.execute("DELETE FROM learning_paths WHERE key = 'journey'")
         self.assertFalse(learning_sets().learning_sets[0].active)
 
+    def test_completed_path_reports_reinforcement_and_can_start_its_successor(self) -> None:
+        first_words = ["talo", *[f"first-{number}" for number in range(1, 10)]]
+        second_words = ["ruoka", *[f"second-{number}" for number in range(1, 10)]]
+        next_words = [f"next-{number}" for number in range(1, 11)]
+        (self.root / "dictionary.txt").write_text(
+            "talo - house\nruoka - food\n" + "".join(f"{word} - meaning\n" for word in [*first_words[1:], *second_words[1:], *next_words]),
+            encoding="utf-8",
+        )
+        sets = self.root / "learning-sets"
+        sets.mkdir()
+        for key, title, words in (("first", "First set", first_words), ("second", "Second set", second_words), ("next", "Next set", next_words)):
+            (sets / f"{key}.md").write_text(
+                f"---\nid: {key}\n---\n# {title}\n" + "".join(f"- {word}\n" for word in words), encoding="utf-8"
+            )
+        paths = self.root / "learning-paths"
+        paths.mkdir()
+        (paths / "journey.md").write_text("---\nid: journey\nnext-path: next-journey\n---\n# My journey\n- first\n- second\n", encoding="utf-8")
+        (paths / "next.md").write_text("---\nid: next-journey\n---\n# Next journey\n- next\n", encoding="utf-8")
+        run_import(self.root)
+        with sqlite3.connect(self.settings.progress_db_path) as progress:
+            progress.executemany(
+                "INSERT INTO card_progress (card_type, base_word, target_form, score) VALUES ('vocabulary', ?, '', 2)",
+                ((word,) for word in [*first_words[:7], *second_words[:7]]),
+            )
+
+        active_learning_path(ActiveLearningPathRequest(path_key="journey"))
+        detail = learning_path_detail("journey")
+
+        self.assertTrue(detail.completed)
+        self.assertTrue(detail.active)
+        self.assertIsNone(detail.active_set_key)
+        self.assertIsNotNone(detail.completion_summary)
+        self.assertEqual(detail.completion_summary.base_words.model_dump(), {"total": 20, "qualified": 14, "percent": 70.0})
+        self.assertEqual(detail.completion_summary.word_forms.model_dump(), {"total": 0, "qualified": 0, "percent": None})
+        self.assertEqual(detail.completion_summary.successor.model_dump(), {"key": "next-journey", "title": "Next journey", "completed": False})
+
+        started = active_learning_path(ActiveLearningPathRequest(path_key="next-journey"))
+        self.assertEqual(started.model_dump(), {"path_key": "next-journey", "set_key": "next"})
+        self.assertTrue(learning_path_detail("next-journey").active)
+        self.assertFalse(learning_path_detail("journey").active)
+
     def test_recommendations_route_returns_contextual_words(self) -> None:
         response = recommendations(self.admin_request())
         self.assertEqual(response.recommendations[0].word, "suuri")

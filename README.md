@@ -188,6 +188,7 @@ Markdown files under `learning-paths/`, using stable path and learning-set IDs:
 ```md
 ---
 id: beginner-class
+next-path: intermediate-class
 ---
 
 # Beginner Finnish class
@@ -196,9 +197,10 @@ id: beginner-class
 - at-the-supermarket
 ```
 
-The pipeline rejects missing, malformed, or duplicate path IDs; unknown set IDs;
-and duplicate set references within one path. A set may appear in more than one
-path. A path opens its next set when the prior set has at least 70% of its
+The optional `next-path` ID explicitly names the path offered after completion.
+The pipeline rejects missing, malformed, or duplicate path IDs; unknown set or
+successor IDs; successor cycles; and duplicate set references within one path.
+A set may appear in more than one path. A path opens its next set when the prior set has at least 70% of its
 meaning cards at score 2 or above. Paths may set one to five increasing
 grammar-wave thresholds with `grammar-thresholds: 20, 50, 100`; otherwise the
 defaults are `20, 50, 100, 180, 300`. While active, a path limits practice to
@@ -206,7 +208,9 @@ its current and completed sets, and opens compatible form families as those
 thresholds are reached. The path completes when all sets are released and 40%
 of its introduced form cards reach score 2 or above. Paths remain optional:
 start one to make its current available set active, then explicitly continue
-when that set is complete. Leave the path to return to free practice.
+when that set is complete. Once complete, a path reports its covered base/form
+progress and offers its configured successor; it remains active until the learner
+starts that successor or leaves for free practice.
 
 Without an active path, free practice opens the same grammar waves globally at
 the default thresholds. A selected standalone learning set keeps its usual

@@ -142,6 +142,26 @@ class LearningPathStep(BaseModel):
     word_forms: LearningPathProgress
 
 
+class JourneyFamily(BaseModel):
+    key: str
+    label: str
+    state: Literal["available", "waiting_for_wave", "waiting_for_compatible_words"]
+    compatible_words: int
+
+
+class LearningPathSuccessor(BaseModel):
+    key: str
+    title: str
+    completed: bool
+
+
+class LearningPathCompletionSummary(BaseModel):
+    base_words: LearningPathProgress
+    word_forms: LearningPathProgress
+    available_families: list[JourneyFamily]
+    successor: LearningPathSuccessor | None = None
+
+
 class LearningPath(BaseModel):
     key: str
     title: str
@@ -151,6 +171,7 @@ class LearningPath(BaseModel):
     next_step: LearningPathStep | None = None
     active: bool = False
     active_set_key: str | None = None
+    completion_summary: LearningPathCompletionSummary | None = None
 
 
 class LearningPathsResponse(BaseModel):
@@ -165,13 +186,7 @@ class LearningPathDetail(BaseModel):
     word_forms: LearningPathProgress
     active: bool = False
     active_set_key: str | None = None
-
-
-class JourneyFamily(BaseModel):
-    key: str
-    label: str
-    state: Literal["available", "waiting_for_wave", "waiting_for_compatible_words"]
-    compatible_words: int
+    completion_summary: LearningPathCompletionSummary | None = None
 
 
 class LearningJourneySummary(BaseModel):
