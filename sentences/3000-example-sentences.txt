@@ -1747,7 +1747,7 @@ Et vielä. - Not yet.
 Emme vielä. - Not yet.
 Ole varovainen. - Be careful.
 Kuka olet? - Who are you?
-Onneksi olkoon. - Congratulations.
+
 Mitä sanoit? - What did you say?
 Ole hiljaa. - Be quiet.
 Hei sitten. - Hello then.

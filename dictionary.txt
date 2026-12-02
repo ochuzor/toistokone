@@ -126,8 +126,8 @@ teksti - text / lyric / copy (as in ad) / inscription / handwriting
 ruotsi - Swedish
 vesi - water / aquatic
 kuukausi - month / moon
-viisi - five
-kuusi - six / spruce
+viisi - five, 5
+kuusi - six, 6 / spruce
 vuorokausi - day (24-hour period)
 köysi - line / rope / cord / cable / string
 täysi - full / outright / absolute
@@ -209,7 +209,7 @@ kirjallisuus - literature / literary
 kissa - cat / feline
 laukku - bag / case
 metsä - wood / forest
-työ - occupation/employment / job / task / profession / work/job
+työ - work, toil, effort, labour / work / work, labour
 kaappi - cabinet / closet / cupboard / locker
 hinta - cost / price
 täysin - absolutely / whole / completely / perfectly
@@ -278,7 +278,7 @@ liike - motion / movement / shop / business / maneuver
 liite - annex / attachment / appendix / supplement / enclosure
 aine - matter / material / essay / substance / subject
 äänne - phone / sound / speech sound
-kolme - three
+kolme - three, 3
 sormi - digit / finger
 tuoli - chair / seat
 äiti - mother
@@ -559,7 +559,7 @@ jo - already
 ennen - before, prior to
 täytyä - must, have to / to have to
 enää - any more, any longer / only, merely, just, solely
-kaksi - two
+kaksi - two, 1
 koko - whole, entire
 mennä - to go
 no - well! / well?
@@ -1401,7 +1401,7 @@ pankkipalvelut - banking services
 palaute - feedback
 sosiaalivirasto - social welfare office
 ihmisoikeus - human right
-yhdessä - together
+yhdessä - together / in conjuction / jointly
 kansalaisaloite - citizens' initiative
 kuitenkin - however
 kasvaa - to grow / to increase
@@ -1833,3 +1833,90 @@ kokki - cook / chef
 korvapuusti - cinnamon bun/roll
 kotona - at home
 kuinka monta - how many
+kumppani - companion / partner, associate / partner
+kuva - frame / video / image
+laborantti - laboratory technician, lab technician, lab worker, laborant
+mielenkiintoinen - interesting, intriguing, fascinating
+minkälainen - what kind of
+musiikinopettaja - music teacher
+muu - other, another / the others / else
+olut - beer, ale / beer
+pala - piece, bit, part, lump, chunk / snack / of something that is difficult to accept or endure; especially with vaikea or kova
+paljon - a lot, plenty, much / late
+perheenjäsen - family member, member of the family
+sairaanhoitaja - nurse / registered nurse, qualified nurse
+sentti - cent / one cent / centimetre
+sisko - sister
+suklaa - chocolate
+taas - again, another time, once again / on the other hand, for one
+toimittaja - reporter, journalist, editor / supplier, vendor
+valokuva - photograph, photo
+vauva - baby / a baby animal
+veli - brother / bro
+yläkerta - upper floor, upper storey; upstairs / top floor, top storey / synonym of yliö
+olla kotoisin - to come from / hail from
+paras - top / best / number one
+olla yhdessä - to be together
+yksinhuoltaja - single parent / sole provider
+mitä - the / most, very
+
+nolla - 0
+neljä - 4
+seitsemän - 7
+kahdeksan - 8
+yhdeksän  - 9
+kymmenen  - 10
+
+yksitoista - 11
+kaksitoista - 12
+kolmetoista - 13
+neljätoista - 14
+viisitoista - 15
+kuusitoista - 16
+seitsemäntoista - 17
+kahdeksantoista - 18
+yhdeksäntoista - 19
+kaksikymmentä - 20
+
+kaksikymmentäyksi - 21
+kaksikymmentäkaksi - 22
+kaksikymmentäkolme - 23
+kaksikymmentäneljä - 24
+kaksikymmentäviisi - 25
+kaksikymmentäkuusi - 26
+kaksikymmentäseitsemän - 27
+kaksikymmentäkahdeksan - 28
+kaksikymmentäyhdeksän - 29
+kolmekymmentä - 30
+
+neljäkymmentä - 40
+viisikymmentä - 50
+kuusikymmentä - 60
+seitsemänkymmentä - 70
+kahdeksankymmentä - 80
+yhdeksänkymmentä - 90
+sata - 100
+
+kaksisataa - 200
+kolmesataa - 300
+tuhat - 1000
+kahdeksantuhatta - 8000
+kymmenentuhatta - 10.000
+satatuhatta - 100.000
+kaksisataatuhatta - 200.000
+miljoona - 1.000.000
+yhdeksänkymmentäyhdeksän - 99
+
+satayksi - 101
+kaksisataakymmenen - 210
+kaksisataayksitoista - 211
+kolmesataakolmekymmentäyksi - 331
+
+tuhatkymmenen - 1010
+kaksituhattakymmenen - 2010
+kaksituhattayhdeksäntoista - 2019
+kaksituhattakaksikymmentä - 2020
+Onneksi olkoon. - Congratulations.
+alas - down / downward
+laulaa - to sing / chant
+vapauttaa - to release / excempt / liberate

@@ -726,3 +726,28 @@ Ole kuin kotonasi! - Make yourself at home!
 Kuinka monta kertaa olen sanonut, ... ? - How many times have I said ... ?
 kumppani - companion / partner / spouse / colleague
 kuva - picture / image / photograph / graphic
+Hän on maailman paras juoksija. - He is the best runner in the world.
+Kävimme koulua yhdessä. - We went to school together
+
+Minulla on nolla paperia. - I have zero papers.
+Minulla on yksi kissa. - I have one cat.
+Minulla on kaksi poikaa. - I have two sons.
+Minulla on kolme pingviiniä. - I have three penguins.
+Minulla on neljä ammattia. - I have four professions.
+Minulla on viisi kukkaa. - I have five flowers.
+Minulla on kuusi deodoranttia. - I have six deodorants.
+Minulla on seitsemän ystävää. - I have seven friends.
+Minulla on kahdeksan jojoa. - I have eight yoyos.
+Minulla on yhdeksän paitaa. - I have nine shirts.
+Minulla on kymmenen sormea. - I have ten fingers.
+Kaupassa on kymmenen alennusta. - In the store are 10 discounts.
+Huoneessa on yksitoista maalausta. - In the room are 11 paintings.
+Keittiössä on kaksitoista ulkofileetä. - In the kitchen are 12 sirloins.
+Eteisessä on kolmetoista tuuletinta. - In the hallway are 13 fans.
+Kulhossa on neljätoista maustetta. - In the bowl are 14 spices.
+Kattilassa on viisitoista perunaa. - In the pot are 15 potatoes.
+Saunassa on kuusitoista laudetta. - In the sauna are 16 benches.
+Baarissa on seitsemäntoista lautasta. - In the bar are 17 plates.
+Puistossa on kahdeksantoista lapiota. - In the park are 18 shovels.
+Junassa on yhdeksäntoista olutta. - In the train are 19 beers.
+Autossa on kaksikymmentä kirvestä. - In the car are 20 axes.
