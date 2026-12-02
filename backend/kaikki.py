@@ -20,9 +20,22 @@ CREATE TABLE candidates (
 );
 CREATE TABLE imperative_surfaces (lemma TEXT NOT NULL, surface TEXT NOT NULL, PRIMARY KEY (lemma, surface));
 CREATE TABLE possessive_surfaces (lemma TEXT NOT NULL, surface TEXT NOT NULL, PRIMARY KEY (lemma, surface));
+CREATE TABLE indexed_requests (lemma TEXT PRIMARY KEY, imperative_requested INTEGER NOT NULL CHECK (imperative_requested IN (0, 1)));
 CREATE INDEX idx_candidates_lookup ON candidates(lemma, profile, slot, source_order);
 """
-INDEX_VERSION = 19
+LOCATOR_SCHEMA = """
+CREATE TABLE metadata (key TEXT PRIMARY KEY, value TEXT NOT NULL);
+CREATE TABLE entry_locations (
+    lookup_kind TEXT NOT NULL CHECK (lookup_kind IN ('word', 'template')),
+    lookup_value TEXT NOT NULL,
+    byte_offset INTEGER NOT NULL,
+    source_order INTEGER NOT NULL,
+    PRIMARY KEY (lookup_kind, lookup_value, byte_offset)
+);
+CREATE INDEX idx_entry_locations_lookup ON entry_locations(lookup_kind, lookup_value, source_order);
+"""
+INDEX_VERSION = 20
+LOCATOR_VERSION = 1
 RECOMMENDATION_INDEX_VERSION = 5
 PRONOUN_TEMPLATE_PREFIX = "fi-decl-pron/"
 PERSONAL_PRONOUNS = frozenset({"minä", "sinä", "hän", "me", "te", "he"})
@@ -105,10 +118,9 @@ class GeneratedForm:
     prompt_label: str
 
 
-def _source_signature(path: Path, words: set[str]) -> str:
+def _source_signature(path: Path, version: int) -> str:
     stat = path.stat()
-    encoded_words = "\0".join(sorted(words)).encode("utf-8")
-    return f"{INDEX_VERSION}:{stat.st_size}:{stat.st_mtime_ns}:{hashlib.sha256(encoded_words).hexdigest()}"
+    return f"{version}:{stat.st_size}:{stat.st_mtime_ns}"
 
 
 def _slots_for(
@@ -230,144 +242,299 @@ def _report_scan_progress(progress: Callable[[str], None] | None, label: str, pr
     return next_percent
 
 
-def ensure_index(source_path: Path, index_path: Path, words: set[str], *, imperative_lemmas: set[str] | None = None, progress: Callable[[str], None] | None = None) -> bool:
-    """Build the reusable subset index when its Kaikki source has changed.
+@dataclass(frozen=True)
+class KaikkiIndexUpdate:
+    form_index_updated: bool
+    locator_rebuilt: bool
 
-    Returns True when a new index was built.
-    """
-    imperative_lemmas = {lemma.casefold() for lemma in imperative_lemmas or set()}
-    signature = _source_signature(source_path, words.union({f"imperative:{lemma}" for lemma in imperative_lemmas}))
-    if index_path.exists():
-        with sqlite3.connect(index_path) as connection:
-            row = connection.execute("SELECT value FROM metadata WHERE key = 'source_signature'").fetchone()
-        if row and row[0] == signature:
-            if progress:
-                progress("Kaikki form index: reusing existing index")
-            return False
+
+_JSON_STRING = r'"(?:\\.|[^"\\])*"'
+_WORD_FIELD = re.compile(r'"word"\s*:\s*(' + _JSON_STRING + r')')
+_NAME_FIELD = re.compile(r'"name"\s*:\s*(' + _JSON_STRING + r')')
+_FINNISH_ENTRY = re.compile(r'"lang_code"\s*:\s*"fi"')
+
+
+def _metadata_value(path: Path, key: str) -> str | None:
+    try:
+        with sqlite3.connect(path) as connection:
+            row = connection.execute("SELECT value FROM metadata WHERE key = ?", (key,)).fetchone()
+    except sqlite3.DatabaseError:
+        return None
+    return row[0] if row else None
+
+
+def _ensure_entry_locator(source_path: Path, locator_path: Path, progress: Callable[[str], None] | None) -> bool:
+    signature = _source_signature(source_path, LOCATOR_VERSION)
+    if locator_path.exists() and _metadata_value(locator_path, "source_signature") == signature:
+        if progress:
+            progress("Kaikki entry locator: reusing existing locator")
+        return False
 
     if progress:
-        progress("Kaikki form index: rebuilding")
-    temporary_path = index_path.with_suffix(".tmp")
+        progress("Kaikki entry locator: building")
+    temporary_path = locator_path.with_suffix(".tmp")
     temporary_path.unlink(missing_ok=True)
     try:
         with sqlite3.connect(temporary_path) as connection:
-            # This is a disposable build artifact.  Avoid a separate rollback
-            # journal while scanning the large Kaikki source; an interrupted
-            # build is discarded before it can replace the reusable index.
             connection.execute("PRAGMA journal_mode = OFF")
-            connection.executescript(INDEX_SCHEMA)
-            batch: list[tuple[str, str, str, str, int]] = []
-            pronoun_numbers: dict[str, set[str]] = {}
-            lemmas = {word.casefold() for word in words}
-            encodings = {
-                json.dumps(word, ensure_ascii=ensure_ascii)
-                for word in words
-                for ensure_ascii in (False, True)
-            }
-            word_pattern = r'"word"\s*:\s*(?:' + "|".join(re.escape(encoded) for encoded in encodings) + r')'
-            form_pattern = r'"form"\s*:\s*(?:' + "|".join(re.escape(encoded) for encoded in encodings) + r')'
-            template_encodings = {
-                json.dumps(f"{PRONOUN_TEMPLATE_PREFIX}{lemma}", ensure_ascii=ensure_ascii)
-                for lemma in lemmas
-                for ensure_ascii in (False, True)
-            }
-            template_pattern = r'"name"\s*:\s*(?:' + "|".join(re.escape(encoded) for encoded in template_encodings) + r')'
-            pattern = re.compile(f"(?:{word_pattern}|{form_pattern}|{template_pattern})") if encodings else None
-            with source_path.open(encoding="utf-8") as source:
-                processed_bytes = 0
-                next_percent = 10
-                total_bytes = source_path.stat().st_size
-                for source_order, line in enumerate(source):
-                    processed_bytes += len(line.encode("utf-8"))
-                    next_percent = _report_scan_progress(progress, "Kaikki form index", processed_bytes, total_bytes, next_percent)
-                    if pattern is None or not pattern.search(line):
+            connection.executescript(LOCATOR_SCHEMA)
+            batch: list[tuple[str, str, int, int]] = []
+            total_bytes = source_path.stat().st_size
+            next_percent = 10
+            with source_path.open("rb") as source:
+                source_order = 0
+                while line := source.readline():
+                    offset = source.tell() - len(line)
+                    next_percent = _report_scan_progress(progress, "Kaikki entry locator", source.tell(), total_bytes, next_percent)
+                    text = line.decode("utf-8")
+                    if not _FINNISH_ENTRY.search(text):
+                        source_order += 1
                         continue
-                    try:
-                        entry = json.loads(line)
-                    except json.JSONDecodeError:
-                        continue
-                    if entry.get("lang_code") != "fi" or not isinstance(entry.get("word"), str):
-                        continue
-                    entry_pos = entry.get("pos")
-                    allow_plural_partitive = entry_pos in PLURAL_NOMINAL_POS
-                    allow_plural_genitive = entry_pos in PLURAL_NOMINAL_POS
-                    allow_ordinary_plural_locals = entry_pos in PLURAL_NOMINAL_POS
-                    allow_adjective_comparison = entry_pos == "adj"
-                    entry_lemmas = _owned_lemmas(entry, lemmas)
-                    pronoun_owners = _pronoun_owners(entry, lemmas) if _is_pronoun_entry(entry) else {}
-                    for lemma, number in pronoun_owners.items():
-                        pronoun_numbers.setdefault(lemma, set()).add(number)
-                    if not entry_lemmas and not pronoun_owners:
-                        continue
-                    for raw_form in entry.get("forms", []):
-                        if not isinstance(raw_form, dict):
+                    word_match = _WORD_FIELD.search(text)
+                    if word_match:
+                        try:
+                            word = json.loads(word_match.group(1))
+                        except json.JSONDecodeError:
+                            word = None
+                        if isinstance(word, str):
+                            batch.append(("word", word.casefold(), offset, source_order))
+                    for name_match in _NAME_FIELD.finditer(text):
+                        try:
+                            name = json.loads(name_match.group(1))
+                        except json.JSONDecodeError:
                             continue
-                        raw_tags = raw_form.get("tags", [])
-                        tags = {tag for tag in raw_tags if isinstance(tag, str)} if isinstance(raw_tags, list) else set()
-                        if (
-                            raw_form.get("source") == "conjugation"
-                            and {"imperative", "second-person"}.issubset(tags)
-                            and tags.intersection({"singular", "plural"})
-                            and "negative" not in tags
-                        ):
-                            for lemma in entry_lemmas.intersection(imperative_lemmas):
-                                surface = raw_form.get("form")
-                                if isinstance(surface, str) and surface and " " not in surface:
-                                    connection.execute("INSERT OR IGNORE INTO imperative_surfaces (lemma, surface) VALUES (?, ?)", (lemma, surface.casefold()))
-                        if raw_form.get("source") in {"declension", "inflection"} and "possessive" in tags and not tags.intersection({"rare", "archaic", "obsolete"}):
-                            surface = raw_form.get("form")
-                            if isinstance(surface, str) and surface and " " not in surface and surface != "-":
-                                for lemma in entry_lemmas:
-                                    connection.execute("INSERT OR IGNORE INTO possessive_surfaces (lemma, surface) VALUES (?, ?)", (lemma, surface.casefold()))
-                        for lemma, number in pronoun_owners.items():
-                            if number not in tags:
-                                continue
-                            for profile, slot, _ in _slots_for(
-                                raw_form,
-                                plural_nominal=number == "plural",
-                                allow_personal_pronoun_accusative=lemma in PERSONAL_PRONOUNS,
-                                allow_plural_partitive=allow_plural_partitive,
-                                allow_plural_genitive=allow_plural_genitive,
-                                allow_ordinary_plural_locals=allow_ordinary_plural_locals,
-                                allow_adjective_comparison=allow_adjective_comparison,
-                            ):
-                                batch.append((lemma, profile, slot, raw_form["form"], source_order))
-                        if pronoun_owners:
-                            continue
-                        for lemma in entry_lemmas:
-                            for profile, slot, _ in _slots_for(
-                                raw_form,
-                                allow_personal_pronoun_accusative=lemma in PERSONAL_PRONOUNS,
-                                allow_plural_partitive=allow_plural_partitive,
-                                allow_plural_genitive=allow_plural_genitive,
-                                allow_ordinary_plural_locals=allow_ordinary_plural_locals,
-                                allow_adjective_comparison=allow_adjective_comparison,
-                            ):
-                                batch.append((lemma, profile, slot, raw_form["form"], source_order))
+                        if isinstance(name, str) and name.startswith(PRONOUN_TEMPLATE_PREFIX):
+                            batch.append(("template", name.casefold(), offset, source_order))
                     if len(batch) >= 10_000:
                         connection.executemany(
-                            "INSERT INTO candidates (lemma, profile, slot, form, source_order) VALUES (?, ?, ?, ?, ?)", batch
+                            "INSERT OR IGNORE INTO entry_locations (lookup_kind, lookup_value, byte_offset, source_order) VALUES (?, ?, ?, ?)", batch
                         )
                         batch.clear()
+                    source_order += 1
             if batch:
                 connection.executemany(
-                    "INSERT INTO candidates (lemma, profile, slot, form, source_order) VALUES (?, ?, ?, ?, ?)", batch
+                    "INSERT OR IGNORE INTO entry_locations (lookup_kind, lookup_value, byte_offset, source_order) VALUES (?, ?, ?, ?)", batch
                 )
-            for lemma, numbers in pronoun_numbers.items():
-                if "plural" in numbers:
-                    connection.execute("DELETE FROM candidates WHERE lemma = ? AND profile = 'nominal'", (lemma,))
-                if "singular" in numbers:
-                    connection.execute(
-                        "DELETE FROM candidates WHERE lemma = ? AND profile = 'nominal' AND slot = 'nominative-plural'",
-                        (lemma,),
-                    )
             connection.execute("INSERT INTO metadata VALUES ('source_signature', ?)", (signature,))
-        temporary_path.replace(index_path)
+        temporary_path.replace(locator_path)
     finally:
         temporary_path.unlink(missing_ok=True)
     if progress:
-        progress("Kaikki form index: complete")
+        progress("Kaikki entry locator: complete")
     return True
+
+
+def _entry_locations(locator_path: Path, lemmas: set[str]) -> tuple[list[tuple[int, int]], set[str]]:
+    locations: set[tuple[int, int]] = set()
+    unresolved: set[str] = set()
+    with sqlite3.connect(locator_path) as connection:
+        for lemma in lemmas:
+            rows = connection.execute(
+                "SELECT byte_offset, source_order FROM entry_locations WHERE (lookup_kind = 'word' AND lookup_value = ?) OR (lookup_kind = 'template' AND lookup_value = ?) ORDER BY source_order",
+                (lemma, f"{PRONOUN_TEMPLATE_PREFIX}{lemma}"),
+            ).fetchall()
+            if rows:
+                locations.update(rows)
+            else:
+                unresolved.add(lemma)
+    return sorted(locations, key=lambda item: item[1]), unresolved
+
+
+def _entry_pattern(lemmas: set[str]) -> re.Pattern[str] | None:
+    if not lemmas:
+        return None
+    encodings = {json.dumps(lemma, ensure_ascii=ensure_ascii) for lemma in lemmas for ensure_ascii in (False, True)}
+    word_pattern = r'"word"\s*:\s*(?:' + "|".join(re.escape(encoded) for encoded in encodings) + r')'
+    form_pattern = r'"form"\s*:\s*(?:' + "|".join(re.escape(encoded) for encoded in encodings) + r')'
+    template_encodings = {
+        json.dumps(f"{PRONOUN_TEMPLATE_PREFIX}{lemma}", ensure_ascii=ensure_ascii)
+        for lemma in lemmas for ensure_ascii in (False, True)
+    }
+    template_pattern = r'"name"\s*:\s*(?:' + "|".join(re.escape(encoded) for encoded in template_encodings) + r')'
+    return re.compile(f"(?:{word_pattern}|{form_pattern}|{template_pattern})")
+
+
+def _index_entry(
+    connection: sqlite3.Connection, entry: dict[str, object], lemmas: set[str], imperative_lemmas: set[str], source_order: int,
+    batch: list[tuple[str, str, str, str, int]], pronoun_numbers: dict[str, set[str]],
+) -> None:
+    if entry.get("lang_code") != "fi" or not isinstance(entry.get("word"), str):
+        return
+    entry_pos = entry.get("pos")
+    allow_plural_partitive = entry_pos in PLURAL_NOMINAL_POS
+    allow_plural_genitive = entry_pos in PLURAL_NOMINAL_POS
+    allow_ordinary_plural_locals = entry_pos in PLURAL_NOMINAL_POS
+    allow_adjective_comparison = entry_pos == "adj"
+    entry_lemmas = _owned_lemmas(entry, lemmas)
+    pronoun_owners = _pronoun_owners(entry, lemmas) if _is_pronoun_entry(entry) else {}
+    for lemma, number in pronoun_owners.items():
+        pronoun_numbers.setdefault(lemma, set()).add(number)
+    if not entry_lemmas and not pronoun_owners:
+        return
+    for raw_form in entry.get("forms", []):
+        if not isinstance(raw_form, dict):
+            continue
+        raw_tags = raw_form.get("tags", [])
+        tags = {tag for tag in raw_tags if isinstance(tag, str)} if isinstance(raw_tags, list) else set()
+        if (
+            raw_form.get("source") == "conjugation"
+            and {"imperative", "second-person"}.issubset(tags)
+            and tags.intersection({"singular", "plural"})
+            and "negative" not in tags
+        ):
+            for lemma in entry_lemmas.intersection(imperative_lemmas):
+                surface = raw_form.get("form")
+                if isinstance(surface, str) and surface and " " not in surface:
+                    connection.execute("INSERT OR IGNORE INTO imperative_surfaces (lemma, surface) VALUES (?, ?)", (lemma, surface.casefold()))
+        if raw_form.get("source") in {"declension", "inflection"} and "possessive" in tags and not tags.intersection({"rare", "archaic", "obsolete"}):
+            surface = raw_form.get("form")
+            if isinstance(surface, str) and surface and " " not in surface and surface != "-":
+                for lemma in entry_lemmas:
+                    connection.execute("INSERT OR IGNORE INTO possessive_surfaces (lemma, surface) VALUES (?, ?)", (lemma, surface.casefold()))
+        for lemma, number in pronoun_owners.items():
+            if number not in tags:
+                continue
+            for profile, slot, _ in _slots_for(
+                raw_form,
+                plural_nominal=number == "plural",
+                allow_personal_pronoun_accusative=lemma in PERSONAL_PRONOUNS,
+                allow_plural_partitive=allow_plural_partitive,
+                allow_plural_genitive=allow_plural_genitive,
+                allow_ordinary_plural_locals=allow_ordinary_plural_locals,
+                allow_adjective_comparison=allow_adjective_comparison,
+            ):
+                batch.append((lemma, profile, slot, raw_form["form"], source_order))
+        if pronoun_owners:
+            continue
+        for lemma in entry_lemmas:
+            for profile, slot, _ in _slots_for(
+                raw_form,
+                allow_personal_pronoun_accusative=lemma in PERSONAL_PRONOUNS,
+                allow_plural_partitive=allow_plural_partitive,
+                allow_plural_genitive=allow_plural_genitive,
+                allow_ordinary_plural_locals=allow_ordinary_plural_locals,
+                allow_adjective_comparison=allow_adjective_comparison,
+            ):
+                batch.append((lemma, profile, slot, raw_form["form"], source_order))
+
+
+def _populate_index(
+    connection: sqlite3.Connection, source_path: Path, locator_path: Path, lemmas: set[str], imperative_lemmas: set[str],
+    progress: Callable[[str], None] | None, *, show_fallback_progress: bool = False,
+) -> None:
+    locations, fallback_lemmas = _entry_locations(locator_path, lemmas)
+    batch: list[tuple[str, str, str, str, int]] = []
+    pronoun_numbers: dict[str, set[str]] = {}
+
+    def index_entry(entry: dict[str, object], source_order: int) -> None:
+        _index_entry(connection, entry, lemmas, imperative_lemmas, source_order, batch, pronoun_numbers)
+        if len(batch) >= 10_000:
+            connection.executemany("INSERT INTO candidates (lemma, profile, slot, form, source_order) VALUES (?, ?, ?, ?, ?)", batch)
+            batch.clear()
+
+    with source_path.open("rb") as source:
+        for offset, source_order in locations:
+            source.seek(offset)
+            try:
+                entry = json.loads(source.readline())
+            except json.JSONDecodeError:
+                continue
+            if isinstance(entry, dict):
+                index_entry(entry, source_order)
+
+    pattern = _entry_pattern(fallback_lemmas)
+    if pattern is not None:
+        if progress:
+            progress("Kaikki form index: scanning unresolved entries")
+        total_bytes = source_path.stat().st_size
+        next_percent = 10
+        with source_path.open(encoding="utf-8") as source:
+            processed_bytes = 0
+            for source_order, line in enumerate(source):
+                processed_bytes += len(line.encode("utf-8"))
+                if show_fallback_progress:
+                    next_percent = _report_scan_progress(progress, "Kaikki form index", processed_bytes, total_bytes, next_percent)
+                if not pattern.search(line):
+                    continue
+                try:
+                    entry = json.loads(line)
+                except json.JSONDecodeError:
+                    continue
+                if isinstance(entry, dict):
+                    index_entry(entry, source_order)
+    if batch:
+        connection.executemany("INSERT INTO candidates (lemma, profile, slot, form, source_order) VALUES (?, ?, ?, ?, ?)", batch)
+    for lemma, numbers in pronoun_numbers.items():
+        if "plural" in numbers:
+            connection.execute("DELETE FROM candidates WHERE lemma = ? AND profile = 'nominal'", (lemma,))
+        if "singular" in numbers:
+            connection.execute("DELETE FROM candidates WHERE lemma = ? AND profile = 'nominal' AND slot = 'nominative-plural'", (lemma,))
+
+
+def ensure_index(
+    source_path: Path, index_path: Path, words: set[str], *, imperative_lemmas: set[str] | None = None,
+    progress: Callable[[str], None] | None = None, locator_path: Path | None = None,
+) -> KaikkiIndexUpdate:
+    """Keep a Kaikki subset cache current without rescanning known source entries."""
+    locator_path = locator_path or index_path.with_name("kaikki-locations.sqlite")
+    lemmas = {word.casefold() for word in words}
+    imperative_lemmas = {lemma.casefold() for lemma in imperative_lemmas or set()}
+    locator_rebuilt = _ensure_entry_locator(source_path, locator_path, progress)
+    signature = _source_signature(source_path, INDEX_VERSION)
+    existing_requests: dict[str, bool] = {}
+    cache_is_current = index_path.exists() and _metadata_value(index_path, "source_signature") == signature
+    if cache_is_current:
+        try:
+            with sqlite3.connect(index_path) as connection:
+                existing_requests = {lemma: bool(imperative) for lemma, imperative in connection.execute("SELECT lemma, imperative_requested FROM indexed_requests")}
+        except sqlite3.DatabaseError:
+            cache_is_current = False
+    if not cache_is_current:
+        if progress:
+            progress("Kaikki form index: rebuilding")
+        temporary_path = index_path.with_suffix(".tmp")
+        temporary_path.unlink(missing_ok=True)
+        try:
+            with sqlite3.connect(temporary_path) as connection:
+                connection.execute("PRAGMA journal_mode = OFF")
+                connection.executescript(INDEX_SCHEMA)
+                _populate_index(connection, source_path, locator_path, lemmas, imperative_lemmas, progress)
+                connection.executemany(
+                    "INSERT INTO indexed_requests (lemma, imperative_requested) VALUES (?, ?)",
+                    ((lemma, int(lemma in imperative_lemmas)) for lemma in lemmas),
+                )
+                connection.execute("INSERT INTO metadata VALUES ('source_signature', ?)", (signature,))
+            temporary_path.replace(index_path)
+        finally:
+            temporary_path.unlink(missing_ok=True)
+        if progress:
+            progress("Kaikki form index: complete")
+        return KaikkiIndexUpdate(True, locator_rebuilt)
+
+    requested_updates = {
+        lemma for lemma in lemmas
+        if lemma not in existing_requests or (lemma in imperative_lemmas and not existing_requests[lemma])
+    }
+    if not requested_updates:
+        if progress:
+            progress("Kaikki form index: reusing existing index")
+        return KaikkiIndexUpdate(False, locator_rebuilt)
+
+    if progress:
+        progress(f"Kaikki form index: adding {len(requested_updates):,} requested entries")
+    with sqlite3.connect(index_path) as connection:
+        for lemma in requested_updates.intersection(existing_requests):
+            connection.execute("DELETE FROM candidates WHERE lemma = ?", (lemma,))
+            connection.execute("DELETE FROM imperative_surfaces WHERE lemma = ?", (lemma,))
+            connection.execute("DELETE FROM possessive_surfaces WHERE lemma = ?", (lemma,))
+        _populate_index(connection, source_path, locator_path, requested_updates, imperative_lemmas.intersection(requested_updates), progress)
+        connection.executemany(
+            "INSERT OR REPLACE INTO indexed_requests (lemma, imperative_requested) VALUES (?, ?)",
+            ((lemma, int(lemma in imperative_lemmas)) for lemma in requested_updates),
+        )
+    if progress:
+        progress("Kaikki form index: complete")
+    return KaikkiIndexUpdate(True, locator_rebuilt)
 
 
 def generated_forms(index_path: Path, word: str) -> tuple[list[GeneratedForm], dict[str, list[str]]]:

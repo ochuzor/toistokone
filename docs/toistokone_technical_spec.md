@@ -33,6 +33,7 @@ toistokone/
     users.sqlite               # accounts, sessions, and user progress; never pipeline-owned
     import-report.md           # generated
     kaikki-forms.sqlite        # generated local morphology index
+    kaikki-locations.sqlite    # generated Kaikki JSONL entry locator
   backend/
     requirements.txt
     app/
@@ -339,7 +340,7 @@ Manual reset changes only the selected card's `score` to 0; it does not delete i
 talo - house / home
 
 # lexicon/kaikki.org-dictionary-Finnish-words.jsonl
-# local Kaikki source; parsed into data/kaikki-forms.sqlite
+# local Kaikki source; located through data/kaikki-locations.sqlite and parsed into data/kaikki-forms.sqlite
 
 # frequency/fi_50k.txt
 on 4061285

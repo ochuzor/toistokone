@@ -23,6 +23,8 @@ data/kaikki-meaning-suggestions-*.txt
 data/dictionary-before-deduplication.txt
 data/kaikki-forms.sqlite
 data/kaikki-forms.tmp*
+data/kaikki-locations.sqlite
+data/kaikki-locations.tmp*
 data/kaikki-recommendations.sqlite
 data/kaikki-recommendations.tmp*
 .pytest_cache/

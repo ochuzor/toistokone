@@ -87,6 +87,7 @@ class ImportReport:
     duplicate_sentence_count: int = 0
     duplicate_translation_count: int = 0
     kaikki_index_rebuilt: bool = False
+    kaikki_locator_rebuilt: bool = False
     recommendation_lemma_index_rebuilt: bool = False
     missing_lexicon_profiles: list[str] = field(default_factory=list)
     form_alternatives: dict[str, dict[str, list[str]]] = field(default_factory=dict)
@@ -103,6 +104,7 @@ class ImportReport:
             "## Import summary",
             f"- Dictionary files: {self.dictionary_file_count}", f"- Frequency files: {self.frequency_file_count}",
             f"- Sentence files: {self.sentence_file_count}", f"- Kaikki index rebuilt: {'yes' if self.kaikki_index_rebuilt else 'no'}",
+            f"- Kaikki entry locator rebuilt: {'yes' if self.kaikki_locator_rebuilt else 'no'}",
             f"- Learning-set files: {self.learning_set_file_count}",
             f"- Learning-path files: {self.learning_path_file_count}",
             f"- Grammar-guide files: {self.grammar_guide_file_count}",
@@ -768,6 +770,7 @@ def parse_content(project_root: Path, *, progress: ProgressReporter | None = Non
 
     source_path = project_root / "lexicon" / "kaikki.org-dictionary-Finnish-words.jsonl"
     index_path = project_root / "data" / "kaikki-forms.sqlite"
+    locator_path = project_root / "data" / "kaikki-locations.sqlite"
     if not source_path.exists() and not index_path.exists():
         report.fatal_errors.append(f"missing Kaikki source and index: {source_path}")
 
@@ -812,7 +815,12 @@ def parse_content(project_root: Path, *, progress: ProgressReporter | None = Non
     imperative_lemmas = set(vocabulary) if any(guide.sentence_trigger == "imperative" for guide in grammar_guides) else set()
     if source_path.exists():
         index_path.parent.mkdir(parents=True, exist_ok=True)
-        report.kaikki_index_rebuilt = ensure_index(source_path, index_path, set(vocabulary).union(government_lemmas), imperative_lemmas=imperative_lemmas, progress=progress)
+        index_update = ensure_index(
+            source_path, index_path, set(vocabulary).union(government_lemmas),
+            imperative_lemmas=imperative_lemmas, progress=progress, locator_path=locator_path,
+        )
+        report.kaikki_index_rebuilt = index_update.form_index_updated
+        report.kaikki_locator_rebuilt = index_update.locator_rebuilt
 
     government_surfaces: dict[str, set[str]] = {}
     if government_lemmas and source_path.exists():

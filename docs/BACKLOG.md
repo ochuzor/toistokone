@@ -6,6 +6,7 @@
 ## Later
 
 ## Completed
+- [x] Avoid full Kaikki source scans for ordinary dictionary additions
 - [x] Reuse sentence-support indexing throughout content imports
 - [x] Add a task-oriented README command guide
 - [x] Explain nominative versus partitive predicatives after `olla`

@@ -393,6 +393,34 @@ class PipelineTests(unittest.TestCase):
             source.write("\n")
         report = run_import(self.root, dry_run=True)
         self.assertTrue(report.kaikki_index_rebuilt)
+        self.assertTrue(report.kaikki_locator_rebuilt)
+
+    def test_added_dictionary_word_reuses_locator_without_a_full_source_scan(self) -> None:
+        self.write_sources("talo - house\n")
+        first = run_import(self.root, dry_run=True)
+        self.assertTrue(first.kaikki_locator_rebuilt)
+
+        self.write_sources("talo - house\nauto - car\n")
+        progress: list[str] = []
+        report = run_import(self.root, dry_run=True, progress=progress.append)
+
+        self.assertTrue(report.kaikki_index_rebuilt)
+        self.assertFalse(report.kaikki_locator_rebuilt)
+        self.assertIn("Kaikki entry locator: reusing existing locator", progress)
+        self.assertIn("Kaikki form index: adding 1 requested entries", progress)
+        self.assertNotIn("Kaikki form index: scanning unresolved entries", progress)
+        with sqlite3.connect(self.root / "data" / "kaikki-forms.sqlite") as database:
+            forms = database.execute("SELECT form FROM candidates WHERE lemma = 'auto'").fetchall()
+        self.assertIn(("autossa",), forms)
+
+    def test_unresolved_locator_word_uses_the_existing_full_scan_fallback(self) -> None:
+        self.write_sources("unknown - unknown\n")
+        progress: list[str] = []
+
+        report = run_import(self.root, dry_run=True, progress=progress.append)
+
+        self.assertEqual(report.missing_lexicon_profiles, ["unknown"])
+        self.assertIn("Kaikki form index: scanning unresolved entries", progress)
 
     def test_progress_reports_import_phases_and_cached_indexes(self) -> None:
         self.write_sources("talo - house\n", {"lesson.txt": "Talo on suuri. - The house is big.\n"})
@@ -402,6 +430,7 @@ class PipelineTests(unittest.TestCase):
 
         self.assertIn("Reading dictionary", first_progress)
         self.assertIn("Reading learning paths", first_progress)
+        self.assertIn("Kaikki entry locator: building", first_progress)
         self.assertIn("Kaikki form index: rebuilding", first_progress)
         self.assertIn("Kaikki form index: complete", first_progress)
         self.assertIn("Reading sentences (1/1): lesson.txt", first_progress)
@@ -414,6 +443,7 @@ class PipelineTests(unittest.TestCase):
         run_import(self.root, dry_run=True, progress=cached_progress.append)
 
         self.assertIn("Kaikki form index: reusing existing index", cached_progress)
+        self.assertIn("Kaikki entry locator: reusing existing locator", cached_progress)
         self.assertIn("Recommendation lemma index: reusing existing index", cached_progress)
 
     def test_report_uses_canonical_form_and_lists_alternatives(self) -> None:
