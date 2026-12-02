@@ -56,6 +56,39 @@ npm run dev
 
 Open `http://127.0.0.1:5173`. The frontend proxies `/api` requests to the local FastAPI server at `127.0.0.1:8000`.
 
+## Command guide
+
+### Run and verify locally
+
+| Command | Use it for | What it does |
+| --- | --- | --- |
+| `npm run dev` | Normal local development | Starts the FastAPI backend and Vite frontend together. Stop it with `Ctrl+C`. |
+| `npm run test:backend` | Backend verification | Runs the Python unit and integration tests. |
+| `npm run test:frontend` | Frontend verification | Builds the frontend production bundle; this is the frontend build check. |
+
+### Build and review course content
+
+| Command | Use it for | What it does next |
+| --- | --- | --- |
+| `.venv/bin/python -m backend.pipeline --dry-run` | Checking edited content before an import | Validates inputs and updates `data/import-report.md` only. It does not replace the content database. |
+| `.venv/bin/python -m backend.pipeline` | Applying approved dictionary, sentence, guide, learning-set, or path changes | Rebuilds `data/content.sqlite`, preserves `data/users.sqlite`, and writes `data/import-report.md`. Restart the app afterwards. |
+| `.venv/bin/python -m backend.kaikki_meaning_suggestions --limit 500` | Finding common dictionary-missing Finnish words | Writes frequency-ranked review suggestions and dictionary-ready lines. Review them before copying anything into `dictionary.txt`. |
+| `.venv/bin/python -m backend.kaikki_meaning_suggestions --learning-set SET_ID` | Completing a learning set with missing dictionary entries | Writes a set-specific review report, recommends base words for forms, and flags expressions or likely spelling issues for manual review. |
+| `.venv/bin/python -m backend.deduplicate_dictionary --apply` | One-time cleanup after accidental duplicate headwords | Backs up and rewrites `dictionary.txt`; rerun the pipeline afterwards. |
+| `.venv/bin/python -m backend.tatoeba_extract` | One-time preparation of raw Tatoeba data | Creates an import-ready filtered sentence file and extraction report. It will not overwrite its outputs unless you add `--force`. |
+
+### Accounts and deployment maintenance
+
+| Command | Use it for | What it does |
+| --- | --- | --- |
+| `.venv/bin/python -m backend.users create USERNAME` | Creating the first owner or another learner | Prompts securely for a password and adds an account to `data/users.sqlite`. |
+| `.venv/bin/python -m backend.users reset-password USERNAME` | Resetting a learner password | Prompts securely for a new password. |
+| `scripts/backup.sh` | Production-only manual backup | Backs up content, users, and course inputs using VPS-oriented defaults, then removes snapshots older than 14 days. Use the deployed timer for normal daily backups. |
+
+Commands in the course-content section never add suggestions to the dictionary
+automatically. Review generated files first, make deliberate source edits, and
+then run the pipeline.
+
 ## Import content
 
 Edit `dictionary.txt`, `frequency/fi_50k.txt`, and direct-child `.txt` files
@@ -129,9 +162,14 @@ Ruokaa on pöydällä. - Food is on the table.
 
 The pipeline first validates the dictionary, learning sets, Kaikki source/index availability, and frequency list; fatal errors write the report and stop before expensive morphology indexing begins. The first successful run builds an ignored reusable `data/kaikki-forms.sqlite` index from the Kaikki source; later imports reuse it unless the source changes. Kaikki generates the configured singular and ordinary plural nominal forms, including plural local cases, plus active affirmative present, past, and conditional verb persons and an affirmative present passive form. Singular nominative is already practised by the vocabulary meaning card. Ordinary plural forms are limited to nouns, adjectives, pronouns/determiners, and numerals, excluding proper names and verb/participle entries. A capitalized entry whose English meaning is identical—for example, `Helsinki - Helsinki`—is forms-only: it has no meaning card and begins form practice from its first usable stage. The six personal pronouns (`minä`, `sinä`, `hän`, `me`, `te`, `he`) also receive accusative cards; pronouns use separate singular and plural case profiles, so `se` and `ne`, for example, receive only their own forms.
 
-To prepare optional meanings for review without changing the dictionary, run `.venv/bin/python -m backend.kaikki_meaning_suggestions --limit 500`. It writes the ranked review report `data/kaikki-meaning-suggestions.md` and dictionary-ready `data/kaikki-meaning-suggestions.txt`; selectively copy approved lines from the latter into `dictionary.txt`.
+### Kaikki meaning suggestions
 
-To review the missing entries in one learning set before it can pass pipeline validation, run `.venv/bin/python -m backend.kaikki_meaning_suggestions --learning-set SET_ID`. It writes set-specific ignored review files, separates direct dictionary suggestions from forms that should use a base word, and flags multi-word or likely misspelled entries for manual review.
+The command guide above lists both review-only Kaikki modes. The frequency mode
+writes `data/kaikki-meaning-suggestions.md` and its dictionary-ready companion
+`data/kaikki-meaning-suggestions.txt`. Learning-set mode writes the same pair
+with `-SET_ID` in the filename. All suggestion files are ignored by Git;
+selectively copy approved dictionary-ready lines into `dictionary.txt`, then
+run the pipeline.
 
 ## Class accounts
 

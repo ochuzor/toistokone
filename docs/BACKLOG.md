@@ -6,6 +6,7 @@
 ## Later
 
 ## Completed
+- [x] Add a task-oriented README command guide
 - [x] Explain nominative versus partitive predicatives after `olla`
 - [x] Generate learning-set-focused Kaikki meaning suggestions
 - [x] Add Oma Suomi 1 Chapter 2 spoken-Finnish landmark guidance
