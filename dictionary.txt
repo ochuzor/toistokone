@@ -754,7 +754,7 @@ jatko-opinnot - postgraduate studies
 yliopisto - university
 ylioppilaskirjoitukset - matriculation exams
 läpäistä - to pass (an exam)
-oppilas - pupil
+oppilas - pupil, school child / disciple
 toistaa - to repeat
 opinnäytetyö - thesis
 matematiikka - mathematics
@@ -1920,3 +1920,11 @@ Onneksi olkoon. - Congratulations.
 alas - down / downward
 laulaa - to sing / chant
 vapauttaa - to release / excempt / liberate
+pähkinä - nut / conundrum, riddle, difficult problem
+siitä - from it / about it / of it
+sitä - it / that / some of it
+varten - for the purpose of
+pitkä - tall / long / lengthy / extended
+ei mikään - nothing / no / naught
+uninen - tired / drowsy / sleepy
+aamu-uninen - sleepy in the mornings

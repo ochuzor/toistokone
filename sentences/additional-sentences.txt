@@ -590,12 +590,10 @@ Voisitko puhua hitaammin? - Could you talk more slowly?
 Voisitko sanoa uudelleen? - Could you say that again?
 Voisitko tarkistaa tämän? - Could you check this?
 Raha on minulla. - I have the money.
-Puhuiko hän siitä? - Did she talk about it?
+Puhuiko hän siitä? - Did he/she talk about it?
 Oletko ylpeä siitä? - Are you proud of it?
 Hän on menevä mies. - He is a busy man.
 Hän osti uuden menevän takin. - She bought a fashionable new coat.
-Puhuiko hän siitä? - Did she talk about it?
-Oletko ylpeä siitä? - Are you proud of it?
 Kohta sataa. - It will rain soon.
 Hän tulee kohta. - He'll be here presently.
 
@@ -751,3 +749,27 @@ Baarissa on seitsemäntoista lautasta. - In the bar are 17 plates.
 Puistossa on kahdeksantoista lapiota. - In the park are 18 shovels.
 Junassa on yhdeksäntoista olutta. - In the train are 19 beers.
 Autossa on kaksikymmentä kirvestä. - In the car are 20 axes.
+
+Rakastan sitä. - I love it.
+Odotan sitä. - I'm waiting for it.
+En ymmärrä sitä. - I don't understand it.
+Tarvitsen sitä. - I need it.
+Pelkään sitä. - I'm afraid of it.
+En halua sitä. - I don't want it.
+Käytän sitä joka päivä. - I use it every day.
+Mietin sitä. - I'm thinking about it.
+Onko sinulla kahvia? - Do you have coffee?
+Kyllä, minulla on sitä. - Yes, I have some.
+
+Pidän siitä. - I like it.
+Tykkään siitä. - I like it.
+Nautin siitä. - I enjoy it.
+Puhun siitä. - I'm talking about it.
+Tiedän siitä paljon. - I know a lot about it.
+Kuulin siitä eilen. - I heard about it yesterday.
+Kiitos siitä. - Thank you for that.
+En välitä siitä. - I don't care about it.
+Olen kiinnostunut siitä. - I'm interested in it.
+
+kuulla jostakin - to hear about something
+puhua jostakin - to talk about something

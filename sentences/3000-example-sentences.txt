@@ -545,7 +545,7 @@ Ylös siitä. - Up from it.
 Paljon parempi. - Much better.
 Mitä kuuluu? - What's up?
 En osaa. - I can't.
-Ei mikään. - None.
+
 Ei ketään. - No one.
 Niin tein. - I did.
 Tein sen. - I did it.
@@ -759,7 +759,7 @@ Onko sinulla se? - Do you have it?
 Nyt se tulee. - Now it comes.
 Nyt hän tulee. - Now he comes.
 Hän tulee kyllä. - He will come.
-Kyllä hän tulee. - Yes, he will.
+Kyllä hän tulee. - Yes, he/she will come.
 Hän tulee tänne. - He comes here. / He is coming here.
 Tässä se tulee. - Here it comes.
 Olet aina ollut. - You always have been.
@@ -1752,7 +1752,7 @@ Mitä sanoit? - What did you say?
 Ole hiljaa. - Be quiet.
 Hei sitten. - Hello then.
 Tee se. - Do it.
-Ei mikään. - None.
+
 Katso tätä. - See this.
 Nähdään myöhemmin. - See you later.
 Mistä tiedät? - How do you know?
@@ -3215,10 +3215,10 @@ Mitä ihmettä sinä teet? - What miracle are you doing?
 Tämä on se paikka. - This is the place.
 Mistä te oikein puhutte? - What are you talking about?
 Kerro, missä hän on. - Tell me where he is.
-Vain sillä on väliä. - Only that matters.
+Vain sillä on väliä. - That is all that matters.
 Mitä tuo muka tarkoitti? - What did that mean?
 Tiedän, missä hän on. - I know where he is.
-Ei se ole mahdollista. - Not possible.
+Ei se ole mahdollista. - It is not possible.
 On ollut pitkä päivä. - It's been a long day.
 Miksi kerrot tämän minulle? - Why are you telling me this?
 Miksi kerrot minulle tämän? - Why are you telling me this?

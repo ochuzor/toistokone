@@ -150,7 +150,7 @@ Monet ihmiset pitävät musiikista. - Many people like music.
 
 Ruoka maistuu hyvältä. - The food tastes good.
 Tämä kuulostaa hyvältä. - This sounds good.
-Hän näyttää hyvältä. - He looks good. / She looks good.
+Hän näyttää hyvältä. - He/she looks good.
 
 Puistossa on paljon lapsia. - There are many children in the park.
 Näen lapsia koulussa. - I see children at school.
