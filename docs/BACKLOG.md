@@ -6,6 +6,7 @@
 ## Later
 
 ## Completed
+- [x] Generate learning-set-focused Kaikki meaning suggestions
 - [x] Add Oma Suomi 1 Chapter 2 spoken-Finnish landmark guidance
 - [x] Correct path readiness membership and give it a dedicated Content Health tab
 - [x] Persist Content Health findings during content imports

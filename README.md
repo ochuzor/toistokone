@@ -131,6 +131,8 @@ The pipeline first validates the dictionary, learning sets, Kaikki source/index 
 
 To prepare optional meanings for review without changing the dictionary, run `.venv/bin/python -m backend.kaikki_meaning_suggestions --limit 500`. It writes the ranked review report `data/kaikki-meaning-suggestions.md` and dictionary-ready `data/kaikki-meaning-suggestions.txt`; selectively copy approved lines from the latter into `dictionary.txt`.
 
+To review the missing entries in one learning set before it can pass pipeline validation, run `.venv/bin/python -m backend.kaikki_meaning_suggestions --learning-set SET_ID`. It writes set-specific ignored review files, separates direct dictionary suggestions from forms that should use a base word, and flags multi-word or likely misspelled entries for manual review.
+
 ## Class accounts
 
 Create the first (owner) account before starting the hosted app with `.venv/bin/python -m backend.users create USERNAME`; the command securely prompts for a password. Create additional learners the same way, or reset a password with `backend.users reset-password USERNAME`. Accounts, sessions, and every learner's isolated progress live in `data/users.sqlite`, while all learners share imported course content. Quiz answers are graded from questions stored for the signed-in learner for 24 hours; signing out clears both that server-side question state and the browser's saved queue.
