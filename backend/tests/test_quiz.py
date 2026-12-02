@@ -704,6 +704,36 @@ class GrammarBatchTests(unittest.TestCase):
             ("verb-present-first-person", "form"), ("question-particle", "awareness"),
         ])
 
+    def test_partitive_predicative_awareness_guide_accompanies_the_partitive_guide(self) -> None:
+        directory = self.root / "grammar-guides"
+        directory.mkdir()
+        (directory / "partitive.md").write_text(
+            "---\nid: nominal-partitive\nform: nominal:partitive\nsummary: Partitive form.\n"
+            "example: Juon kahvia. | I drink coffee.\nexample: Ostan leipää. | I buy bread.\n---\n\n# Partitiivi\n",
+            encoding="utf-8",
+        )
+        (directory / "predicative.md").write_text(
+            "---\nid: predicative-partitive\nkind: awareness\ntriggers: nominal:partitive\nsummary: After olla.\n"
+            "example: Auto on punainen. | The car is red.\nexample: Maito on punaista. | The milk is red.\n---\n\n# After olla\n",
+            encoding="utf-8",
+        )
+        self.activate_journey((1,))
+        self.master_words(self.core_nouns)
+        record_answer(
+            self.progress,
+            CardReference(type="word_form", base_word="talo", target_form="nominal:partitive"),
+            "partitive-predicative-progress", True, cooldown_minutes=0,
+        )
+
+        partitive = next(
+            question for question in build_batch(self.content, self.progress, 100, random.Random(12))
+            if question["card"] == {"type": "word_form", "base_word": "talo", "target_form": "nominal:partitive"}
+        )
+
+        self.assertEqual([(guide["key"], guide["kind"]) for guide in partitive["grammar_guides"]], [
+            ("nominal-partitive", "form"), ("predicative-partitive", "awareness"),
+        ])
+
     def test_sentence_break_uses_mastered_base_words_and_forms_and_ignores_stale_progress(self) -> None:
         self.assertEqual(build_sentence_break(self.content, self.progress), [])
         self.master("talo")
