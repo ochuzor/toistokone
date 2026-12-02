@@ -2,7 +2,7 @@
 id: oma-suomi-1-chapter-01
 ---
 
-# Oma Suomi 1 — Chapter 1: Introductions
+# Oma Suomi 1 — Chapter 1: Tervetuloa!
 
 - Helsinki
 - vastata

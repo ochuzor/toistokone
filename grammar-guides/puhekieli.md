@@ -19,4 +19,4 @@ of *olla* are shortened too: *olen* → *oon*, *olet* → *oot*, and *on* → *o
 Possession often uses the same pattern: *minulla* → *mulla* and *sinulla* →
 *sulla*. These are useful forms to recognise in conversations, songs, and
 informal messages. Keep using the standard forms when a quiz asks you to
-produce an answer.
+produce an answer. Everyday *kiitos* may also be shortened to *kiitti*.

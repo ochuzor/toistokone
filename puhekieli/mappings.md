@@ -14,3 +14,4 @@ spoken Finnish while ToistoKone continues to quiz standard Finnish forms.
 | sinulla | sulla |
 | minun | mun |
 | sinun | sun |
+| kiitos | kiitti |

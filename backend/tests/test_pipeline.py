@@ -130,6 +130,32 @@ class PipelineTests(unittest.TestCase):
             run_import(self.root, dry_run=True)
         self.assertTrue(any("kirjakieli surface 'puuttuu' is not a known vocabulary or form surface" in error for error in raised.exception.report.fatal_errors))
 
+    def test_imports_a_learning_set_landmark(self) -> None:
+        self.write_sources(
+            "talo - house\nruoka - food\nauto - car\ntehdä - to do\nhyvä - good\n"
+            "kieli - language\nkiitos - thanks\nnaimaton - single\nhe - they\nolla - to be\n"
+        )
+        (self.root / "learning-sets").mkdir()
+        (self.root / "learning-sets" / "chapter-two.md").write_text(
+            "---\nid: chapter-two\n---\n\n# Chapter two\n\n"
+            "- talo\n- ruoka\n- auto\n- tehdä\n- hyvä\n- kieli\n- kiitos\n- naimaton\n- he\n- olla\n",
+            encoding="utf-8",
+        )
+        (self.root / "learning-landmarks").mkdir()
+        (self.root / "learning-landmarks" / "chapter-two.md").write_text(
+            "---\nid: chapter-two-spoken-finnish\ntarget: set:chapter-two\nsummary: Spoken Finnish.\n"
+            "example: Kiitti! | Thanks!\nexample: Me ollaan täällä. | We are here.\n---\n\n# Spoken Finnish\n\nDetails.\n",
+            encoding="utf-8",
+        )
+
+        run_import(self.root)
+
+        with sqlite3.connect(self.root / "data" / "content.sqlite") as database:
+            landmark = database.execute(
+                "SELECT key, target_type, target_key, title FROM learning_landmarks"
+            ).fetchone()
+        self.assertEqual(landmark, ("chapter-two-spoken-finnish", "set", "chapter-two", "Spoken Finnish"))
+
     def test_imperative_guide_tracks_all_dictionary_verb_commands(self) -> None:
         self.write_sources(
             "olla - to be\ntehdä - to do\n",

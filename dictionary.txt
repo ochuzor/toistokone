@@ -1810,3 +1810,4 @@ kerta - time / occasion / instance
 kertaus - recapitulation / recap / iteration
 Kiirehdi! - Hurry up!
 Onneksiolkoon! - Congradulations!
+niiden - of those / their
