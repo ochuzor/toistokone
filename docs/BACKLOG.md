@@ -6,6 +6,7 @@
 ## Later
 
 ## Completed
+- [x] Reuse sentence-support indexing throughout content imports
 - [x] Add a task-oriented README command guide
 - [x] Explain nominative versus partitive predicatives after `olla`
 - [x] Generate learning-set-focused Kaikki meaning suggestions

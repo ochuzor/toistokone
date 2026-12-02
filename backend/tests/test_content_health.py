@@ -7,7 +7,7 @@ import hashlib
 import sqlite3
 from pathlib import Path
 
-from backend.app.content_health import analyze_content_health, analyze_learning_path_readiness, get_content_health
+from backend.app.content_health import SentenceSupportIndex, analyze_content_health, analyze_learning_path_readiness, get_content_health
 from backend.app.config import Settings
 from backend.app.auth import User
 from backend.app.db import initialize_progress_database
@@ -17,6 +17,26 @@ from backend.tests.kaikki_fixture import write_kaikki
 
 
 class ContentHealthTests(unittest.TestCase):
+    def test_shared_sentence_support_index_preserves_token_and_multiword_matching(self) -> None:
+        sentences = {
+            "Talossa asun.": ["I live in the house."],
+            "Eivät ole kotona.": ["They are not at home."],
+            "Eivät olekaan kotona.": ["They are not home after all."],
+        }
+        support = SentenceSupportIndex(sentences)
+
+        self.assertEqual(support.supporting_sentences("talossa"), frozenset({"Talossa asun."}))
+        self.assertEqual(support.supporting_sentences("eivät ole"), frozenset({"Eivät ole kotona."}))
+        self.assertEqual(support.tokens_by_sentence["Talossa asun."], {"talossa", "asun"})
+
+        health = analyze_content_health(
+            ["talo", "olla"],
+            [("talo", "talossa", "Inessiivi"), ("olla", "eivät ole", "he ____")],
+            sentences,
+            sentence_support=support,
+        )
+        self.assertEqual([(item.form, item.sentence_count) for item in health.under_supported_forms], [("eivät ole", 1), ("talossa", 1)])
+
     def test_analysis_counts_exact_support_and_ignores_untracked_tokens(self) -> None:
         health = analyze_content_health(
             ["talo", "New York", "ilman"],

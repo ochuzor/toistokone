@@ -65,39 +65,40 @@ class LearningPathReadiness:
         return len(self.missing_profiles) + len(self.base_without_sentences) + len(self.blocked_families) + len(self.under_supported_forms)
 
 
-def _sentence_token_index(sentences: Mapping[str, list[str]]) -> dict[str, set[str]]:
-    by_token: dict[str, set[str]] = defaultdict(set)
-    for sentence in sentences:
-        for token in tokens(sentence):
-            by_token[token].add(sentence)
-    return by_token
+class SentenceSupportIndex:
+    """Reusable token and exact-surface support lookup for one import."""
 
+    def __init__(self, sentences: Mapping[str, list[str]]) -> None:
+        self.tokens_by_sentence = {sentence: tokens(sentence) for sentence in sentences}
+        sentences_by_token: dict[str, set[str]] = defaultdict(set)
+        for sentence, sentence_tokens in self.tokens_by_sentence.items():
+            for token in sentence_tokens:
+                sentences_by_token[token].add(sentence)
+        self.sentences_by_token = {token: frozenset(matches) for token, matches in sentences_by_token.items()}
+        self._surface_matches: dict[str, frozenset[str]] = {}
 
-def _supporting_sentences(
-    sentences: Mapping[str, list[str]], surface: str, by_token: Mapping[str, set[str]] | None = None,
-) -> set[str]:
-    token = _single_token(surface)
-    if token is not None:
-        return (by_token or _sentence_token_index(sentences)).get(token, set())
-    return {sentence for sentence in sentences if matches_form(sentence, surface)}
+    def supporting_sentences(self, surface: str) -> frozenset[str]:
+        token = _single_token(surface)
+        if token is not None:
+            return self.sentences_by_token.get(token, frozenset())
+        if surface not in self._surface_matches:
+            self._surface_matches[surface] = frozenset(
+                sentence for sentence in self.tokens_by_sentence if matches_form(sentence, surface)
+            )
+        return self._surface_matches[surface]
 
 
 def analyze_learning_path_readiness(
     paths: Iterable[tuple[str, str, tuple[str, ...], tuple[int, ...]]],
     forms: Iterable[tuple[str, str, str, str]], sentences: Mapping[str, list[str]],
+    sentence_support: SentenceSupportIndex | None = None,
 ) -> list[LearningPathReadiness]:
     """Assess only form cards that a fully progressed path could introduce."""
     form_rows = list(forms)
     forms_by_word: dict[str, list[tuple[str, str, str]]] = defaultdict(list)
     for base_word, card_key, form, prompt_label in form_rows:
         forms_by_word[base_word].append((card_key, form, prompt_label))
-    sentence_index = _sentence_token_index(sentences)
-    support_cache: dict[str, set[str]] = {}
-
-    def support(surface: str) -> set[str]:
-        if surface not in support_cache:
-            support_cache[surface] = _supporting_sentences(sentences, surface, sentence_index)
-        return support_cache[surface]
+    sentence_support = sentence_support or SentenceSupportIndex(sentences)
     results: list[LearningPathReadiness] = []
     for key, title, words, thresholds in paths:
         word_set = set(words)
@@ -115,13 +116,13 @@ def analyze_learning_path_readiness(
                 elif compatible:
                     blocked_families.append((grammar_family_label(family.key), compatible))
         missing_profiles = sorted(word for word in word_set if not forms_by_word[word])
-        base_without_sentences = sorted(word for word in word_set if not _supporting_sentences(sentences, word, sentence_index))
+        base_without_sentences = sorted(word for word in word_set if not sentence_support.supporting_sentences(word))
         under_supported_forms = sorted(
             (
-                FormHealthFinding(base_word, form, prompt_label, len(support(form)), "Path-reachable form")
+                FormHealthFinding(base_word, form, prompt_label, len(sentence_support.supporting_sentences(form)), "Path-reachable form")
                 for base_word in word_set
                 for card_key, form, prompt_label in forms_by_word[base_word]
-                if card_key in available_keys and len(support(form)) < 2
+                if card_key in available_keys and len(sentence_support.supporting_sentences(form)) < 2
             ),
             key=lambda finding: (finding.base_word.casefold(), finding.form.casefold()),
         )
@@ -224,26 +225,18 @@ def analyze_content_health(
     progress_path: Path | None = None,
     user_id: int = 1,
     frequency_ranks: Mapping[str, int] | None = None,
+    sentence_support: SentenceSupportIndex | None = None,
 ) -> ContentHealth:
     vocabulary_words = list(vocabulary)
     form_rows = list(forms)
     priority_context = _priority_context(progress_path, frequency_ranks, user_id)
-    sentence_tokens: dict[str, set[str]] = {sentence: tokens(sentence) for sentence in sentences}
-    by_token: dict[str, set[str]] = defaultdict(set)
-    for sentence, sentence_token_set in sentence_tokens.items():
-        for token in sentence_token_set:
-            by_token[token].add(sentence)
+    sentence_support = sentence_support or SentenceSupportIndex(sentences)
+    sentence_tokens = sentence_support.tokens_by_sentence
 
     tracked_surfaces = [*vocabulary_words, *(form for _, form, _ in form_rows), *recognized_surfaces]
     tracked_tokens = {token for surface in tracked_surfaces if (token := _single_token(surface)) is not None}
 
-    def matching_sentences(surface: str) -> set[str]:
-        token = _single_token(surface)
-        if token is not None:
-            return by_token.get(token, set())
-        return {sentence for sentence in sentences if matches_form(sentence, surface)}
-
-    supported_by_surface = {surface: matching_sentences(surface) for surface in set(tracked_surfaces)}
+    supported_by_surface = {surface: sentence_support.supporting_sentences(surface) for surface in set(tracked_surfaces)}
     form_bases = {base_word for base_word, _, _ in form_rows}
     missing_profiles = sorted(
         (WordHealthFinding(word, _coverage_priority(priority_context, word)[1]) for word in vocabulary_words if word not in form_bases),

@@ -14,7 +14,7 @@ from pathlib import Path
 from typing import Callable
 
 from backend.app.config import PROJECT_ROOT
-from backend.app.content_health import ContentHealth, LearningPathReadiness, analyze_content_health, analyze_learning_path_readiness
+from backend.app.content_health import ContentHealth, LearningPathReadiness, SentenceSupportIndex, analyze_content_health, analyze_learning_path_readiness
 from backend.app.journey import DEFAULT_GRAMMAR_THRESHOLDS, grammar_waves
 from backend.app.sentences import tokens
 from backend.kaikki import GeneratedForm, ensure_index, ensure_recommendation_index, generated_forms, government_verb_surfaces, imperative_verb_surfaces, possessive_form_surfaces, recommendation_lemmas
@@ -204,6 +204,7 @@ class ImportedContent:
     forms_only_words: set[str]
     forms: OrderedDict[str, list[GeneratedForm]]
     sentences: OrderedDict[str, list[str]]
+    sentence_support: SentenceSupportIndex
     frequency_words: OrderedDict[str, int]
     recommendation_lemmas: dict[str, str]
     learning_sets: list["LearningSet"]
@@ -686,15 +687,12 @@ def _parse_learning_landmarks(root: Path, learning_sets: list[LearningSet], lear
 
 
 def _learning_set_coverage(
-    learning_sets: list[LearningSet], forms: OrderedDict[str, list[GeneratedForm]], sentences: OrderedDict[str, list[str]]
+    learning_sets: list[LearningSet], forms: OrderedDict[str, list[GeneratedForm]], sentence_support: SentenceSupportIndex,
 ) -> list[LearningSetCoverage]:
-    sentence_tokens = {sentence: tokens(sentence) for sentence in sentences}
-
     def support(surface: str) -> int:
-        surface_tokens = tokens(surface)
-        if len(surface_tokens) != 1 or next(iter(surface_tokens)) != surface.casefold():
+        if _single_token(surface) is None:
             return 0
-        return sum(surface.casefold() in token_set for token_set in sentence_tokens.values())
+        return len(sentence_support.supporting_sentences(surface))
 
     return [
         LearningSetCoverage(
@@ -708,7 +706,7 @@ def _learning_set_coverage(
     ]
 
 
-def _recommendation_surfaces(vocabulary: OrderedDict[str, list[str]], forms: OrderedDict[str, list[GeneratedForm]], sentences: OrderedDict[str, list[str]], frequency_words: OrderedDict[str, int]) -> set[str]:
+def _recommendation_surfaces(vocabulary: OrderedDict[str, list[str]], forms: OrderedDict[str, list[GeneratedForm]], sentence_support: SentenceSupportIndex, frequency_words: OrderedDict[str, int]) -> set[str]:
     known: set[str] = set()
     for word in vocabulary:
         word_tokens = tokens(word)
@@ -719,11 +717,13 @@ def _recommendation_surfaces(vocabulary: OrderedDict[str, list[str]], forms: Ord
             form_tokens = tokens(form_card.form)
             if len(form_tokens) == 1 and next(iter(form_tokens)) == form_card.form.casefold():
                 known.update(form_tokens)
-    candidates: set[str] = set()
-    for sentence in sentences:
-        sentence_tokens = tokens(sentence)
-        if sentence_tokens.intersection(known):
-            candidates.update(token for token in sentence_tokens if len(token) >= 3 and token not in known and token in frequency_words)
+    related_sentences = set().union(*(sentence_support.sentences_by_token.get(token, frozenset()) for token in known)) if known else set()
+    candidates = {
+        token
+        for sentence in related_sentences
+        for token in sentence_support.tokens_by_sentence[sentence]
+        if len(token) >= 3 and token not in known and token in frequency_words
+    }
     ranks = {token: rank for rank, token in enumerate(frequency_words, start=1)}
     return set(sorted(candidates, key=ranks.__getitem__)[:RECOMMENDATION_LEMMA_CANDIDATE_LIMIT])
 
@@ -804,8 +804,8 @@ def parse_content(project_root: Path, *, progress: ProgressReporter | None = Non
     report.frequency_entry_count = len(frequency_words)
     if report.fatal_errors:
         return ImportedContent(
-            vocabulary, forms_only_words, OrderedDict((word, []) for word in vocabulary),
-            sentences, frequency_words, {}, learning_sets, learning_paths, grammar_guides, {}, {}, {}, {}, learning_landmarks, report,
+            vocabulary, forms_only_words, OrderedDict((word, []) for word in vocabulary), sentences, SentenceSupportIndex(sentences),
+            frequency_words, {}, learning_sets, learning_paths, grammar_guides, {}, {}, {}, {}, learning_landmarks, report,
         )
 
     government_lemmas = {lemma for guide in grammar_guides for lemma in guide.government_lemmas}
@@ -874,8 +874,10 @@ def parse_content(project_root: Path, *, progress: ProgressReporter | None = Non
     if progress:
         progress(f"Sentences: {len(sentences):,} unique")
 
+    sentence_support = SentenceSupportIndex(sentences)
+
     recommendation_index_path = project_root / "data" / "kaikki-recommendations.sqlite"
-    recommendation_surfaces = _recommendation_surfaces(vocabulary, forms, sentences, frequency_words)
+    recommendation_surfaces = _recommendation_surfaces(vocabulary, forms, sentence_support, frequency_words)
     lemma_mappings: dict[str, str] = {}
     if source_path.exists():
         report.recommendation_lemma_index_rebuilt = ensure_recommendation_index(source_path, recommendation_index_path, recommendation_surfaces, progress=progress)
@@ -886,7 +888,7 @@ def parse_content(project_root: Path, *, progress: ProgressReporter | None = Non
     report.sentence_count = len(sentences)
     report.translation_count = sum(len(translations) for translations in sentences.values())
     report.frequency_entry_count = len(frequency_words)
-    report.learning_set_coverage = _learning_set_coverage(learning_sets, forms, sentences)
+    report.learning_set_coverage = _learning_set_coverage(learning_sets, forms, sentence_support)
     words_by_learning_set = {learning_set.key: learning_set.words for learning_set in learning_sets}
     report.learning_path_readiness = analyze_learning_path_readiness(
         [
@@ -896,7 +898,7 @@ def parse_content(project_root: Path, *, progress: ProgressReporter | None = Non
             for path in learning_paths
         ],
         ((base_word, form.card_key, form.form, form.prompt_label) for base_word, entries in forms.items() for form in entries),
-        sentences,
+        sentences, sentence_support,
     )
     if progress:
         progress("Analyzing content health")
@@ -912,8 +914,9 @@ def parse_content(project_root: Path, *, progress: ProgressReporter | None = Non
         ) + tuple(spoken_mappings),
         recognize_question_particles=any(guide.key == "question-particle" for guide in grammar_guides),
         frequency_ranks={token: rank for rank, token in enumerate(frequency_words, start=1)},
+        sentence_support=sentence_support,
     )
-    return ImportedContent(vocabulary, forms_only_words, forms, sentences, frequency_words, lemma_mappings, learning_sets, learning_paths, grammar_guides, government_surfaces, imperative_surfaces, possessive_surfaces, spoken_mappings, learning_landmarks, report)
+    return ImportedContent(vocabulary, forms_only_words, forms, sentences, sentence_support, frequency_words, lemma_mappings, learning_sets, learning_paths, grammar_guides, government_surfaces, imperative_surfaces, possessive_surfaces, spoken_mappings, learning_landmarks, report)
 
 
 SCHEMA = """
@@ -1046,7 +1049,7 @@ def _build_database(path: Path, content: ImportedContent, revision: str) -> None
             connection.executemany("INSERT INTO sentences (finnish) VALUES (?)", ((finnish,) for finnish in content.sentences))
             sentence_ids = {finnish: sentence_id for sentence_id, finnish in connection.execute("SELECT id, finnish FROM sentences")}
             connection.executemany("INSERT INTO sentence_translations (sentence_id, english, ordinal) VALUES (?, ?, ?)", ((sentence_ids[finnish], english, ordinal) for finnish, translations in content.sentences.items() for ordinal, english in enumerate(translations)))
-            connection.executemany("INSERT INTO sentence_tokens (token_casefold, sentence_id) VALUES (?, ?)", ((token, sentence_ids[finnish]) for finnish in content.sentences for token in tokens(finnish)))
+            connection.executemany("INSERT INTO sentence_tokens (token_casefold, sentence_id) VALUES (?, ?)", ((token, sentence_ids[finnish]) for finnish, sentence_tokens in content.sentence_support.tokens_by_sentence.items() for token in sentence_tokens))
             connection.executemany("INSERT INTO frequency_words (token_casefold, frequency_rank, frequency_count) VALUES (?, ?, ?)", ((token, rank, count) for rank, (token, count) in enumerate(content.frequency_words.items(), start=1)))
             connection.executemany("INSERT INTO recommendation_lemmas (surface, lemma) VALUES (?, ?)", content.recommendation_lemmas.items())
             connection.execute("INSERT INTO content_metadata (key, value) VALUES ('revision', ?)", (revision,))

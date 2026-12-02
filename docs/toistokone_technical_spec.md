@@ -256,7 +256,7 @@ errors write the import report and leave the existing content and progress
 databases unchanged. Malformed dictionary or sentence lines remain non-fatal
 diagnostics and are skipped as before.
 
-**Sentence storage:** The pipeline populates `sentence_tokens` with distinct case-folded Unicode tokens for contextual recommendations and score-3 form reinforcement. No sentence-to-form association table is persisted. `frequency_words` stores the required frequency source for contextual word recommendations; it is content-only and has no progress state.
+**Sentence storage:** The pipeline builds one reusable in-memory sentence-support index during an import, then uses it for content health, path readiness, coverage, recommendations, and `sentence_tokens` output. The database table contains distinct case-folded Unicode tokens for contextual recommendations and score-3 form reinforcement. No sentence-to-form association table is persisted. `frequency_words` stores the required frequency source for contextual word recommendations; it is content-only and has no progress state.
 
 ## 3. User database (`users.sqlite`)
 
