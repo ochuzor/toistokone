@@ -99,6 +99,13 @@ def analyze_learning_path_readiness(
     for base_word, card_key, form, prompt_label in form_rows:
         forms_by_word[base_word].append((card_key, form, prompt_label))
     sentence_support = sentence_support or SentenceSupportIndex(sentences)
+    support_counts: dict[str, int] = {}
+
+    def support_count(surface: str) -> int:
+        if surface not in support_counts:
+            support_counts[surface] = len(sentence_support.supporting_sentences(surface))
+        return support_counts[surface]
+
     results: list[LearningPathReadiness] = []
     for key, title, words, thresholds in paths:
         word_set = set(words)
@@ -116,13 +123,13 @@ def analyze_learning_path_readiness(
                 elif compatible:
                     blocked_families.append((grammar_family_label(family.key), compatible))
         missing_profiles = sorted(word for word in word_set if not forms_by_word[word])
-        base_without_sentences = sorted(word for word in word_set if not sentence_support.supporting_sentences(word))
+        base_without_sentences = sorted(word for word in word_set if not support_count(word))
         under_supported_forms = sorted(
             (
-                FormHealthFinding(base_word, form, prompt_label, len(sentence_support.supporting_sentences(form)), "Path-reachable form")
+                FormHealthFinding(base_word, form, prompt_label, support_count(form), "Path-reachable form")
                 for base_word in word_set
                 for card_key, form, prompt_label in forms_by_word[base_word]
-                if card_key in available_keys and len(sentence_support.supporting_sentences(form)) < 2
+                if card_key in available_keys and support_count(form) < 2
             ),
             key=lambda finding: (finding.base_word.casefold(), finding.form.casefold()),
         )
@@ -238,22 +245,27 @@ def analyze_content_health(
 
     supported_by_surface = {surface: sentence_support.supporting_sentences(surface) for surface in set(tracked_surfaces)}
     form_bases = {base_word for base_word, _, _ in form_rows}
-    missing_profiles = sorted(
-        (WordHealthFinding(word, _coverage_priority(priority_context, word)[1]) for word in vocabulary_words if word not in form_bases),
-        key=lambda item: _coverage_priority(priority_context, item.word)[0],
-    )
-    base_without_sentences = sorted(
-        (WordHealthFinding(word, _coverage_priority(priority_context, word)[1]) for word in vocabulary_words if not supported_by_surface[word]),
-        key=lambda item: _coverage_priority(priority_context, item.word)[0],
-    )
-    under_supported_forms = sorted(
-        (
-            FormHealthFinding(base_word, form, prompt_label, len(supported_by_surface[form]), _coverage_priority(priority_context, base_word, form)[1])
-            for base_word, form, prompt_label in form_rows
-            if len(supported_by_surface[form]) < 2
-        ),
-        key=lambda item: _coverage_priority(priority_context, item.base_word, item.form)[0],
-    )
+    word_priorities = {word: _coverage_priority(priority_context, word) for word in vocabulary_words}
+    missing_profiles = [
+        finding for _, finding in sorted(
+            ((word_priorities[word][0], WordHealthFinding(word, word_priorities[word][1])) for word in vocabulary_words if word not in form_bases),
+            key=lambda item: item[0],
+        )
+    ]
+    base_without_sentences = [
+        finding for _, finding in sorted(
+            ((word_priorities[word][0], WordHealthFinding(word, word_priorities[word][1])) for word in vocabulary_words if not supported_by_surface[word]),
+            key=lambda item: item[0],
+        )
+    ]
+    prioritized_forms = []
+    for base_word, form, prompt_label in form_rows:
+        sentence_count = len(supported_by_surface[form])
+        if sentence_count >= 2:
+            continue
+        priority_key, priority_reason = _coverage_priority(priority_context, base_word, form)
+        prioritized_forms.append((priority_key, FormHealthFinding(base_word, form, prompt_label, sentence_count, priority_reason)))
+    under_supported_forms = [finding for _, finding in sorted(prioritized_forms, key=lambda item: item[0])]
     tracked_sentences = set().union(*supported_by_surface.values()) if supported_by_surface else set()
     if recognize_question_particles:
         tracked_sentences.update(
@@ -261,12 +273,13 @@ def analyze_content_health(
             for sentence, sentence_token_set in sentence_tokens.items()
             if _has_recognized_question_particle(sentence_token_set, tracked_tokens)
         )
-    untracked_sentences = [
-        SentenceHealthFinding(sentence, list(translations), _sentence_priority(priority_context, sentence)[1])
-        for sentence, translations in sentences.items()
-        if sentence not in tracked_sentences
-    ]
-    untracked_sentences.sort(key=lambda item: _sentence_priority(priority_context, item.finnish)[0])
+    prioritized_sentences = []
+    for sentence, translations in sentences.items():
+        if sentence in tracked_sentences:
+            continue
+        priority_key, priority_reason = _sentence_priority(priority_context, sentence)
+        prioritized_sentences.append((priority_key, SentenceHealthFinding(sentence, list(translations), priority_reason)))
+    untracked_sentences = [finding for _, finding in sorted(prioritized_sentences, key=lambda item: item[0])]
     return ContentHealth(missing_profiles, base_without_sentences, under_supported_forms, untracked_sentences)
 
 
@@ -308,6 +321,44 @@ def get_content_health(content_path: Path, progress_path: Path | None = None, us
         progress_path=progress_path, user_id=user_id,
         frequency_ranks=frequency_ranks,
     )
+
+
+_CONTENT_HEALTH_CATEGORIES = ("missing_profiles", "base_without_sentences", "under_supported_forms", "untracked_sentences")
+
+
+def get_stored_content_health_category(
+    content_path: Path, category: str, progress_path: Path | None = None, user_id: int = 1,
+) -> tuple[dict[str, int], list[WordHealthFinding | FormHealthFinding | SentenceHealthFinding]]:
+    """Read and prioritize one stored category without loading unrelated findings."""
+    if category not in _CONTENT_HEALTH_CATEGORIES:
+        raise ValueError(f"unknown Content Health category: {category}")
+    with sqlite3.connect(content_path) as connection:
+        if connection.execute("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'content_health_findings'").fetchone() is None:
+            raise LookupError("Content Health has not been generated for this content database; rerun the import pipeline.")
+        counts = dict(connection.execute("SELECT category, COUNT(*) FROM content_health_findings GROUP BY category"))
+        frequency_ranks = {token: rank for token, rank in connection.execute("SELECT token_casefold, frequency_rank FROM frequency_words")}
+        rows = connection.execute(
+            "SELECT word, base_word, form, prompt_label, sentence_count, finnish, english_translations_json FROM content_health_findings WHERE category = ? ORDER BY ordinal",
+            (category,),
+        ).fetchall()
+    summary = {name: counts.get(name, 0) for name in _CONTENT_HEALTH_CATEGORIES}
+    context = _priority_context(progress_path, frequency_ranks, user_id)
+    if category in {"missing_profiles", "base_without_sentences"}:
+        prioritized = []
+        for word, *_ in rows:
+            priority_key, priority_reason = _coverage_priority(context, word)
+            prioritized.append((priority_key, WordHealthFinding(word, priority_reason)))
+    elif category == "under_supported_forms":
+        prioritized = []
+        for _, base_word, form, prompt_label, sentence_count, _, _ in rows:
+            priority_key, priority_reason = _coverage_priority(context, base_word, form)
+            prioritized.append((priority_key, FormHealthFinding(base_word, form, prompt_label, sentence_count, priority_reason)))
+    else:
+        prioritized = []
+        for _, _, _, _, _, finnish, translations in rows:
+            priority_key, priority_reason = _sentence_priority(context, finnish)
+            prioritized.append((priority_key, SentenceHealthFinding(finnish, json.loads(translations or "[]"), priority_reason)))
+    return summary, [finding for _, finding in sorted(prioritized, key=lambda item: item[0])]
 
 
 def get_stored_content_health(content_path: Path, progress_path: Path | None = None, user_id: int = 1) -> ContentHealth:

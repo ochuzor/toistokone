@@ -8,7 +8,7 @@ from fastapi.middleware.trustedhost import TrustedHostMiddleware
 
 from .config import Settings, load_settings
 from .db import answer_issued_question, card_exists, clear_issued_questions, continue_active_learning_path, get_content_revision, get_learning_journey_summary, get_practice_context_revision, get_grammar_guide, get_learning_landmark, get_learning_path_detail, get_learning_set_detail, get_stats, initialize_progress_database, issue_questions, list_focus_words, list_learning_paths, list_learning_sets, list_vocabulary, mark_grammar_guide_seen, mark_learning_landmark_seen, remove_focus_word, request_focus_word, reset_card, set_active_learning_path, set_active_learning_set, set_current_user_id
-from .content_health import get_learning_path_readiness, get_stored_content_health
+from .content_health import get_learning_path_readiness, get_stored_content_health_category
 from .models import ActiveLearningPathRequest, ActiveLearningPathResponse, ActiveLearningSetRequest, ActiveLearningSetResponse, AdminUser, AdminUsersResponse, AnswerRequest, AnswerResult, ChangePasswordRequest, ContentHealthCategory, ContentHealthResponse, ContentVersionResponse, CreateAdminUserRequest, FocusWordRequest, FocusWordResponse, GrammarGuideDetail, GrammarGuideSeenResponse, LearningJourneySummary, LearningLandmarkDetail, LearningPathDetail, LearningPathReadinessDetail, LearningPathReadinessResponse, LearningPathsResponse, LearningSetDetail, LearningSetsResponse, RecommendationsResponse, ResetRequest, ResetResult, SentenceBreakResponse, StatsResponse, TemporaryPasswordResponse, VocabularyResponse
 from .models import QuizBatchResponse
 from .quiz import build_batch, build_sentence_break
@@ -256,18 +256,14 @@ def content_health(
     if not settings.content_db_path.exists():
         raise HTTPException(status_code=503, detail="Content database is missing; run the import pipeline.")
     try:
-        health = get_stored_content_health(settings.content_db_path, current_progress_path(), request.state.user.id)
+        summary, findings = get_stored_content_health_category(
+            settings.content_db_path, category, current_progress_path(), request.state.user.id,
+        )
     except LookupError as error:
         raise HTTPException(status_code=503, detail=str(error)) from error
-    findings_by_category = {
-        "missing_profiles": [finding.__dict__ for finding in health.missing_profiles],
-        "base_without_sentences": [finding.__dict__ for finding in health.base_without_sentences],
-        "under_supported_forms": [finding.__dict__ for finding in health.under_supported_forms],
-        "untracked_sentences": [finding.__dict__ for finding in health.untracked_sentences],
-    }
-    findings = findings_by_category[category]
     return ContentHealthResponse(
-        summary=health.summary(), category=category, offset=offset, total=len(findings), findings=findings[offset:offset + limit]
+        summary=summary, category=category, offset=offset, total=len(findings),
+        findings=[finding.__dict__ for finding in findings[offset:offset + limit]],
     )
 
 

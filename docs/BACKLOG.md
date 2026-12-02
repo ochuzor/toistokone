@@ -6,6 +6,7 @@
 ## Later
 
 ## Completed
+- [x] Avoid repeated Content Health priority work during imports and category requests
 - [x] Avoid full Kaikki source scans for ordinary dictionary additions
 - [x] Reuse sentence-support indexing throughout content imports
 - [x] Add a task-oriented README command guide

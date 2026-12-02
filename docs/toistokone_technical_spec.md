@@ -521,7 +521,8 @@ than two sentences. Findings are advisory and appear under a per-path heading
 in the import report as well as a dedicated Content Health tab. The pipeline persists
 both global Content Health and path-readiness snapshots in content SQLite; the
 browser never recomputes sentence/form coverage. APIs apply focus-word and
-recent-practice ranking to the stored global findings for the requesting admin.
+recent-practice ranking to the stored global findings for the requesting admin,
+loading only the requested category alongside grouped summary counts.
 After a code upgrade that adds these snapshot tables, rerun the pipeline before
 opening Content Health.
 

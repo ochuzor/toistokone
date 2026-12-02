@@ -7,7 +7,7 @@ import hashlib
 import sqlite3
 from pathlib import Path
 
-from backend.app.content_health import SentenceSupportIndex, analyze_content_health, analyze_learning_path_readiness, get_content_health
+from backend.app.content_health import SentenceSupportIndex, analyze_content_health, analyze_learning_path_readiness, get_content_health, get_stored_content_health, get_stored_content_health_category
 from backend.app.config import Settings
 from backend.app.auth import User
 from backend.app.db import initialize_progress_database
@@ -175,6 +175,15 @@ class ContentHealthApiTests(unittest.TestCase):
         self.assertEqual(response.total, len(get_content_health(app.state.settings.content_db_path, app.state.settings.user_db_path).under_supported_forms))
         self.assertEqual(response.findings[0].base_word, "talo")
         self.assertEqual(response.findings[0].priority_reason, "Focus word")
+
+    def test_stored_category_reader_matches_full_health_without_loading_other_results(self) -> None:
+        summary, findings = get_stored_content_health_category(
+            app.state.settings.content_db_path, "under_supported_forms", app.state.settings.user_db_path,
+        )
+        full_health = get_stored_content_health(app.state.settings.content_db_path, app.state.settings.user_db_path)
+
+        self.assertEqual(summary, full_health.summary())
+        self.assertEqual([finding.__dict__ for finding in findings], [finding.__dict__ for finding in full_health.under_supported_forms])
 
     def test_import_report_renders_complete_content_health_sections(self) -> None:
         report = (self.root / "data" / "import-report.md").read_text(encoding="utf-8")
