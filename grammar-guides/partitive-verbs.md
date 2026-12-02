@@ -2,20 +2,24 @@
 id: partitive-verbs
 kind: awareness
 triggers: nominal:partitive, nominal:partitive-plural, nominal-plural:partitive
-verb: haluta
-verb: tarvita
 verb: rakastaa
-summary: Some common verbs need their object in the partitive. Notice the form after the verb, not just the word’s English meaning.
-example: Haluatko kahvia? | Would you like coffee?
-example: Tarvitsen apua. | I need help.
+verb: odottaa
+verb: pelätä
+summary: Some verbs use a partitive object: mitä? Notice Rakastan sitä and Odotan sitä — English “it” does not choose the Finnish form.
+example: Rakastan sitä. | I love it.
+example: Odotan sitä. | I am waiting for it.
 ---
 
 # Verbs that use the partitive
 
 ## Quick guide
 
-Some Finnish verbs commonly take an object in the **partitive**. That is why *haluta* can be followed by *kahvia*, rather than the base form *kahvi*.
+Some Finnish verbs use their object in the **partitive**. This is a verb pattern, or *rektio*: *rakastaa jotakin*, *odottaa jotakin*, and *pelätä jotakin* all answer **mitä?**.
+
+That is why *Rakastan sitä* and *Odotan sitä* use *sitä*. Do not choose the form by translating the English word “it”.
 
 ## More detail
 
-*Haluta* (“to want”), *tarvita* (“to need”), and *rakastaa* (“to love”) are useful early examples. Treat the verb and its usual case as a pattern to notice in real sentences.
+Compare *Rakastan sitä* (“I love it”) with *Pidän siitä* (“I like it”). English uses “it” in both sentences, but Finnish follows a different pattern after each verb.
+
+Learn a verb together with its usual case pattern. This guide is not a complete rule for every Finnish object: some verbs can use more than one object case when the meaning or completeness of the action changes.

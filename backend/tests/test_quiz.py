@@ -22,8 +22,9 @@ class SentenceWeightTests(unittest.TestCase):
 
 class VerbGovernmentGuideTests(unittest.TestCase):
     def test_matches_registered_verb_and_question_particle_variant(self) -> None:
-        surfaces = {"partitive-verbs": {"haluat"}, "elative-verbs": {"pidän"}}
-        self.assertEqual(_government_guide_keys("Haluatko kahvia?", surfaces), {"partitive-verbs"})
+        surfaces = {"partitive-verbs": {"odotan"}, "elative-verbs": {"pidän"}}
+        self.assertEqual(_government_guide_keys("Odotanko sitä?", surfaces), {"partitive-verbs"})
+        self.assertEqual(_government_guide_keys("Pidän siitä.", surfaces), {"elative-verbs"})
 
     def test_ignores_unrelated_sentence(self) -> None:
         self.assertEqual(_government_guide_keys("Talo on suuri.", {"partitive-verbs": {"haluat"}}), set())

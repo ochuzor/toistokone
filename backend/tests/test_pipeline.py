@@ -99,6 +99,40 @@ class PipelineTests(unittest.TestCase):
             surfaces = [surface for surface, in database.execute("SELECT surface FROM grammar_guide_possessive_surfaces WHERE guide_key = 'possessive-suffixes' ORDER BY surface")]
         self.assertEqual(surfaces, ["talomme", "taloni", "talonne", "talonsa", "talosi"])
 
+    def test_partitive_and_elative_guides_import_the_curated_government_surfaces(self) -> None:
+        self.write_sources("talo - house\n")
+        guide_directory = self.root / "grammar-guides"
+        guide_directory.mkdir()
+        project_root = Path(__file__).resolve().parents[2]
+        for name in ("partitive-verbs.md", "elative-verbs.md"):
+            (guide_directory / name).write_text((project_root / "grammar-guides" / name).read_text(encoding="utf-8"), encoding="utf-8")
+        lexicon = self.root / "lexicon" / "kaikki.org-dictionary-Finnish-words.jsonl"
+        forms = {
+            "rakastaa": "rakastan", "odottaa": "odotan", "pelätä": "pelkään",
+            "pitää": "pidän", "tykätä": "tykkään", "nauttia": "nautin",
+            "puhua": "puhun", "kiinnostua": "kiinnostun",
+        }
+        with lexicon.open("a", encoding="utf-8") as source:
+            for lemma, surface in forms.items():
+                source.write(json.dumps({
+                    "word": lemma, "lang_code": "fi", "forms": [{
+                        "form": surface, "source": "conjugation",
+                        "tags": ["indicative", "present", "first-person", "singular"],
+                    }],
+                }) + "\n")
+
+        run_import(self.root)
+
+        with sqlite3.connect(self.root / "data" / "content.sqlite") as database:
+            surfaces = {
+                guide_key: {surface for surface, in database.execute(
+                    "SELECT surface FROM grammar_guide_government_surfaces WHERE guide_key = ?", (guide_key,)
+                )}
+                for guide_key in ("partitive-verbs", "elative-verbs")
+            }
+        self.assertEqual(surfaces["partitive-verbs"], {"rakastan", "odotan", "pelkään"})
+        self.assertEqual(surfaces["elative-verbs"], {"pidän", "tykkään", "nautin", "puhun", "kiinnostun"})
+
     def test_spoken_mappings_are_tracked_and_require_known_standard_surfaces(self) -> None:
         self.write_sources("olla - to be\n", {"lesson.txt": "Mä oon täällä. - I am here.\n"})
         (self.root / "puhekieli").mkdir()
