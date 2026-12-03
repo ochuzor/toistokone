@@ -74,6 +74,13 @@ CREATE TABLE IF NOT EXISTS learning_landmark_progress (
   seen_at TEXT NOT NULL
   , PRIMARY KEY (user_id, landmark_key)
 );
+CREATE TABLE IF NOT EXISTS passage_reading_progress (
+  user_id INTEGER NOT NULL DEFAULT 1,
+  passage_key TEXT NOT NULL,
+  last_read_at TEXT NOT NULL
+  , PRIMARY KEY (user_id, passage_key)
+);
+CREATE INDEX IF NOT EXISTS idx_passage_reading_progress_user_last_read ON passage_reading_progress(user_id, last_read_at);
 CREATE TABLE IF NOT EXISTS issued_questions (
   question_id TEXT PRIMARY KEY,
   user_id INTEGER NOT NULL DEFAULT 1,
@@ -95,6 +102,13 @@ def initialize_progress_database(path: Path) -> None:
     with sqlite3.connect(path) as connection:
         connection.execute("PRAGMA journal_mode=WAL")
         connection.execute("PRAGMA busy_timeout=5000")
+        for table in (
+            "card_progress", "practice_attempts", "focus_vocabulary", "active_learning_set",
+            "active_learning_path", "grammar_guide_progress", "learning_landmark_progress", "issued_questions",
+        ):
+            columns = {row[1] for row in connection.execute(f"PRAGMA table_info({table})")}
+            if columns and "user_id" not in columns:
+                connection.execute(f"ALTER TABLE {table} ADD COLUMN user_id INTEGER NOT NULL DEFAULT 1")
         connection.executescript(PROGRESS_SCHEMA)
         columns = {row[1] for row in connection.execute("PRAGMA table_info(card_progress)")}
         if "last_score_increased_at" not in columns:
@@ -108,7 +122,7 @@ def initialize_progress_database(path: Path) -> None:
 
 _USER_SCOPED_TABLES = (
     "card_progress", "focus_vocabulary", "active_learning_set", "active_learning_path",
-    "grammar_guide_progress", "learning_landmark_progress", "issued_questions",
+    "grammar_guide_progress", "learning_landmark_progress", "passage_reading_progress", "issued_questions",
 )
 _current_user_id: ContextVar[int | None] = ContextVar("current_user_id", default=None)
 
@@ -472,6 +486,22 @@ def mark_learning_landmark_seen(content_path: Path, progress_path: Path, landmar
     if get_learning_landmark(content_path, progress_path, landmark_key) is None: return False
     with sqlite3.connect(progress_path) as connection:
         connection.execute("INSERT INTO learning_landmark_progress (user_id, landmark_key, seen_at) VALUES (?, ?, ?) ON CONFLICT(user_id, landmark_key) DO NOTHING", (current_user_id(), landmark_key, _now().isoformat()))
+    return True
+
+
+def mark_passage_read(content_path: Path, progress_path: Path, passage_key: str) -> bool:
+    """Record a completed reading break only for a passage in current content."""
+    with sqlite3.connect(content_path) as connection:
+        exists = connection.execute("SELECT 1 FROM passages WHERE key = ?", (passage_key,)).fetchone()
+    if exists is None:
+        return False
+    with sqlite3.connect(progress_path) as connection:
+        connection.execute(
+            """INSERT INTO passage_reading_progress (user_id, passage_key, last_read_at)
+               VALUES (?, ?, ?)
+               ON CONFLICT(user_id, passage_key) DO UPDATE SET last_read_at = excluded.last_read_at""",
+            (current_user_id(), passage_key, _now().isoformat()),
+        )
     return True
 
 

@@ -122,7 +122,7 @@ hauska tutustua - nice to meet you
 
 Minä olen koulussa. - I am at school.
 Lapset opiskelevat koulussa. - The children study at school. / The children are studying at school.
-Hänellä on paljon ystäviä koulussa. - He has many friends at school. / She has many friends at school.
+Hänellä on paljon ystäviä koulussa. - He/she has many friends at school.
 
 Tämä leipä on tuore. - This bread is fresh.
 Ostan tuoretta kalaa. - I am buying fresh fish.

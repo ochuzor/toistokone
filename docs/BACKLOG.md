@@ -6,6 +6,7 @@
 ## Later
 
 ## Completed
+- [x] Add occasional familiarity-unlocked Finnish passage reading breaks
 - [x] Refine partitive and elative verb-pattern guidance around `sitä` and `siitä`
 - [x] Avoid repeated Content Health priority work during imports and category requests
 - [x] Avoid full Kaikki source scans for ordinary dictionary additions

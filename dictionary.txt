@@ -1929,3 +1929,4 @@ ei mikään - nothing / no / naught
 uninen - tired / drowsy / sleepy
 aamu-uninen - sleepy in the mornings
 kunto - condition / fitness / form / order / state
+pistorasia - power socket/outlet / socket

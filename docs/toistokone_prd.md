@@ -41,6 +41,12 @@ Build a small browser-based app for intensive Finnish vocabulary memorization fo
 - After a random 3–10 completed quiz cards, show a reading break with up to five
   Finnish sentences and their English translations. A single **Next** returns
   to quiz practice without changing any scores.
+- Independently, after a random 20–25 completed quiz cards, show a Finnish-only
+  reading passage when one is familiar enough: at least 75% of its distinct
+  tokens have a current score of at least 1 and it has at most three unfamiliar
+  tokens. Prefer unread passages, then least recently read ones. If none is
+  eligible, show the normal translated sentence break instead. A passage is a
+  longer, occasional reading pause; it does not change scores.
 - Reading-break sentences are selected with weighted randomness from sentences
   containing one of the 30 most recently practised mastered card surfaces,
   including mastered word forms. Short sentences with more mastered word
@@ -204,6 +210,9 @@ The terminal-only pipeline reads:
 - `lexicon/kaikki.org-dictionary-Finnish-words.jsonl`: local Kaikki morphology source, indexed locally by the pipeline
 - `frequency/fi_50k.txt`: `on 4061285`
 - `sentences/*.txt`: `Minä olen Liisa. - My name is Liisa. / I am Liisa.`
+- `passages/*.md` and `passages/*/*.md`: Finnish-only title and paragraphs for
+  occasional reading breaks, with a stable `id` in front matter and optional
+  `##` subheadings. Deeper paths are ignored.
 
 Input rules:
 
@@ -211,6 +220,8 @@ Input rules:
 - Ignore blank lines and lines beginning with `#`.
 - Skip malformed lines and report them.
 - Import every `.txt` file in `sentences/`.
+- Import every direct-child `.md` file in `passages/` and one nested folder
+  level; ignore deeper files.
 - Require exactly one word and a positive frequency count per frequency-list
   line; reject missing, malformed, or duplicate frequency entries fatally.
 - Merge duplicate Finnish sentences by **exact Finnish text**, combining distinct English translations.

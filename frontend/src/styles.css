@@ -125,6 +125,12 @@ button.button { border: 0; cursor: pointer; font: inherit; }
 .practice-sentence-heading { display: flex; align-items: center; justify-content: space-between; gap: .75rem; }
 .practice-sentence p { margin: 0 0 .2rem; color: #1f2937; font-weight: 650; }
 .practice-sentence small { display: block; color: #52616f; line-height: 1.45; }
+.passage-break { max-width: 44rem; }
+.passage-instruction { max-width: 38rem; color: #52616f; line-height: 1.55; }
+.passage-text { display: grid; gap: 1rem; margin: 1.75rem 0; font-size: 1.1rem; line-height: 1.8; }
+.passage-paragraph { display: grid; gap: .35rem; }
+.passage-text h2 { margin: 0; color: #1f2937; font-size: 1rem; letter-spacing: .04em; text-transform: uppercase; }
+.passage-text p { margin: 0; color: #1f2937; }
 .sentence-guide-help { flex: 0 0 auto; width: 1.55rem; height: 1.55rem; padding: 0; border: 1px solid #16704b; border-radius: 50%; background: #fff; color: #16704b; cursor: pointer; font-size: .95rem; font-weight: 750; line-height: 1; }
 .sentence-guide-help:hover { background: #e8f5eb; }
 .text-button { margin-right: 1rem; border: 0; background: none; color: #16704b; cursor: pointer; font: inherit; font-weight: 700; text-decoration: underline; }

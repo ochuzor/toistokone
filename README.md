@@ -91,8 +91,9 @@ then run the pipeline.
 
 ## Import content
 
-Edit `dictionary.txt`, `frequency/fi_50k.txt`, and direct-child `.txt` files
-in `sentences/`. Keep the Kaikki Finnish JSONL at
+Edit `dictionary.txt`, `frequency/fi_50k.txt`, direct-child `.txt` files
+in `sentences/`, and Finnish-only Markdown files directly in `passages/` or
+one folder beneath it. Keep the Kaikki Finnish JSONL at
 `lexicon/kaikki.org-dictionary-Finnish-words.jsonl`, then build the disposable content
 database:
 
@@ -158,7 +159,29 @@ ei 2202943
 
 # sentences/lesson-01.txt
 Ruokaa on pöydällä. - Food is on the table.
+
+# passages/at-home.md
+---
+id: at-home
+---
+
+# Kotona
+
+## Tänään
+
+Olen kotona tänään.
+
+Kotona on rauhallista.
 ```
+
+Each passage requires a unique lower-case kebab-case `id`, one `# Title`, and
+one or more Finnish paragraphs separated by blank lines. Optional `##`
+subheadings apply to the paragraphs that follow them. Passages appear less
+often than sentence breaks, only when most of their distinct tokens are already
+familiar. They intentionally have no English translations.
+
+Passage files may be grouped one level deep, for example
+`passages/oma-suomi/chapter-01.md`. Deeper folders are ignored.
 
 The pipeline first validates the dictionary, learning sets, Kaikki source/index availability, and frequency list; fatal errors write the report and stop before expensive morphology indexing begins. The first successful run builds ignored reusable `data/kaikki-locations.sqlite` and `data/kaikki-forms.sqlite` caches from the Kaikki source. Later ordinary dictionary additions reuse the locator and add only their needed forms; a changed Kaikki source rebuilds both caches. Kaikki generates the configured singular and ordinary plural nominal forms, including plural local cases, plus active affirmative present, past, and conditional verb persons and an affirmative present passive form. Singular nominative is already practised by the vocabulary meaning card. Ordinary plural forms are limited to nouns, adjectives, pronouns/determiners, and numerals, excluding proper names and verb/participle entries. A capitalized entry whose English meaning is identical—for example, `Helsinki - Helsinki`—is forms-only: it has no meaning card and begins form practice from its first usable stage. The six personal pronouns (`minä`, `sinä`, `hän`, `me`, `te`, `he`) also receive accusative cards; pronouns use separate singular and plural case profiles, so `se` and `ne`, for example, receive only their own forms.
 

@@ -7,9 +7,9 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from backend.app.db import get_learning_journey_summary, get_practice_context_revision, initialize_progress_database, list_focus_words, record_answer, request_focus_word, set_active_learning_path, set_active_learning_set
+from backend.app.db import get_learning_journey_summary, get_practice_context_revision, initialize_progress_database, list_focus_words, mark_passage_read, record_answer, request_focus_word, set_active_learning_path, set_active_learning_set
 from backend.app.models import CardReference
-from backend.app.quiz import Candidate, _context_support, _government_guide_keys, _load_content, _select_diverse_new_vocabulary, _select_new_forms, _sentence_break_weight, _sentence_weight, build_batch, build_sentence_break, select_candidates
+from backend.app.quiz import Candidate, _context_support, _government_guide_keys, _load_content, _select_diverse_new_vocabulary, _select_new_forms, _sentence_break_weight, _sentence_weight, build_batch, build_passage_break, build_sentence_break, select_candidates
 from backend.pipeline import run_import
 from backend.tests.kaikki_fixture import write_kaikki
 
@@ -783,6 +783,30 @@ class GrammarBatchTests(unittest.TestCase):
             "seen": False,
             "sentence_specific": True,
         }])
+
+    def test_passage_break_requires_familiar_tokens_and_prefers_unread_passages(self) -> None:
+        directory = self.root / "passages"
+        directory.mkdir()
+        (directory / "talo.md").write_text(
+            "---\nid: talo-passage\n---\n\n# Talo\n\nTalo auto.\n",
+            encoding="utf-8",
+        )
+        (directory / "ruoka.md").write_text(
+            "---\nid: ruoka-passage\n---\n\n# Ruoka\n\nRuoka koira.\n",
+            encoding="utf-8",
+        )
+        run_import(self.root)
+
+        self.assertIsNone(build_passage_break(self.content, self.progress, random.Random(1)))
+        record_answer(self.progress, CardReference(type="vocabulary", base_word="talo"), "talo-started", True, cooldown_minutes=0)
+        record_answer(self.progress, CardReference(type="vocabulary", base_word="auto"), "auto-started", True, cooldown_minutes=0)
+
+        selected = build_passage_break(self.content, self.progress, random.Random(1))
+        self.assertEqual(selected, {"key": "talo-passage", "title": "Talo", "paragraphs": [{"heading": None, "finnish": "Talo auto."}]})
+        self.assertTrue(mark_passage_read(self.content, self.progress, "talo-passage"))
+        record_answer(self.progress, CardReference(type="vocabulary", base_word="ruoka"), "ruoka-started", True, cooldown_minutes=0)
+        record_answer(self.progress, CardReference(type="vocabulary", base_word="koira"), "koira-started", True, cooldown_minutes=0)
+        self.assertEqual(build_passage_break(self.content, self.progress, random.Random(1))["key"], "ruoka-passage")
 
 
 if __name__ == "__main__":

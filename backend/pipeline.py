@@ -78,9 +78,11 @@ class ImportReport:
     learning_path_file_count: int = 0
     grammar_guide_file_count: int = 0
     learning_landmark_file_count: int = 0
+    passage_file_count: int = 0
     vocabulary_count: int = 0
     form_count: int = 0
     sentence_count: int = 0
+    passage_count: int = 0
     translation_count: int = 0
     frequency_entry_count: int = 0
     duplicate_vocabulary_count: int = 0
@@ -109,9 +111,11 @@ class ImportReport:
             f"- Learning-path files: {self.learning_path_file_count}",
             f"- Grammar-guide files: {self.grammar_guide_file_count}",
             f"- Learning-landmark files: {self.learning_landmark_file_count}",
+            f"- Passage files: {self.passage_file_count}",
             f"- Recommendation lemma index rebuilt: {'yes' if self.recommendation_lemma_index_rebuilt else 'no'}",
             f"- Imported vocabulary: {self.vocabulary_count}", f"- Imported grammar forms: {self.form_count}",
             f"- Imported sentences: {self.sentence_count}", f"- Imported translations: {self.translation_count}",
+            f"- Imported passages: {self.passage_count}",
             f"- Imported frequency entries: {self.frequency_entry_count}",
             f"- Duplicate vocabulary entries: {self.duplicate_vocabulary_count}",
             f"- Duplicate sentences: {self.duplicate_sentence_count}",
@@ -207,6 +211,7 @@ class ImportedContent:
     forms: OrderedDict[str, list[GeneratedForm]]
     sentences: OrderedDict[str, list[str]]
     sentence_support: SentenceSupportIndex
+    passages: list["Passage"]
     frequency_words: OrderedDict[str, int]
     recommendation_lemmas: dict[str, str]
     learning_sets: list["LearningSet"]
@@ -225,6 +230,14 @@ class LearningSet:
     key: str
     title: str
     words: tuple[str, ...]
+
+
+@dataclass(frozen=True)
+class Passage:
+    key: str
+    title: str
+    paragraphs: tuple[tuple[str | None, str], ...]
+    token_set: frozenset[str]
 
 
 @dataclass(frozen=True)
@@ -688,6 +701,100 @@ def _parse_learning_landmarks(root: Path, learning_sets: list[LearningSet], lear
     return landmarks
 
 
+def _parse_passages(root: Path, report: ImportReport) -> list[Passage]:
+    """Read Finnish-only reading passages authored as small Markdown files."""
+    directory = root / "passages"
+    paths = (
+        sorted([
+            *directory.glob("*.md"),
+            *(path for child in directory.iterdir() if child.is_dir() for path in child.glob("*.md")),
+        ])
+        if directory.exists() else []
+    )
+    report.passage_file_count = len(paths)
+    passages: list[Passage] = []
+    known_ids: dict[str, tuple[Path, int]] = {}
+    for path in paths:
+        lines = list(_read_lines(path))
+        key: str | None = None
+        key_line: int | None = None
+        position = 0
+        if not lines or lines[0][1].strip() != "---":
+            report.fatal_errors.append(f"{path}: line 1: expected opening '---' for passage ID")
+        else:
+            position = 1
+            closed = False
+            while position < len(lines):
+                number, raw_line = lines[position]
+                position += 1
+                line = raw_line.strip()
+                if not line:
+                    continue
+                if line == "---":
+                    closed = True
+                    break
+                if line.startswith("id: ") and line[4:].strip() and key is None:
+                    key = line[4:].strip()
+                    key_line = number
+                else:
+                    report.fatal_errors.append(f"{path}: line {number}: expected 'id: lower-case-kebab-id'")
+            if not closed:
+                report.fatal_errors.append(f"{path}: missing closing '---' for passage ID")
+        title: str | None = None
+        paragraphs: list[tuple[str | None, str]] = []
+        current_paragraph: list[str] = []
+        current_heading: str | None = None
+
+        def finish_paragraph() -> None:
+            nonlocal current_paragraph
+            if current_paragraph:
+                paragraphs.append((current_heading, " ".join(current_paragraph)))
+                current_paragraph = []
+
+        for number, raw_line in lines[position:]:
+            line = raw_line.strip()
+            if title is None:
+                if not line:
+                    continue
+                if line.startswith("# ") and line[2:].strip():
+                    title = line[2:].strip()
+                else:
+                    report.fatal_errors.append(f"{path}: line {number}: expected a '# Title' heading")
+                    break
+                continue
+            if not line:
+                finish_paragraph()
+                continue
+            if line.startswith("## ") and line[3:].strip():
+                finish_paragraph()
+                current_heading = line[3:].strip()
+                continue
+            if line.startswith("#"):
+                report.fatal_errors.append(f"{path}: line {number}: passages support only '## Subheading' after the title")
+                continue
+            current_paragraph.append(line)
+        finish_paragraph()
+        if key is None:
+            report.fatal_errors.append(f"{path}: missing passage ID")
+        elif not LEARNING_SET_ID_PATTERN.fullmatch(key):
+            report.fatal_errors.append(f"{path}: line {key_line}: passage ID '{key}' must use lower-case kebab-case")
+        elif key in known_ids:
+            previous_path, previous_line = known_ids[key]
+            report.fatal_errors.append(f"{path}: line {key_line}: passage ID '{key}' conflicts with {previous_path}: line {previous_line}")
+        else:
+            known_ids[key] = (path, key_line or 1)
+        if title is None:
+            report.fatal_errors.append(f"{path}: expected a '# Title' heading")
+        if not paragraphs:
+            report.fatal_errors.append(f"{path}: passage requires at least one Finnish paragraph")
+        token_set = frozenset(tokens(" ".join(paragraph for _, paragraph in paragraphs)))
+        if paragraphs and not token_set:
+            report.fatal_errors.append(f"{path}: passage must contain Finnish word tokens")
+        if key and LEARNING_SET_ID_PATTERN.fullmatch(key) and known_ids.get(key, (None,))[0] == path and title and paragraphs and token_set:
+            passages.append(Passage(key, title, tuple(paragraphs), token_set))
+    return passages
+
+
 def _learning_set_coverage(
     learning_sets: list[LearningSet], forms: OrderedDict[str, list[GeneratedForm]], sentence_support: SentenceSupportIndex,
 ) -> list[LearningSetCoverage]:
@@ -762,6 +869,9 @@ def parse_content(project_root: Path, *, progress: ProgressReporter | None = Non
         progress("Reading grammar guides")
     grammar_guides = _parse_grammar_guides(project_root, report)
     learning_landmarks = _parse_learning_landmarks(project_root, learning_sets, learning_paths, report)
+    if progress:
+        progress("Reading passages")
+    passages = _parse_passages(project_root, report)
 
     forms_only_words = {
         word for word, meanings in vocabulary.items()
@@ -808,7 +918,7 @@ def parse_content(project_root: Path, *, progress: ProgressReporter | None = Non
     if report.fatal_errors:
         return ImportedContent(
             vocabulary, forms_only_words, OrderedDict((word, []) for word in vocabulary), sentences, SentenceSupportIndex(sentences),
-            frequency_words, {}, learning_sets, learning_paths, grammar_guides, {}, {}, {}, {}, learning_landmarks, report,
+            passages, frequency_words, {}, learning_sets, learning_paths, grammar_guides, {}, {}, {}, {}, learning_landmarks, report,
         )
 
     government_lemmas = {lemma for guide in grammar_guides for lemma in guide.government_lemmas}
@@ -894,6 +1004,7 @@ def parse_content(project_root: Path, *, progress: ProgressReporter | None = Non
     report.vocabulary_count = len(vocabulary)
     report.form_count = sum(len(entries) for entries in forms.values())
     report.sentence_count = len(sentences)
+    report.passage_count = len(passages)
     report.translation_count = sum(len(translations) for translations in sentences.values())
     report.frequency_entry_count = len(frequency_words)
     report.learning_set_coverage = _learning_set_coverage(learning_sets, forms, sentence_support)
@@ -924,7 +1035,7 @@ def parse_content(project_root: Path, *, progress: ProgressReporter | None = Non
         frequency_ranks={token: rank for rank, token in enumerate(frequency_words, start=1)},
         sentence_support=sentence_support,
     )
-    return ImportedContent(vocabulary, forms_only_words, forms, sentences, sentence_support, frequency_words, lemma_mappings, learning_sets, learning_paths, grammar_guides, government_surfaces, imperative_surfaces, possessive_surfaces, spoken_mappings, learning_landmarks, report)
+    return ImportedContent(vocabulary, forms_only_words, forms, sentences, sentence_support, passages, frequency_words, lemma_mappings, learning_sets, learning_paths, grammar_guides, government_surfaces, imperative_surfaces, possessive_surfaces, spoken_mappings, learning_landmarks, report)
 
 
 SCHEMA = """
@@ -954,6 +1065,10 @@ CREATE TABLE sentences (id INTEGER PRIMARY KEY, finnish TEXT NOT NULL UNIQUE);
 CREATE TABLE sentence_translations (sentence_id INTEGER NOT NULL REFERENCES sentences(id) ON DELETE CASCADE, english TEXT NOT NULL, ordinal INTEGER NOT NULL, PRIMARY KEY (sentence_id, english));
 CREATE INDEX idx_sentence_translations_sentence ON sentence_translations(sentence_id);
 CREATE TABLE sentence_tokens (token_casefold TEXT NOT NULL, sentence_id INTEGER NOT NULL REFERENCES sentences(id) ON DELETE CASCADE, PRIMARY KEY (token_casefold, sentence_id));
+CREATE TABLE passages (key TEXT PRIMARY KEY, title TEXT NOT NULL);
+CREATE TABLE passage_paragraphs (passage_key TEXT NOT NULL REFERENCES passages(key) ON DELETE CASCADE, ordinal INTEGER NOT NULL, heading TEXT, finnish TEXT NOT NULL, PRIMARY KEY (passage_key, ordinal));
+CREATE TABLE passage_tokens (passage_key TEXT NOT NULL REFERENCES passages(key) ON DELETE CASCADE, token_casefold TEXT NOT NULL, PRIMARY KEY (passage_key, token_casefold));
+CREATE INDEX idx_passage_tokens_token ON passage_tokens(token_casefold, passage_key);
 CREATE TABLE frequency_words (token_casefold TEXT PRIMARY KEY, frequency_rank INTEGER NOT NULL UNIQUE, frequency_count INTEGER NOT NULL CHECK (frequency_count > 0));
 CREATE TABLE recommendation_lemmas (surface TEXT PRIMARY KEY, lemma TEXT NOT NULL);
 CREATE TABLE content_metadata (key TEXT PRIMARY KEY, value TEXT NOT NULL);
@@ -1058,6 +1173,9 @@ def _build_database(path: Path, content: ImportedContent, revision: str) -> None
             sentence_ids = {finnish: sentence_id for sentence_id, finnish in connection.execute("SELECT id, finnish FROM sentences")}
             connection.executemany("INSERT INTO sentence_translations (sentence_id, english, ordinal) VALUES (?, ?, ?)", ((sentence_ids[finnish], english, ordinal) for finnish, translations in content.sentences.items() for ordinal, english in enumerate(translations)))
             connection.executemany("INSERT INTO sentence_tokens (token_casefold, sentence_id) VALUES (?, ?)", ((token, sentence_ids[finnish]) for finnish, sentence_tokens in content.sentence_support.tokens_by_sentence.items() for token in sentence_tokens))
+            connection.executemany("INSERT INTO passages (key, title) VALUES (?, ?)", ((passage.key, passage.title) for passage in content.passages))
+            connection.executemany("INSERT INTO passage_paragraphs (passage_key, ordinal, heading, finnish) VALUES (?, ?, ?, ?)", ((passage.key, ordinal, heading, paragraph) for passage in content.passages for ordinal, (heading, paragraph) in enumerate(passage.paragraphs)))
+            connection.executemany("INSERT INTO passage_tokens (passage_key, token_casefold) VALUES (?, ?)", ((passage.key, token) for passage in content.passages for token in passage.token_set))
             connection.executemany("INSERT INTO frequency_words (token_casefold, frequency_rank, frequency_count) VALUES (?, ?, ?)", ((token, rank, count) for rank, (token, count) in enumerate(content.frequency_words.items(), start=1)))
             connection.executemany("INSERT INTO recommendation_lemmas (surface, lemma) VALUES (?, ?)", content.recommendation_lemmas.items())
             connection.execute("INSERT INTO content_metadata (key, value) VALUES ('revision', ?)", (revision,))

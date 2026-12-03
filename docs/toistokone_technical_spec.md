@@ -28,6 +28,7 @@ toistokone/
   frequency/
     fi_50k.txt
   sentences/                   # any number of *.txt files
+  passages/                    # direct-child or one-level-nested Finnish-only *.md reading passages
   data/
     content.sqlite             # generated, disposable
     users.sqlite               # accounts, sessions, and user progress; never pipeline-owned
@@ -114,6 +115,23 @@ CREATE TABLE sentence_tokens (
   PRIMARY KEY (token_casefold, sentence_id)
 );
 CREATE INDEX idx_sentence_tokens_sentence ON sentence_tokens(sentence_id);
+CREATE TABLE passages (
+  key TEXT PRIMARY KEY,
+  title TEXT NOT NULL
+);
+CREATE TABLE passage_paragraphs (
+  passage_key TEXT NOT NULL REFERENCES passages(key) ON DELETE CASCADE,
+  ordinal INTEGER NOT NULL,
+  heading TEXT,
+  finnish TEXT NOT NULL,
+  PRIMARY KEY (passage_key, ordinal)
+);
+CREATE TABLE passage_tokens (
+  passage_key TEXT NOT NULL REFERENCES passages(key) ON DELETE CASCADE,
+  token_casefold TEXT NOT NULL,
+  PRIMARY KEY (passage_key, token_casefold)
+);
+CREATE INDEX idx_passage_tokens_token ON passage_tokens(token_casefold, passage_key);
 CREATE TABLE frequency_words (
   token_casefold TEXT PRIMARY KEY,
   frequency_rank INTEGER NOT NULL UNIQUE,
@@ -257,7 +275,7 @@ errors write the import report and leave the existing content and progress
 databases unchanged. Malformed dictionary or sentence lines remain non-fatal
 diagnostics and are skipped as before.
 
-**Sentence storage:** The pipeline builds one reusable in-memory sentence-support index during an import, then uses it for content health, path readiness, coverage, recommendations, and `sentence_tokens` output. The database table contains distinct case-folded Unicode tokens for contextual recommendations and score-3 form reinforcement. No sentence-to-form association table is persisted. `frequency_words` stores the required frequency source for contextual word recommendations; it is content-only and has no progress state.
+**Sentence and passage storage:** The pipeline builds one reusable in-memory sentence-support index during an import, then uses it for content health, path readiness, coverage, recommendations, and `sentence_tokens` output. The database table contains distinct case-folded Unicode tokens for contextual recommendations and score-3 form reinforcement. No sentence-to-form association table is persisted. Finnish-only Markdown passages are stored independently with ordered paragraphs and distinct `passage_tokens` for familiarity checks. `frequency_words` stores the required frequency source for contextual word recommendations; it is content-only and has no progress state.
 
 ## 3. User database (`users.sqlite`)
 
@@ -291,6 +309,14 @@ CREATE TABLE practice_attempts (
   answered_at TEXT NOT NULL
 );
 CREATE INDEX idx_attempts_user_card ON practice_attempts(user_id, card_type, base_word, target_form, answered_at);
+
+CREATE TABLE passage_reading_progress (
+  user_id INTEGER NOT NULL,
+  passage_key TEXT NOT NULL,
+  last_read_at TEXT NOT NULL,
+  PRIMARY KEY (user_id, passage_key)
+);
+CREATE INDEX idx_passage_reading_progress_user_last_read ON passage_reading_progress(user_id, last_read_at);
 
 CREATE TABLE issued_questions (
   question_id TEXT PRIMARY KEY,
@@ -498,7 +524,15 @@ translations. Stale progress rows are ignored.
 }
 ```
 
-The endpoint does not write progress or retain sentence-exposure history.
+With `prefer_passage=true`, the endpoint first selects a Finnish-only passage
+whose distinct token coverage is at least 75% score-1-or-higher single-token
+vocabulary/form surfaces and whose unfamiliar-token count is at most three. It
+returns `kind: "passage"` with a key, title, and ordered paragraphs (each with
+an optional Markdown `##` subheading); otherwise
+it returns `kind: "sentences"` and the ordinary sentence payload. Passages are
+chosen unread-first, then least recently read. `POST /api/practice/passages/{key}/read`
+records a completed passage for the current user. Ordinary sentence breaks do
+not retain exposure history.
 
 ### `GET /api/content-health`
 
@@ -575,7 +609,9 @@ type SavedPracticeState = {
   capacity: number;
   quizzesSinceSentenceBreak: number;
   nextSentenceBreakAt: number;
-  sentenceBreak?: { finnish: string; english_translations: string[] }[];
+  quizzesSincePassageBreak: number;
+  nextPassageBreakAt: number;
+  readingBreak?: { kind: 'sentences' | 'passage'; ... };
   currentAnswer?: {
     questionId: string;
     selectedOptionId: string;
@@ -593,6 +629,10 @@ type SavedPracticeState = {
 - After a randomly selected 3–10 completed quizzes, request a contextual
   reading break. Persist a returned break until its **Next** is clicked; an
   empty or failed response skips the break and schedules another interval.
+- Independently count completed quiz cards toward a random 20–25-card passage
+  target. At that target, request a passage-preferred break immediately. A
+  passage or its sentence fallback resets both schedules; ordinary sentence
+  breaks reset only the sentence schedule.
 - Existing schema-version-2 queues migrate with a fresh interval and no
   pending reading break.
 - When remaining queue count is **<= 3**, request a new batch and append unique card keys not already in the queue. Prevent concurrent replenishment requests.

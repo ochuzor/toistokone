@@ -1,4 +1,4 @@
-import type { AnswerResult, PracticeSentence, QuizQuestion } from './api'
+import type { AnswerResult, PracticeReadingBreak, PracticeSentence, QuizQuestion } from './api'
 
 const STORAGE_KEY = 'toistokone.practice-queue.v1'
 let userKey = 'anonymous'
@@ -14,20 +14,26 @@ export type SavedAnswer = {
 }
 
 export type SavedPracticeState = {
-  schemaVersion: 11
+  schemaVersion: 12
   contentRevision: string
   queue: QuizQuestion[]
   capacity: number
   currentAnswer?: SavedAnswer
   quizzesSinceSentenceBreak: number
   nextSentenceBreakAt: number
-  sentenceBreak?: PracticeSentence[]
+  quizzesSincePassageBreak: number
+  nextPassageBreakAt: number
+  readingBreak?: PracticeReadingBreak & { resetsPassageSchedule: boolean }
 }
 
 type RawSavedPracticeState = Omit<Partial<SavedPracticeState>, 'schemaVersion'> & { schemaVersion?: number }
 
 export function randomSentenceBreakInterval(): number {
   return Math.floor(Math.random() * 8) + 3
+}
+
+export function randomPassageBreakInterval(): number {
+  return Math.floor(Math.random() * 6) + 20
 }
 
 export function cardKey(question: QuizQuestion): string {
@@ -46,14 +52,22 @@ function isSentence(value: unknown): value is PracticeSentence {
   return typeof sentence.finnish === 'string' && Array.isArray(sentence.english_translations) && sentence.english_translations.every((translation) => typeof translation === 'string') && Array.isArray(sentence.grammar_guides)
 }
 
+function isReadingBreak(value: unknown): value is SavedPracticeState['readingBreak'] {
+  if (!value || typeof value !== 'object') return false
+  const readingBreak = value as Partial<PracticeReadingBreak & { resetsPassageSchedule: boolean }>
+  if (typeof readingBreak.resetsPassageSchedule !== 'boolean') return false
+  if (readingBreak.kind === 'sentences') return Array.isArray(readingBreak.sentences) && readingBreak.sentences.length > 0 && readingBreak.sentences.every(isSentence) && readingBreak.passage === null
+  return readingBreak.kind === 'passage' && Array.isArray(readingBreak.sentences) && !!readingBreak.passage && typeof readingBreak.passage.key === 'string' && typeof readingBreak.passage.title === 'string' && Array.isArray(readingBreak.passage.paragraphs) && readingBreak.passage.paragraphs.length > 0 && readingBreak.passage.paragraphs.every((paragraph) => !!paragraph && typeof paragraph === 'object' && (paragraph.heading === null || typeof paragraph.heading === 'string') && typeof paragraph.finnish === 'string')
+}
+
 export function loadPracticeState(): SavedPracticeState | null {
   try {
     const raw = localStorage.getItem(storageKey())
     if (!raw) return null
     const saved = JSON.parse(raw) as RawSavedPracticeState
-    if (saved.schemaVersion !== 11 || typeof saved.contentRevision !== 'string' || !Array.isArray(saved.queue) || !saved.queue.every(isQuestion) || typeof saved.capacity !== 'number' || saved.capacity < saved.queue.length) return null
+    if (saved.schemaVersion !== 12 || typeof saved.contentRevision !== 'string' || !Array.isArray(saved.queue) || !saved.queue.every(isQuestion) || typeof saved.capacity !== 'number' || saved.capacity < saved.queue.length) return null
     if (saved.currentAnswer && (typeof saved.currentAnswer.questionId !== 'string' || typeof saved.currentAnswer.selectedOptionId !== 'string' || typeof saved.currentAnswer.attemptId !== 'string' || typeof saved.currentAnswer.submitted !== 'boolean' || saved.queue[0]?.question_id !== saved.currentAnswer.questionId)) return null
-    if (typeof saved.quizzesSinceSentenceBreak !== 'number' || saved.quizzesSinceSentenceBreak < 0 || !Number.isInteger(saved.quizzesSinceSentenceBreak) || typeof saved.nextSentenceBreakAt !== 'number' || saved.nextSentenceBreakAt < 3 || saved.nextSentenceBreakAt > 10 || !Number.isInteger(saved.nextSentenceBreakAt) || (saved.sentenceBreak !== undefined && (!Array.isArray(saved.sentenceBreak) || !saved.sentenceBreak.length || !saved.sentenceBreak.every(isSentence)))) return null
+    if (typeof saved.quizzesSinceSentenceBreak !== 'number' || saved.quizzesSinceSentenceBreak < 0 || !Number.isInteger(saved.quizzesSinceSentenceBreak) || typeof saved.nextSentenceBreakAt !== 'number' || saved.nextSentenceBreakAt < 3 || saved.nextSentenceBreakAt > 10 || !Number.isInteger(saved.nextSentenceBreakAt) || typeof saved.quizzesSincePassageBreak !== 'number' || saved.quizzesSincePassageBreak < 0 || !Number.isInteger(saved.quizzesSincePassageBreak) || typeof saved.nextPassageBreakAt !== 'number' || saved.nextPassageBreakAt < 20 || saved.nextPassageBreakAt > 25 || !Number.isInteger(saved.nextPassageBreakAt) || (saved.readingBreak !== undefined && !isReadingBreak(saved.readingBreak))) return null
     return saved as SavedPracticeState
   } catch {
     return null

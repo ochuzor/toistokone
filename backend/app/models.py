@@ -335,8 +335,25 @@ class PracticeSentence(BaseModel):
     grammar_guides: list[GrammarGuideSummary] = Field(default_factory=list)
 
 
+class PracticePassageParagraph(BaseModel):
+    heading: str | None = None
+    finnish: str
+
+
+class PracticePassage(BaseModel):
+    key: str
+    title: str
+    paragraphs: list[PracticePassageParagraph]
+
+
 class SentenceBreakResponse(BaseModel):
-    sentences: list[PracticeSentence]
+    kind: Literal["sentences", "passage"]
+    sentences: list[PracticeSentence] = Field(default_factory=list)
+    passage: PracticePassage | None = None
+
+
+class PassageReadResponse(BaseModel):
+    read: bool
 
 
 ContentHealthCategory = Literal["missing_profiles", "base_without_sentences", "under_supported_forms", "untracked_sentences"]

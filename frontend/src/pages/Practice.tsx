@@ -1,9 +1,9 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 
-import { fetchBatch, fetchContentVersion, fetchLearningSets, fetchSentenceBreak, markGrammarGuideSeen, markLearningLandmarkSeen, type GrammarGuideSummary, type PracticeSentence, type QuizQuestion, resetMastery, submitAnswer } from '../lib/api'
+import { fetchBatch, fetchContentVersion, fetchLearningSets, fetchSentenceBreak, markGrammarGuideSeen, markLearningLandmarkSeen, markPassageRead, type GrammarGuideSummary, type PracticeReadingBreak, type QuizQuestion, resetMastery, submitAnswer } from '../lib/api'
 import { englishNominalCue } from '../lib/nominalCues'
-import { cardKey, clearPracticeState, loadPracticeState, randomSentenceBreakInterval, savePracticeState, type SavedAnswer } from '../lib/queue'
+import { cardKey, clearPracticeState, loadPracticeState, randomPassageBreakInterval, randomSentenceBreakInterval, savePracticeState, type SavedAnswer } from '../lib/queue'
 
 function masteryIcon(score: number): string { return ['○', '◔', '◑', '✓'][score] ?? '○' }
 function masteryLabel(score: number): string { return ['Not started', 'One correct answer', 'Two correct answers', 'Mastered'][score] ?? 'Not started' }
@@ -33,8 +33,10 @@ export default function Practice() {
   const [queueNotice, setQueueNotice] = useState<string | null>(null)
   const [quizzesSinceSentenceBreak, setQuizzesSinceSentenceBreak] = useState(0)
   const [nextSentenceBreakAt, setNextSentenceBreakAt] = useState(randomSentenceBreakInterval)
-  const [sentenceBreak, setSentenceBreak] = useState<PracticeSentence[] | null>(null)
-  const [loadingSentenceBreak, setLoadingSentenceBreak] = useState(false)
+  const [quizzesSincePassageBreak, setQuizzesSincePassageBreak] = useState(0)
+  const [nextPassageBreakAt, setNextPassageBreakAt] = useState(randomPassageBreakInterval)
+  const [readingBreak, setReadingBreak] = useState<(PracticeReadingBreak & { resetsPassageSchedule: boolean }) | null>(null)
+  const [loadingReadingBreak, setLoadingReadingBreak] = useState(false)
   const [activeLearningSet, setActiveLearningSet] = useState<string | null>(null)
   const [seenGuideKeys, setSeenGuideKeys] = useState<Set<string>>(() => new Set())
   const [guideHelpOpen, setGuideHelpOpen] = useState(false)
@@ -64,8 +66,8 @@ export default function Practice() {
   const automaticLandmark = (current?.learning_landmarks ?? []).find((landmark) => !landmark.seen)
   const showLandmarkIntro = !!automaticLandmark && !answer && introducedLandmarkQuestionId !== current?.question_id
   const showGuideIntro = !!automaticGuide && !answer && introducedGuideQuestionId !== current?.question_id && introducedLandmarkQuestionId !== current?.question_id
-  const sentenceGuides: GrammarGuideSummary[] = sentenceBreak
-    ? Array.from(new Map(sentenceBreak.flatMap((sentence) => sentence.grammar_guides).map((guide) => [guide.key, guide])).values())
+  const sentenceGuides: GrammarGuideSummary[] = readingBreak?.kind === 'sentences'
+    ? Array.from(new Map(readingBreak.sentences.flatMap((sentence) => sentence.grammar_guides).map((guide) => [guide.key, guide])).values())
     : []
   const automaticSentenceGuide = sentenceGuides.find((guide) => !guide.seen && !seenGuideKeys.has(guide.key))
   const selectedSentenceGuide = sentenceGuides.find((guide) => guide.key === selectedSentenceGuideKey) ?? (sentenceGuides.length === 1 ? sentenceGuides[0] : null)
@@ -79,9 +81,9 @@ export default function Practice() {
   }, [current?.question_id])
 
   useEffect(() => {
-    if (contentRevision && (queue.length || sentenceBreak)) savePracticeState({ schemaVersion: 11, contentRevision, queue, capacity: Math.max(capacity, queue.length), quizzesSinceSentenceBreak, nextSentenceBreakAt, ...(answer ? { currentAnswer: answer } : {}), ...(sentenceBreak ? { sentenceBreak } : {}) })
+    if (contentRevision && (queue.length || readingBreak)) savePracticeState({ schemaVersion: 12, contentRevision, queue, capacity: Math.max(capacity, queue.length), quizzesSinceSentenceBreak, nextSentenceBreakAt, quizzesSincePassageBreak, nextPassageBreakAt, ...(answer ? { currentAnswer: answer } : {}), ...(readingBreak ? { readingBreak } : {}) })
     else if (!loading) clearPracticeState()
-  }, [answer, capacity, contentRevision, loading, nextSentenceBreakAt, queue, quizzesSinceSentenceBreak, sentenceBreak])
+  }, [answer, capacity, contentRevision, loading, nextPassageBreakAt, nextSentenceBreakAt, queue, quizzesSincePassageBreak, quizzesSinceSentenceBreak, readingBreak])
 
   const loadInitialBatch = async (refreshed = false) => {
     if (initialLoadInFlight.current) return
@@ -95,7 +97,9 @@ export default function Practice() {
       setAnswer(null)
       setQuizzesSinceSentenceBreak(0)
       setNextSentenceBreakAt(randomSentenceBreakInterval())
-      setSentenceBreak(null)
+      setQuizzesSincePassageBreak(0)
+      setNextPassageBreakAt(randomPassageBreakInterval())
+      setReadingBreak(null)
       setQueueNotice(refreshed ? 'Practice content was updated, so a fresh queue was loaded.' : null)
     } catch (caught) {
       setError(caught instanceof Error ? caught.message : 'Unable to load practice cards.')
@@ -115,13 +119,15 @@ export default function Practice() {
       setContentRevision(practice_context_revision)
       const saved = loadPracticeState()
       const savedQueueExpired = saved?.queue.some((question) => Date.parse(question.expires_at) <= Date.now()) ?? false
-      if (saved && !savedQueueExpired && saved.contentRevision === practice_context_revision && (saved.queue.length || saved.sentenceBreak?.length)) {
+      if (saved && !savedQueueExpired && saved.contentRevision === practice_context_revision && (saved.queue.length || saved.readingBreak)) {
         setQueue(saved.queue)
         setCapacity(saved.capacity)
         setAnswer(saved.currentAnswer ?? null)
         setQuizzesSinceSentenceBreak(saved.quizzesSinceSentenceBreak)
         setNextSentenceBreakAt(saved.nextSentenceBreakAt)
-        setSentenceBreak(saved.sentenceBreak ?? null)
+        setQuizzesSincePassageBreak(saved.quizzesSincePassageBreak)
+        setNextPassageBreakAt(saved.nextPassageBreakAt)
+        setReadingBreak(saved.readingBreak ?? null)
         resumePendingAnswer.current = !!saved.currentAnswer && !saved.currentAnswer.submitted
         setQueueNotice(null)
         setLoading(false)
@@ -183,7 +189,7 @@ export default function Practice() {
     if (!current || answer) return
     const pending: SavedAnswer = { questionId: current.question_id, selectedOptionId: optionId, attemptId: crypto.randomUUID(), submitted: false }
     setAnswer(pending)
-    if (contentRevision) savePracticeState({ schemaVersion: 11, contentRevision, queue, capacity, quizzesSinceSentenceBreak, nextSentenceBreakAt, currentAnswer: pending, ...(sentenceBreak ? { sentenceBreak } : {}) })
+    if (contentRevision) savePracticeState({ schemaVersion: 12, contentRevision, queue, capacity, quizzesSinceSentenceBreak, nextSentenceBreakAt, quizzesSincePassageBreak, nextPassageBreakAt, currentAnswer: pending, ...(readingBreak ? { readingBreak } : {}) })
     void submitPendingAnswer(current, pending)
   }
 
@@ -214,10 +220,13 @@ export default function Practice() {
     try {
       await markGrammarGuideSeen(automaticSentenceGuide.key)
       setSeenGuideKeys((keys) => new Set(keys).add(automaticSentenceGuide.key))
-      setSentenceBreak((sentences) => sentences?.map((sentence) => ({
-        ...sentence,
-        grammar_guides: sentence.grammar_guides.map((guide) => guide.key === automaticSentenceGuide.key ? { ...guide, seen: true } : guide),
-      })) ?? null)
+      setReadingBreak((previous) => previous?.kind === 'sentences' ? {
+        ...previous,
+        sentences: previous.sentences.map((sentence) => ({
+          ...sentence,
+          grammar_guides: sentence.grammar_guides.map((guide) => guide.key === automaticSentenceGuide.key ? { ...guide, seen: true } : guide),
+        })),
+      } : previous)
       setError(null)
     } catch (caught) { setError(caught instanceof Error ? caught.message : 'Unable to save that you read this guide.') }
   }
@@ -228,39 +237,78 @@ export default function Practice() {
   }
 
   const next = async () => {
-    if (sentenceBreak) {
-      setSentenceBreak(null)
+    if (readingBreak) {
+      if (readingBreak.kind === 'passage') {
+        try {
+          await markPassageRead(readingBreak.passage.key)
+        } catch {
+          setQueueNotice('Your passage was shown, but its reading history could not be saved.')
+        }
+      }
+      const resetPassageSchedule = readingBreak.resetsPassageSchedule
+      setReadingBreak(null)
       setQuizzesSinceSentenceBreak(0)
       setNextSentenceBreakAt(randomSentenceBreakInterval())
+      if (resetPassageSchedule) {
+        setQuizzesSincePassageBreak(0)
+        setNextPassageBreakAt(randomPassageBreakInterval())
+      }
       return
     }
-    if (!answer?.submitted || loadingSentenceBreak) return
+    if (!answer?.submitted || loadingReadingBreak) return
     setQueue((remaining) => remaining.slice(1))
     setAnswer(null)
     setError(null)
-    const completed = quizzesSinceSentenceBreak + 1
-    if (completed < nextSentenceBreakAt) {
-      setQuizzesSinceSentenceBreak(completed)
+    const completedSentenceQuizzes = quizzesSinceSentenceBreak + 1
+    const completedPassageQuizzes = quizzesSincePassageBreak + 1
+    const passageDue = completedPassageQuizzes >= nextPassageBreakAt
+    const sentenceDue = completedSentenceQuizzes >= nextSentenceBreakAt
+    if (!passageDue && !sentenceDue) {
+      setQuizzesSinceSentenceBreak(completedSentenceQuizzes)
+      setQuizzesSincePassageBreak(completedPassageQuizzes)
       return
     }
-    setQuizzesSinceSentenceBreak(0)
-    setLoadingSentenceBreak(true)
+    setQuizzesSinceSentenceBreak(completedSentenceQuizzes)
+    setQuizzesSincePassageBreak(completedPassageQuizzes)
+    setLoadingReadingBreak(true)
     try {
-      const sentences = await fetchSentenceBreak()
-      if (sentences.length) setSentenceBreak(sentences)
-      else setNextSentenceBreakAt(randomSentenceBreakInterval())
+      const response = await fetchSentenceBreak(passageDue)
+      if (response.kind === 'passage') {
+        setReadingBreak({ ...response, resetsPassageSchedule: true })
+      } else if (response.sentences.length) {
+        setReadingBreak({ ...response, resetsPassageSchedule: passageDue })
+      } else {
+        setQuizzesSinceSentenceBreak(0)
+        setNextSentenceBreakAt(randomSentenceBreakInterval())
+        if (passageDue) {
+          setQuizzesSincePassageBreak(0)
+          setNextPassageBreakAt(randomPassageBreakInterval())
+        }
+      }
     } catch {
+      setQuizzesSinceSentenceBreak(0)
       setNextSentenceBreakAt(randomSentenceBreakInterval())
+      if (passageDue) {
+        setQuizzesSincePassageBreak(0)
+        setNextPassageBreakAt(randomPassageBreakInterval())
+      }
       setQueueNotice('A reading break could not be loaded; practice will continue normally.')
     } finally {
-      setLoadingSentenceBreak(false)
+      setLoadingReadingBreak(false)
     }
   }
 
   if (loading) return <section className="card"><p>Loading practice cards…</p></section>
   if (error && !current) return <section className="card"><h1>Practice is unavailable</h1><p role="alert">{error}</p><button className="button" onClick={() => void initializePractice()}>Retry</button></section>
-  if (loadingSentenceBreak) return <section className="card practice-card"><p className="eyebrow">Reading break</p><p>Preparing sentences…</p></section>
-  if (sentenceBreak) return <section className="card practice-card sentence-break">
+  if (loadingReadingBreak) return <section className="card practice-card"><p className="eyebrow">Reading break</p><p>Preparing reading practice…</p></section>
+  if (readingBreak?.kind === 'passage') return <section className="card practice-card sentence-break passage-break">
+    <p className="eyebrow">Reading break</p>
+    <h1>{readingBreak.passage.title}</h1>
+    <p className="passage-instruction">Read slowly and see what you can understand. Focus on the overall meaning.</p>
+    <div className="passage-text">{readingBreak.passage.paragraphs.map((paragraph, index) => <section className="passage-paragraph" key={index}>{paragraph.heading && <h2>{paragraph.heading}</h2>}<p>{paragraph.finnish}</p></section>)}</div>
+    <button className="button next-button" onClick={() => void next()}>Next</button>
+  </section>
+  if (readingBreak?.kind === 'sentences') return <section className="card practice-card sentence-break">
     {automaticSentenceGuide ? <section className="grammar-guide-intro">
       <p className="eyebrow">Reading tip</p>
       <h1>{automaticSentenceGuide.title}</h1>
@@ -271,7 +319,7 @@ export default function Practice() {
     </section> : <>
       <p className="eyebrow">Reading break</p>
       <h1>Read these sentences</h1>
-      <div className="sentence-list">{sentenceBreak.map((sentence) => <article className="practice-sentence" key={sentence.finnish}><div className="practice-sentence-heading"><p>{sentence.finnish}</p>{sentence.grammar_guides.length > 0 && <button aria-label={`Help: ${sentence.grammar_guides[0].title}`} className="sentence-guide-help" onClick={() => { setSelectedSentenceGuideKey(sentence.grammar_guides[0].key); setSentenceGuideHelpOpen(true) }} type="button">?</button>}</div>{sentence.english_translations.map((translation) => <small key={translation}>{translation}</small>)}</article>)}</div>
+      <div className="sentence-list">{readingBreak.sentences.map((sentence) => <article className="practice-sentence" key={sentence.finnish}><div className="practice-sentence-heading"><p>{sentence.finnish}</p>{sentence.grammar_guides.length > 0 && <button aria-label={`Help: ${sentence.grammar_guides[0].title}`} className="sentence-guide-help" onClick={() => { setSelectedSentenceGuideKey(sentence.grammar_guides[0].key); setSentenceGuideHelpOpen(true) }} type="button">?</button>}</div>{sentence.english_translations.map((translation) => <small key={translation}>{translation}</small>)}</article>)}</div>
       {sentenceGuideHelpOpen && selectedSentenceGuide && <div className="grammar-guide-dialog-backdrop" role="presentation" onClick={() => setSentenceGuideHelpOpen(false)}><section aria-labelledby="sentence-guide-help-title" aria-modal="true" className="grammar-guide-dialog" onClick={(event) => event.stopPropagation()} role="dialog"><button aria-label="Close grammar help" className="grammar-guide-close" onClick={() => setSentenceGuideHelpOpen(false)} type="button">×</button><p className="eyebrow">Reading tip</p><h2 id="sentence-guide-help-title">{selectedSentenceGuide.title}</h2><p>{selectedSentenceGuide.summary}</p><div className="grammar-guide-examples">{selectedSentenceGuide.examples.map((example) => <p key={example.finnish}><strong>{example.finnish}</strong><span>{example.english}</span></p>)}</div><Link className="text-button" to={`/grammar-guides/${selectedSentenceGuide.key}`}>Learn more</Link></section></div>}
       <button className="button next-button" onClick={() => void next()}>Next</button>
     </>}

@@ -59,6 +59,16 @@ export type PracticeSentence = {
   grammar_guides: GrammarGuideSummary[]
 }
 
+export type PracticePassage = {
+  key: string
+  title: string
+  paragraphs: { heading: string | null; finnish: string }[]
+}
+
+export type PracticeReadingBreak =
+  | { kind: 'sentences'; sentences: PracticeSentence[]; passage: null }
+  | { kind: 'passage'; sentences: PracticeSentence[]; passage: PracticePassage }
+
 export type Stats = {
   activity: {
     today: DailyActivity
@@ -225,9 +235,12 @@ export async function fetchBatch(): Promise<QuizQuestion[]> {
   return response.questions
 }
 
-export async function fetchSentenceBreak(): Promise<PracticeSentence[]> {
-  const response = await request<{ sentences: PracticeSentence[] }>('/api/practice/sentence-break', { method: 'POST' })
-  return response.sentences
+export function fetchSentenceBreak(preferPassage = false): Promise<PracticeReadingBreak> {
+  return request<PracticeReadingBreak>(`/api/practice/sentence-break${preferPassage ? '?prefer_passage=true' : ''}`, { method: 'POST' })
+}
+
+export function markPassageRead(key: string): Promise<{ read: boolean }> {
+  return request(`/api/practice/passages/${encodeURIComponent(key)}/read`, { method: 'POST' })
 }
 
 export function fetchContentVersion(): Promise<{ revision: string; practice_context_revision: string }> {
