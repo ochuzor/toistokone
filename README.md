@@ -74,6 +74,7 @@ Open `http://127.0.0.1:5173`. The frontend proxies `/api` requests to the local 
 | `.venv/bin/python -m backend.pipeline` | Applying approved dictionary, sentence, guide, learning-set, or path changes | Rebuilds `data/content.sqlite`, preserves `data/users.sqlite`, and writes `data/import-report.md`. Restart the app afterwards. |
 | `.venv/bin/python -m backend.kaikki_meaning_suggestions --limit 500` | Finding common dictionary-missing Finnish words | Writes frequency-ranked review suggestions and dictionary-ready lines. Review them before copying anything into `dictionary.txt`. |
 | `.venv/bin/python -m backend.kaikki_meaning_suggestions --learning-set SET_ID` | Completing a learning set with missing dictionary entries | Writes a set-specific review report, recommends base words for forms, and flags expressions or likely spelling issues for manual review. |
+| `.venv/bin/python -m backend.kaikki_meaning_suggestions --passage passages/PATH.md` | Reviewing vocabulary in one reading passage | Writes a passage report with resolved base forms and copy-ready suggested additions. |
 | `.venv/bin/python -m backend.deduplicate_dictionary --apply` | One-time cleanup after accidental duplicate headwords | Backs up and rewrites `dictionary.txt`; rerun the pipeline afterwards. |
 | `.venv/bin/python -m backend.tatoeba_extract` | One-time preparation of raw Tatoeba data | Creates an import-ready filtered sentence file and extraction report. It will not overwrite its outputs unless you add `--force`. |
 
@@ -193,6 +194,13 @@ writes `data/kaikki-meaning-suggestions.md` and its dictionary-ready companion
 with `-SET_ID` in the filename. All suggestion files are ignored by Git;
 selectively copy approved dictionary-ready lines into `dictionary.txt`, then
 run the pipeline.
+
+Passage mode accepts one Markdown file below `passages/`, for example
+`--passage passages/oma-suomi/chapter-01.md`. It writes
+`data/passage-vocabulary-oma-suomi-chapter-01.md`. The report groups resolved
+base forms into **Already in dictionary** and **Suggested additions**; both use
+dictionary-ready lines for easy selective copying. Review ambiguous and
+unresolved words in the Markdown report before making additions.
 
 ## Class accounts
 

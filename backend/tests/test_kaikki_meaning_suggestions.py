@@ -5,7 +5,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from backend.kaikki_meaning_suggestions import _clean_gloss, generate_learning_set_suggestions, generate_suggestions, render_dictionary_lines, render_learning_set_dictionary_lines, render_learning_set_suggestions, render_suggestions
+from backend.kaikki_meaning_suggestions import _clean_gloss, _passage_output_stem, generate_learning_set_suggestions, generate_passage_suggestions, generate_suggestions, render_dictionary_lines, render_learning_set_dictionary_lines, render_learning_set_suggestions, render_passage_suggestions, render_suggestions
 
 
 class MeaningSuggestionTests(unittest.TestCase):
@@ -86,4 +86,79 @@ class MeaningSuggestionTests(unittest.TestCase):
     def test_learning_set_suggestions_require_a_known_unique_id(self) -> None:
         with self.assertRaisesRegex(ValueError, "unknown learning set 'missing'"):
             generate_learning_set_suggestions(self.root, "missing")
+
+    def test_passage_suggestions_resolve_forms_and_group_base_words(self) -> None:
+        (self.root / "passages" / "oma-suomi").mkdir(parents=True)
+        passage = self.root / "passages" / "oma-suomi" / "chapter.md"
+        passage.write_text(
+            "---\nid: chapter\n---\n\n# Otsikko\n\n## Alaotsikko\n\nOnko uusi talossa? Uusi.\n",
+            encoding="utf-8",
+        )
+        self.dictionary.write_text("olla - to be\ntalo - house\n", encoding="utf-8")
+        entries = [
+            {"word": "olla", "lang_code": "fi", "senses": [{"glosses": ["to be"]}], "forms": [{"form": "on", "source": "conjugation"}]},
+            {"word": "talo", "lang_code": "fi", "senses": [{"glosses": ["house"]}], "forms": [{"form": "talossa", "source": "declension"}]},
+            {"word": "uusi", "lang_code": "fi", "senses": [{"glosses": ["new", "fresh"]}]},
+        ]
+        self.kaikki.write_text("".join(json.dumps(item) + "\n" for item in entries), encoding="utf-8")
+
+        report = generate_passage_suggestions(self.root, Path("passages/oma-suomi/chapter.md"))
+
+        self.assertEqual(report.source, Path("passages/oma-suomi/chapter.md"))
+        self.assertEqual(
+            [(item.surface, item.lemma, item.known_lemma) for item in report.resolutions],
+            [("onko", "olla", True), ("uusi", "uusi", False), ("talossa", "talo", True)],
+        )
+        self.assertEqual(report.manual_reviews, ())
+        self.assertEqual(render_passage_suggestions(report), """# Source: passages/oma-suomi/chapter.md
+
+# Already in dictionary
+
+olla - to be
+talo - house
+
+# Suggested additions — review before copying
+
+uusi - new / fresh
+""")
+        self.assertEqual(_passage_output_stem(report.source), "passage-vocabulary-oma-suomi-chapter")
+
+    def test_passage_suggestions_keep_ambiguous_dictionary_headwords_out_of_manual_review(self) -> None:
+        (self.root / "passages").mkdir()
+        passage = self.root / "passages" / "chapter.md"
+        passage.write_text("---\nid: chapter\n---\n\n# Otsikko\n\nMutta.\n", encoding="utf-8")
+        self.dictionary.write_text("mutta - but\n", encoding="utf-8")
+        entries = [
+            {"word": "mutta", "lang_code": "fi", "senses": [{"glosses": ["but"]}], "forms": [{"form": "mutta", "source": "inflection"}]},
+            {"word": "mutto", "lang_code": "fi", "senses": [{"glosses": ["move"]}], "forms": [{"form": "mutta", "source": "inflection"}]},
+        ]
+        self.kaikki.write_text("".join(json.dumps(item) + "\n" for item in entries), encoding="utf-8")
+
+        report = generate_passage_suggestions(self.root, Path("passages/chapter.md"))
+
+        self.assertEqual([(item.surface, item.lemma, item.known_lemma) for item in report.resolutions], [("mutta", "mutta", True)])
+        self.assertEqual(report.manual_reviews, ())
+
+    def test_passage_suggestions_use_the_only_known_lemma_to_resolve_ambiguous_forms(self) -> None:
+        (self.root / "passages").mkdir()
+        passage = self.root / "passages" / "chapter.md"
+        passage.write_text("---\nid: chapter\n---\n\nKissaa.\n", encoding="utf-8")
+        self.dictionary.write_text("kissa - cat\n", encoding="utf-8")
+        entries = [
+            {"word": "kissa", "lang_code": "fi", "senses": [{"glosses": ["cat"]}], "forms": [{"form": "kissaa", "source": "declension"}]},
+            {"word": "kissas", "lang_code": "fi", "senses": [{"glosses": ["your cat"]}], "forms": [{"form": "kissaa", "source": "declension"}]},
+        ]
+        self.kaikki.write_text("".join(json.dumps(item) + "\n" for item in entries), encoding="utf-8")
+
+        report = generate_passage_suggestions(self.root, Path("passages/chapter.md"))
+
+        self.assertEqual([(item.surface, item.lemma, item.known_lemma) for item in report.resolutions], [("kissaa", "kissa", True)])
+        self.assertEqual(report.manual_reviews, ())
+
+    def test_passage_suggestions_require_a_markdown_file_inside_passages(self) -> None:
+        outside = self.root / "outside.md"
+        outside.write_text("---\nid: outside\n---\n\n# Outside\n\nTalo.\n", encoding="utf-8")
+
+        with self.assertRaisesRegex(ValueError, "inside"):
+            generate_passage_suggestions(self.root, outside)
 

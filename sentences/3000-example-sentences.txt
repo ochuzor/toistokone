@@ -2070,7 +2070,7 @@ Kas noin. - See approx.
 Sinä myös. - You too.
 Häivy täältä. - Get out of here.
 Hyvin menee. - Going well.
-Perillä ollaan. - Arriving.
+Perillä ollaan. - Arriving. / Here we are.
 Olet kunnossa. - You're fine.
 Katso häntä. - Look at him.
 Nähdään taas. - See you again.

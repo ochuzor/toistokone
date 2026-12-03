@@ -6,6 +6,7 @@
 ## Later
 
 ## Completed
+- [x] Generate reviewable Kaikki vocabulary suggestions for individual passages
 - [x] Add prerequisite-gated, Markdown-authored sentence grammar notes
 - [x] Add occasional familiarity-unlocked Finnish passage reading breaks
 - [x] Refine partitive and elative verb-pattern guidance around `sitä` and `siitä`

@@ -60,6 +60,21 @@ class LearningSetSuggestionReport:
     manual_reviews: tuple[ManualReview, ...]
 
 
+@dataclass(frozen=True)
+class PassageWordResolution:
+    surface: str
+    lemma: str
+    glosses: tuple[str, ...]
+    known_lemma: bool
+
+
+@dataclass(frozen=True)
+class PassageSuggestionReport:
+    source: Path
+    resolutions: tuple[PassageWordResolution, ...]
+    manual_reviews: tuple[ManualReview, ...]
+
+
 def _frequency_words(path: Path) -> list[str]:
     words: list[str] = []
     for number, line in enumerate(path.read_text(encoding="utf-8").splitlines(), start=1):
@@ -83,6 +98,47 @@ def _dictionary_words(path: Path) -> set[str]:
         word, _ = line.split(" - ", 1)
         words.add(word.strip().casefold())
     return words
+
+
+def _dictionary_meanings(path: Path) -> dict[str, tuple[str, ...]]:
+    meanings: dict[str, tuple[str, ...]] = {}
+    for number, line in enumerate(path.read_text(encoding="utf-8").splitlines(), start=1):
+        if not line.strip() or line.startswith("#"):
+            continue
+        if line.count(" - ") != 1:
+            raise ValueError(f"{path}: line {number}: expected exactly one ' - ' separator")
+        word, meaning_text = line.split(" - ", 1)
+        entries = tuple(item.strip() for item in meaning_text.split(" / ") if item.strip())
+        if not word.strip() or not entries:
+            raise ValueError(f"{path}: line {number}: expected a word and one or more meanings")
+        meanings[word.strip().casefold()] = entries
+    return meanings
+
+
+def _passage_words(root: Path, source: Path) -> tuple[Path, tuple[str, ...]]:
+    passages_root = (root / "passages").resolve()
+    try:
+        resolved = source.resolve()
+    except OSError as error:
+        raise ValueError(f"unable to read passage '{source}': {error}") from error
+    if resolved.suffix != ".md" or not resolved.is_file() or not resolved.is_relative_to(passages_root):
+        raise ValueError(f"passage must be an existing Markdown file inside {passages_root}")
+    lines = resolved.read_text(encoding="utf-8").splitlines()
+    if not lines or lines[0].strip() != "---":
+        raise ValueError(f"{resolved}: expected opening '---' passage metadata")
+    position = 1
+    while position < len(lines) and lines[position].strip() != "---":
+        position += 1
+    if position == len(lines):
+        raise ValueError(f"{resolved}: missing closing '---' passage metadata")
+    words: OrderedDict[str, None] = OrderedDict()
+    for raw_line in lines[position + 1:]:
+        line = raw_line.strip()
+        if not line or line.startswith("#"):
+            continue
+        for token in re.findall(r"\w+", line.casefold(), re.UNICODE):
+            words.setdefault(token, None)
+    return resolved.relative_to(root.resolve()), tuple(words)
 
 
 def _learning_set_words(root: Path, key: str) -> tuple[str, str, tuple[str, ...]]:
@@ -295,6 +351,85 @@ def generate_learning_set_suggestions(root: Path, learning_set_key: str, progres
     return LearningSetSuggestionReport(key, title, tuple(direct), tuple(replacements), tuple(manual))
 
 
+def generate_passage_suggestions(root: Path, passage_path: Path, progress: ProgressReporter | None = None) -> PassageSuggestionReport:
+    if progress:
+        progress("Reading passage")
+    source, surfaces = _passage_words(root, passage_path if passage_path.is_absolute() else root / passage_path)
+    if progress:
+        progress("Reading dictionary")
+    dictionary = _dictionary_meanings(root / "dictionary.txt")
+    lookup_surfaces = set(surfaces)
+    lookup_surfaces.update(surface[:-2] for surface in surfaces if len(surface) > 2 and surface.endswith(("ko", "kö")))
+    glosses_by_lemma: dict[str, tuple[str, ...]] = {}
+    lemmas_by_surface: dict[str, set[str]] = {}
+    if progress:
+        progress("Reading Kaikki meanings")
+    kaikki_path = root / "lexicon" / "kaikki.org-dictionary-Finnish-words.jsonl"
+    total_bytes = kaikki_path.stat().st_size
+    processed_bytes = 0
+    next_percent = 10
+    with kaikki_path.open(encoding="utf-8") as source_file:
+        for line in source_file:
+            processed_bytes += len(line.encode("utf-8"))
+            while progress and total_bytes and processed_bytes * 100 // total_bytes >= next_percent and next_percent < 100:
+                progress(f"Reading Kaikki meanings: {next_percent}%")
+                next_percent += 10
+            try:
+                entry = json.loads(line)
+            except json.JSONDecodeError:
+                continue
+            if entry.get("lang_code") != "fi":
+                continue
+            word = entry.get("word")
+            if not isinstance(word, str) or " " in word:
+                continue
+            lemma = word.casefold()
+            glosses = _usable_glosses(entry)
+            if glosses:
+                glosses_by_lemma.setdefault(lemma, glosses)
+            for form in entry.get("forms", []):
+                if not isinstance(form, dict):
+                    continue
+                surface = form.get("form")
+                source_name = form.get("source")
+                tags = {tag for tag in form.get("tags", []) if isinstance(tag, str)}
+                if not isinstance(surface, str) or surface.casefold() not in lookup_surfaces or source_name not in {"conjugation", "declension", "inflection"} or tags.intersection(EXCLUDED_TAGS):
+                    continue
+                lemmas_by_surface.setdefault(surface.casefold(), set()).add(lemma)
+
+    resolutions: list[PassageWordResolution] = []
+    manual_reviews: list[ManualReview] = []
+    for surface in surfaces:
+        candidate_surfaces = [surface]
+        if len(surface) > 2 and surface.endswith(("ko", "kö")):
+            candidate_surfaces.append(surface[:-2])
+        candidates = sorted({
+            lemma for candidate_surface in candidate_surfaces for lemma in lemmas_by_surface.get(candidate_surface, set())
+            if lemma in dictionary or lemma in glosses_by_lemma
+        })
+        if len(candidates) == 1:
+            lemma = candidates[0]
+            meanings = dictionary[lemma] if lemma in dictionary else glosses_by_lemma[lemma]
+            resolutions.append(PassageWordResolution(surface, lemma, meanings, lemma in dictionary))
+        elif len(known_candidates := [lemma for lemma in candidates if lemma in dictionary]) == 1:
+            lemma = known_candidates[0]
+            resolutions.append(PassageWordResolution(surface, lemma, dictionary[lemma], True))
+        elif surface in dictionary:
+            # A passage may use a word which Kaikki also analyses as forms of
+            # several other lemmas.  The user's explicit dictionary entry is
+            # the authoritative choice for this report.
+            resolutions.append(PassageWordResolution(surface, surface, dictionary[surface], True))
+        elif len(candidates) > 1:
+            manual_reviews.append(ManualReview(surface, "matches multiple Kaikki base words; choose the intended word manually"))
+        elif surface in glosses_by_lemma:
+            resolutions.append(PassageWordResolution(surface, surface, glosses_by_lemma[surface], False))
+        else:
+            manual_reviews.append(ManualReview(surface, "no usable Kaikki base-word meaning match"))
+    if progress:
+        progress("Kaikki meaning scan: complete")
+    return PassageSuggestionReport(source, tuple(resolutions), tuple(manual_reviews))
+
+
 def render_suggestions(suggestions: list[MeaningSuggestion], limit: int) -> str:
     lines = ["# Kaikki meaning suggestions", "", f"Generated review list: up to {limit} dictionary-missing Finnish lemmas, ordered by frequency.", "", "Review each entry before manually adding it to `dictionary.txt`.", ""]
     lines.extend(f"- {item.lemma} — {' / '.join(item.glosses)} _(frequency rank #{item.rank})_" for item in suggestions)
@@ -337,10 +472,35 @@ def render_learning_set_dictionary_lines(report: LearningSetSuggestionReport) ->
     return render_dictionary_lines(suggestions)
 
 
+def render_passage_suggestions(report: PassageSuggestionReport) -> str:
+    known: OrderedDict[str, tuple[str, ...]] = OrderedDict()
+    suggestions: OrderedDict[str, tuple[str, ...]] = OrderedDict()
+    for item in report.resolutions:
+        (known if item.known_lemma else suggestions).setdefault(item.lemma, item.glosses)
+    lines = [f"# Source: {report.source}", "", "# Already in dictionary", ""]
+    lines.extend(f"{lemma} - {' / '.join(glosses)}" for lemma, glosses in known.items())
+    if not known:
+        lines.append("None")
+    lines.extend(["", "# Suggested additions — review before copying", ""])
+    lines.extend(f"{lemma} - {' / '.join(glosses)}" for lemma, glosses in suggestions.items())
+    if not suggestions:
+        lines.append("None")
+    if report.manual_reviews:
+        lines.extend(["", "# Manual review needed", ""])
+        lines.extend(f"- {item.surface} — {item.reason}" for item in report.manual_reviews)
+    return "\n".join(lines) + "\n"
+
+
+def _passage_output_stem(source: Path) -> str:
+    return "passage-vocabulary-" + "-".join(source.relative_to("passages").with_suffix("").parts)
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description="Generate reviewable Kaikki meaning suggestions")
-    parser.add_argument("--limit", type=int, default=500, help="number of frequency-ranked suggestions to generate (default: 500; ignored with --learning-set)")
-    parser.add_argument("--learning-set", help="generate suggestions for every missing entry in this learning-set ID")
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--limit", type=int, default=500, help="number of frequency-ranked suggestions to generate (default: 500)")
+    mode.add_argument("--learning-set", help="generate suggestions for every missing entry in this learning-set ID")
+    mode.add_argument("--passage", type=Path, help="generate vocabulary suggestions for one Markdown passage under passages/")
     arguments = parser.parse_args()
     root = PROJECT_ROOT
     if arguments.learning_set:
@@ -348,16 +508,25 @@ def main() -> None:
         output = root / "data" / f"kaikki-meaning-suggestions-{report.key}.md"
         dictionary_output = root / "data" / f"kaikki-meaning-suggestions-{report.key}.txt"
         rendered = render_learning_set_suggestions(report); dictionary_lines = render_learning_set_dictionary_lines(report)
+    elif arguments.passage:
+        report = generate_passage_suggestions(root, arguments.passage, progress=lambda message: print(message, flush=True))
+        stem = _passage_output_stem(report.source)
+        output = root / "data" / f"{stem}.md"
+        dictionary_output = None
+        rendered = render_passage_suggestions(report)
     else:
         suggestions = generate_suggestions(root / "frequency" / "fi_50k.txt", root / "dictionary.txt", root / "lexicon" / "kaikki.org-dictionary-Finnish-words.jsonl", arguments.limit, progress=lambda message: print(message, flush=True))
         output = root / "data" / "kaikki-meaning-suggestions.md"
         dictionary_output = root / "data" / "kaikki-meaning-suggestions.txt"
         rendered = render_suggestions(suggestions, arguments.limit); dictionary_lines = render_dictionary_lines(suggestions)
     output.parent.mkdir(parents=True, exist_ok=True)
-    print("Writing review files", flush=True)
+    print("Writing review file", flush=True)
     output.write_text(rendered, encoding="utf-8")
-    dictionary_output.write_text(dictionary_lines, encoding="utf-8")
-    print(f"Wrote review files to {output.relative_to(root)} and {dictionary_output.relative_to(root)}.")
+    if dictionary_output is not None:
+        dictionary_output.write_text(dictionary_lines, encoding="utf-8")
+        print(f"Wrote review files to {output.relative_to(root)} and {dictionary_output.relative_to(root)}.")
+    else:
+        print(f"Wrote review file to {output.relative_to(root)}.")
 
 
 if __name__ == "__main__":
