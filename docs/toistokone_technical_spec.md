@@ -258,6 +258,15 @@ The frontend interstitial leaves the queued card in place; later help uses the
 same summary. The Finnish-object awareness guide uses existing Genetiivi,
 Partitiivi, nominative-plural, plural-Partitiivi, and personal-pronoun
 accusative form cards; it introduces no new card, parser, or scoring rule.
+
+**Sentence grammar notes:** Direct-child `sentence-notes/*.md` files define a
+stable note ID, exact imported Finnish `sentence`, parent `guide`, summary, H1
+title, and Markdown explanation. The pipeline validates note IDs, parent guide
+IDs, and source sentences before replacing the content database. A note is
+returned only for the current user after its parent guide has been acknowledged;
+it may appear with other contextual help in sentence reading breaks and score-3
+sentence-cloze cards. Notes never trigger an introduction, update progress, or
+change selection and scoring.
 Supported targets are `nominal:genitive`, `nominal:partitive`,
 `nominal:nominative-plural`, `nominal:accusative`,
 `nominal:partitive-plural`, `nominal-plural:accusative`,

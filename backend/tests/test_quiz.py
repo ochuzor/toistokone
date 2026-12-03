@@ -7,7 +7,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from backend.app.db import get_learning_journey_summary, get_practice_context_revision, initialize_progress_database, list_focus_words, mark_passage_read, record_answer, request_focus_word, set_active_learning_path, set_active_learning_set
+from backend.app.db import get_learning_journey_summary, get_practice_context_revision, initialize_progress_database, list_focus_words, mark_grammar_guide_seen, mark_passage_read, record_answer, request_focus_word, set_active_learning_path, set_active_learning_set
 from backend.app.models import CardReference
 from backend.app.quiz import Candidate, _context_support, _government_guide_keys, _load_content, _select_diverse_new_vocabulary, _select_new_forms, _sentence_break_weight, _sentence_weight, build_batch, build_passage_break, build_sentence_break, select_candidates
 from backend.pipeline import run_import
@@ -400,6 +400,38 @@ class GrammarBatchTests(unittest.TestCase):
         self.assertEqual(verb["prompt"], "hän ____")
         self.assertEqual(verb["english_translations"], [])
 
+    def test_seen_sentence_note_attaches_to_a_contextual_cloze_card(self) -> None:
+        guides = self.root / "grammar-guides"
+        guides.mkdir()
+        (guides / "objects.md").write_text(
+            "---\nid: finnish-objects\nkind: awareness\ntriggers: nominal:genitive\nsummary: Object forms.\n"
+            "example: Näen talon. | I see the house.\nexample: Näen taloa. | I see the house.\n---\n\n# Objects\n",
+            encoding="utf-8",
+        )
+        notes = self.root / "sentence-notes"
+        notes.mkdir()
+        (notes / "talossa.md").write_text(
+            "---\nid: talossa-asun\nsentence: Talossa asun.\nguide: finnish-objects\nsummary: An inessive reminder.\n---\n\n# Why talossa?\n\nA short explanation.\n",
+            encoding="utf-8",
+        )
+        run_import(self.root)
+        self.activate_journey((1, 2))
+        self.master_words(self.core_nouns)
+        self.master_words(self.core_verbs)
+        self.master_form("talo", "nominal:inessive")
+        self.assertTrue(mark_grammar_guide_seen(self.content, self.progress, "finnish-objects"))
+
+        question = next(
+            item for item in build_batch(self.content, self.progress, 100, random.Random(3))
+            if item["card"] == {"type": "word_form", "base_word": "talo", "target_form": "nominal:inessive"}
+        )
+
+        self.assertEqual(question["prompt"], "____ asun.")
+        self.assertEqual(question["sentence_notes"], [{
+            "key": "talossa-asun", "guide_key": "finnish-objects", "title": "Why talossa?",
+            "summary": "An inessive reminder.", "details_markdown": "A short explanation.",
+        }])
+
     def test_focus_request_is_consumed_only_when_its_card_enters_a_batch(self) -> None:
         request_focus_word(self.content, self.progress, "talo")
 
@@ -782,6 +814,33 @@ class GrammarBatchTests(unittest.TestCase):
             ],
             "seen": False,
             "sentence_specific": True,
+        }])
+
+    def test_sentence_note_requires_its_parent_guide_to_be_seen(self) -> None:
+        guides = self.root / "grammar-guides"
+        guides.mkdir()
+        (guides / "objects.md").write_text(
+            "---\nid: finnish-objects\nkind: awareness\ntriggers: nominal:genitive\nsummary: Object forms.\n"
+            "example: Näen talon. | I see the house.\nexample: Näen taloa. | I see the house.\n---\n\n# Objects\n",
+            encoding="utf-8",
+        )
+        notes = self.root / "sentence-notes"
+        notes.mkdir()
+        (notes / "talo.md").write_text(
+            "---\nid: talo-on-suuri\nsentence: Talo on suuri.\nguide: finnish-objects\nsummary: A sentence note.\n---\n\n# Why this form?\n\nA short explanation.\n",
+            encoding="utf-8",
+        )
+        run_import(self.root)
+        self.master("talo")
+
+        before = next(sentence for sentence in build_sentence_break(self.content, self.progress, limit=10, rng=random.Random(1)) if sentence["finnish"] == "Talo on suuri.")
+        self.assertEqual(before["sentence_notes"], [])
+
+        self.assertTrue(mark_grammar_guide_seen(self.content, self.progress, "finnish-objects"))
+        after = next(sentence for sentence in build_sentence_break(self.content, self.progress, limit=10, rng=random.Random(1)) if sentence["finnish"] == "Talo on suuri.")
+        self.assertEqual(after["sentence_notes"], [{
+            "key": "talo-on-suuri", "guide_key": "finnish-objects", "title": "Why this form?",
+            "summary": "A sentence note.", "details_markdown": "A short explanation.",
         }])
 
     def test_passage_break_requires_familiar_tokens_and_prefers_unread_passages(self) -> None:

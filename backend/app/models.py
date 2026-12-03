@@ -297,6 +297,14 @@ class GrammarGuideSeenResponse(BaseModel):
     seen: bool
 
 
+class SentenceNoteSummary(BaseModel):
+    key: str
+    guide_key: str
+    title: str
+    summary: str
+    details_markdown: str
+
+
 class LearningLandmarkSummary(BaseModel):
     key: str
     target_type: Literal["path", "set"]
@@ -321,6 +329,7 @@ class QuizQuestion(BaseModel):
     english_translations: list[str]
     options: list[QuizOption]
     grammar_guides: list[GrammarGuideSummary] = Field(default_factory=list)
+    sentence_notes: list[SentenceNoteSummary] = Field(default_factory=list)
     learning_landmarks: list[LearningLandmarkSummary] = Field(default_factory=list)
     journey_explanation: JourneyCardExplanation
 
@@ -333,6 +342,7 @@ class PracticeSentence(BaseModel):
     finnish: str
     english_translations: list[str]
     grammar_guides: list[GrammarGuideSummary] = Field(default_factory=list)
+    sentence_notes: list[SentenceNoteSummary] = Field(default_factory=list)
 
 
 class PracticePassageParagraph(BaseModel):

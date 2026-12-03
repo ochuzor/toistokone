@@ -115,6 +115,45 @@ class PipelineTests(unittest.TestCase):
         with sqlite3.connect(self.root / "data" / "content.sqlite") as database:
             self.assertEqual(database.execute("SELECT key FROM passages").fetchall(), [("chapter-one-reading",)])
 
+    def test_imports_sentence_notes_with_existing_parent_guide_and_sentence(self) -> None:
+        self.write_sources("talo - house\n", {"lesson.txt": "Minkä talon näit? - Which house did you see?\n"})
+        guides = self.root / "grammar-guides"
+        guides.mkdir()
+        (guides / "objects.md").write_text(
+            "---\nid: finnish-objects\nkind: awareness\ntriggers: nominal:genitive\nsummary: Object forms.\n"
+            "example: Näen talon. | I see the house.\nexample: Näen taloa. | I see the house.\n---\n\n# Objects\n",
+            encoding="utf-8",
+        )
+        notes = self.root / "sentence-notes"
+        notes.mkdir()
+        (notes / "minka.md").write_text(
+            "---\nid: minka-talon-nait\nsentence: Minkä talon näit?\nguide: finnish-objects\nsummary: A total object.\n---\n\n# Why minkä?\n\nIt asks which whole house.\n",
+            encoding="utf-8",
+        )
+
+        report = run_import(self.root)
+
+        self.assertEqual(report.sentence_note_file_count, 1)
+        with sqlite3.connect(self.root / "data" / "content.sqlite") as database:
+            self.assertEqual(database.execute(
+                "SELECT sentence_notes.key, sentences.finnish, sentence_notes.guide_key, sentence_notes.title FROM sentence_notes JOIN sentences ON sentences.id = sentence_notes.sentence_id"
+            ).fetchall(), [("minka-talon-nait", "Minkä talon näit?", "finnish-objects", "Why minkä?")])
+
+    def test_sentence_note_requires_known_parent_guide_and_sentence(self) -> None:
+        self.write_sources("talo - house\n", {"lesson.txt": "Talo on suuri. - The house is big.\n"})
+        notes = self.root / "sentence-notes"
+        notes.mkdir()
+        (notes / "broken.md").write_text(
+            "---\nid: missing-note\nsentence: Missing sentence.\nguide: unknown-guide\nsummary: Broken.\n---\n\n# Broken\n",
+            encoding="utf-8",
+        )
+
+        with self.assertRaises(ImportValidationError) as caught:
+            run_import(self.root)
+
+        self.assertIn("source sentence 'Missing sentence.' was not found", caught.exception.report.fatal_errors[0])
+        self.assertIn("unknown parent grammar guide 'unknown-guide'", caught.exception.report.fatal_errors[1])
+
     def test_passage_requires_stable_id_title_and_paragraph(self) -> None:
         self.write_sources("talo - house\n")
         directory = self.root / "passages"

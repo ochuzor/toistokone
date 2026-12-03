@@ -77,6 +77,7 @@ class ImportReport:
     learning_set_file_count: int = 0
     learning_path_file_count: int = 0
     grammar_guide_file_count: int = 0
+    sentence_note_file_count: int = 0
     learning_landmark_file_count: int = 0
     passage_file_count: int = 0
     vocabulary_count: int = 0
@@ -110,6 +111,7 @@ class ImportReport:
             f"- Learning-set files: {self.learning_set_file_count}",
             f"- Learning-path files: {self.learning_path_file_count}",
             f"- Grammar-guide files: {self.grammar_guide_file_count}",
+            f"- Sentence-note files: {self.sentence_note_file_count}",
             f"- Learning-landmark files: {self.learning_landmark_file_count}",
             f"- Passage files: {self.passage_file_count}",
             f"- Recommendation lemma index rebuilt: {'yes' if self.recommendation_lemma_index_rebuilt else 'no'}",
@@ -217,6 +219,7 @@ class ImportedContent:
     learning_sets: list["LearningSet"]
     learning_paths: list["LearningPath"]
     grammar_guides: list["GrammarGuide"]
+    sentence_notes: list["SentenceNote"]
     government_verb_surfaces: dict[str, set[str]]
     imperative_verb_surfaces: dict[str, set[str]]
     possessive_form_surfaces: dict[str, set[str]]
@@ -260,6 +263,16 @@ class GrammarGuide:
     details_markdown: str
     government_lemmas: tuple[str, ...] = ()
     sentence_trigger: str | None = None
+
+
+@dataclass(frozen=True)
+class SentenceNote:
+    key: str
+    sentence: str
+    guide_key: str
+    title: str
+    summary: str
+    details_markdown: str
 
 
 def _parse_spoken_mappings(root: Path, report: ImportReport) -> dict[str, str]:
@@ -654,6 +667,87 @@ def _parse_grammar_guides(root: Path, report: ImportReport) -> list[GrammarGuide
     return guides
 
 
+def _parse_sentence_notes(
+    root: Path, sentences: OrderedDict[str, list[str]], grammar_guides: list[GrammarGuide], report: ImportReport,
+) -> list[SentenceNote]:
+    """Read curated, exact-sentence grammar explanations."""
+    directory = root / "sentence-notes"
+    paths = sorted(directory.glob("*.md")) if directory.exists() else []
+    report.sentence_note_file_count = len(paths)
+    notes: list[SentenceNote] = []
+    known_ids: dict[str, tuple[Path, int]] = {}
+    guide_keys = {guide.key for guide in grammar_guides}
+    for path in paths:
+        lines = list(_read_lines(path))
+        fields: dict[str, str] = {}
+        position = 0
+        if not lines or lines[0][1].strip() != "---":
+            report.fatal_errors.append(f"{path}: line 1: expected opening '---' for sentence-note metadata")
+        else:
+            position = 1
+            closed = False
+            while position < len(lines):
+                number, raw_line = lines[position]
+                position += 1
+                line = raw_line.strip()
+                if not line:
+                    continue
+                if line == "---":
+                    closed = True
+                    break
+                if ": " in line:
+                    field, value = line.split(": ", 1)
+                    if field not in {"id", "sentence", "guide", "summary"} or not value.strip() or field in fields:
+                        report.fatal_errors.append(f"{path}: line {number}: expected unique id, sentence, guide, or summary metadata")
+                    else:
+                        fields[field] = value.strip()
+                else:
+                    report.fatal_errors.append(f"{path}: line {number}: expected sentence-note metadata")
+            if not closed:
+                report.fatal_errors.append(f"{path}: missing closing '---' for sentence-note metadata")
+        body = lines[position:]
+        title: str | None = None
+        details: list[str] = []
+        for number, raw_line in body:
+            line = raw_line.rstrip()
+            if title is None:
+                if not line.strip():
+                    continue
+                if not line.startswith("# ") or not line[2:].strip():
+                    report.fatal_errors.append(f"{path}: line {number}: expected a '# Title' heading")
+                    break
+                title = line[2:].strip()
+            else:
+                details.append(line)
+        key = fields.get("id")
+        if key is None:
+            report.fatal_errors.append(f"{path}: missing sentence-note ID")
+        elif not LEARNING_SET_ID_PATTERN.fullmatch(key):
+            report.fatal_errors.append(f"{path}: sentence-note ID '{key}' must use lower-case kebab-case")
+        elif key in known_ids:
+            previous_path, previous_line = known_ids[key]
+            report.fatal_errors.append(f"{path}: sentence-note ID '{key}' conflicts with {previous_path}: line {previous_line}")
+        else:
+            known_ids[key] = (path, 1)
+        sentence = fields.get("sentence")
+        if sentence is None:
+            report.fatal_errors.append(f"{path}: missing source sentence")
+        elif sentence not in sentences:
+            report.fatal_errors.append(f"{path}: source sentence '{sentence}' was not found in imported sentences")
+        guide_key = fields.get("guide")
+        if guide_key is None:
+            report.fatal_errors.append(f"{path}: missing parent grammar guide")
+        elif guide_key not in guide_keys:
+            report.fatal_errors.append(f"{path}: unknown parent grammar guide '{guide_key}'")
+        if "summary" not in fields:
+            report.fatal_errors.append(f"{path}: missing sentence-note summary")
+        if title is None:
+            report.fatal_errors.append(f"{path}: expected a '# Title' heading")
+        if key and sentence in sentences and guide_key in guide_keys and title and "summary" in fields and known_ids.get(key, (None,))[0] == path:
+            notes.append(SentenceNote(key, sentence, guide_key, title, fields["summary"], "\n".join(details).strip()))
+    return notes
+
+
 def _parse_learning_landmarks(root: Path, learning_sets: list[LearningSet], learning_paths: list[LearningPath], report: ImportReport) -> list[LearningLandmark]:
     paths = sorted((root / "learning-landmarks").glob("*.md")) if (root / "learning-landmarks").exists() else []
     report.learning_landmark_file_count = len(paths)
@@ -873,6 +967,32 @@ def parse_content(project_root: Path, *, progress: ProgressReporter | None = Non
         progress("Reading passages")
     passages = _parse_passages(project_root, report)
 
+    sentences_dir = project_root / "sentences"
+    sentence_paths = sorted(sentences_dir.glob("*.txt")) if sentences_dir.exists() else []
+    report.sentence_file_count = len(sentence_paths)
+    for file_number, sentence_path in enumerate(sentence_paths, start=1):
+        if progress:
+            progress(f"Reading sentences ({file_number}/{len(sentence_paths)}): {sentence_path.name}")
+        for number, line in _read_lines(sentence_path):
+            if progress and number % 10_000 == 0:
+                progress(f"Reading sentences ({file_number}/{len(sentence_paths)}): {sentence_path.name} — {number:,} lines")
+            parsed = _parse_line(sentence_path, number, line, report)
+            if parsed is None:
+                continue
+            finnish, translations = parsed
+            if finnish in sentences:
+                report.duplicate_sentence_count += 1
+            else:
+                sentences[finnish] = []
+            for translation in translations:
+                if translation in sentences[finnish]:
+                    report.duplicate_translation_count += 1
+                else:
+                    sentences[finnish].append(translation)
+    if progress:
+        progress(f"Sentences: {len(sentences):,} unique")
+    sentence_notes = _parse_sentence_notes(project_root, sentences, grammar_guides, report)
+
     forms_only_words = {
         word for word, meanings in vocabulary.items()
         if word[:1].isupper() and all(meaning == word for meaning in meanings)
@@ -918,7 +1038,7 @@ def parse_content(project_root: Path, *, progress: ProgressReporter | None = Non
     if report.fatal_errors:
         return ImportedContent(
             vocabulary, forms_only_words, OrderedDict((word, []) for word in vocabulary), sentences, SentenceSupportIndex(sentences),
-            passages, frequency_words, {}, learning_sets, learning_paths, grammar_guides, {}, {}, {}, {}, learning_landmarks, report,
+            passages, frequency_words, {}, learning_sets, learning_paths, grammar_guides, sentence_notes, {}, {}, {}, {}, learning_landmarks, report,
         )
 
     government_lemmas = {lemma for guide in grammar_guides for lemma in guide.government_lemmas}
@@ -967,31 +1087,6 @@ def parse_content(project_root: Path, *, progress: ProgressReporter | None = Non
         if standard not in known_surfaces:
             report.fatal_errors.append(f"{mapping_path}: kirjakieli surface '{standard}' is not a known vocabulary or form surface")
 
-    sentences_dir = project_root / "sentences"
-    sentence_paths = sorted(sentences_dir.glob("*.txt")) if sentences_dir.exists() else []
-    report.sentence_file_count = len(sentence_paths)
-    for file_number, sentence_path in enumerate(sentence_paths, start=1):
-        if progress:
-            progress(f"Reading sentences ({file_number}/{len(sentence_paths)}): {sentence_path.name}")
-        for number, line in _read_lines(sentence_path):
-            if progress and number % 10_000 == 0:
-                progress(f"Reading sentences ({file_number}/{len(sentence_paths)}): {sentence_path.name} — {number:,} lines")
-            parsed = _parse_line(sentence_path, number, line, report)
-            if parsed is None:
-                continue
-            finnish, translations = parsed
-            if finnish in sentences:
-                report.duplicate_sentence_count += 1
-            else:
-                sentences[finnish] = []
-            for translation in translations:
-                if translation in sentences[finnish]:
-                    report.duplicate_translation_count += 1
-                else:
-                    sentences[finnish].append(translation)
-    if progress:
-        progress(f"Sentences: {len(sentences):,} unique")
-
     sentence_support = SentenceSupportIndex(sentences)
 
     recommendation_index_path = project_root / "data" / "kaikki-recommendations.sqlite"
@@ -1035,7 +1130,7 @@ def parse_content(project_root: Path, *, progress: ProgressReporter | None = Non
         frequency_ranks={token: rank for rank, token in enumerate(frequency_words, start=1)},
         sentence_support=sentence_support,
     )
-    return ImportedContent(vocabulary, forms_only_words, forms, sentences, sentence_support, passages, frequency_words, lemma_mappings, learning_sets, learning_paths, grammar_guides, government_surfaces, imperative_surfaces, possessive_surfaces, spoken_mappings, learning_landmarks, report)
+    return ImportedContent(vocabulary, forms_only_words, forms, sentences, sentence_support, passages, frequency_words, lemma_mappings, learning_sets, learning_paths, grammar_guides, sentence_notes, government_surfaces, imperative_surfaces, possessive_surfaces, spoken_mappings, learning_landmarks, report)
 
 
 SCHEMA = """
@@ -1064,6 +1159,8 @@ CREATE TABLE learning_landmarks (key TEXT PRIMARY KEY, target_type TEXT NOT NULL
 CREATE TABLE sentences (id INTEGER PRIMARY KEY, finnish TEXT NOT NULL UNIQUE);
 CREATE TABLE sentence_translations (sentence_id INTEGER NOT NULL REFERENCES sentences(id) ON DELETE CASCADE, english TEXT NOT NULL, ordinal INTEGER NOT NULL, PRIMARY KEY (sentence_id, english));
 CREATE INDEX idx_sentence_translations_sentence ON sentence_translations(sentence_id);
+CREATE TABLE sentence_notes (key TEXT PRIMARY KEY, sentence_id INTEGER NOT NULL REFERENCES sentences(id) ON DELETE CASCADE, guide_key TEXT NOT NULL REFERENCES grammar_guides(key) ON DELETE CASCADE, title TEXT NOT NULL, summary TEXT NOT NULL, details_markdown TEXT NOT NULL, UNIQUE (sentence_id, key));
+CREATE INDEX idx_sentence_notes_sentence ON sentence_notes(sentence_id, guide_key);
 CREATE TABLE sentence_tokens (token_casefold TEXT NOT NULL, sentence_id INTEGER NOT NULL REFERENCES sentences(id) ON DELETE CASCADE, PRIMARY KEY (token_casefold, sentence_id));
 CREATE TABLE passages (key TEXT PRIMARY KEY, title TEXT NOT NULL);
 CREATE TABLE passage_paragraphs (passage_key TEXT NOT NULL REFERENCES passages(key) ON DELETE CASCADE, ordinal INTEGER NOT NULL, heading TEXT, finnish TEXT NOT NULL, PRIMARY KEY (passage_key, ordinal));
@@ -1173,6 +1270,10 @@ def _build_database(path: Path, content: ImportedContent, revision: str) -> None
             sentence_ids = {finnish: sentence_id for sentence_id, finnish in connection.execute("SELECT id, finnish FROM sentences")}
             connection.executemany("INSERT INTO sentence_translations (sentence_id, english, ordinal) VALUES (?, ?, ?)", ((sentence_ids[finnish], english, ordinal) for finnish, translations in content.sentences.items() for ordinal, english in enumerate(translations)))
             connection.executemany("INSERT INTO sentence_tokens (token_casefold, sentence_id) VALUES (?, ?)", ((token, sentence_ids[finnish]) for finnish, sentence_tokens in content.sentence_support.tokens_by_sentence.items() for token in sentence_tokens))
+            connection.executemany(
+                "INSERT INTO sentence_notes (key, sentence_id, guide_key, title, summary, details_markdown) VALUES (?, ?, ?, ?, ?, ?)",
+                [(note.key, sentence_ids[note.sentence], note.guide_key, note.title, note.summary, note.details_markdown) for note in content.sentence_notes],
+            )
             connection.executemany("INSERT INTO passages (key, title) VALUES (?, ?)", ((passage.key, passage.title) for passage in content.passages))
             connection.executemany("INSERT INTO passage_paragraphs (passage_key, ordinal, heading, finnish) VALUES (?, ?, ?, ?)", ((passage.key, ordinal, heading, paragraph) for passage in content.passages for ordinal, (heading, paragraph) in enumerate(passage.paragraphs)))
             connection.executemany("INSERT INTO passage_tokens (passage_key, token_casefold) VALUES (?, ?)", ((passage.key, token) for passage in content.passages for token in passage.token_set))

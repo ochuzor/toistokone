@@ -17,6 +17,7 @@ export type QuizQuestion = {
   english_translations: string[]
   options: { id: string; text: string }[]
   grammar_guides: GrammarGuideSummary[]
+  sentence_notes: SentenceNote[]
   learning_landmarks: LearningLandmarkSummary[]
   journey_explanation: JourneyCardExplanation
 }
@@ -42,6 +43,13 @@ export type GrammarGuideDetail = GrammarGuideSummary & {
   target_forms: string[]
   details_markdown: string
 }
+export type SentenceNote = {
+  key: string
+  guide_key: string
+  title: string
+  summary: string
+  details_markdown: string
+}
 export type LearningLandmarkSummary = { key: string; target_type: 'path' | 'set'; target_key: string; title: string; summary: string; examples: { finnish: string; english: string }[]; seen: boolean }
 export type LearningLandmarkDetail = LearningLandmarkSummary & { details_markdown: string }
 
@@ -57,6 +65,7 @@ export type PracticeSentence = {
   finnish: string
   english_translations: string[]
   grammar_guides: GrammarGuideSummary[]
+  sentence_notes: SentenceNote[]
 }
 
 export type PracticePassage = {

@@ -426,6 +426,7 @@ def build_sentence_break(
             token for (surface,) in mastered_rows if surface and (token := _single_token(surface)) is not None
         ]
         spoken_guides_by_surface: dict[str, list[dict[str, object]]] = defaultdict(list)
+        sentence_notes_by_finnish: dict[str, list[dict[str, object]]] = defaultdict(list)
         try:
             spoken_rows = connection.execute(
                 """SELECT grammar_guide_spoken_surfaces.surface,
@@ -453,6 +454,21 @@ def build_sentence_break(
                     "examples": [{"finnish": finnish, "english": english} for finnish, english in json.loads(examples_json)],
                     "seen": bool(seen), "sentence_specific": True,
                 })
+        try:
+            note_rows = connection.execute(
+                """SELECT sentences.finnish, sentence_notes.key, sentence_notes.guide_key,
+                          sentence_notes.title, sentence_notes.summary, sentence_notes.details_markdown
+                   FROM sentence_notes
+                   JOIN sentences ON sentences.id = sentence_notes.sentence_id
+                   JOIN user_grammar_guide_progress ON user_grammar_guide_progress.guide_key = sentence_notes.guide_key"""
+            ).fetchall()
+        except sqlite3.OperationalError:
+            note_rows = []
+        for finnish, key, guide_key, title, summary, details_markdown in note_rows:
+            sentence_notes_by_finnish[finnish].append({
+                "key": key, "guide_key": guide_key, "title": title,
+                "summary": summary, "details_markdown": details_markdown,
+            })
         has_learning_sets = connection.execute(
             "SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'learning_sets'"
         ).fetchone() is not None
@@ -548,7 +564,12 @@ def build_sentence_break(
                 if guide["key"] in guide_keys
             ]
             deduplicated_guides = list({str(guide["key"]): guide for guide in guides}.values())
-            result.append({"finnish": finnish, "english_translations": translations, "grammar_guides": deduplicated_guides})
+            result.append({
+                "finnish": finnish,
+                "english_translations": translations,
+                "grammar_guides": deduplicated_guides,
+                "sentence_notes": sentence_notes_by_finnish.get(finnish, []),
+            })
         return result
 
 
@@ -676,6 +697,7 @@ def build_batch(content_path: Path, progress_path: Path, batch_size: int, rng: r
         imperative_guides: dict[str, dict[str, object]] = {}
         possessive_surfaces: dict[str, set[str]] = {}
         possessive_guides: dict[str, dict[str, object]] = {}
+        sentence_notes_by_finnish: dict[str, list[dict[str, object]]] = defaultdict(list)
         learning_landmarks: list[dict[str, object]] = []
         try:
             attach_user_progress(connection, progress_path)
@@ -715,6 +737,17 @@ def build_batch(content_path: Path, progress_path: Path, batch_size: int, rng: r
             ):
                 possessive_surfaces.setdefault(key, set()).add(surface)
                 possessive_guides[key] = {"key": key, "kind": "awareness", "title": title, "summary": summary, "examples": [{"finnish": a, "english": b} for a,b in json.loads(examples_json)], "seen": bool(seen), "sentence_specific": True}
+            for finnish, key, guide_key, title, summary, details_markdown in connection.execute(
+                """SELECT sentences.finnish, sentence_notes.key, sentence_notes.guide_key,
+                          sentence_notes.title, sentence_notes.summary, sentence_notes.details_markdown
+                   FROM sentence_notes
+                   JOIN sentences ON sentences.id = sentence_notes.sentence_id
+                   JOIN user_grammar_guide_progress ON user_grammar_guide_progress.guide_key = sentence_notes.guide_key"""
+            ):
+                sentence_notes_by_finnish[finnish].append({
+                    "key": key, "guide_key": guide_key, "title": title,
+                    "summary": summary, "details_markdown": details_markdown,
+                })
             landmark_rows = connection.execute(
                 """SELECT learning_landmarks.key, learning_landmarks.target_type, learning_landmarks.target_key,
                           learning_landmarks.title, learning_landmarks.summary, learning_landmarks.examples_json,
@@ -734,8 +767,10 @@ def build_batch(content_path: Path, progress_path: Path, batch_size: int, rng: r
             imperative_guides = {}
             possessive_surfaces = {}
             possessive_guides = {}
+            sentence_notes_by_finnish = defaultdict(list)
             learning_landmarks = []
         for card in selected_cards:
+            source_sentence: str | None = None
             if card.card_type == "vocabulary":
                 correct_text = " / ".join(vocabulary[card.base_word])
                 distractors = list({
@@ -759,6 +794,7 @@ def build_batch(content_path: Path, progress_path: Path, batch_size: int, rng: r
                     matching, weights = _matching_sentences(connection, form_card.form, token_families, mastered_families, card.base_word)
                     if matching:
                         sentence, english_translations = rng.choices(matching, weights=weights, k=1)[0]
+                        source_sentence = sentence
                         prompt = blank_form(sentence, form_card.form)
                         hint = None
             guides = [guide for guide in grammar_guides.get(card.target_form, []) if guide["key"] not in government_surfaces]
@@ -767,7 +803,7 @@ def build_batch(content_path: Path, progress_path: Path, batch_size: int, rng: r
                 guides.extend({**guide, "sentence_specific": True} for guide in grammar_guides.get(card.target_form, []) if guide["key"] in matching_government_guides)
                 guides.extend(imperative_guides[key] for key in _government_guide_keys(prompt, imperative_surfaces))
                 guides.extend(possessive_guides[key] for key in _government_guide_keys(prompt, possessive_surfaces))
-            questions.append({"question_id": str(uuid.uuid4()), "card": {"type": card.card_type, "base_word": card.base_word, "target_form": card.target_form}, "score": card.score, "prompt": prompt, "hint": hint, "english_translations": english_translations, "options": options, "correct_option_id": correct_id, "grammar_guides": guides, "learning_landmarks": learning_landmarks, "journey_explanation": _card_journey_explanation(card, journey_summary)})
+            questions.append({"question_id": str(uuid.uuid4()), "card": {"type": card.card_type, "base_word": card.base_word, "target_form": card.target_form}, "score": card.score, "prompt": prompt, "hint": hint, "english_translations": english_translations, "options": options, "correct_option_id": correct_id, "grammar_guides": guides, "sentence_notes": sentence_notes_by_finnish.get(source_sentence, []), "learning_landmarks": learning_landmarks, "journey_explanation": _card_journey_explanation(card, journey_summary)})
     consume_focus_words(progress_path, [
         card.base_word for card in selected_cards
         if card.card_type == "vocabulary" and card.focus_requested_at is not None

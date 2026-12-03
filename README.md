@@ -305,6 +305,29 @@ Many forms end in `-lle`.
 Several guide files may use the same supported `form`; practice keeps one `?`
 control and offers a guide chooser when more than one applies.
 
+### Sentence grammar notes
+
+For a short explanation tied to one curated sentence, add a direct-child
+Markdown file under `sentence-notes/`. The sentence must exactly match an
+imported Finnish sentence and the linked guide must exist:
+
+```md
+---
+id: minka-nait-metsassa
+sentence: Minkä sinä näit metsässä?
+guide: finnish-objects
+summary: Minkä asks “which one?” here.
+---
+
+# Minkä or mitä?
+
+This sentence treats the object as one whole, specific thing.
+```
+
+Notes are shown through the existing contextual `?` control in reading breaks
+and score-3 sentence-cloze cards only after the learner has seen their parent
+grammar guide. They do not automatically introduce a guide or alter scoring.
+
 For a non-quizzed awareness note, use `kind: awareness` and comma-separated
 supported form triggers instead of `form`:
 
