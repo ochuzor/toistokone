@@ -1928,3 +1928,4 @@ pitkä - tall / long / lengthy / extended
 ei mikään - nothing / no / naught
 uninen - tired / drowsy / sleepy
 aamu-uninen - sleepy in the mornings
+kunto - condition / fitness / form / order / state

@@ -1264,7 +1264,7 @@ Näillä taloilla on samanlaiset ovet. - These houses have similar doors.
 Tarvitsen virallista tietoa. - I need official information.
 Tämä ei ole virallista. - This is not official.
 Ostin samanlaisen paidan. - I bought a similar shirt.
-Hän löysi samanlaisen laukun. - He found a similar bag. / She found a similar bag.
+Hän löysi samanlaisen laukun. - He/she found a similar bag.
 Puhuimme viimeisestä kokeesta. - We talked about the last exam.
 Olen iloinen viimeisestä voitosta. - I am happy about the last victory.
 Hallituksessa on monta ministeriä. - There are many ministers in the government.
