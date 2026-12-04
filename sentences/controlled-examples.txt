@@ -330,7 +330,7 @@ Työskentelen kaupungissa. - I work in the city.
 
 Nämä kengät ovat uudet. - These shoes are new.
 Uudet opiskelijat ovat täällä. - The new students are here.
-Ostin uudet housut. - I bought new pants. / I bought new trousers.
+Ostin uudet housut. - I bought new pants/trousers.
 
 Minulla on useita ystäviä. - I have several friends.
 Olen käynyt Suomessa useita kertoja. - I have visited Finland several times.
@@ -341,16 +341,16 @@ Puhun ihmisille suomeksi. - I speak Finnish to people.
 Tämä paikka on avoin kaikille ihmisille. - This place is open to all people.
 
 Menen kaupunkiin bussilla. - I am going to the city by bus.
-Hän muuttaa uuteen kaupunkiin. - He is moving to a new city. / She is moving to a new city.
+Hän muuttaa uuteen kaupunkiin. - He/she is moving to a new city.
 Haluamme mennä kaupunkiin. - We want to go to the city.
 
 Siivoan huoneen. - I am cleaning the room.
-Huoneen ovi on auki. - The room's door is open. / The door of the room is open.
+Huoneen ovi on auki. - The room's door is open.
 Varaan huoneen hotellista. - I am booking a room at a hotel.
 
 Menen huoneeseen. - I am going into the room.
 Kissa juoksee huoneeseen. - The cat runs into the room.
-Hän tulee huoneeseen. - He comes into the room. / She comes into the room.
+Hän tulee huoneeseen. - He/she comes into the room.
 
 Annan äidille kukkia. - I give flowers to Mom. / I am giving flowers to Mom.
 Soitan äidille illalla. - I will call Mom in the evening.
@@ -446,7 +446,7 @@ Hänellä on uusi työ uudella alueella. - He has a new job in a new area. / She
 
 Käyn kaupungilla ystävien kanssa. - I go downtown with friends.
 Olen kaupungilla ostoksilla. - I am shopping downtown.
-Näin hänet kaupungilla. - I saw him downtown. / I saw her downtown.
+Näin hänet kaupungilla. - I saw him/her downtown.
 
 Useat ihmiset odottavat bussia. - Several people are waiting for the bus.
 Useat lapset leikkivät ulkona. - Several children are playing outside.

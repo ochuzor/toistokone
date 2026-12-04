@@ -1493,7 +1493,7 @@ tasa-arvo - equality
 ehdokas - candidate
 tuloveroprosentti - income tax rate
 rikosoikeus - criminal law
-tilanne - situation
+tilanne - situation / posture / condition / score
 perusoikeus - fundamental right
 mitään - anything / nothing (with negation)
 vähintään - at least
@@ -2160,3 +2160,39 @@ vaieta - to fall silent / to be silent, hold one's tongue / to keep silent, say 
 kuunnelma - radio drama
 kuuntelija - listener
 samanlainen - similar, of a kind / equivalent, identical
+korjata sato - to harvest
+Katso tuota! - Look at that!
+
+kieunta - crow
+kiehua - to boil / to stew, roil
+hieman - a little, bit, tad, slightly
+säätää - to enact; prescribe, ordain, decree / to adjust, regulate, tune, control / to do, to muck about
+keino - means, way, vehicle / trick, stunt / device
+sateinen - rainy
+sato - harvest, crop
+satunnainen - coincidental, random, sporadic / random / extraordinary
+auraus - snowploughing/snowplowing / ploughing/plowing
+keppi - stick, cane / guitar
+reuna - edge, brink, rim, border, brim, fringe, verge, boundary / boundary
+aurata - to snow plow / to plough / to stem, snow plow
+koivu - birch
+koivupuu - birch tree / birch wood
+peura - reindeer, caribou, Rangifer tarandus / ellipsis of metsäpeura
+muistiinpano - note; memorandum, jotting
+pano - putting, setup, making / deposit / synonym of paneminen
+panostus - investment; contribution, input / loading
+panos - load, explosive charge / cartridge, pellet / stake, wager
+leijua - hover / float
+ainoa - only / sole / mere
+tuota - well
+Mahtavaa! - Great!
+Tietenkin! - Of course!
+Häivy! - Get lost!
+Hyvästi! - Goodbye!
+Näkemiin! - Goodbye!
+Mitä? - What?
+Kippis! - Cheers!
+Sainpas! - Gotcha!
+yrttitee - herb tea
+kamomillatee - camomile tea
+minttutee - mint tea

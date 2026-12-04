@@ -1,0 +1,428 @@
+Yritä uudestaan. - Try it once more.
+Kaksi plus kaksi on neljä. - Two plus two makes four.
+Onko sinulla mitään käsitystä, millaista elämäni on? - Do you have any idea what my life is like?
+Osaatko edes kuvitella, millaista elämäni on? - Can you even imagine what my life is like?
+Ulkona on kylmä. - It is cold outside.
+Hänellä ei ole polkupyörää. - He hasn't got a bicycle.
+Vaikka aurinko nousisi lännestä, en luopuisi suunnitelmastani. - Even if the sun rose in the west, I would not give up my plan.
+Laula meille laulu. - Sing us a song.
+Miksi valo on päällä? - Why is the light on?
+Olen saanut sinulta flunssan. - You've given me your cold.
+Olet tartuttanut minuun flunssan. - You've given me your cold.
+Hänen vaimonsa oli poissa kotoa, joten hän valmisti illallisensa itse. - His wife being out, he cooked dinner for himself.
+Hän valmisti illallisensa yksin, koska hänen vaimonsa oli poissa kotoa. - His wife being out, he cooked dinner for himself.
+Jos sinulla on ongelmia rottien ja hiirten kanssa, voit pelottaa ne pois ultraäänellä. - If you have problems with rats or mice, you can scare them away with ultrasound.
+Tässä kirjassa on paljon kuvia. - This book contains many pictures.
+Oloni on paljon parempi tänään. - I feel much better today.
+Hän asuu Lontoossa. - She lives in London.
+Minä tarvitsen sinua. - I need you.
+Isäni uskoi, että se, joka ei pysty elättämään itseään Japanissa, on laiska. - My father believed that anyone who could not make a living in Japan was lazy.
+Hei kaikki! - Hello everyone!
+Se elokuva oli paljon odotettua parempi. - The film was much better than expected.
+Maryn ja Johnin lisäksi huoneessa ei ollut ketään muuta. - There was no one in the room besides Mary and John.
+Kokeile jotakin toista. - Try another one.
+Hänellä oli kolme poikaa, joista tuli asianajajia. - He had three sons who became lawyers.
+Bill teki pienen omaisuuden painoalalla. - Bill made a small fortune in the printing business.
+Hän on aktiivinen. - She is active.
+Meillä ei ole vielä tarpeeksi tietoa päätöksen tekemiseen. - We don't have enough information yet to make a decision.
+Hän ei ole nyt yksinäinen. - She isn't lonely now.
+Hän hymyili minulle laulaessaan laulua. - She smiled at me while she sang a song.
+Atomisota voisi tuhota koko maailman. - The whole world could be destroyed by an atomic war.
+Uuden kirjaston rakentaminen on ollut käynnissä jo viime vuodesta lähtien. - The new library has been under construction since last year.
+Hän oli tyytyväinen elämäänsä. - She was content with her life.
+Onko kenelläkään teistä mitään sanottavaa tämän johdosta? - Do any of you have anything to say in connection with this?
+Hän jätti veden juoksemaan. - He left the water running.
+Haluan mennä Englantiin. - I want to go to England.
+Tiedätkö hänen nimensä? - Do you know his name?
+Missä kirja on? - Where is the book?
+Tiedän, että olet rikas. - I know you are rich.
+Sunnuntaita seuraa maanantai. - Monday follows Sunday.
+Sunnuntain jälkeen tulee maanantai. - After Sunday comes Monday.
+Maanantai tulee sunnuntain perästä. - Monday follows Sunday.
+Pidätkö rapista? - Do you like rap?
+”Oletko ruotsalainen?” ”En, olen sveitsiläinen.” - “Are you Swedish?” “No, I’m Swiss.”
+Tyttö kaunistuu päivä päivältä. - The girl gets prettier day by day.
+Hän kaunistuu päivä päivältä. - She gets prettier day by day.
+Arvostan kovasti ystävällisyyttänne. - I really appreciate your kindness.
+En osaa lukea ranskaa enkä puhua sitä. - I can't read French, nor can I speak it.
+Pidän kielistä. - I like languages.
+Kyllä vai ei? - Yes or no?
+Hän syntyi Amerikassa. - She was born in America.
+En ole kanadalainen. - I am not Canadian.
+Tarvitsemme lisää työntekijöitä. - We need more workers.
+Hänen ainoa poikansa kuoli. - Her only son died.
+Voitko kertoa minulle? - Can you tell me?
+Jos kellään on mitään kysyttävää, nostakaa oikea kätenne ylös. - If you have a question, please raise your right hand.
+Vanhempani kertoivat minulle, että meidän tulisi kunnioittaa vanhempia ihmisiä. - My parents told me that we should respect older people.
+Vaivannäköni ei tuottanut tuloksia. - My efforts produced no results.
+Hän lauloi joitakin vanhoja lauluja. - He sang some old songs.
+Mitään ei ollut tehtävissä muuta kuin odottaa. - Nothing could be done, except wait.
+Haluan kakkua. - I want some cake.
+Terroristit kaappasivat toimittajan. - The journalist was kidnapped by terrorists.
+Olen lukenut kaksi kertaa niin monta kirjaa kuin hän. - I have read twice as many books as he has.
+Tom siivosi makuuhuoneensa kaapin. - Tom cleaned out his bedroom closet.
+Hän kuoli syöpään. - He died of cancer.
+Kuinka monta kirjaa olet lukenut? - How many books have you read?
+Pidän teestä enemmän kuin kahvista. - I prefer tea to coffee.
+Sotilaiden tulee noudattaa määräyksiä. - Soldiers must follow orders.
+Pane kaikki ovet ja ikkunat kiinni! - Close all of the doors and windows!
+Sulje kaikki ovet ja ikkunat! - Close all of the doors and windows!
+Olen kasvissyöjä. - I am a vegetarian.
+Hän tietää, missä asumme. - He knows where we live.
+Elämme rauhassa. - We live in peace.
+En koskaan jätä sinua. - I'll never leave you.
+Luen tätä kirjaa. - I'm reading this book.
+Tom ei ollut kuuluisa. - Tom was not famous.
+Tom meni rannalle. - Tom went to the beach.
+Mikä tämä on? - What is this?
+Minulla on kaksi kirjaa. - I have two books.
+Kysy Alexilta. - Ask Alex.
+Minulla on tänään syntymäpäivä. - Today is my birthday.
+Tänään on syntymäpäiväni. - Today is my birthday.
+Jos et ymmärrä, kysy. - If you don't understand, ask.
+Sinuna seuraisin hänen neuvoaan. - If I were you, I'd follow his advice.
+Onko teillä Japanissa joululomaa? - Do you have a Christmas vacation in Japan?
+Hänen nimensä ei juuri nyt tule mieleen. - I can't think of his name just now.
+Uutinen liikenneonnettomuudesta järkytti minua. - I was upset by the news of the traffic accident.
+Älä sano mitään kenellekään. - Don't say anything to anybody.
+En löydä sitä, mitä haluan. - I can't find what I want.
+Unohda se. - Forget it.
+Jätän tämän työn sinulle. - I'll leave this work to you.
+Hän on sveitsiläinen. - He's Swiss.
+Puheessaan hän hyökkäsi hallituksen politiikkaa vastaan. - He attacked the government's policy in his speech.
+Pidän tenniksestä. - I like tennis.
+Jos vaikka lintsaat koulusta... ei kai olisi yllätys, jos se näkyisi myös todistuksessa, vai mitä? - If you cut class or something...it wouldn't surprise you if it showed up on your report card, would it?
+Missä sinä olet? - Where are you?
+Japanissa on paljon maanjäristyksiä. - There are many earthquakes in Japan.
+Missä Mississippi on? - Where is Mississippi?
+Tom ei ole täällä. - Tom isn't here.
+Tarvitsemme ambulanssin. - We need an ambulance.
+Miten menee? - How are you?
+Ihmiset pelkäävät sotaa. - People are afraid of war.
+En muista nimeäsi. - I don't remember your name.
+Voisitko selittää, mikä tämä on? - Would you explain what this is?
+Tämä kirja on painava. - This book is heavy.
+Tänään on kuuma. - It's hot today.
+On ollut erittäin rankka talvi. - We've had a very hard winter.
+Haluatteko, että keitän kahvia? - Would you like me to make coffee?
+Minihameista on tullut epämuodikkaita. - Miniskirts have gone out of fashion.
+Näyttää siltä, että Mary on taas humalassa. - It looks like Mary is drunk again.
+Minun pitää ostaa postimerkkejä. - I need to buy stamps.
+Minulle soitti tyttö. - A girl phoned me.
+Sinun on siivottava huoneesi. - You have to clean your room.
+Hän ei saapunut ennen kahta. - She did not come until two.
+Montako kirjaa sinulla on? - How many books do you have?
+Minulla ei ole aikaa laittaa ruokaa. - I don't have time to cook.
+Saksalaisen ystäväni nimi on Hans. - My German friend is called Hans.
+Osaka on Japanin toiseksi suurin kaupunki. - Osaka is Japan's second biggest city.
+Tämä kirja on kirjoitettu yksinkertaisella englannilla, joten se on helppolukuinen. - This book is written in simple English, so it's easy to read.
+Kun hän palasi kotiin, lapset olivat jo unessa. - When he returned home, the kids were already asleep.
+Luulen meitä kaikkia vähän hulluiksi. - I think we're all a bit crazy.
+Mitä teit eilen? - What did you do yesterday?
+Kaikki ystäväni pitävät tietokonepeleistä. - All of my friends like computer games.
+Ystäväni pidätettiin ylinopeudesta. - My friend was arrested for speeding.
+Ei kukaan halua kylminä päivinä ulkona työskennellä. - Nobody wants to work outdoors on a cold day.
+Haluaisin tietää syyn. - I'd like to know the reason.
+Meidän kannattaa varmaan odottaa. - We should probably wait.
+Tämä on Maryn itse tekemä puku. - This is a dress of Mary's own making.
+Siinä joessa on vaarallista uida. - That river is dangerous to swim in.
+Mihin sinulla on noin kiire? - Where are you in such a hurry to get to?
+Kaupunki oli aivan lumen peitossa. - Snow completely covered the town.
+Pian sen jälkeen alkoi sataa. - Soon after, it began to rain.
+Tämä on puutalo. - This is a wooden house.
+Minusta englannin opiskelu on hauskaa. - I think studying English is fun.
+Poikasena minulla oli tapana maata selälläni ja katsella valkoisia pilviä. - As a boy I used to lie on my back and look at the white clouds.
+Tämä on työpöytäni. - This is my desk.
+Liikennevalo vaihtui punaiseksi. - The traffic light changed to red.
+Olemme puhuneet heistä. - We have talked about them.
+Hän on keittiössä. - He is in the kitchen.
+Useimmissa tapauksissa ihmiset, heistä kavalimmatkin, ovat paljon hyväuskoisempia ja yksinkertaisempia kuin luulemme. Tämä pätee myös meihin itseemme. - In most cases, people, even the most cunning among them, are much more gullible and simple-minded than we think. This applies to us too.
+Onko tämä kirja sinun? - Is this book yours?
+Älä jätä ikkunaa auki. - Don't leave the window open.
+Hän otti taskustaan jotain. - He took something out of his pocket.
+Hän käänsi kirjan ranskasta englanniksi. - He translated the book from French into English.
+Kävimme Lontoossa viime vuonna. - Last year, we traveled to London.
+Edellisvuonna kävimme Lontoossa. - Last year, we traveled to London.
+Hienosti tehty! - Well done!
+Hänen kuolemansa oli suuri menetys yrityksellemme. - His death was a great loss to our firm.
+Onko sinulla kiire? - Are you in a hurry?
+Hän etsii parhaillaan parempaa työpaikkaa. - She's currently looking for a better job.
+Minun pitää mennä nyt. - I have to leave now.
+Nyt minun täytyy lähteä. - I have to leave now.
+Haisee siltä kuin joku olisi tupakoinut täällä. - It smells as though someone has been smoking in here.
+Se ei minua yllätä. - It doesn't surprise me.
+Muistan, että tapasin kuningattaren. - I remember meeting the queen.
+Minulla ei ole rahaa, mutta minulla on unelmia. - I have no money, but I have dreams.
+Hän joi kolme lasia vettä. - He drank three glasses of water.
+Tämä lintu ei osaa lentää. - This bird cannot fly.
+Minulla ei ole autoa. - I don't have a car.
+Hän asuu kaupungin ulkopuolella. - He lives outside the city.
+Pelasimme baseballia. - We played baseball.
+Kerron teille tarinan. - I'll tell you a story.
+Hän puhuu englantia paremmin kuin minä. - He speaks English better than I do.
+Olet ainoa, johon voin luottaa. - You're the only person that I can trust.
+Anteeksi, että jouduitte odottamaan. - I'm sorry to have kept you waiting.
+Pidän myös tästä väristä. - I like this color as well.
+Ei ole mitään syytä pelätä. - There's nothing to be afraid of.
+Tämä kirja on uusi. - This book is new.
+Nähdään ensi keskiviikkona. - I'll see you next Wednesday.
+Mitä tämä on? - What is this?
+Olen autossa. - I'm in the car.
+Ota koppi! - Catch it!
+Se on sinulle oikein. - It serves you right.
+Kaikki puhuivat siitä. - Everyone talked about it.
+Mene suoraan tietä pitkin. Liikennevalojen jälkeen olet perillä. - Go straight along the road. You will be there after the traffic lights.
+Ja Jumala sanoi: "Tulkoon valkeus". Ja valkeus tuli. - And God said: Let there be light. And there was light.
+Jumala sanoi: "Tulkoon valo!" Ja valo tuli. - And God said: Let there be light. And there was light.
+Niinpä pelaajat usein loukkaantuivat ja joskus jopa kuolivat näissä rajuissa peleissä. - So the players were often injured and sometimes even killed in these rough games.
+Missä Tom on syntynyt? - Where was Tom born?
+Kirjan toinen osa sijoittuu Englantiin. - The second part of the book is set in England.
+Jos sataa, minä jään kotiin. - If it rains, I'll stay at home.
+Minua väsyttää! - I am tired!
+Pane ovi lukkoon! - Lock the door!
+He tulivat Japaniin viisi vuotta sitten. - They came to Japan five years ago.
+Potilas oli vaarassa. - The patient was in danger.
+Se on liian pieni. - It's too small.
+Tämä sana tulee latinasta. - This word is derived from Latin.
+Kaikki ovat valmiina. - Everyone is ready.
+Minulla ei ole rahaa. - I do not have any money.
+Hän kasvattaa nautoja ja hevosia. - He breeds cattle and horses.
+Tarvitsen kartan. - I need a map.
+Tämä on setäni talo. - This house belongs to my uncle.
+Älä unohda mitään. - Don't forget anything.
+Jos haluatte puhua kanssani, soittakaa. - If you want to speak to me, please call me up.
+Asuin toista kuukautta Nagoyassa. - I lived in Nagoya for over a month.
+Sinä ymmärrät minua. - You understand me.
+Sinulla saattaa olla hieman kuumetta. - You may have a slight fever.
+Olet sairas. Sinun on levättävä. - You're sick. You have to rest.
+Ensin luulin, että hän oli opettaja, mutta ei hän ollut. - At first, I thought he was a teacher, but he wasn't.
+Haluan kuntoilla hieman. - I want to do a little physical exercise.
+Hän ei jätä sitä maksamatta. - He will not fail to pay it.
+Tom ei ilmestynyt töihin tänään. - Tom didn't show up for work today.
+Alussa minulla oli ramppikuume, mutta se meni pian ohi. - I had stage fright at first, but I got over it quickly.
+Älä huolehdi muista. - Don't worry about others.
+Tämä muna on tuore. - This egg is fresh.
+Katsoin aamulla TV:tä. - I watched TV this morning.
+Haluaisin antaa hänelle jonkin syntymäpäivälahjan. - I would like to give him a present for his birthday.
+En voisi elää ilman TV:tä. - I couldn't live without TV.
+Asun lähellä merta, joten käyn usein rannalla. - I live near the sea, so I often go to the beach.
+En tahdo mennä kouluun. - I don't want to go to school.
+Hän adoptoi orvon. - He adopted the orphan.
+He adoptoivat orvon. - They adopted the orphan.
+Hän sääli orpoa ja antoi hänelle vähän rahaa. - She felt sorry for the orphan and gave him some money.
+Pari päätti adoptoida orvon. - The couple decided to adopt an orphan.
+Lasta, jonka vanhemmat ovat kuolleet, kutsutaan orvoksi. - A child whose parents are dead is called an orphan.
+Hän jäi orvoksi kymmenvuotiaana. - He became an orphan when he was ten.
+Rakkaus? Mitä se on? Olen orpo. En ole koskaan tuntenut rakkautta. - Love? What's that? I'm an orphan. I've never known love.
+Yhdeksänkymmentäviisi prosenttia orvoista on yli viisivuotiaita. - Ninety-five percent of orphans are over five years old.
+Eläkkeelle jäätyään Teresa omistautui orvoista huolehtimiselle. - After retirement, Teresa devoted herself to caring for orphans.
+Orpo tapasi kaksi sisartaan, kun hän oli viisi vuotta vanha. - The orphan met up with his two sisters when he was five years old.
+Koska isäni oli orpo, hänen täytyi aloittaa rahan ansaitseminen kymmenvuotiaana. - Being an orphan, my father had to start earning money at ten.
+Rahasto perustettiin orpojen auttamiseksi. - The fund was set up to help orphans.
+Orpojen lasten käskettiin käyttäytyä hyvin. - The orphan children were told to behave themselves.
+Puhelin soi. - The phone is ringing.
+Tutkimus on osoittanut liian nopean syömisen lisäävän ylipainon todennäköisyyttä. - Research has shown that eating too fast increases the likelihood of being overweight.
+Se on sininen talo. - That's a blue house.
+Merkitse sanat, joita et ymmärrä. - Mark the words which you cannot understand.
+Tom ei maininnut myöhästymisensä syytä. - Tom didn't mention his reason for being late.
+Hän kertoi, että voisin käyttää hänen huonettaan. - She told me that I could use her room.
+Luulen sen varmistavan, että joukkueemme voittaa. - I think that will ensure our team wins.
+Kristinuskossa Jeesuksen uskotaan olevan Jumalan poika. - In Christianity, Jesus is believed to be the son of God.
+Tom ja Mary joivat usein aamukahvinsa verannalla. - Tom and Mary often had their morning coffee on the front porch.
+Valot eivät ole päällä. - The lights aren't on.
+Äiti, haluan, että ostat minulle granaattiomenan! - Mommy, I want you to buy me a pomegranate!
+Hän epäonnistui ja tunsi itsensä nöyryytetyksi. - She failed and felt humiliated.
+Tänään oli pahin päivä Sarajevossa. - Today was the worst day in Sarajevo.
+Meillä oli lentokoneita, mutta meidän täytyi myydä ne. - We used to have airplanes, but we had to sell them.
+Täytyykö minun lähteä kanssasi? - Must I go with you?
+Olen luotettava henkilö. - I am a trustworthy person.
+Sade pakotti meidät lykkäämään kokoontumista. - The rain compelled us to put off the gathering.
+Onpa Tony pitkä poika! - What a tall boy Tony is!
+Olen juuri kirjoittanut tekstiviestin Tomille. - I have just written an SMS to Tom.
+En koskaan kirjoita kirjettä Marylle. - I will never write a letter to Mary.
+Ei täällä. - Not here.
+Tom tunsi miehen, jonka isä oli helikopterilentäjä Vietnamin sodan aikana. - Tom knew a man whose father was a helicopter pilot during the Vietnam War.
+En ole koskaan kuullut tästä näyttelijästä. - I've never heard of this actor.
+Tomin olisi pitänyt opiskella enemmän. - Tom should've studied more.
+Kirja julkaistiin kirjailijan kuoleman jälkeen. - The book was published after the author's death.
+Opettajamme kertoi meille, että meidän pitäisi tehdä parhaamme. - Our teacher told us that we should do our best.
+Hän päätti juoda vettä virvoitusjuomien sijaan laihtuakseen. - She decided to drink water instead of soft drinks in order to lose weight.
+Kauppa on auki koko päivän. - The shop is open all day.
+Luen sanomalehden joka päivä pysyäkseni ajan tasalla. - I read the newspaper every day to stay up to date.
+Minulla ei ole edes varaa ostaa käytettyä autoa. - I can't even afford to buy a used car.
+Johnista tuntui kuin pimeässä huoneessa olisi ollut aaveita. - John felt like there were ghosts in the dark room.
+Tsunami on tulossa, joten olkaa varuillanne. - A tsunami is coming, so please be on the alert.
+Hän etsi laukustaan autonsa avaimia. - He searched his bag for his car keys.
+Hän tuli Kanadasta nähdäkseen minut. - She came from Canada to see me.
+Hän piti Kanadaa ihanteellisena asuinmaana. - She thought of Canada as an ideal country to live in.
+Anteeksi. Haluaisin vuokrata auton. - Excuse me. I'd like to rent a car.
+Se ei ole kaukana täältä. - It's not far from here.
+Tomilla ei ollut rohkeutta pyytää johtajaltaan palkankorotusta. - Tom didn't have the courage to ask his boss for a raise.
+Ujo poika mutisi nimensä. - The shy boy murmured his name.
+Sopii, mutta vain yhdellä ehdolla. - Agreed, but only on one condition.
+Hymyile nyt, itke myöhemmin! - Smile now, cry later!
+Meidän tulisi kunnioittaa esivanhempiamme. - We should respect our ancestors.
+Hän ei välitä pätkääkään rahasta. - He doesn't give a fig about money.
+Hän tekee mitä vaan rahasta. - He'll do anything for money.
+Hän myisi periaatteensa rahasta. - He would sell his principles for money.
+Hän ei tiedä, mitä tekisi rahoillaan. - He doesn't know what to do with his money.
+Hänellä on paljon rahaa, mutta vähän ystäviä. - He has much money but few friends.
+Hän teki ahkerasti töitä ansaitakseen paljon rahaa. - He worked hard to earn a lot of money.
+Monta vuotta hän venytti joka penniä säästääkseen rahaa. - He pinched and scraped for many years to save money.
+Hän sanoi, että hänellä oli paljon rahaa. - He said that he had a lot of money.
+Hän sijoitti rahansa osakkeisiin. - He invested his money in stocks.
+Hän kulutti rahansa loppuun. - He spent all his money.
+Kaikki hänen rahansa varastettiin. - He was robbed of all his money.
+Hän sanoi lainaavansa minulle vähän rahaa, ja hän piti sanansa. - He said he would lend me some money, and he was as good as his word.
+Hän on rikas, mutta mikä tärkeämpää, hän on hyvin kasvatettu. - He is rich, but more importantly, he is well brought up.
+Se kirjoitetaan samoin kummassakin kielessä. - It is spelled the same in both languages.
+Mitä kuuluu? Millainen päivä sinulla on ollut tänään? - How are you? How has your day been today?
+Hän kuunteli musiikkia itsekseen. - He listened to music by himself.
+Hän pitää yksin tehdyistä kävelyretkistä. - He likes going for walks alone.
+Hän uskoo minua aina. - She always believes me.
+Missä on kahvikauppa? - Where is the coffee store?
+Haluaisin kahvia. - I'd like some coffee.
+Minun piti juoda kahvi pienin kulauksin, koska se oli liian kuumaa. - I had to sip the coffee because it was too hot.
+Ateria päättyy kahviin. - The meal ends with coffee.
+Haluaisitko kahvia vai teetä? - Would you like coffee or tea?
+Jotkut pitävät kahvista, ja toiset suosivat teetä. - Some people like coffee and others prefer tea.
+Olet paremmassa kunnossa kuin minä. - You're in better shape than I am.
+Olen pitänyt tätä farkkutakkia 15 vuotta. - I've been wearing this denim jacket for 15 years now.
+Haluan sanoa näkemiin. - I want to say goodbye.
+Vihreäkattoinen talo on minun. - The house with the green roof is mine.
+Olisipa meillä puutarha! - If only we had a garden!
+Kiihkeän keskustelun jälkeen tehtiin kompromissi. Tupakoijat saavat vastedes polttaa tupakkanurkkauksessa. - After a heated discussion, a compromise was adopted. Smokers will be allowed to smoke in the smoking corner.
+Minulla ei juuri nyt ole tarpeeksi rahaa. - I don't have enough money at the moment.
+Elämä on liian lyhyt saksan oppimiseen. - Life is too short to learn German.
+Hänen molemmat isoisänsä ovat kuolleet. - Both his grandfathers are dead.
+Wikipedia on internetin paras tietosanakirja. - Wikipedia is the best encyclopedia on the Internet.
+Tiedemiesten mukaan yli puolet Australian Suuresta valliriutasta on tuhoutunut viimeisten 30 vuoden aikana. - Scientists say more than half of Australia's Great Barrier Reef has been destroyed in the past 30 years.
+Georgian presidentti tunnusti puolueensa vaalitappion. - Georgia’s president admitted his party’s defeat in the elections.
+Tuntuu, että minulla on kova kuume. - I feel like I have a high fever.
+Hän ei yrittänyt kääntää kirjettä. - She didn't try to translate the letter.
+En muista hänen nimeään. - I can't remember her name.
+Tämä ei lopu ikinä. - This is never going to end.
+Älä käännä tätä virkettä! - Do not translate this sentence!
+Minulla on vähän rahaa. - I have a little money.
+Minä haluan tanssia. - I want to dance.
+Me joimme paljon. - We drank a lot.
+Hän sai välttelevän vastauksen. - He was given an evasive answer.
+Hän ehti, mutta hän ei ehtinyt. - He made it, but she didn't.
+Missä hän on? - Where is he?
+Hän menee harvoin ulos. - She seldom goes out.
+En ole lukenut kirjaa enkä haluakaan. - I have not read the book nor do I want to.
+Tulin tänne eilen. - I came here yesterday.
+Minulla on tyttöystävä. - I have a girlfriend.
+Minusta tuli Tomin ystävä. - I became Tom's friend.
+Onko tuo Tom? - Is that Tom?
+Aika kuluu liian nopeasti! - Time passes too quickly!
+Sekoitan majoneesin ketsuppiin. - I mix mayonnaise with ketchup.
+Junamme ajoi pitkän tunnelin läpi. - Our train went through a long tunnel.
+Mitä hän näkee? - What does he see?
+Olet ihminen. - You are human.
+He ovat yhtä vahvoja kuin me. - They are as strong as us.
+Olen ateisti. - I'm an atheist.
+En ole koskaan nähnyt hänen auttavan isäänsä. - I have never seen her help her father.
+Hän on bussinkuljettaja. - He is a bus driver.
+Espanja on hänen äidinkielensä. - Spanish is his mother tongue.
+Hän soittaa sekä pianoa että kitaraa. - She plays piano as well as the guitar.
+Minulle on samantekevää, tuletko vai et. - It does not matter to me whether you come or not.
+Hän halusi välttämättä auttaa minua. - She insisted on helping me.
+Tulin myöhässä kouluun. - I arrived at school late.
+Se on täysin mahdotonta. - It is absolutely impossible.
+Minulla on tietokone. - I have a computer.
+Hän oli ennen mukava poika. - He used to be a nice boy.
+Tässä talossa hän syntyi. - This is the house where he was born.
+Tom kunnioittaa vanhempia ihmisiä. - Tom respects his elders.
+Hänen kirjassaan esitetyt tiedot eivät perustu tieteellisiin havaintoihin. - The data presented in his book are not based on scientific observations.
+Aika rientää. - Time flies.
+Ei, minä olen englantilainen. - No, I am English.
+En, minä olen englantilainen. - No, I am English.
+Olen hullu. - I'm crazy.
+Haluaisin oppia suomen kielen. - I'd like to learn Finnish.
+Älä lue tätä lausetta. - Don't read this sentence.
+Oletko vielä kotona? - Are you still at home?
+Oletteko vielä kotona? - Are you still at home?
+Ruotsi on Skandinavian suurin maa. - Sweden is the largest country in Scandinavia.
+Ruotsi on suurin maa Skandinaviassa. - Sweden is the largest country in Scandinavia.
+Hän ei saanut tuosta mitään tolkkua. - He could not make head or tail of it.
+Sinä olet niin virallinen. - You are so formal.
+Hän on usein poissa koulusta. - He is frequently absent from school.
+Kurssi jatkuu kello yhdeksältä. - The course continues at nine.
+Valitsin kahden vaihtoehdon välillä. - I chose between two options.
+Te olette muuttuneet. - You've changed.
+Älä viitsi! - No way!
+Mitä hyötyä siitä on? - What's the benefit of it?
+Koeta pärjätä! - Hang in there!
+Pitäkää hauskaa! - Have fun.
+Ehkä hän teki sen tahallaan. - Maybe he did it on purpose.
+Olen aamuvirkku. - I'm an early riser.
+Näytelmä perustuu tositapahtumiin. - The play is based on true events.
+Käykää istumaan! - Please take a seat!
+Aina kannattaa yrittää. - It's always worth a try.
+Hän karttaa minua. - He avoids me.
+Muistan tämän sanan. - I remember this word.
+Haluan voittaa. - I want to win.
+Älä koskaan anna periksi! - Never give up!
+Minulta loppui kärsivällisyys. - I lost my patience.
+Hän on tarpeeksi vanha matkustamaan yksin. - He is old enough to travel alone.
+En voi olla sanomatta tätä: hän on tosi kaunis. - I cannot help saying this: she is really beautiful.
+Varoitan teitä, asia on hyvin riskialtis. - I warn you, this is very risky.
+Älä hellitä! - Don't give up!
+Valitettavasti hän oli hieman hidas tajuamaan. - Unfortunately, he was a little slow to understand.
+Ollaanpa rehellisiä! - Let's be honest!
+Älä kiirehdi! - Do not rush!
+Muuten, näin hänet eilen. - By the way, I saw him yesterday.
+Olen melko varma, että tämä on hänen sateenvarjonsa. - I'm pretty sure that this is his umbrella.
+Elämä voisi olla unelma. - Life could be a dream.
+Tuo on hotelli. - That is a hotel.
+En halua kääntää tätä lausetta. - I don't want to translate this sentence.
+Jos lauseille olisi markkinat, kieliopillisissa spekuloinneissamme olisi järkeä. - If there were a market for sentences, our grammatical speculations would make sense.
+Se tapahtui puoli viiden tienoilla. - It happened at about half past four.
+Tämä on minun autoni. - This is my car.
+Auto on valmis. - The car is ready.
+Tervetuloa kotiini! - Welcome to my home.
+Hän teki sen vain minun mielikseni. - He did it just to please me.
+Kaikki meni pieleen. - It all went wrong.
+Mikään muu asia ei ole niin kivaa kuin yksinään matkustaminen. - Nothing is so pleasant as travelling alone.
+Tulokset olivat seuraavan mukaiset. - The results were as follows.
+Minulla on varaus tästä illasta eteenpäin kolmeksi yöksi. - I have a reservation for three nights from tonight.
+Koputa puuta! - Touch wood!
+Tämä asetus tulee voimaan ensi vuonna. - This regulation will take effect from next year.
+Arvasit oikein! Kirja oli vielä autossa. - You guessed right! The book was still in the car.
+Sain ensimmäisen lapseni viime vuonna. - I gave birth to my first child last year.
+Ensimmäinen lapseni syntyi viime vuonna. - My first child was born last year.
+Keskustellaan siitä ongelmasta heidän kanssaan. - Let's discuss the problem with them.
+Hän lukee kirjaa. - He's reading a book.
+Hän puhui vain tyhmyyksiä. - He said only stupid things.
+Tämä ei ole naurun asia. - This is no laughing matter.
+Minun on mahdotonta pysytellä rauhallisena. - I'm unable to stay calm.
+Se ei ole mitään vakavaa. - It's nothing serious.
+Minulla on ystävä Englannissa. - I have a friend in England.
+Olen varma, että hän tulee. - I'm sure he will come.
+Päivä sarastaa. - Day breaks.
+Kysyin häneltä hyvissä aikeissa, mutta hän ei vastannut. - I asked him with good intentions, but he did not answer.
+Tykkään historiasta. - I like history.
+Pidän historiasta. - I like history.
+Hän ikävöi jatkuvasti kotiaan, kun hän on ulkomailla. - When he is abroad, he is constantly homesick.
+Hän halusi imarrella minua. - He wanted to flatter me.
+Se on hänelle oikein. - That serves him right.
+Paikoillenne, valmiit, nyt! - Ready, set, go!
+Tämä on hyvin tyypillistä sinulle. - This is very typical for you.
+Siinä ei ole mitään moittimista. - There is nothing to complain about.
+Älä ole niin vahingoniloinen! - Don't take so much pleasure in other people's misfortune!
+Rikos ei pitkällä aikavälillä kannata. - Crime doesn't pay in the long run.
+Teorialla ja käytännöllä ei teoriassa ole eroa, mutta käytännössä niillä on. - In theory, there is no difference between theory and practice. But, in practice, there is.
+Hän kiihdytti autoaan ja sai minut kiinni. - He sped up and caught up with me.
+En pääse tulemaan huomenna. Toivottavasti pärjäätte ilman minua. - I won't be able to come tomorrow. I hope you will be able to make it without me.
+Olen vihainen. - I'm angry.
+Tomilla on kaksi poikaa. Molemmat asuvat Bostonissa. - Tom has two sons. Both of them live in Boston.
+Tomilla on kaksi poikaa. Molemmat heistä asuvat Bostonissa. - Tom has two sons. Both of them live in Boston.
+Hän on hyvä ihminen. - He's a good person.
+Voit luottaa siihen. - You can depend on it.
+Sitä ei käy sanoin kuvaaminen. - It cannot be described in words.
+Kokemus on osoittanut, että raha ei tuo onnea. - Experience has shown that money does not bring happiness.
+Tilanne oli vaikea, mutta Liisa pelasti Markun pulasta. - The situation was difficult, but Liisa helped Markku out of a jam.
+Tee läksysi ennen telkkarin katsomista. - Do your homework before you watch TV.
+Tässä suhteessa sinä olet oikeassa. - In this respect, you're right.
+Lakkaa nauramasta! - Stop laughing!

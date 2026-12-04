@@ -49,7 +49,6 @@ joka vuosi - every year
 Mene kauppaan ja osta teetä. - Go to the supermarket and buy some tea.
 Haluaisitko teetä? - Would you like some tea?
 Darjeeling on intialainen tee. - Darjeeling is a tea from India.
-yrttitee, kamomillatee, minttutee - herb tea, camomile tea, mint tea
 
 Se vaatii pitkän ajan. - It takes a long time.
 kahden viikon ajaksi - for (a period of) two weeks
@@ -788,3 +787,9 @@ Minä, sinä sekä hän - I, you, as well as him
 Pahoittelen, kaveri, en ole koskaan kuullut sinusta. - Sorry buddy, I've never heard of you.
 Raportti vaikenee suunnitelman huonoista puolista. - The report says nothing about the downsides of the plan.
 Sairastuin viime kesänä keuhkokuumeeseen. - I came down with pneumonia last summer.
+Voisitko säätää tätä radiota? - Could you please tune this radio?
+Eduskunta sääti uuden lain. - Eduskunta passed a new law.
+Pekka on ainoa lapseni. - Pekka is my only child.
+Lähetän tiedoston sähköpostin liitteenä. - I'll send the file as an email attachment.
+Pihallani oleva auto ei ole minun - se kuuluu leasing-yhtiölle. - The car that is on my yard is not mine - it belongs to a leasing firm.
+Myöhässä oleva bussi on parempi kuin ei bussia ollenkaan. - A bus that is late is better than no bus at all.
