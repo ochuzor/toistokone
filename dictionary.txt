@@ -589,7 +589,7 @@ luoja - the Creator, God
 poika - boy / son / young
 tappaa - to kill, slay / to thresh
 rouva - Mrs / madam, ma'am / lady
-kyse - question / discussion / matter
+kyse - question, discussion
 tosi - true / real, serious, real-life
 riittää - to be enough, suffice, do / to cover in a layer of ice
 kuolla - to die
@@ -2149,3 +2149,6 @@ tietysti - of course, naturally
 kitti - putty, caulking, filler / smear
 jees - good, great, awesome, fun
 luotto - credit / synonym of luottamus
+kysely - inquiry, enquiry, query / questionnaire, survey / query
+kysellä - to poll
+kyselijä - asker
