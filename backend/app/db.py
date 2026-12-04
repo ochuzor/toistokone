@@ -445,13 +445,38 @@ def _standalone_set_form_cards(scope: JourneyScope) -> set[tuple[str, str]]:
     return _introduced_form_cards(scope, (1,))
 
 
-def _set_form_progress(scope: JourneyScope, words: set[str] | None = None) -> dict[str, int]:
-    introduced = _standalone_set_form_cards(scope)
-    if words is not None:
-        introduced = {card for card in introduced if card[0] in words}
+def _learning_set_form_cards(connection: sqlite3.Connection, set_key: str, set_scope: JourneyScope) -> set[tuple[str, str]]:
+    """Return form cards introduced for a set in its active curriculum context."""
+    active_path = connection.execute(
+        "SELECT path_key, set_key FROM user_active_learning_path WHERE singleton = 1"
+    ).fetchone()
+    if active_path is None:
+        return _standalone_set_form_cards(set_scope)
+
+    path_key, active_set_key = active_path
+    path = connection.execute(
+        "SELECT grammar_thresholds_json FROM learning_paths WHERE key = ?", (path_key,)
+    ).fetchone()
+    path_sets = connection.execute(
+        "SELECT set_key FROM learning_path_sets WHERE path_key = ? ORDER BY ordinal", (path_key,)
+    ).fetchall()
+    set_keys = tuple(key for key, in path_sets)
+    if path is None or set_key not in set_keys:
+        return _standalone_set_form_cards(set_scope)
+
+    if active_set_key is None:
+        released_set_keys = set_keys
+    elif active_set_key in set_keys:
+        released_set_keys = set_keys[:set_keys.index(active_set_key) + 1]
+    else:
+        return _standalone_set_form_cards(set_scope)
+    if set_key not in released_set_keys:
+        return set()
+
+    path_scope = _journey_scope(connection, released_set_keys)
     return {
-        "total": len(introduced),
-        "mastered": sum(scope.form_scores.get(card, 0) == 3 for card in introduced),
+        card for card in _introduced_form_cards(path_scope, tuple(json.loads(path[0])))
+        if card[0] in set_scope.released_words
     }
 
 
@@ -934,11 +959,15 @@ def list_learning_sets(content_path: Path, progress_path: Path) -> list[dict[str
         summaries = []
         for key, title in sets:
             scope = _journey_scope(connection, (key,))
+            introduced = _learning_set_form_cards(connection, key, scope)
             summaries.append({
                 "key": key,
                 "title": title,
                 "words": {"total": len(scope.released_words), "mastered": len(scope.mastered_base_words)},
-                "word_forms": _set_form_progress(scope),
+                "word_forms": {
+                    "total": len(introduced),
+                    "mastered": sum(scope.form_scores.get(card, 0) == 3 for card in introduced),
+                },
                 "active": active_set is not None and active_set[0] == key,
             })
     return summaries
@@ -1123,7 +1152,7 @@ def get_learning_set_detail(content_path: Path, progress_path: Path, set_key: st
         ).fetchone() is not None
         scope = _journey_scope(connection, (set_key,))
         forms_by_word: dict[str, set[str]] = {}
-        for word, form_key in _standalone_set_form_cards(scope):
+        for word, form_key in _learning_set_form_cards(connection, set_key, scope):
             forms_by_word.setdefault(word, set()).add(form_key)
         member_rows = connection.execute(
             """SELECT vocabulary.id, vocabulary.finnish, vocabulary.meaning_quizzable,

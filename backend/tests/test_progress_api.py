@@ -247,6 +247,52 @@ class ProgressApiTests(unittest.TestCase):
         self.assertEqual(detail.words[0].finnish, "Tampere")
         self.assertEqual(detail.words[0].score, 3)
 
+    def test_learning_set_form_progress_uses_the_active_path_curriculum(self) -> None:
+        first_words = ["talo", "kivi", "kirja", "koira", "lapsi", *[f"first-{number}" for number in range(1, 6)]]
+        second_words = ["talo", *[f"second-{number}" for number in range(1, 10)]]
+        lexicon = self.root / "lexicon" / "kaikki.org-dictionary-Finnish-words.jsonl"
+        with lexicon.open("a", encoding="utf-8") as source:
+            for word, genitive, partitive in (("kivi", "kiven", "kiveä"), ("kirja", "kirjan", "kirjaa"), ("koira", "koiran", "koiraa"), ("lapsi", "lapsen", "lasta")):
+                source.write(json.dumps({"word": word, "lang_code": "fi", "pos": "noun", "forms": [
+                    {"form": word, "source": "declension", "tags": ["nominative", "singular"]},
+                    {"form": genitive, "source": "declension", "tags": ["genitive", "singular"]},
+                    {"form": partitive, "source": "declension", "tags": ["partitive", "singular"]},
+                ]}) + "\n")
+        (self.root / "dictionary.txt").write_text(
+            "".join(f"{word} - meaning\n" for word in dict.fromkeys([*first_words, *second_words])),
+            encoding="utf-8",
+        )
+        sets = self.root / "learning-sets"
+        sets.mkdir()
+        for key, title, words in (("first", "First set", first_words), ("second", "Second set", second_words)):
+            (sets / f"{key}.md").write_text(
+                f"---\nid: {key}\n---\n# {title}\n" + "".join(f"- {word}\n" for word in words), encoding="utf-8"
+            )
+        paths = self.root / "learning-paths"
+        paths.mkdir()
+        (paths / "journey.md").write_text(
+            "---\nid: journey\ngrammar-thresholds: 1\n---\n# My journey\n- first\n- second\n",
+            encoding="utf-8",
+        )
+        run_import(self.root)
+        with sqlite3.connect(self.settings.progress_db_path) as progress:
+            progress.executemany(
+                "INSERT INTO card_progress (card_type, base_word, target_form, score) VALUES ('vocabulary', ?, '', 3)",
+                ((word,) for word in first_words[:5]),
+            )
+            progress.execute(
+                "INSERT INTO card_progress (card_type, base_word, target_form, score) VALUES ('word_form', 'talo', 'nominal:genitive', 3)"
+            )
+
+        active_learning_path(ActiveLearningPathRequest(path_key="journey"))
+
+        first_detail = learning_set_detail("first")
+        talo = next(word for word in first_detail.words if word.finnish == "talo")
+        self.assertGreater(talo.word_forms.total, 0)
+        self.assertEqual(talo.word_forms.mastered, 1)
+        self.assertGreater(next(item for item in learning_sets().learning_sets if item.key == "first").word_forms.total, 0)
+        self.assertEqual(next(word for word in learning_set_detail("second").words if word.finnish == "talo").word_forms.total, 0)
+
     def test_learning_path_unlocks_at_score_two_thresholds_and_relocks_after_regression(self) -> None:
         first_words = ["talo", *[f"first-{number}" for number in range(1, 10)]]
         second_words = ["ruoka", *[f"second-{number}" for number in range(1, 10)]]
