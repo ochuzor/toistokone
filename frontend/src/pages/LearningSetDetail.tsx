@@ -30,6 +30,15 @@ export default function LearningSetDetailPage() {
 
   useEffect(() => { void refresh() }, [setKey])
 
+  const wordScores = learningSet?.words.reduce((counts, word) => {
+    counts[word.score] = (counts[word.score] ?? 0) + 1
+    return counts
+  }, [0, 0, 0, 0]) ?? [0, 0, 0, 0]
+  const formProgress = learningSet?.words.reduce(
+    (progress, word) => ({ total: progress.total + word.word_forms.total, mastered: progress.mastered + word.word_forms.mastered }),
+    { total: 0, mastered: 0 },
+  ) ?? { total: 0, mastered: 0 }
+
   const select = async () => {
     if (!learningSet) return
     if (learningSet.active && !window.confirm('Deactivate this set? It will no longer guide new cards or reading breaks. Your progress will be kept.')) return
@@ -53,6 +62,26 @@ export default function LearningSetDetailPage() {
       <p className="notice">Form progress includes only cards introduced by this set’s current curriculum. A form appears after its base word is mastered and its grammar family is open.</p>
       <button className="button small-button" onClick={() => void select()}>{learningSet.active ? 'Deactivate set' : 'Make active'}</button>
       {journey?.mode === 'learning_set' && journey.active_set_key === learningSet.key && <JourneySummary journey={journey} />}
+      <section className="learning-set-progress" aria-labelledby="learning-set-progress-heading">
+        <p className="eyebrow" id="learning-set-progress-heading">Progress in this set</p>
+        <div className="learning-set-progress-grid">
+          <div className="learning-set-progress-card">
+            <span>Words</span>
+            <strong>{wordScores[3]} / {learningSet.words.length}</strong>
+            <small>mastered</small>
+            <ul aria-label="Word mastery breakdown">
+              {wordScores.map((count, score) => <li key={score} title={masteryLabel(score)}><span>{masteryIcon(score)}</span>{count}</li>)}
+            </ul>
+          </div>
+          <div className="learning-set-progress-card">
+            <span>Introduced form cards</span>
+            {formProgress.total === 0 ? <strong className="learning-set-no-forms">No form cards introduced yet</strong> : <>
+              <strong>{formProgress.mastered} / {formProgress.total}</strong>
+              <small>mastered</small>
+            </>}
+          </div>
+        </div>
+      </section>
       <ul className="learning-set-word-list">
         {learningSet.words.map((word) => <li key={word.finnish}>
           <span aria-label={masteryLabel(word.score)} className="learning-set-mastery-icon" title={masteryLabel(word.score)}>{masteryIcon(word.score)}</span>

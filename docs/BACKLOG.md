@@ -6,6 +6,7 @@
 ## Later
 
 ## Completed
+- [x] Add a mastery snapshot to learning-set detail pages
 - [x] Support one-level nested sentence source folders
 - [x] Align learning-set form progress with active learning-path curriculum
 - [x] Centralize generated reports in an ignored reports folder
