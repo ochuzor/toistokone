@@ -1289,7 +1289,9 @@ def run_import(project_root: Path = PROJECT_ROOT, *, dry_run: bool = False, prog
     content = parse_content(project_root, progress=progress)
     data_dir = project_root / "data"
     data_dir.mkdir(parents=True, exist_ok=True)
-    report_path = data_dir / "import-report.md"
+    report_dir = project_root / "reports"
+    report_dir.mkdir(parents=True, exist_ok=True)
+    report_path = report_dir / "import-report.md"
     if content.report.fatal_errors:
         if progress:
             progress("Writing import report")
@@ -1323,9 +1325,9 @@ def main() -> None:
     try:
         report = run_import(dry_run=arguments.dry_run, progress=lambda message: print(message, file=sys.stderr, flush=True))
     except ImportValidationError as error:
-        print("Import failed: content validation errors found. See data/import-report.md.", file=sys.stderr)
+        print("Import failed: content validation errors found. See reports/import-report.md.", file=sys.stderr)
         raise SystemExit(1) from error
-    print("Import complete. See data/import-report.md.")
+    print("Import complete. See reports/import-report.md.")
 
 
 if __name__ == "__main__":

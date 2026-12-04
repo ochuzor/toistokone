@@ -164,7 +164,7 @@ def main() -> None:
     parser.add_argument("--frequency-file", type=Path, default=PROJECT_ROOT / "tatoeba" / "fi_50k.txt")
     parser.add_argument("--sentences-file", type=Path, default=PROJECT_ROOT / "tatoeba" / "finn-eng.txt")
     parser.add_argument("--output", type=Path, default=PROJECT_ROOT / "sentences" / "tatoeba-filtered.txt")
-    parser.add_argument("--report", type=Path, default=PROJECT_ROOT / "tatoeba" / "extraction-report.txt")
+    parser.add_argument("--report", type=Path, default=PROJECT_ROOT / "reports" / "tatoeba-extraction-report.txt")
     parser.add_argument("--max-tokens", type=int, default=8)
     parser.add_argument("--top-rank", type=int, default=10_000)
     parser.add_argument("--max-rare-tokens", type=int, default=2)

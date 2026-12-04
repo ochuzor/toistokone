@@ -70,8 +70,8 @@ Open `http://127.0.0.1:5173`. The frontend proxies `/api` requests to the local 
 
 | Command | Use it for | What it does next |
 | --- | --- | --- |
-| `.venv/bin/python -m backend.pipeline --dry-run` | Checking edited content before an import | Validates inputs and updates `data/import-report.md` only. It does not replace the content database. |
-| `.venv/bin/python -m backend.pipeline` | Applying approved dictionary, sentence, guide, learning-set, or path changes | Rebuilds `data/content.sqlite`, preserves `data/users.sqlite`, and writes `data/import-report.md`. Restart the app afterwards. |
+| `.venv/bin/python -m backend.pipeline --dry-run` | Checking edited content before an import | Validates inputs and updates `reports/import-report.md` only. It does not replace the content database. |
+| `.venv/bin/python -m backend.pipeline` | Applying approved dictionary, sentence, guide, learning-set, or path changes | Rebuilds `data/content.sqlite`, preserves `data/users.sqlite`, and writes `reports/import-report.md`. Restart the app afterwards. |
 | `.venv/bin/python -m backend.kaikki_meaning_suggestions --limit 500` | Finding common dictionary-missing Finnish words | Writes frequency-ranked review suggestions and dictionary-ready lines. Review them before copying anything into `dictionary.txt`. |
 | `.venv/bin/python -m backend.kaikki_meaning_suggestions --learning-set SET_ID` | Completing a learning set with missing dictionary entries | Writes a set-specific review report, recommends base words for forms, and flags expressions or likely spelling issues for manual review. |
 | `.venv/bin/python -m backend.kaikki_meaning_suggestions --passage passages/PATH.md` | Reviewing vocabulary in one reading passage | Writes a passage report with resolved base forms and copy-ready suggested additions. |
@@ -103,7 +103,7 @@ database:
 .venv/bin/python -m backend.pipeline
 ```
 
-Use `--dry-run` to validate inputs and update only `data/import-report.md`:
+Use `--dry-run` to validate inputs and update only `reports/import-report.md`:
 
 ```bash
 .venv/bin/python -m backend.pipeline --dry-run
@@ -111,10 +111,10 @@ Use `--dry-run` to validate inputs and update only `data/import-report.md`:
 
 The command prints flushed phase updates to the terminal while it works. Long
 Kaikki index scans also show approximate percentage updates. When it finishes,
-the command points to `data/import-report.md`, which contains the full report.
+the command points to `reports/import-report.md`, which contains the full report.
 Its Markdown headings make long audits navigable from editors such as VS Code.
 
-The pipeline replaces only `data/content.sqlite` and `data/import-report.md`. It never modifies `data/users.sqlite`.
+The pipeline replaces only `data/content.sqlite`; it writes its review output to `reports/import-report.md`. It never modifies `data/users.sqlite`.
 
 ### One-time dictionary deduplication
 
@@ -138,7 +138,7 @@ once:
 ```
 
 It reads `tatoeba/fi_50k.txt` and `tatoeba/finn-eng.txt`, then writes
-`sentences/tatoeba-filtered.txt` and `tatoeba/extraction-report.txt`. The
+`sentences/tatoeba-filtered.txt` and `reports/tatoeba-extraction-report.txt`. The
 default beginner filter keeps Finnish sentences of at most eight word tokens
 with no more than two words outside the 10,000 most frequent listed forms.
 Missing frequency forms count as uncommon. Duplicate Finnish sentences are
@@ -190,22 +190,22 @@ The pipeline first validates the dictionary, learning sets, Kaikki source/index 
 ### Kaikki meaning suggestions
 
 The command guide above lists both review-only Kaikki modes. The frequency mode
-writes `data/kaikki-meaning-suggestions.md` and its dictionary-ready companion
-`data/kaikki-meaning-suggestions.txt`. Learning-set mode writes the same pair
+writes `reports/kaikki-meaning-suggestions.md` and its dictionary-ready companion
+`reports/kaikki-meaning-suggestions.txt`. Learning-set mode writes the same pair
 with `-SET_ID` in the filename. All suggestion files are ignored by Git;
 selectively copy approved dictionary-ready lines into `dictionary.txt`, then
 run the pipeline.
 
 Passage mode accepts one Markdown file below `passages/`, for example
 `--passage passages/oma-suomi/chapter-01.md`. It writes
-`data/passage-vocabulary-oma-suomi-chapter-01.md`. The report groups resolved
+`reports/passage-vocabulary-oma-suomi-chapter-01.md`. The report groups resolved
 base forms into **Already in dictionary** and **Suggested additions**; both use
 dictionary-ready lines for easy selective copying. Review ambiguous and
 unresolved words in the Markdown report before making additions.
 
 Word-list mode accepts any UTF-8 text file with one Finnish word per line; blank
 lines and `#` comments are ignored. For example, `--words data/new-words.txt`
-writes `data/word-list-vocabulary-new-words.md`. It resolves usable inflected
+writes `reports/word-list-vocabulary-new-words.md`. It resolves usable inflected
 forms to base words, keeps existing dictionary entries separate, and reports
 ambiguous, unknown, or multi-word lines for manual review. It never edits
 `dictionary.txt`; selectively copy approved lines from the report and then run

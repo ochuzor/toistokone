@@ -12,7 +12,7 @@
 - **Frontend:** React + TypeScript + Vite + React Router. Routes `/` (home) and `/practice` (continuous quiz).
 - **Backend:** Python 3.11+ with FastAPI, Pydantic, standard-library `sqlite3` (no ORM required for v1).
 - **Databases:** `data/content.sqlite` (replaced by pipeline) and `data/users.sqlite` (accounts, sessions, and user-scoped progress; owned by the running backend and never touched by pipeline).
-- **Pipeline:** Python CLI reading plain-text inputs and producing `content.sqlite` and `import-report.md`; dry-run produces only report.
+- **Pipeline:** Python CLI reading plain-text inputs and producing `data/content.sqlite` and `reports/import-report.md`; dry-run produces only the report.
 - **Development:** root `npm run dev` starts backend and frontend together; Vite proxies `/api` to FastAPI. Bind to localhost only.
 - **Configuration:** root `.env`, with `QUIZ_BATCH_SIZE=20`. Backend reads it on startup; no settings UI.
 
@@ -32,9 +32,10 @@ toistokone/
   data/
     content.sqlite             # generated, disposable
     users.sqlite               # accounts, sessions, and user progress; never pipeline-owned
-    import-report.md           # generated
     kaikki-forms.sqlite        # generated local morphology index
     kaikki-locations.sqlite    # generated Kaikki JSONL entry locator
+  reports/                     # generated, ignored review reports
+    import-report.md
   backend/
     requirements.txt
     app/
@@ -403,9 +404,9 @@ Normal run:
 2. Create a **temporary** content SQLite file and load it transactionally.
 3. Build indexes, run `PRAGMA foreign_key_check` and `PRAGMA integrity_check`.
 4. Atomically replace `data/content.sqlite` only after successful build.
-5. Replace `data/import-report.md` with a human-readable Markdown report.
+5. Replace `reports/import-report.md` with a human-readable Markdown report.
 
-Dry run (`python -m backend.pipeline --dry-run`): parse/validate and replace `data/import-report.md`; do not create, open for writing, or replace `data/content.sqlite`. It may build or refresh the ignored reusable Kaikki index. Neither mode ever writes to `users.sqlite`.
+Dry run (`python -m backend.pipeline --dry-run`): parse/validate and replace `reports/import-report.md`; do not create, open for writing, or replace `data/content.sqlite`. It may build or refresh the ignored reusable Kaikki index. Neither mode ever writes to `users.sqlite`.
 
 Suggested CLI: `python -m backend.pipeline [--dry-run]`. Running the pipeline while the backend is active is unsupported for v1; restart the app after rebuilding.
 

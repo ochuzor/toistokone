@@ -2,11 +2,13 @@ from __future__ import annotations
 
 import tempfile
 import unittest
+import io
+from unittest.mock import patch
 from pathlib import Path
 
 from backend.pipeline import run_import
 from backend.tests.kaikki_fixture import write_kaikki
-from backend.tatoeba_extract import extract_sentences, run_extraction
+from backend.tatoeba_extract import ExtractionReport, extract_sentences, main, run_extraction
 
 
 class TatoebaExtractionTests(unittest.TestCase):
@@ -91,6 +93,13 @@ class TatoebaExtractionTests(unittest.TestCase):
         self.assertEqual(imported.sentence_count, 1)
         with self.assertRaises(FileExistsError):
             run_extraction(self.frequency_path, self.source_path, output_path, report_path, top_rank=2)
+
+    def test_default_command_writes_the_audit_to_reports(self) -> None:
+        with patch("backend.tatoeba_extract.run_extraction", return_value=ExtractionReport()) as extraction, patch("sys.argv", ["tatoeba_extract"]), patch("sys.stdout", io.StringIO()):
+            main()
+
+        self.assertEqual(extraction.call_args.args[3].name, "tatoeba-extraction-report.txt")
+        self.assertEqual(extraction.call_args.args[3].parent.name, "reports")
 
 
 if __name__ == "__main__":

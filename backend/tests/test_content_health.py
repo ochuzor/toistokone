@@ -186,7 +186,7 @@ class ContentHealthApiTests(unittest.TestCase):
         self.assertEqual([finding.__dict__ for finding in findings], [finding.__dict__ for finding in full_health.under_supported_forms])
 
     def test_import_report_renders_complete_content_health_sections(self) -> None:
-        report = (self.root / "data" / "import-report.md").read_text(encoding="utf-8")
+        report = (self.root / "reports" / "import-report.md").read_text(encoding="utf-8")
 
         self.assertIn("## Content health", report)
         self.assertIn("- Words without usable Kaikki profiles: 0", report)
@@ -216,7 +216,7 @@ class ContentHealthApiTests(unittest.TestCase):
         self.assertEqual(summary.learning_paths[0].key, "first-path")
         self.assertEqual(detail.key, "first-path")
         self.assertGreaterEqual(detail.warning_count, 0)
-        report = (self.root / "data" / "import-report.md").read_text(encoding="utf-8")
+        report = (self.root / "reports" / "import-report.md").read_text(encoding="utf-8")
         self.assertIn("## Learning path readiness", report)
         self.assertIn("### First path", report)
         with self.assertRaises(Exception):

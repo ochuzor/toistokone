@@ -616,26 +616,27 @@ def main() -> None:
     mode.add_argument("--words", type=Path, help="generate vocabulary suggestions for one-word-per-line input file")
     arguments = parser.parse_args()
     root = PROJECT_ROOT
+    reports = root / "reports"
     if arguments.learning_set:
         report = generate_learning_set_suggestions(root, arguments.learning_set, progress=lambda message: print(message, flush=True))
-        output = root / "data" / f"kaikki-meaning-suggestions-{report.key}.md"
-        dictionary_output = root / "data" / f"kaikki-meaning-suggestions-{report.key}.txt"
+        output = reports / f"kaikki-meaning-suggestions-{report.key}.md"
+        dictionary_output = reports / f"kaikki-meaning-suggestions-{report.key}.txt"
         rendered = render_learning_set_suggestions(report); dictionary_lines = render_learning_set_dictionary_lines(report)
     elif arguments.passage:
         report = generate_passage_suggestions(root, arguments.passage, progress=lambda message: print(message, flush=True))
         stem = _passage_output_stem(report.source)
-        output = root / "data" / f"{stem}.md"
+        output = reports / f"{stem}.md"
         dictionary_output = None
         rendered = render_passage_suggestions(report)
     elif arguments.words:
         report = generate_word_list_suggestions(root, arguments.words, progress=lambda message: print(message, flush=True))
-        output = root / "data" / f"{_word_list_output_stem(report.source)}.md"
+        output = reports / f"{_word_list_output_stem(report.source)}.md"
         dictionary_output = None
         rendered = render_word_list_suggestions(report)
     else:
         suggestions = generate_suggestions(root / "frequency" / "fi_50k.txt", root / "dictionary.txt", root / "lexicon" / "kaikki.org-dictionary-Finnish-words.jsonl", arguments.limit, progress=lambda message: print(message, flush=True))
-        output = root / "data" / "kaikki-meaning-suggestions.md"
-        dictionary_output = root / "data" / "kaikki-meaning-suggestions.txt"
+        output = reports / "kaikki-meaning-suggestions.md"
+        dictionary_output = reports / "kaikki-meaning-suggestions.txt"
         rendered = render_suggestions(suggestions, arguments.limit); dictionary_lines = render_dictionary_lines(suggestions)
     output.parent.mkdir(parents=True, exist_ok=True)
     print("Writing review file", flush=True)

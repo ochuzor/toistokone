@@ -6,6 +6,7 @@
 ## Later
 
 ## Completed
+- [x] Centralize generated reports in an ignored reports folder
 - [x] Restrict question-particle guidance to contextual question sentences
 - [x] Generate reviewable Kaikki dictionary suggestions from an arbitrary word list
 - [x] Generate reviewable Kaikki vocabulary suggestions for individual passages

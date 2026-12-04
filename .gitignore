@@ -14,6 +14,8 @@ data/users.sqlite-*
 data/progress.sqlite
 data/progress-user-*.sqlite
 data/accounts.sqlite
+reports/
+# Legacy generated reports remain ignored after outputs move to reports/.
 data/import-report.txt
 data/import-report.md
 data/kaikki-meaning-suggestions.md

@@ -903,14 +903,14 @@ class PipelineTests(unittest.TestCase):
                 main()
         self.assertEqual(raised.exception.code, 1)
         self.assertEqual(stdout.getvalue(), "")
-        self.assertEqual(stderr.getvalue(), "Import failed: content validation errors found. See data/import-report.md.\n")
+        self.assertEqual(stderr.getvalue(), "Import failed: content validation errors found. See reports/import-report.md.\n")
 
     def test_main_points_to_the_report_without_printing_it(self) -> None:
         stdout, stderr = io.StringIO(), io.StringIO()
         with patch("backend.pipeline.run_import", return_value=ImportReport()), patch("sys.argv", ["pipeline"]), patch("sys.stdout", stdout), patch("sys.stderr", stderr):
             main()
 
-        self.assertEqual(stdout.getvalue(), "Import complete. See data/import-report.md.\n")
+        self.assertEqual(stdout.getvalue(), "Import complete. See reports/import-report.md.\n")
         self.assertEqual(stderr.getvalue(), "")
 
     def test_report_renders_navigable_markdown_sections(self) -> None:
