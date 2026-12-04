@@ -2152,3 +2152,11 @@ luotto - credit / synonym of luottamus
 kysely - inquiry, enquiry, query / questionnaire, survey / query
 kysellä - to poll
 kyselijä - asker
+afrikkalainen - African
+kuulla - to hear / sound out / hear of
+yleinen syyttäjä - public prosecutor
+syyttää - to blame [with elative ‘for’], blame on, accuse / to accuse, charge, indict, prosecute, try, arraign
+vaieta - to fall silent / to be silent, hold one's tongue / to keep silent, say nothing, not to mention
+kuunnelma - radio drama
+kuuntelija - listener
+samanlainen - similar, of a kind / equivalent, identical

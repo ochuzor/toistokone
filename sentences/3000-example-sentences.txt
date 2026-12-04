@@ -1417,7 +1417,7 @@ Hän haluaa puhua sinulle. - He wants to talk to you.
 Minun pitää kertoa jotain. Minun täytyy kertoa jotain. - I have to say something.
 Haluan kertoa sinulle jotain. - I want to tell you something.
 Haluatko kertoa minulle jotain? - Do you want to tell me something?
-En ole nähnyt häntä. - I have not seen him.
+En ole nähnyt häntä. - I have not seen him/her.
 Kukaan ei nähnyt mitään. - No one saw anything.
 Minun täytyy saada tietää. - I need to know.
 Mitä minä nyt teen? - What do I do now?
@@ -2929,7 +2929,7 @@ Mitä täällä oikein tapahtuu? - What's really going on here?
 Miksi hän on täällä? - Why is he here?
 Kuinka vanha hän on? - How old is he? 
 Miten vanha hän on? - How old is he?
-En ole nähnyt häntä. - I have not seen him.
+En ole nähnyt häntä. - I have not seen him/her.
 Mikä tuo haju on? - What is that smell?
 Katson, mitä voin tehdä. - I see what I can do.
 Rakastan sinua niin paljon. - I love you so much.

@@ -538,7 +538,7 @@ Keittiössä on valmista ruokaa. - There is prepared food in the kitchen.
 Odotan, että ruoka on valmista. - I am waiting for the food to be ready.
 On ihanaa nähdä sinut! - It is wonderful to see you!
 Tämä musiikki on ihanaa. - This music is wonderful.
-En ole nähnyt häntä vuoteen. - I haven't seen him for a year. / I haven't seen her for a year.
+En ole nähnyt häntä vuoteen. - I haven't seen him/her for a year.
 Säästän rahaa ensi vuoteen asti. - I am saving money until next year.
 Puistossa leikkii tyttöjä. - Girls are playing in the park.
 Luokassa on paljon tyttöjä. - There are many girls in the classroom.
@@ -679,7 +679,7 @@ Vietin koko illan kotona. - I spent the whole evening at home.
 Muistan sen illan hyvin. - I remember that evening well.
 Tulen kaupungista bussilla. - I am coming from the city by bus.
 Löysin kaupungista hyvän kahvilan. - I found a good café in the city.
-En ole nähnyt häntä aikoihin. - I haven't seen him in ages. / I haven't seen her in ages.
+En ole nähnyt häntä aikoihin. - I haven't seen him/her in ages.
 Pitkiin aikoihin ei ole satanut. - It hasn't rained in a long time.
 Näin kaverin bussissa. - I saw a friend on the bus.
 Minun kaverin koira on pieni. - My friend’s dog is small.
@@ -1171,7 +1171,7 @@ Onko rahasi tallessa? - Is your money safe?
 Laita rahasi lompakkoon. - Put your money in your wallet.
 Menen suihkuun nyt. - I am going to take a shower now.
 Hän meni suihkuun juoksun jälkeen. - He went to take a shower after running. / She went to take a shower after running.
-En ole nähnyt häntä viikkoon. - I have not seen him for a week. / I have not seen her for a week.
+En ole nähnyt häntä viikkoon. - I have not seen him/her for a week.
 Tämä on ensimmäinen kerta viikkoon. - This is the first time in a week.
 Ostin leivän käteisellä rahalla. - I bought the bread with cash.
 Tällä rahalla saan lipun. - With this money I can buy a ticket.
@@ -1251,7 +1251,7 @@ Laitan kukat veteen. - I put the flowers in water.
 Koira hyppää veteen. - The dog jumps into the water.
 Odotan viimeistä junaa. - I am waiting for the last train.
 En muista viimeistä kysymystä. - I don't remember the last question.
-Hän ei halua lähteä sotaan. - He doesn't want to go to war. / She doesn't want to go to war.
+Hän ei halua lähteä sotaan. - He/she doesn't want to go to war.
 Maa valmistautuu sotaan. - The country is preparing for war.
 Asun tässä osoitteessa. - I live at this address.
 Onko tässä osoitteessa kauppa? - Is there a shop at this address?
@@ -1358,7 +1358,7 @@ Hän on listalla toisella sijalla. - He is in second place on the list. / She is
 Joukkue on nyt ensimmäisellä sijalla. - The team is now in first place.
 Uudet asunnot ovat kalliita. - The new apartments are expensive.
 Kaikki asunnot ovat jo varattuja. - All the apartments are already reserved.
-Hän sairastui vakavaan tautiin. - He contracted a serious disease. / She contracted a serious disease.
+Hän sairastui vakavaan tautiin. - He/she contracted a serious disease.
 Tähän tautiin on olemassa lääke. - There is medicine for this disease.
 Onnelliset lapset nauravat paljon. - Happy children laugh a lot.
 He ovat onnelliset yhdessä. - They are happy together.
