@@ -320,7 +320,10 @@ Many forms end in `-lle`.
 ```
 
 Several guide files may use the same supported `form`; practice keeps one `?`
-control and offers a guide chooser when more than one applies.
+control and offers a guide chooser when more than one applies. Awareness guides
+can use a supported `sentence` trigger for a Kaikki-verified contextual pattern.
+Use optional comma-separated `requires` guide IDs when a contextual reminder
+must wait until its prerequisite guide has been acknowledged.
 
 ### Sentence grammar notes
 

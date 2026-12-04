@@ -803,6 +803,39 @@ class GrammarBatchTests(unittest.TestCase):
         self.assertEqual(question["prompt"], "Oletko ____?")
         self.assertEqual([(guide["key"], guide["sentence_specific"]) for guide in question["grammar_guides"]], [("question-particle", True)])
 
+    def test_negative_imperative_guide_waits_for_its_affirmative_prerequisite(self) -> None:
+        (self.root / "sentences" / "lesson.txt").write_text("Älä tee sitä talossa. - Do not do that in the house.\n", encoding="utf-8")
+        directory = self.root / "grammar-guides"
+        directory.mkdir()
+        (directory / "imperative.md").write_text(
+            "---\nid: imperative\nkind: awareness\nsentence: imperative\nsummary: Commands.\n"
+            "example: Tee se. | Do it.\nexample: Tehkää se. | Do it, everyone.\n---\n\n# Commands\n",
+            encoding="utf-8",
+        )
+        (directory / "negative-imperative.md").write_text(
+            "---\nid: negative-imperative\nkind: awareness\nsentence: negative-imperative\nrequires: imperative\nsummary: Negative commands.\n"
+            "example: Älä tee sitä. | Do not do that.\nexample: Älkää tehkö sitä. | Do not do that, everyone.\n---\n\n# Negative commands\n",
+            encoding="utf-8",
+        )
+        run_import(self.root)
+        self.activate_journey((1, 2))
+        self.master_words(self.core_nouns)
+        self.master_form("talo", "nominal:inessive")
+
+        question = next(
+            item for item in build_batch(self.content, self.progress, 100, random.Random(3))
+            if item["card"] == {"type": "word_form", "base_word": "talo", "target_form": "nominal:inessive"}
+        )
+        self.assertEqual(question["prompt"], "Älä tee sitä ____.")
+        self.assertEqual(question["grammar_guides"], [])
+
+        self.assertTrue(mark_grammar_guide_seen(self.content, self.progress, "imperative"))
+        question = next(
+            item for item in build_batch(self.content, self.progress, 100, random.Random(3))
+            if item["card"] == {"type": "word_form", "base_word": "talo", "target_form": "nominal:inessive"}
+        )
+        self.assertEqual([(guide["key"], guide["sentence_specific"]) for guide in question["grammar_guides"]], [("negative-imperative", True)])
+
     def test_partitive_predicative_awareness_guide_accompanies_the_partitive_guide(self) -> None:
         directory = self.root / "grammar-guides"
         directory.mkdir()

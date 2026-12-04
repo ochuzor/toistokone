@@ -95,6 +95,16 @@ class ContentHealthTests(unittest.TestCase):
         self.assertEqual(health.untracked_sentences, [])
         self.assertEqual(health.under_supported_forms[0].sentence_count, 1)
 
+    def test_recognized_multiword_negative_surface_tracks_only_its_exact_construction(self) -> None:
+        health = analyze_content_health(
+            ["tehdä"],
+            [],
+            {"Älä tee sitä.": ["Do not do that."], "Tee sitä.": ["Do that."]},
+            recognized_surfaces=["älä tee"],
+        )
+
+        self.assertEqual([finding.finnish for finding in health.untracked_sentences], ["Tee sitä."])
+
     def test_recognized_command_surfaces_track_only_matching_sentences(self) -> None:
         health = analyze_content_health(
             ["olla"],

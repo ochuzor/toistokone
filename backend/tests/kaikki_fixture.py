@@ -85,6 +85,7 @@ def write_kaikki(root: Path) -> None:
             {"form": "tekisivät", "source": "conjugation", "tags": ["conditional", "present", "third-person", "plural"]},
             {"form": "tehdään", "source": "conjugation", "tags": ["indicative", "present", "passive"]},
             {"form": "en tekisi", "source": "conjugation", "tags": ["conditional", "negative", "present", "first-person", "singular"]},
+            {"form": "ei tehdä", "source": "conjugation", "tags": ["indicative", "negative", "present", "passive"]},
             {"form": "olisin tehnyt", "source": "conjugation", "tags": ["conditional", "perfect", "first-person", "singular"]},
             {"form": "tehtäisiin", "source": "conjugation", "tags": ["conditional", "passive", "present"]},
             {"form": "en tehnyt", "source": "conjugation", "tags": ["indicative", "negative", "past", "first-person", "singular"]},
@@ -96,6 +97,8 @@ def write_kaikki(root: Path) -> None:
             {"form": "tehtiin", "source": "conjugation", "tags": ["indicative", "passive", "past"]},
             {"form": "tee", "source": "conjugation", "tags": ["imperative", "second-person", "singular"]},
             {"form": "tehkää", "source": "conjugation", "tags": ["imperative", "second-person", "plural"]},
+            {"form": "älä tee", "source": "conjugation", "tags": ["imperative", "negative", "second-person", "singular"]},
+            {"form": "älkää tehkö", "source": "conjugation", "tags": ["imperative", "negative", "second-person", "plural"]},
         ]},
         {"word": "olla", "lang_code": "fi", "forms": [
             {"form": "olen", "source": "conjugation", "tags": ["indicative", "present", "first-person", "singular"]},

@@ -15,4 +15,4 @@ Forms such as *mene*, *ota*, *tule*, and *katso* are affirmative singular impera
 
 ## More detail
 
-You will often hear these forms in everyday instructions and invitations. For now, recognise the pattern as a command; negative commands come later.
+You will often hear these forms in everyday instructions and invitations. Negative commands use a related pattern with *älä* or *älkää*; you will meet that reminder in context after this guide.

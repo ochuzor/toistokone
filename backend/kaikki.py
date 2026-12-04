@@ -20,6 +20,7 @@ CREATE TABLE candidates (
 );
 CREATE TABLE imperative_surfaces (lemma TEXT NOT NULL, surface TEXT NOT NULL, PRIMARY KEY (lemma, surface));
 CREATE TABLE possessive_surfaces (lemma TEXT NOT NULL, surface TEXT NOT NULL, PRIMARY KEY (lemma, surface));
+CREATE TABLE negative_context_surfaces (lemma TEXT NOT NULL, category TEXT NOT NULL, surface TEXT NOT NULL, PRIMARY KEY (lemma, category, surface));
 CREATE TABLE indexed_requests (lemma TEXT PRIMARY KEY, imperative_requested INTEGER NOT NULL CHECK (imperative_requested IN (0, 1)));
 CREATE INDEX idx_candidates_lookup ON candidates(lemma, profile, slot, source_order);
 """
@@ -34,7 +35,7 @@ CREATE TABLE entry_locations (
 );
 CREATE INDEX idx_entry_locations_lookup ON entry_locations(lookup_kind, lookup_value, source_order);
 """
-INDEX_VERSION = 20
+INDEX_VERSION = 21
 LOCATOR_VERSION = 1
 RECOMMENDATION_INDEX_VERSION = 5
 PRONOUN_TEMPLATE_PREFIX = "fi-decl-pron/"
@@ -399,6 +400,20 @@ def _index_entry(
             if isinstance(surface, str) and surface and " " not in surface and surface != "-":
                 for lemma in entry_lemmas:
                     connection.execute("INSERT OR IGNORE INTO possessive_surfaces (lemma, surface) VALUES (?, ?)", (lemma, surface.casefold()))
+        if raw_form.get("source") == "conjugation" and "negative" in tags:
+            category = (
+                "negative-conditional" if "conditional" in tags and not tags.intersection({"past", "perfect", "pluperfect", "passive", "imperative", "potential"})
+                else "negative-passive" if {"passive", "present"}.issubset(tags) and not tags.intersection({"past", "perfect", "pluperfect", "imperative", "potential"})
+                else "negative-imperative" if {"imperative", "second-person"}.issubset(tags) and tags.intersection({"singular", "plural"})
+                else None
+            )
+            surface = raw_form.get("form")
+            if category and isinstance(surface, str) and surface and surface != "-" and " " in surface:
+                for lemma in entry_lemmas:
+                    connection.execute(
+                        "INSERT OR IGNORE INTO negative_context_surfaces (lemma, category, surface) VALUES (?, ?, ?)",
+                        (lemma, category, surface.casefold()),
+                    )
         for lemma, number in pronoun_owners.items():
             if number not in tags:
                 continue
@@ -535,6 +550,7 @@ def ensure_index(
             connection.execute("DELETE FROM candidates WHERE lemma = ?", (lemma,))
             connection.execute("DELETE FROM imperative_surfaces WHERE lemma = ?", (lemma,))
             connection.execute("DELETE FROM possessive_surfaces WHERE lemma = ?", (lemma,))
+            connection.execute("DELETE FROM negative_context_surfaces WHERE lemma = ?", (lemma,))
         _populate_index(connection, source_path, locator_path, requested_updates, imperative_lemmas.intersection(requested_updates), progress)
         connection.executemany(
             "INSERT OR REPLACE INTO indexed_requests (lemma, imperative_requested) VALUES (?, ?)",
@@ -606,6 +622,21 @@ def possessive_form_surfaces(index_path: Path, lemmas: set[str]) -> dict[str, se
     with sqlite3.connect(index_path) as connection:
         for lemma, surface in connection.execute("SELECT lemma, surface FROM possessive_surfaces WHERE lemma IN (%s)" % ",".join("?" for _ in result), tuple(result)):
             result[lemma].add(surface)
+    return result
+
+
+def negative_context_surfaces(index_path: Path, lemmas: set[str]) -> dict[str, set[str]]:
+    """Return verified multi-word negative constructions grouped by teaching context."""
+    result: dict[str, set[str]] = {}
+    if not lemmas or not index_path.exists():
+        return result
+    with sqlite3.connect(index_path) as connection:
+        placeholders = ",".join("?" for _ in lemmas)
+        for category, surface in connection.execute(
+            f"SELECT DISTINCT category, surface FROM negative_context_surfaces WHERE lemma IN ({placeholders})",
+            tuple(lemma.casefold() for lemma in lemmas),
+        ):
+            result.setdefault(category, set()).add(surface)
     return result
 
 

@@ -340,6 +340,46 @@ class PipelineTests(unittest.TestCase):
         health = get_content_health(self.root / "data" / "content.sqlite")
         self.assertNotIn("Onko talo suuri?", [finding.finnish for finding in health.untracked_sentences])
 
+    def test_negative_context_guides_import_verified_multiword_surfaces_and_prerequisites(self) -> None:
+        self.write_sources(
+            "tehdä - to do\n",
+            {"lesson.txt": "En tekisi sitä. - I would not do that.\nEi tehdä sitä. - It is not done.\nÄlä tee sitä. - Do not do that.\n"},
+        )
+        directory = self.root / "grammar-guides"
+        directory.mkdir()
+        guide_sources = {
+            "conditional.md": "---\nid: verb-conditional\nkind: awareness\ntriggers: verb:conditional-1sg\nsummary: Conditional.\nexample: Tekisin sen. | I would do it.\nexample: Tekisit sen. | You would do it.\n---\n\n# Conditional\n",
+            "passive.md": "---\nid: verb-present-passive\nform: verb:present-passive\nsummary: Passive.\nexample: Tehdään ruokaa. | Let's make food.\nexample: Ruokaa tehdään. | Food is made.\n---\n\n# Passive\n",
+            "imperative.md": "---\nid: imperative\nkind: awareness\nsentence: imperative\nsummary: Commands.\nexample: Tee se. | Do it.\nexample: Tehkää se. | Do it, everyone.\n---\n\n# Commands\n",
+            "negative-conditional.md": "---\nid: negative-conditional\nkind: awareness\nsentence: negative-conditional\nrequires: verb-conditional\nsummary: Negative conditional.\nexample: En tekisi sitä. | I would not do that.\nexample: Et tekisi sitä. | You would not do that.\n---\n\n# Negative conditional\n",
+            "negative-passive.md": "---\nid: negative-passive\nkind: awareness\nsentence: negative-passive\nrequires: verb-present-passive\nsummary: Negative passive.\nexample: Ei tehdä sitä. | It is not done.\nexample: Ei puhuta nyt. | We are not speaking now.\n---\n\n# Negative passive\n",
+            "negative-imperative.md": "---\nid: negative-imperative\nkind: awareness\nsentence: negative-imperative\nrequires: imperative\nsummary: Negative command.\nexample: Älä tee sitä. | Do not do that.\nexample: Älkää tehkö sitä. | Do not do that, everyone.\n---\n\n# Negative command\n",
+        }
+        for name, source in guide_sources.items():
+            (directory / name).write_text(source, encoding="utf-8")
+
+        try:
+            report = run_import(self.root)
+        except ImportValidationError as error:
+            self.fail("\n".join(error.report.fatal_errors))
+
+        self.assertNotIn("En tekisi sitä.", [finding.finnish for finding in report.content_health.untracked_sentences])
+        self.assertNotIn("Ei tehdä sitä.", [finding.finnish for finding in report.content_health.untracked_sentences])
+        self.assertNotIn("Älä tee sitä.", [finding.finnish for finding in report.content_health.untracked_sentences])
+        with sqlite3.connect(self.root / "data" / "content.sqlite") as database:
+            self.assertEqual(
+                database.execute(
+                    "SELECT prerequisite_guide_key FROM grammar_guide_prerequisites WHERE guide_key = 'negative-conditional'"
+                ).fetchall(),
+                [("verb-conditional",)],
+            )
+            self.assertEqual(
+                database.execute(
+                    "SELECT surface FROM grammar_guide_sentence_surfaces WHERE guide_key = 'negative-imperative'"
+                ).fetchall(),
+                [("älkää tehkö",), ("älä tee",)],
+            )
+
 
     def test_normal_import_assigns_a_new_content_revision(self) -> None:
         self.write_sources("talo - house\n")
@@ -469,6 +509,21 @@ class PipelineTests(unittest.TestCase):
         with self.assertRaises(ImportValidationError) as raised:
             run_import(self.root)
         self.assertTrue(any("unsupported grammar-guide form 'nominal:abessive'" in error for error in raised.exception.report.fatal_errors))
+
+    def test_grammar_guide_rejects_unknown_prerequisite(self) -> None:
+        self.write_sources("tehdä - to do\n")
+        directory = self.root / "grammar-guides"
+        directory.mkdir()
+        (directory / "bad.md").write_text(
+            "---\nid: negative-conditional\nkind: awareness\nsentence: negative-conditional\nrequires: missing-guide\nsummary: Negative conditional.\n"
+            "example: En tekisi sitä. | I would not do that.\nexample: Et tekisi sitä. | You would not do that.\n---\n\n# Negative conditional\n",
+            encoding="utf-8",
+        )
+
+        with self.assertRaises(ImportValidationError) as raised:
+            run_import(self.root)
+
+        self.assertTrue(any("requires unknown guide 'missing-guide'" in error for error in raised.exception.report.fatal_errors))
 
     def test_learning_sets_import_membership_and_report_coverage(self) -> None:
         words = ["talo", "tehdä", *[f"word-{number}" for number in range(1, 9)]]

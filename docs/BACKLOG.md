@@ -6,6 +6,7 @@
 ## Later
 
 ## Completed
+- [x] Add prerequisite-gated contextual grammar guidance for negative conditional, passive, and imperative patterns
 - [x] Add dedicated negative past-tense verb cards
 - [x] Add a mastery snapshot to learning-set detail pages
 - [x] Support one-level nested sentence source folders

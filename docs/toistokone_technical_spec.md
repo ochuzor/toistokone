@@ -243,6 +243,11 @@ forms, while treating mapped spoken surfaces as tracked by Content Health.
 Context-dependent pairs that are also valid standard Finnish forms belong in
 learning-set or learning-path landmarks instead of this automatic mapping
 table.
+Sentence-specific guides may declare comma-separated `requires` guide IDs; the
+pipeline validates them and practice exposes the contextual reminder only after
+each prerequisite guide has been acknowledged. Negative conditional, present
+passive, and imperative patterns use this mechanism and their verified
+multi-word surfaces are also treated as tracked by Content Health.
 The content database stores guide text and its form associations. The pipeline
 rejects malformed metadata, duplicate IDs, missing examples, and
 unsupported form keys during preflight. `users.sqlite` stores a user-scoped guide key and
