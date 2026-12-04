@@ -6,6 +6,7 @@
 ## Later
 
 ## Completed
+- [x] Support one-level nested sentence source folders
 - [x] Align learning-set form progress with active learning-path curriculum
 - [x] Centralize generated reports in an ignored reports folder
 - [x] Restrict question-particle guidance to contextual question sentences

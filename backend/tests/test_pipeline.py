@@ -115,6 +115,28 @@ class PipelineTests(unittest.TestCase):
         with sqlite3.connect(self.root / "data" / "content.sqlite") as database:
             self.assertEqual(database.execute("SELECT key FROM passages").fetchall(), [("chapter-one-reading",)])
 
+    def test_imports_one_nested_sentence_directory_but_not_deeper(self) -> None:
+        self.write_sources("talo - house\n", {"direct.txt": "Talo on suuri. - The house is big.\n"})
+        nested = self.root / "sentences" / "oma-suomi"
+        nested.mkdir()
+        (nested / "chapter-one.txt").write_text("Talo on pieni. - The house is small.\n", encoding="utf-8")
+        deeper = nested / "archive"
+        deeper.mkdir()
+        (deeper / "ignored.txt").write_text("Talo on vanha. - The house is old.\n", encoding="utf-8")
+        progress: list[str] = []
+
+        report = run_import(self.root, progress=progress.append)
+
+        self.assertEqual(report.sentence_file_count, 2)
+        self.assertEqual(report.sentence_count, 2)
+        self.assertIn("Reading sentences (1/2): direct.txt", progress)
+        self.assertIn("Reading sentences (2/2): oma-suomi/chapter-one.txt", progress)
+        with sqlite3.connect(self.root / "data" / "content.sqlite") as database:
+            self.assertEqual(
+                database.execute("SELECT finnish FROM sentences ORDER BY finnish").fetchall(),
+                [("Talo on pieni.",), ("Talo on suuri.",)],
+            )
+
     def test_imports_sentence_notes_with_existing_parent_guide_and_sentence(self) -> None:
         self.write_sources("talo - house\n", {"lesson.txt": "Minkä talon näit? - Which house did you see?\n"})
         guides = self.root / "grammar-guides"

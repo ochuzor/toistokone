@@ -93,8 +93,8 @@ then run the pipeline.
 
 ## Import content
 
-Edit `dictionary.txt`, `frequency/fi_50k.txt`, direct-child `.txt` files
-in `sentences/`, and Finnish-only Markdown files directly in `passages/` or
+Edit `dictionary.txt`, `frequency/fi_50k.txt`, `.txt` files directly in
+`sentences/` or one folder beneath it, and Finnish-only Markdown files directly in `passages/` or
 one folder beneath it. Keep the Kaikki Finnish JSONL at
 `lexicon/kaikki.org-dictionary-Finnish-words.jsonl`, then build the disposable content
 database:
@@ -229,7 +229,7 @@ The **Admin** page is visible only to the owner/admin. It creates learner accoun
 
 The daily timer runs `scripts/backup.sh`, retaining 14 dated snapshots in `/var/lib/toistokone/backups`. Snapshots use SQLite's backup mechanism for `users.sqlite` and content, plus a course-input archive. To restore: stop `toistokone.service`, copy the selected database snapshot and unpack its course-input archive into a staging checkout, verify ownership as `toistokone`, then restart and sign in to verify progress. These backups are on the same VPS; copy snapshots off-server separately if protection from VPS loss is required.
 
-Nominal forms unlock from core forms through singular cases, essive, translative, plural genitive/partitive, then plural inner and outer local cases; personal-pronoun accusatives join the first stage. After base-verb mastery, verb forms unlock in present singular, past singular, present plural, past plural, conditional singular, conditional plural, then present passive stages. Most stages require two mastered cards; the one-card passive stage requires its card to be mastered. Direct prompts label present (`preesens`), past (`imperfekti`), conditional (`konditionaali`), or present passive (`passiivi`). Score-3 form cards use a matching blanked sentence and translation when available, otherwise they keep the grammar prompt. The report lists unsupported words and alternate valid forms; it selects the first ordinary single-word form. `frequency/fi_50k.txt` is required: every line must contain one word and a positive frequency count, and duplicate words are rejected. Only direct-child `.txt` files under `sentences/` are imported. Re-running a normal import replaces the disposable content database, so restart `npm run dev` afterward. The app detects that new content revision and refreshes any saved practice queue before showing it; learning history remains in `data/users.sqlite`, so back it up periodically if it matters to you.
+Nominal forms unlock from core forms through singular cases, essive, translative, plural genitive/partitive, then plural inner and outer local cases; personal-pronoun accusatives join the first stage. After base-verb mastery, verb forms unlock in present singular, past singular, present plural, past plural, conditional singular, conditional plural, then present passive stages. Most stages require two mastered cards; the one-card passive stage requires its card to be mastered. Direct prompts label present (`preesens`), past (`imperfekti`), conditional (`konditionaali`), or present passive (`passiivi`). Score-3 form cards use a matching blanked sentence and translation when available, otherwise they keep the grammar prompt. The report lists unsupported words and alternate valid forms; it selects the first ordinary single-word form. `frequency/fi_50k.txt` is required: every line must contain one word and a positive frequency count, and duplicate words are rejected. Direct-child and one-level-nested `.txt` files under `sentences/` are imported; deeper folders are ignored. Re-running a normal import replaces the disposable content database, so restart `npm run dev` afterward. The app detects that new content revision and refreshes any saved practice queue before showing it; learning history remains in `data/users.sqlite`, so back it up periodically if it matters to you.
 
 ### Learning sets
 

@@ -968,15 +968,22 @@ def parse_content(project_root: Path, *, progress: ProgressReporter | None = Non
     passages = _parse_passages(project_root, report)
 
     sentences_dir = project_root / "sentences"
-    sentence_paths = sorted(sentences_dir.glob("*.txt")) if sentences_dir.exists() else []
+    sentence_paths = (
+        sorted(
+            (path for pattern in ("*.txt", "*/*.txt") for path in sentences_dir.glob(pattern) if path.is_file()),
+            key=lambda path: path.relative_to(sentences_dir).as_posix(),
+        )
+        if sentences_dir.exists() else []
+    )
     report.sentence_file_count = len(sentence_paths)
     for file_number, sentence_path in enumerate(sentence_paths, start=1):
+        relative_path = sentence_path.relative_to(sentences_dir).as_posix()
         if progress:
-            progress(f"Reading sentences ({file_number}/{len(sentence_paths)}): {sentence_path.name}")
+            progress(f"Reading sentences ({file_number}/{len(sentence_paths)}): {relative_path}")
         for number, line in _read_lines(sentence_path):
             if progress and number % 10_000 == 0:
-                progress(f"Reading sentences ({file_number}/{len(sentence_paths)}): {sentence_path.name} — {number:,} lines")
-            parsed = _parse_line(sentence_path, number, line, report)
+                progress(f"Reading sentences ({file_number}/{len(sentence_paths)}): {relative_path} — {number:,} lines")
+            parsed = _parse_line(Path("sentences") / relative_path, number, line, report)
             if parsed is None:
                 continue
             finnish, translations = parsed
