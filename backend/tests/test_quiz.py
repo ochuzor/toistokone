@@ -717,7 +717,7 @@ class GrammarBatchTests(unittest.TestCase):
         )
         (directory / "question-particle.md").write_text(
             "---\nid: question-particle\nkind: awareness\n"
-            "triggers: verb:present-1sg, verb:present-2sg, verb:present-3sg\nsummary: Ask a question.\n"
+            "sentence: question-particle\nsummary: Ask a question.\n"
             "example: Teenkö ruokaa? | Shall I make food?\n"
             "example: Teetkö ruokaa? | Do you make food?\n---\n\n# Question particle\n\nDetails.\n",
             encoding="utf-8",
@@ -734,8 +734,29 @@ class GrammarBatchTests(unittest.TestCase):
             if question["card"] == {"type": "word_form", "base_word": "tehdä", "target_form": "verb:present-1sg"}
         )
         self.assertEqual([(guide["key"], guide["kind"]) for guide in present["grammar_guides"]], [
-            ("verb-present-first-person", "form"), ("question-particle", "awareness"),
+            ("verb-present-first-person", "form"),
         ])
+
+    def test_question_particle_guide_matches_only_a_contextual_question_sentence(self) -> None:
+        (self.root / "sentences" / "lesson.txt").write_text("Oletko talossa? - Are you in the house?\n", encoding="utf-8")
+        directory = self.root / "grammar-guides"
+        directory.mkdir()
+        (directory / "question-particle.md").write_text(
+            "---\nid: question-particle\nkind: awareness\nsentence: question-particle\nsummary: Ask a question.\n"
+            "example: Haluatko kahvia? | Do you want coffee?\nexample: Onko tämä hyvä? | Is this good?\n---\n\n# Question particle\n\nDetails.\n",
+            encoding="utf-8",
+        )
+        self.activate_journey((1, 2))
+        self.master_words(self.core_nouns)
+        self.master_form("talo", "nominal:inessive")
+
+        question = next(
+            item for item in build_batch(self.content, self.progress, 100, random.Random(3))
+            if item["card"] == {"type": "word_form", "base_word": "talo", "target_form": "nominal:inessive"}
+        )
+
+        self.assertEqual(question["prompt"], "Oletko ____?")
+        self.assertEqual([(guide["key"], guide["sentence_specific"]) for guide in question["grammar_guides"]], [("question-particle", True)])
 
     def test_partitive_predicative_awareness_guide_accompanies_the_partitive_guide(self) -> None:
         directory = self.root / "grammar-guides"

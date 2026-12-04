@@ -656,6 +656,13 @@ def _government_guide_keys(sentence: str, surfaces: dict[str, set[str]]) -> set[
     return {guide_key for guide_key, guide_surfaces in surfaces.items() if variants.intersection(guide_surfaces)}
 
 
+def _has_recognized_question_particle(sentence: str, known_stems: set[str]) -> bool:
+    return any(
+        len(token) > 2 and token.endswith(("ko", "kö")) and token[:-2] in known_stems
+        for token in tokens(sentence)
+    )
+
+
 def _card_journey_explanation(card: Candidate, summary: dict[str, object]) -> dict[str, str]:
     if card.focus_requested_at is not None:
         role = "focus"
@@ -690,6 +697,17 @@ def build_batch(content_path: Path, progress_path: Path, batch_size: int, rng: r
     questions: list[dict[str, object]] = []
     selected_cards = select_candidates(candidates, batch_size, rng)
     journey_summary = get_learning_journey_summary(content_path, progress_path)
+    question_particle_stems = {
+        token
+        for word in vocabulary
+        if (token := _single_token(word)) is not None
+    }
+    question_particle_stems.update(
+        token
+        for form_cards in forms.values()
+        for form_card in form_cards
+        if (token := _single_token(form_card.form)) is not None
+    )
     with sqlite3.connect(content_path) as connection:
         grammar_guides: dict[str, list[dict[str, object]]] = {}
         government_surfaces: dict[str, set[str]] = {}
@@ -697,6 +715,7 @@ def build_batch(content_path: Path, progress_path: Path, batch_size: int, rng: r
         imperative_guides: dict[str, dict[str, object]] = {}
         possessive_surfaces: dict[str, set[str]] = {}
         possessive_guides: dict[str, dict[str, object]] = {}
+        question_particle_guides: list[dict[str, object]] = []
         sentence_notes_by_finnish: dict[str, list[dict[str, object]]] = defaultdict(list)
         learning_landmarks: list[dict[str, object]] = []
         try:
@@ -737,6 +756,15 @@ def build_batch(content_path: Path, progress_path: Path, batch_size: int, rng: r
             ):
                 possessive_surfaces.setdefault(key, set()).add(surface)
                 possessive_guides[key] = {"key": key, "kind": "awareness", "title": title, "summary": summary, "examples": [{"finnish": a, "english": b} for a,b in json.loads(examples_json)], "seen": bool(seen), "sentence_specific": True}
+            for key, title, summary, examples_json, seen in connection.execute(
+                """SELECT grammar_guides.key, grammar_guides.title, grammar_guides.summary, grammar_guides.examples_json,
+                          grammar_guide_progress.guide_key IS NOT NULL
+                   FROM grammar_guides
+                   LEFT JOIN user_grammar_guide_progress AS grammar_guide_progress ON grammar_guide_progress.guide_key = grammar_guides.key
+                   WHERE grammar_guides.sentence_trigger = 'question-particle'
+                   ORDER BY grammar_guides.key"""
+            ):
+                question_particle_guides.append({"key": key, "kind": "awareness", "title": title, "summary": summary, "examples": [{"finnish": a, "english": b} for a, b in json.loads(examples_json)], "seen": bool(seen), "sentence_specific": True})
             for finnish, key, guide_key, title, summary, details_markdown in connection.execute(
                 """SELECT sentences.finnish, sentence_notes.key, sentence_notes.guide_key,
                           sentence_notes.title, sentence_notes.summary, sentence_notes.details_markdown
@@ -767,6 +795,7 @@ def build_batch(content_path: Path, progress_path: Path, batch_size: int, rng: r
             imperative_guides = {}
             possessive_surfaces = {}
             possessive_guides = {}
+            question_particle_guides = []
             sentence_notes_by_finnish = defaultdict(list)
             learning_landmarks = []
         for card in selected_cards:
@@ -803,6 +832,8 @@ def build_batch(content_path: Path, progress_path: Path, batch_size: int, rng: r
                 guides.extend({**guide, "sentence_specific": True} for guide in grammar_guides.get(card.target_form, []) if guide["key"] in matching_government_guides)
                 guides.extend(imperative_guides[key] for key in _government_guide_keys(prompt, imperative_surfaces))
                 guides.extend(possessive_guides[key] for key in _government_guide_keys(prompt, possessive_surfaces))
+                if _has_recognized_question_particle(prompt, question_particle_stems):
+                    guides.extend(question_particle_guides)
             questions.append({"question_id": str(uuid.uuid4()), "card": {"type": card.card_type, "base_word": card.base_word, "target_form": card.target_form}, "score": card.score, "prompt": prompt, "hint": hint, "english_translations": english_translations, "options": options, "correct_option_id": correct_id, "grammar_guides": guides, "sentence_notes": sentence_notes_by_finnish.get(source_sentence, []), "learning_landmarks": learning_landmarks, "journey_explanation": _card_journey_explanation(card, journey_summary)})
     consume_focus_words(progress_path, [
         card.base_word for card in selected_cards

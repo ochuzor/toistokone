@@ -12,11 +12,10 @@ under the existing contextual help control without adding cards or scores.
 
 ## Scope
 
-- Add reusable awareness-guide metadata with several card-form triggers.
-- Trigger the first `-ko/-kö` introduction from active present singular verb
-  cards.
-- Keep awareness tips out of automatic sentence-cloze introductions while
-  retaining them in contextual help.
+- Add reusable awareness-guide metadata with a sentence-specific trigger.
+- Trigger the first `-ko/-kö` introduction only when a contextual cloze
+  sentence contains a recognised question-particle surface.
+- Keep the guide available from contextual help on those matching cards.
 
 ## Constraints
 
@@ -25,9 +24,10 @@ quiz selection, scoring, or mastery.
 
 ## Acceptance criteria
 
-- The guide appears once before an eligible present singular verb prompt.
-- It does not introduce itself before score-3 sentence-cloze cards.
-- It remains available from `?` on all matching cards after acknowledgement.
+- The guide appears only for a contextual sentence with a recognised `-ko/-kö`
+  surface and a tracked stem.
+- Ordinary present-tense statement cards do not show the guide.
+- It remains available from `?` on that matching card after acknowledgement.
 
 ## Status
 

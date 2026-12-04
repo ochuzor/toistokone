@@ -646,7 +646,7 @@ def _parse_grammar_guides(root: Path, report: ImportReport) -> list[GrammarGuide
             report.fatal_errors.append(f"{path}: awareness guides require triggers or a sentence trigger, and no form")
         if government_lemmas and kind != "awareness":
             report.fatal_errors.append(f"{path}: verb-government entries require an awareness guide")
-        if sentence_trigger is not None and (kind != "awareness" or sentence_trigger not in {"imperative", "possessive", "spoken"}):
+        if sentence_trigger is not None and (kind != "awareness" or sentence_trigger not in {"imperative", "possessive", "spoken", "question-particle"}):
             report.fatal_errors.append(f"{path}: sentence guides require awareness kind and a supported sentence trigger")
         if len(set(government_lemmas)) != len(government_lemmas):
             report.fatal_errors.append(f"{path}: verb-government lemmas must be unique")
@@ -662,7 +662,7 @@ def _parse_grammar_guides(root: Path, report: ImportReport) -> list[GrammarGuide
         if title is None:
             report.fatal_errors.append(f"{path}: expected a '# Title' heading")
         effective_triggers = (target_form,) if kind == "form" and target_form in SUPPORTED_GRAMMAR_GUIDE_FORMS else trigger_forms
-        if key and kind in {"form", "awareness"} and (effective_triggers or sentence_trigger in {"imperative", "possessive", "spoken"}) and not invalid_triggers and title and "summary" in fields and len(examples) >= 2 and known_ids.get(key, (None,))[0] == path:
+        if key and kind in {"form", "awareness"} and (effective_triggers or sentence_trigger in {"imperative", "possessive", "spoken", "question-particle"}) and not invalid_triggers and title and "summary" in fields and len(examples) >= 2 and known_ids.get(key, (None,))[0] == path:
             guides.append(GrammarGuide(key, kind, effective_triggers, title, fields["summary"], tuple(examples), "\n".join(details).strip(), government_lemmas, sentence_trigger))
     return guides
 
@@ -1146,7 +1146,7 @@ CREATE INDEX idx_learning_set_words_vocab ON learning_set_words(vocabulary_id);
 CREATE TABLE learning_paths (key TEXT PRIMARY KEY, title TEXT NOT NULL, grammar_thresholds_json TEXT NOT NULL, next_path_key TEXT REFERENCES learning_paths(key));
 CREATE TABLE learning_path_sets (path_key TEXT NOT NULL REFERENCES learning_paths(key) ON DELETE CASCADE, set_key TEXT NOT NULL REFERENCES learning_sets(key) ON DELETE CASCADE, ordinal INTEGER NOT NULL, PRIMARY KEY (path_key, set_key), UNIQUE (path_key, ordinal));
 CREATE INDEX idx_learning_path_sets_set ON learning_path_sets(set_key);
-CREATE TABLE grammar_guides (key TEXT PRIMARY KEY, kind TEXT NOT NULL CHECK (kind IN ('form', 'awareness')), title TEXT NOT NULL, summary TEXT NOT NULL, examples_json TEXT NOT NULL, details_markdown TEXT NOT NULL);
+CREATE TABLE grammar_guides (key TEXT PRIMARY KEY, kind TEXT NOT NULL CHECK (kind IN ('form', 'awareness')), sentence_trigger TEXT, title TEXT NOT NULL, summary TEXT NOT NULL, examples_json TEXT NOT NULL, details_markdown TEXT NOT NULL);
 CREATE TABLE grammar_guide_triggers (guide_key TEXT NOT NULL REFERENCES grammar_guides(key) ON DELETE CASCADE, target_form TEXT NOT NULL, ordinal INTEGER NOT NULL, PRIMARY KEY (guide_key, target_form), UNIQUE (guide_key, ordinal));
 CREATE INDEX idx_grammar_guide_triggers_target_form ON grammar_guide_triggers(target_form, guide_key);
 CREATE TABLE grammar_guide_government_surfaces (guide_key TEXT NOT NULL REFERENCES grammar_guides(key) ON DELETE CASCADE, surface TEXT NOT NULL, PRIMARY KEY (guide_key, surface));
@@ -1232,9 +1232,9 @@ def _build_database(path: Path, content: ImportedContent, revision: str) -> None
                 [(item.key, ordinal, finding.base_word, finding.form, finding.prompt_label, finding.sentence_count) for item in content.report.learning_path_readiness for ordinal, finding in enumerate(item.under_supported_forms)],
             )
             connection.executemany(
-                "INSERT INTO grammar_guides (key, kind, title, summary, examples_json, details_markdown) VALUES (?, ?, ?, ?, ?, ?)",
+                "INSERT INTO grammar_guides (key, kind, sentence_trigger, title, summary, examples_json, details_markdown) VALUES (?, ?, ?, ?, ?, ?, ?)",
                 [
-                    (guide.key, guide.kind, guide.title, guide.summary, json.dumps(guide.examples, ensure_ascii=False), guide.details_markdown)
+                    (guide.key, guide.kind, guide.sentence_trigger, guide.title, guide.summary, json.dumps(guide.examples, ensure_ascii=False), guide.details_markdown)
                     for guide in content.grammar_guides
                 ],
             )

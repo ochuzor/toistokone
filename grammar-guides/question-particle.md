@@ -1,7 +1,7 @@
 ---
 id: question-particle
 kind: awareness
-triggers: verb:present-1sg, verb:present-2sg, verb:present-3sg
+sentence: question-particle
 summary: Finnish turns many statements into yes/no questions by adding -ko or -kö to the word being asked about.
 example: Haluatko kahvia? | Do you want coffee?
 example: Onko tämä hyvä? | Is this good?

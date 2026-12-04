@@ -6,6 +6,7 @@
 ## Later
 
 ## Completed
+- [x] Restrict question-particle guidance to contextual question sentences
 - [x] Generate reviewable Kaikki dictionary suggestions from an arbitrary word list
 - [x] Generate reviewable Kaikki vocabulary suggestions for individual passages
 - [x] Add prerequisite-gated, Markdown-authored sentence grammar notes
