@@ -6,6 +6,7 @@
 ## Later
 
 ## Completed
+- [x] Add dedicated negative past-tense verb cards
 - [x] Add a mastery snapshot to learning-set detail pages
 - [x] Support one-level nested sentence source folders
 - [x] Align learning-set form progress with active learning-path curriculum

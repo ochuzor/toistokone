@@ -334,6 +334,20 @@ class GrammarBatchTests(unittest.TestCase):
             ]}
             for word, forms in nominal_forms.items()
         ]
+        negative_past_forms = {
+            "olla": ("en ollut", "et ollut", "ei ollut", "emme olleet", "ette olleet", "eivät olleet"),
+            "puhua": ("en puhunut", "et puhunut", "ei puhunut", "emme puhuneet", "ette puhuneet", "eivät puhuneet"),
+            "mennä": ("en mennyt", "et mennyt", "ei mennyt", "emme menneet", "ette menneet", "eivät menneet"),
+            "tulla": ("en tullut", "et tullut", "ei tullut", "emme tulleet", "ette tulleet", "eivät tulleet"),
+        }
+        negative_past_tags = (
+            ("indicative", "negative", "past", "first-person", "singular"),
+            ("indicative", "negative", "past", "second-person", "singular"),
+            ("indicative", "negative", "past", "third-person", "singular"),
+            ("indicative", "negative", "past", "first-person", "plural"),
+            ("indicative", "negative", "past", "second-person", "plural"),
+            ("indicative", "negative", "past", "third-person", "plural"),
+        )
         for word, forms in {
             "olla": ("olen", "olet", "on", "emme ole", "et ole", "ei ole", "ollaan"),
             "puhua": ("puhun", "puhut", "puhuu", "emme puhu", "et puhu", "ei puhu", "puhutaan"),
@@ -348,6 +362,7 @@ class GrammarBatchTests(unittest.TestCase):
                 {"form": forms[4], "source": "conjugation", "tags": ["indicative", "negative", "present", "second-person", "singular"]},
                 {"form": forms[5], "source": "conjugation", "tags": ["indicative", "negative", "present", "third-person", "singular"]},
                 {"form": forms[6], "source": "conjugation", "tags": ["indicative", "present", "passive"]},
+                *[{"form": form, "source": "conjugation", "tags": list(tags)} for form, tags in zip(negative_past_forms[word], negative_past_tags)],
             ]})
         path = self.root / "lexicon" / "kaikki.org-dictionary-Finnish-words.jsonl"
         with path.open("a", encoding="utf-8") as source:
@@ -658,6 +673,36 @@ class GrammarBatchTests(unittest.TestCase):
         self.assertEqual(negative["hint"], "tehdä")
         self.assertIn("en tee", [option["text"] for option in negative["options"]])
         self.assertEqual(negative["grammar_guides"][0]["key"], "verb-present-negative")
+
+    def test_negative_past_cards_include_grammar_guide_metadata(self) -> None:
+        directory = self.root / "grammar-guides"
+        directory.mkdir()
+        (directory / "past-negative.md").write_text(
+            "---\nid: verb-past-negative\nkind: awareness\n"
+            "triggers: verb:negative-past-1sg, verb:negative-past-2sg, verb:negative-past-3sg, verb:negative-past-1pl, verb:negative-past-2pl, verb:negative-past-3pl\n"
+            "summary: Past negative summary.\n"
+            "example: En tehnyt läksyjä. | I did not do homework.\n"
+            "example: He eivät menneet kouluun. | They did not go to school.\n---\n\n"
+            "# Past negatives\n\nMore detail.\n",
+            encoding="utf-8",
+        )
+        self.activate_journey((1, 2, 3))
+        self.master_words(self.core_verbs)
+        record_answer(
+            self.progress,
+            CardReference(type="word_form", base_word="tehdä", target_form="verb:negative-past-1sg"),
+            "negative-past-progress", True, cooldown_minutes=0,
+        )
+
+        negative = next(
+            question for question in build_batch(self.content, self.progress, 100, random.Random(9))
+            if question["card"] == {"type": "word_form", "base_word": "tehdä", "target_form": "verb:negative-past-1sg"}
+        )
+
+        self.assertEqual(negative["prompt"], "minä ____")
+        self.assertEqual(negative["hint"], "tehdä")
+        self.assertIn("en tehnyt", [option["text"] for option in negative["options"]])
+        self.assertEqual(negative["grammar_guides"][0]["key"], "verb-past-negative")
 
     def test_possessive_suffix_guide_matches_a_contextual_sentence(self) -> None:
         directory = self.root / "grammar-guides"

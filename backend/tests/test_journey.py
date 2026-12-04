@@ -31,6 +31,25 @@ class JourneyTests(unittest.TestCase):
         self.assertIn("nominal:genitive", frontier.available_form_keys)
         self.assertNotIn("verb-present-singular", frontier.available_family_keys)
 
+    def test_negative_past_families_open_after_their_affirmative_past_waves(self) -> None:
+        words = {f"word-{number}" for number in range(1, 301)}
+        forms = {
+            word: {
+                "verb:negative-past-1sg", "verb:negative-past-2sg", "verb:negative-past-3sg",
+                "verb:negative-past-1pl", "verb:negative-past-2pl", "verb:negative-past-3pl",
+            }
+            for word in words
+        }
+
+        before = calculate_frontier(DEFAULT_GRAMMAR_THRESHOLDS, words, set(list(words)[:50]), forms)
+        singular = calculate_frontier(DEFAULT_GRAMMAR_THRESHOLDS, words, set(list(words)[:100]), forms)
+        plural = calculate_frontier(DEFAULT_GRAMMAR_THRESHOLDS, words, set(list(words)[:180]), forms)
+
+        self.assertNotIn("verb-negative-past-singular", before.available_family_keys)
+        self.assertIn("verb-negative-past-singular", singular.available_family_keys)
+        self.assertNotIn("verb-negative-past-plural", singular.available_family_keys)
+        self.assertIn("verb-negative-past-plural", plural.available_family_keys)
+
     def test_custom_thresholds_cap_the_profile(self) -> None:
         waves = grammar_waves((15, 40, 80))
 

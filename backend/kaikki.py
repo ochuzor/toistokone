@@ -104,6 +104,14 @@ NEGATIVE_PRESENT_VERB_SLOTS = (
     ("negative-present-2pl", "te ____", {"indicative", "negative", "present", "second-person", "plural"}),
     ("negative-present-3pl", "he ____", {"indicative", "negative", "present", "third-person", "plural"}),
 )
+NEGATIVE_PAST_VERB_SLOTS = (
+    ("negative-past-1sg", "minä ____", {"indicative", "negative", "past", "first-person", "singular"}),
+    ("negative-past-2sg", "sinä ____", {"indicative", "negative", "past", "second-person", "singular"}),
+    ("negative-past-3sg", "hän ____", {"indicative", "negative", "past", "third-person", "singular"}),
+    ("negative-past-1pl", "me ____", {"indicative", "negative", "past", "first-person", "plural"}),
+    ("negative-past-2pl", "te ____", {"indicative", "negative", "past", "second-person", "plural"}),
+    ("negative-past-3pl", "he ____", {"indicative", "negative", "past", "third-person", "plural"}),
+)
 PRESENT_PASSIVE_SLOT = ("present-passive", "passiivi ____", {"indicative", "present", "passive"})
 ADJECTIVE_COMPARISON_SLOTS = (("comparative", "Comparative", {"comparative"}), ("superlative", "Superlative", {"superlative"}))
 DISALLOWED_TAGS = {"rare", "possessive", "singular-possessive", "plural-possessive", "negative", "passive", "connegative", "accusative"}
@@ -136,11 +144,11 @@ def _slots_for(
     if not text or text == "-":
         return []
     if source == "conjugation" and "negative" in tags:
-        if len(text.split()) != 2 or tags.intersection({"conditional", "passive", "perfect", "past", "pluperfect", "imperative", "potential"}):
+        if len(text.split()) != 2 or tags.intersection({"conditional", "passive", "perfect", "pluperfect", "imperative", "potential"}):
             return []
         return [
             ("verb", slot, label)
-            for slot, label, required in NEGATIVE_PRESENT_VERB_SLOTS
+            for slot, label, required in (NEGATIVE_PAST_VERB_SLOTS if "past" in tags else NEGATIVE_PRESENT_VERB_SLOTS)
             if required.issubset(tags)
         ]
     if " " in text or tags.intersection(DISALLOWED_TAGS - {"accusative", "passive"}):
@@ -548,6 +556,7 @@ def generated_forms(index_path: Path, word: str) -> tuple[list[GeneratedForm], d
     labels.update({(profile, PERSONAL_PRONOUN_ACCUSATIVE_SLOT[0]): PERSONAL_PRONOUN_ACCUSATIVE_SLOT[1] for profile in ("nominal", "nominal-plural")})
     labels.update({("verb", slot): label for slot, label, _ in VERB_SLOTS})
     labels.update({("verb", slot): label for slot, label, _ in NEGATIVE_PRESENT_VERB_SLOTS})
+    labels.update({("verb", slot): label for slot, label, _ in NEGATIVE_PAST_VERB_SLOTS})
     labels[("verb", PRESENT_PASSIVE_SLOT[0])] = PRESENT_PASSIVE_SLOT[1]
     labels.update({("adjective-comparison", slot): label for slot, label, _ in ADJECTIVE_COMPARISON_SLOTS})
     with sqlite3.connect(index_path) as connection:
