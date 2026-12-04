@@ -32,6 +32,7 @@ export default function LearningSetDetailPage() {
 
   const select = async () => {
     if (!learningSet) return
+    if (learningSet.active && !window.confirm('Deactivate this set? It will no longer guide new cards or reading breaks. Your progress will be kept.')) return
     try {
       await setActiveLearningSet(learningSet.active ? null : learningSet.key)
       await refresh()
@@ -50,7 +51,7 @@ export default function LearningSetDetailPage() {
         {learningSet.active && <span className="active-set-label">Active</span>}
       </div>
       <p className="notice">Form progress includes only cards introduced by this set’s current curriculum. A form appears after its base word is mastered and its grammar family is open.</p>
-      <button className="button small-button" onClick={() => void select()}>{learningSet.active ? 'Clear active set' : 'Make active'}</button>
+      <button className="button small-button" onClick={() => void select()}>{learningSet.active ? 'Deactivate set' : 'Make active'}</button>
       {journey?.mode === 'learning_set' && journey.active_set_key === learningSet.key && <JourneySummary journey={journey} />}
       <ul className="learning-set-word-list">
         {learningSet.words.map((word) => <li key={word.finnish}>
