@@ -1537,7 +1537,7 @@ budjetti - budget
 liian - too
 etsiä - to look for
 rautatieliikenne - rail transport
-perillä - at the destination
+
 vaihto - transfer/change
 risteily - cruise
 palata - to return / to come back
@@ -1780,7 +1780,7 @@ nämä - these
 täältä - from here
 usko - faith / trust / belief
 minkä ikäinen - how old
-minkä - what / which / that
+minkä - what / which / that / what thing / which one
 minkä maalainen - (from) which country
 rohkea - brave / courageous / bold
 noppa - dice
@@ -1930,7 +1930,7 @@ uninen - tired / drowsy / sleepy
 aamu-uninen - sleepy in the mornings
 kunto - condition / fitness / form / order / state
 pistorasia - power socket/outlet / socket
-minkä - what thing / which one
+
 perillä - at the destination
 leikkiä - to play / to play with, treat like a toy / to pretend
 minkämaalainen - of what nationality, from which country
@@ -2003,7 +2003,7 @@ kellaritila - cellar space, cellarage
 toimiva - working / functional / operational
 liitäntä - interface / connection
 pesukone - washing machine
-pyykki - laundry
+
 pyykinpesukone - washing machine
 ilme - facial expression / appearance / countenance
 ilmeinen - distinct / apparent
