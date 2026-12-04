@@ -5,7 +5,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from backend.kaikki_meaning_suggestions import _clean_gloss, _passage_output_stem, generate_learning_set_suggestions, generate_passage_suggestions, generate_suggestions, render_dictionary_lines, render_learning_set_dictionary_lines, render_learning_set_suggestions, render_passage_suggestions, render_suggestions
+from backend.kaikki_meaning_suggestions import _clean_gloss, _passage_output_stem, _word_list_output_stem, generate_learning_set_suggestions, generate_passage_suggestions, generate_suggestions, generate_word_list_suggestions, render_dictionary_lines, render_learning_set_dictionary_lines, render_learning_set_suggestions, render_passage_suggestions, render_suggestions, render_word_list_suggestions
 
 
 class MeaningSuggestionTests(unittest.TestCase):
@@ -161,4 +161,41 @@ uusi - new / fresh
 
         with self.assertRaisesRegex(ValueError, "inside"):
             generate_passage_suggestions(self.root, outside)
+
+    def test_word_list_suggestions_resolve_forms_and_report_invalid_or_ambiguous_input(self) -> None:
+        word_list = self.root / "new-words.txt"
+        word_list.write_text("# Chapter words\ntalossa\nuusi\nolla\nuusi\ntwo words\nunknown\n", encoding="utf-8")
+        self.dictionary.write_text("talo - house\nolla - to be\n", encoding="utf-8")
+        entries = [
+            {"word": "talo", "lang_code": "fi", "senses": [{"glosses": ["house"]}], "forms": [{"form": "talossa", "source": "declension"}]},
+            {"word": "uusi", "lang_code": "fi", "senses": [{"glosses": ["new"]}]},
+            {"word": "olla", "lang_code": "fi", "senses": [{"glosses": ["to be"]}]},
+            {"word": "muoto", "lang_code": "fi", "senses": [{"glosses": ["form"]}], "forms": [{"form": "unknown", "source": "declension"}]},
+            {"word": "muutos", "lang_code": "fi", "senses": [{"glosses": ["change"]}], "forms": [{"form": "unknown", "source": "declension"}]},
+        ]
+        self.kaikki.write_text("".join(json.dumps(item) + "\n" for item in entries), encoding="utf-8")
+
+        report = generate_word_list_suggestions(self.root, Path("new-words.txt"))
+
+        self.assertEqual(report.source, Path("new-words.txt"))
+        self.assertEqual(
+            [(item.surface, item.lemma, item.known_lemma) for item in report.resolutions],
+            [("talossa", "talo", True), ("uusi", "uusi", False), ("olla", "olla", True)],
+        )
+        self.assertEqual(
+            [(item.surface, item.reason) for item in report.manual_reviews],
+            [
+                ("line 6: two words", "expected one Finnish word per line"),
+                ("unknown", "matches multiple Kaikki base words; choose the intended word manually"),
+            ],
+        )
+        rendered = render_word_list_suggestions(report)
+        self.assertIn("talo - house", rendered)
+        self.assertIn("uusi - new", rendered)
+        self.assertIn("line 6: two words", rendered)
+        self.assertEqual(_word_list_output_stem(report.source), "word-list-vocabulary-new-words")
+
+    def test_word_list_suggestions_require_an_existing_file(self) -> None:
+        with self.assertRaisesRegex(ValueError, "existing file"):
+            generate_word_list_suggestions(self.root, Path("missing.txt"))
 

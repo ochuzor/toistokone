@@ -75,6 +75,7 @@ Open `http://127.0.0.1:5173`. The frontend proxies `/api` requests to the local 
 | `.venv/bin/python -m backend.kaikki_meaning_suggestions --limit 500` | Finding common dictionary-missing Finnish words | Writes frequency-ranked review suggestions and dictionary-ready lines. Review them before copying anything into `dictionary.txt`. |
 | `.venv/bin/python -m backend.kaikki_meaning_suggestions --learning-set SET_ID` | Completing a learning set with missing dictionary entries | Writes a set-specific review report, recommends base words for forms, and flags expressions or likely spelling issues for manual review. |
 | `.venv/bin/python -m backend.kaikki_meaning_suggestions --passage passages/PATH.md` | Reviewing vocabulary in one reading passage | Writes a passage report with resolved base forms and copy-ready suggested additions. |
+| `.venv/bin/python -m backend.kaikki_meaning_suggestions --words PATH.txt` | Reviewing a hand-picked list of new Finnish words | Writes a report with resolved base forms and copy-ready suggested additions. |
 | `.venv/bin/python -m backend.deduplicate_dictionary --apply` | One-time cleanup after accidental duplicate headwords | Backs up and rewrites `dictionary.txt`; rerun the pipeline afterwards. |
 | `.venv/bin/python -m backend.tatoeba_extract` | One-time preparation of raw Tatoeba data | Creates an import-ready filtered sentence file and extraction report. It will not overwrite its outputs unless you add `--force`. |
 
@@ -201,6 +202,14 @@ Passage mode accepts one Markdown file below `passages/`, for example
 base forms into **Already in dictionary** and **Suggested additions**; both use
 dictionary-ready lines for easy selective copying. Review ambiguous and
 unresolved words in the Markdown report before making additions.
+
+Word-list mode accepts any UTF-8 text file with one Finnish word per line; blank
+lines and `#` comments are ignored. For example, `--words data/new-words.txt`
+writes `data/word-list-vocabulary-new-words.md`. It resolves usable inflected
+forms to base words, keeps existing dictionary entries separate, and reports
+ambiguous, unknown, or multi-word lines for manual review. It never edits
+`dictionary.txt`; selectively copy approved lines from the report and then run
+the pipeline.
 
 ## Class accounts
 

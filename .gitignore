@@ -21,6 +21,7 @@ data/kaikki-meaning-suggestions.txt
 data/kaikki-meaning-suggestions-*.md
 data/kaikki-meaning-suggestions-*.txt
 data/passage-vocabulary-*.md
+data/word-list-vocabulary-*.md
 data/dictionary-before-deduplication.txt
 data/kaikki-forms.sqlite
 data/kaikki-forms.tmp*

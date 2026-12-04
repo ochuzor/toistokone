@@ -784,3 +784,4 @@ Minkä elokuvan takia sinä ostit eväitä? - Which movie did you buy bag lunch 
 Kaikki meni hyvin, minkä vuoksi huokaisin helpotuksesta. - Everything went well for which I let out a sigh of relief.
 Se oli paras elokuva, minkä vuoksi olen valvonut. - It was the best movie that I've stayed awake for.
 Olemme perillä. - We have arrived/reached our destination.
+Minä, sinä sekä hän - I, you, as well as him
