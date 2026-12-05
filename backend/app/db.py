@@ -94,6 +94,17 @@ CREATE TABLE IF NOT EXISTS issued_questions (
   answered_selected_option_id TEXT
 );
 CREATE INDEX IF NOT EXISTS idx_issued_questions_user_expiry ON issued_questions(user_id, expires_at);
+CREATE TABLE IF NOT EXISTS form_introduction_progress (
+  user_id INTEGER NOT NULL DEFAULT 1,
+  base_word TEXT NOT NULL,
+  target_form TEXT NOT NULL,
+  available_batch_count INTEGER NOT NULL DEFAULT 0,
+  available_since TEXT NOT NULL,
+  introduced_at TEXT,
+  PRIMARY KEY (user_id, base_word, target_form)
+);
+CREATE INDEX IF NOT EXISTS idx_form_introduction_progress_user_waiting
+  ON form_introduction_progress(user_id, introduced_at, available_batch_count, available_since);
 """
 
 
@@ -105,6 +116,7 @@ def initialize_progress_database(path: Path) -> None:
         for table in (
             "card_progress", "practice_attempts", "focus_vocabulary", "active_learning_set",
             "active_learning_path", "grammar_guide_progress", "learning_landmark_progress", "issued_questions",
+            "form_introduction_progress",
         ):
             columns = {row[1] for row in connection.execute(f"PRAGMA table_info({table})")}
             if columns and "user_id" not in columns:
@@ -123,6 +135,7 @@ def initialize_progress_database(path: Path) -> None:
 _USER_SCOPED_TABLES = (
     "card_progress", "focus_vocabulary", "active_learning_set", "active_learning_path",
     "grammar_guide_progress", "learning_landmark_progress", "passage_reading_progress", "issued_questions",
+    "form_introduction_progress",
 )
 _current_user_id: ContextVar[int | None] = ContextVar("current_user_id", default=None)
 
@@ -671,6 +684,53 @@ def issue_questions(path: Path, questions: list[dict[str, object]]) -> list[dict
         }
         for question in questions
     ]
+
+
+def record_form_introduction_batch(
+    path: Path,
+    eligible_form_keys: set[tuple[str, str]],
+    introduced_form_keys: set[tuple[str, str]],
+) -> None:
+    """Record one issued-batch opportunity for eligible new form cards."""
+    user_id = current_user_id()
+    now_text = _now().isoformat()
+    introduced_form_keys = introduced_form_keys.intersection(eligible_form_keys)
+    waiting_form_keys = eligible_form_keys - introduced_form_keys
+    with sqlite3.connect(path) as connection:
+        existing_waiting = connection.execute(
+            """SELECT base_word, target_form FROM form_introduction_progress
+               WHERE user_id = ? AND introduced_at IS NULL""",
+            (user_id,),
+        ).fetchall()
+        connection.executemany(
+            """DELETE FROM form_introduction_progress
+               WHERE user_id = ? AND base_word = ? AND target_form = ? AND introduced_at IS NULL""",
+            (
+                (user_id, base_word, target_form)
+                for base_word, target_form in existing_waiting
+                if (base_word, target_form) not in eligible_form_keys
+            ),
+        )
+        connection.executemany(
+            """INSERT INTO form_introduction_progress
+               (user_id, base_word, target_form, available_batch_count, available_since, introduced_at)
+               VALUES (?, ?, ?, 0, ?, ?)
+               ON CONFLICT(user_id, base_word, target_form) DO UPDATE SET
+                 introduced_at = COALESCE(form_introduction_progress.introduced_at, excluded.introduced_at)""",
+            ((user_id, base_word, target_form, now_text, now_text) for base_word, target_form in introduced_form_keys),
+        )
+        connection.executemany(
+            """INSERT INTO form_introduction_progress
+               (user_id, base_word, target_form, available_batch_count, available_since)
+               VALUES (?, ?, ?, 1, ?)
+               ON CONFLICT(user_id, base_word, target_form) DO UPDATE SET
+                 available_batch_count = CASE
+                   WHEN form_introduction_progress.introduced_at IS NULL
+                   THEN form_introduction_progress.available_batch_count + 1
+                   ELSE form_introduction_progress.available_batch_count
+                 END""",
+            ((user_id, base_word, target_form, now_text) for base_word, target_form in waiting_form_keys),
+        )
 
 
 def answer_issued_question(

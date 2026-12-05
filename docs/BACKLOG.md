@@ -6,6 +6,7 @@
 ## Later
 
 ## Completed
+- [x] Add fairness scheduling for newly available form cards
 - [x] Reserve a new-form introduction slot in practice batches
 - [x] Document the current new-card admission and ranking behavior
 - [x] Add prerequisite-gated contextual grammar guidance for negative conditional, passive, and imperative patterns

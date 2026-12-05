@@ -33,6 +33,16 @@ class Candidate:
     chain_families: frozenset[str] = frozenset()
     focus_requested_at: str | None = None
     in_active_learning_set: bool = False
+    form_available_batch_count: int = 0
+    form_available_since: str | None = None
+    form_introduced_at: str | None = None
+
+
+@dataclass(frozen=True)
+class BatchBuild:
+    questions: list[dict[str, object]]
+    eligible_new_form_keys: frozenset[tuple[str, str]]
+    introduced_new_form_keys: frozenset[tuple[str, str]]
 
 
 @dataclass(frozen=True)
@@ -81,7 +91,10 @@ def select_candidates(candidates: list[Candidate], batch_size: int, rng: random.
     quota_12 = math.floor(0.7 * batch_size)
     new_form_candidates = [
         card for card in candidates
-        if card.card_type == "word_form" and card.score == 0 and card.last_practiced_at is None
+        if card.card_type == "word_form"
+        and card.score == 0
+        and card.last_practiced_at is None
+        and card.form_introduced_at is None
     ]
     reserved_new_form = _select_new_forms(new_form_candidates, 1, rng)
     quota_3 = batch_size - quota_12 - len(reserved_new_form)
@@ -157,10 +170,16 @@ def _select_diverse_new_vocabulary(candidates: list[Candidate], limit: int) -> l
 
 
 def _select_new_forms(candidates: list[Candidate], limit: int, rng: random.Random) -> list[Candidate]:
-    """Select common unpractised forms first while retaining randomized equal ranks."""
+    """Select overdue forms first, then common unpractised forms with randomized ties."""
     shuffled = list(candidates)
     rng.shuffle(shuffled)
-    shuffled.sort(key=lambda candidate: (not candidate.in_active_learning_set, candidate.frequency_rank is None, candidate.frequency_rank or 0))
+    shuffled.sort(key=lambda candidate: (
+        candidate.form_available_batch_count < 3,
+        candidate.form_available_since or "",
+        not candidate.in_active_learning_set,
+        candidate.frequency_rank is None,
+        candidate.frequency_rank or 0,
+    ))
     return shuffled[:limit]
 
 
@@ -329,10 +348,10 @@ def _load_content(content_path: Path, progress_path: Path) -> tuple[dict[str, li
             breadth, sentence_count, related_families, reinforcement_quality = context_support.get(word, (0, 0, frozenset(), 0))
             if active_path_journey is None or word in active_path_journey.released_words:
                 candidates.append(Candidate("vocabulary", word, "", score, last_practiced_at, frequency_ranks.get(word.casefold()), breadth, sentence_count, related_families, reinforcement_quality, direct_chain_families.get(word, frozenset()), focus_requests.get(word), word in active_learning_set_words))
-        for base_word, card_key, form, profile, score, last_practiced_at, vocabulary_score, meaning_quizzable in connection.execute("SELECT vocabulary.finnish, word_forms.card_key, word_forms.form, word_forms.profile, COALESCE(form_progress.score, 0), form_progress.last_practiced_at, COALESCE(vocabulary_progress.score, 0), vocabulary.meaning_quizzable FROM word_forms JOIN vocabulary ON vocabulary.id = word_forms.vocabulary_id LEFT JOIN user_card_progress AS form_progress ON form_progress.card_type = 'word_form' AND form_progress.base_word = vocabulary.finnish AND form_progress.target_form = word_forms.card_key LEFT JOIN user_card_progress AS vocabulary_progress ON vocabulary_progress.card_type = 'vocabulary' AND vocabulary_progress.base_word = vocabulary.finnish AND vocabulary_progress.target_form = ''"):
+        for base_word, card_key, form, profile, score, last_practiced_at, vocabulary_score, meaning_quizzable, available_batch_count, available_since, introduced_at in connection.execute("SELECT vocabulary.finnish, word_forms.card_key, word_forms.form, word_forms.profile, COALESCE(form_progress.score, 0), form_progress.last_practiced_at, COALESCE(vocabulary_progress.score, 0), vocabulary.meaning_quizzable, COALESCE(form_introduction_progress.available_batch_count, 0), form_introduction_progress.available_since, form_introduction_progress.introduced_at FROM word_forms JOIN vocabulary ON vocabulary.id = word_forms.vocabulary_id LEFT JOIN user_card_progress AS form_progress ON form_progress.card_type = 'word_form' AND form_progress.base_word = vocabulary.finnish AND form_progress.target_form = word_forms.card_key LEFT JOIN user_card_progress AS vocabulary_progress ON vocabulary_progress.card_type = 'vocabulary' AND vocabulary_progress.base_word = vocabulary.finnish AND vocabulary_progress.target_form = '' LEFT JOIN user_form_introduction_progress AS form_introduction_progress ON form_introduction_progress.base_word = vocabulary.finnish AND form_introduction_progress.target_form = word_forms.card_key"):
             if (active_path_journey is None or base_word in active_path_journey.released_words) and card_key in unlocked_form_keys[base_word] and len(_profile_options(unlocked_forms[base_word], profile)) >= 2:
                 form_token = _single_token(form)
-                candidates.append(Candidate("word_form", base_word, card_key, score, last_practiced_at, frequency_ranks.get(form_token) if form_token else None, in_active_learning_set=base_word in active_learning_set_words))
+                candidates.append(Candidate("word_form", base_word, card_key, score, last_practiced_at, frequency_ranks.get(form_token) if form_token else None, in_active_learning_set=base_word in active_learning_set_words, form_available_batch_count=available_batch_count, form_available_since=available_since, form_introduced_at=introduced_at))
     return vocabulary, quizzable_vocabulary, forms, unlocked_forms, token_families, mastered_families, candidates
 
 
@@ -702,11 +721,24 @@ def _card_journey_explanation(card: Candidate, summary: dict[str, object]) -> di
     }
 
 
-def build_batch(content_path: Path, progress_path: Path, batch_size: int, rng: random.Random | None = None) -> list[dict[str, object]]:
+def build_batch_plan(content_path: Path, progress_path: Path, batch_size: int, rng: random.Random | None = None) -> BatchBuild:
     rng = rng or random.Random()
     vocabulary, quizzable_vocabulary, forms, unlocked_forms, token_families, mastered_families, candidates = _load_content(content_path, progress_path)
     questions: list[dict[str, object]] = []
     selected_cards = select_candidates(candidates, batch_size, rng)
+    eligible_new_form_keys = frozenset(
+        (card.base_word, card.target_form)
+        for card in candidates
+        if card.card_type == "word_form"
+        and card.score == 0
+        and card.last_practiced_at is None
+        and card.form_introduced_at is None
+    )
+    introduced_new_form_keys = frozenset(
+        (card.base_word, card.target_form)
+        for card in selected_cards
+        if (card.base_word, card.target_form) in eligible_new_form_keys
+    )
     journey_summary = get_learning_journey_summary(content_path, progress_path)
     question_particle_stems = {
         token
@@ -885,4 +917,8 @@ def build_batch(content_path: Path, progress_path: Path, batch_size: int, rng: r
         card.base_word for card in selected_cards
         if card.card_type == "vocabulary" and card.focus_requested_at is not None
     ])
-    return questions
+    return BatchBuild(questions, eligible_new_form_keys, introduced_new_form_keys)
+
+
+def build_batch(content_path: Path, progress_path: Path, batch_size: int, rng: random.Random | None = None) -> list[dict[str, object]]:
+    return build_batch_plan(content_path, progress_path, batch_size, rng).questions

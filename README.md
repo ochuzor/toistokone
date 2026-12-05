@@ -267,7 +267,9 @@ form is eligible, each batch reserves one introduction slot for it by reducing
 score-3 reinforcement by one; the score-1/2 review quota remains intact. Up to
 five score-0 cards may still enter a batch in total. The active learning set and
 exact single-word form frequency decide which new form uses the slot (for
-example, *on* can precede *olemme*). Multi-word forms are unranked and equal
+example, *on* can precede *olemme*). A form that remains eligible but
+unintroduced through three successfully issued batches becomes overdue and
+takes priority globally, oldest first. Multi-word forms are unranked and equal
 ranks remain randomized. The detailed current algorithm is in [the technical
 specification](docs/toistokone_technical_spec.md#5-quiz-selection-algorithm).
 

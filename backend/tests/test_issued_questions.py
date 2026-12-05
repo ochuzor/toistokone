@@ -6,7 +6,7 @@ import unittest
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
-from backend.app.db import answer_issued_question, clear_issued_questions, initialize_progress_database, issue_questions
+from backend.app.db import answer_issued_question, clear_issued_questions, initialize_progress_database, issue_questions, record_form_introduction_batch, set_current_user_id
 
 
 class IssuedQuestionTests(unittest.TestCase):
@@ -62,3 +62,49 @@ class IssuedQuestionTests(unittest.TestCase):
         clear_issued_questions(self.progress_path)
         with self.assertRaisesRegex(LookupError, "unavailable"):
             answer_issued_question(self.progress_path, "question-1", "correct", "attempt-1", 0)
+
+    def test_form_introduction_waiting_state_advances_after_issued_batches(self) -> None:
+        eligible = {("olla", "verb:present-3sg"), ("talo", "nominal:partitive")}
+
+        record_form_introduction_batch(self.progress_path, eligible, {("olla", "verb:present-3sg")})
+        record_form_introduction_batch(self.progress_path, eligible, set())
+        record_form_introduction_batch(self.progress_path, eligible, set())
+
+        with sqlite3.connect(self.progress_path) as connection:
+            rows = connection.execute(
+                """SELECT base_word, available_batch_count, introduced_at IS NOT NULL
+                   FROM form_introduction_progress ORDER BY base_word"""
+            ).fetchall()
+        self.assertEqual(rows, [("olla", 0, 1), ("talo", 3, 0)])
+
+    def test_form_introduction_waiting_state_resets_when_form_is_not_eligible(self) -> None:
+        key = ("talo", "nominal:partitive")
+        record_form_introduction_batch(self.progress_path, {key}, set())
+        record_form_introduction_batch(self.progress_path, set(), set())
+        record_form_introduction_batch(self.progress_path, {key}, set())
+
+        with sqlite3.connect(self.progress_path) as connection:
+            count = connection.execute(
+                """SELECT available_batch_count FROM form_introduction_progress
+                   WHERE base_word = ? AND target_form = ?""",
+                key,
+            ).fetchone()
+        self.assertEqual(count, (1,))
+
+    def test_form_introduction_waiting_state_is_user_scoped(self) -> None:
+        key = ("talo", "nominal:partitive")
+        record_form_introduction_batch(self.progress_path, {key}, set())
+        token = set_current_user_id(2)
+        try:
+            record_form_introduction_batch(self.progress_path, {key}, set())
+            record_form_introduction_batch(self.progress_path, {key}, set())
+        finally:
+            set_current_user_id(None, token)
+
+        with sqlite3.connect(self.progress_path) as connection:
+            rows = connection.execute(
+                """SELECT user_id, available_batch_count FROM form_introduction_progress
+                   WHERE base_word = ? AND target_form = ? ORDER BY user_id""",
+                key,
+            ).fetchall()
+        self.assertEqual(rows, [(1, 1), (2, 2)])

@@ -7,11 +7,11 @@ from fastapi.responses import JSONResponse
 from fastapi.middleware.trustedhost import TrustedHostMiddleware
 
 from .config import Settings, load_settings
-from .db import answer_issued_question, card_exists, clear_issued_questions, continue_active_learning_path, get_content_revision, get_learning_journey_summary, get_practice_context_revision, get_grammar_guide, get_learning_landmark, get_learning_path_detail, get_learning_set_detail, get_stats, initialize_progress_database, issue_questions, list_focus_words, list_learning_paths, list_learning_sets, list_vocabulary, mark_grammar_guide_seen, mark_learning_landmark_seen, mark_passage_read, remove_focus_word, request_focus_word, reset_card, set_active_learning_path, set_active_learning_set, set_current_user_id
+from .db import answer_issued_question, card_exists, clear_issued_questions, continue_active_learning_path, get_content_revision, get_learning_journey_summary, get_practice_context_revision, get_grammar_guide, get_learning_landmark, get_learning_path_detail, get_learning_set_detail, get_stats, initialize_progress_database, issue_questions, list_focus_words, list_learning_paths, list_learning_sets, list_vocabulary, mark_grammar_guide_seen, mark_learning_landmark_seen, mark_passage_read, record_form_introduction_batch, remove_focus_word, request_focus_word, reset_card, set_active_learning_path, set_active_learning_set, set_current_user_id
 from .content_health import get_learning_path_readiness, get_stored_content_health_category
 from .models import ActiveLearningPathRequest, ActiveLearningPathResponse, ActiveLearningSetRequest, ActiveLearningSetResponse, AdminUser, AdminUsersResponse, AnswerRequest, AnswerResult, ChangePasswordRequest, ContentHealthCategory, ContentHealthResponse, ContentVersionResponse, CreateAdminUserRequest, FocusWordRequest, FocusWordResponse, GrammarGuideDetail, GrammarGuideSeenResponse, LearningJourneySummary, LearningLandmarkDetail, LearningPathDetail, LearningPathReadinessDetail, LearningPathReadinessResponse, LearningPathsResponse, LearningSetDetail, LearningSetsResponse, PassageReadResponse, RecommendationsResponse, ResetRequest, ResetResult, SentenceBreakResponse, StatsResponse, TemporaryPasswordResponse, VocabularyResponse
 from .models import QuizBatchResponse
-from .quiz import build_batch, build_passage_break, build_sentence_break
+from .quiz import build_batch_plan, build_passage_break, build_sentence_break
 from .recommendations import get_recommendations
 from .auth import authenticate, change_password, configure_admin, create_session, create_temporary_user, deactivate_user, initialize as initialize_accounts, list_users, reset_temporary_password, revoke_session, user_for_session
 from .models import CurrentUserResponse, LoginRequest
@@ -436,12 +436,13 @@ def quiz_batch() -> QuizBatchResponse:
     settings = get_settings()
     if not settings.content_db_path.exists():
         raise HTTPException(status_code=503, detail="Content database is missing; run the import pipeline.")
-    return QuizBatchResponse(
-        questions=issue_questions(
-            current_progress_path(),
-            build_batch(settings.content_db_path, current_progress_path(), settings.quiz_batch_size),
+    batch = build_batch_plan(settings.content_db_path, current_progress_path(), settings.quiz_batch_size)
+    questions = issue_questions(current_progress_path(), batch.questions)
+    if questions:
+        record_form_introduction_batch(
+            current_progress_path(), set(batch.eligible_new_form_keys), set(batch.introduced_new_form_keys)
         )
-    )
+    return QuizBatchResponse(questions=questions)
 
 
 @app.post("/api/practice/sentence-break", response_model=SentenceBreakResponse)

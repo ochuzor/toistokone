@@ -254,6 +254,18 @@ class QuizSelectionTests(unittest.TestCase):
         self.assertEqual(sum(card.score == 3 for card in selected), 6)
         self.assertNotIn(("olla", "present-3sg"), {(card.base_word, card.target_form) for card in selected})
 
+    def test_issued_score_zero_form_does_not_reserve_another_introduction_slot(self) -> None:
+        candidates = [
+            *(Candidate("vocabulary", f"review-{index}", "", 1, f"2026-01-{index + 1:02d}T00:00:00+00:00") for index in range(14)),
+            *(Candidate("vocabulary", f"mastered-{index}", "", 3, f"2026-02-{index + 1:02d}T00:00:00+00:00") for index in range(6)),
+            Candidate("word_form", "olla", "present-3sg", 0, None, 1, form_introduced_at="2026-03-01T00:00:00+00:00"),
+        ]
+
+        selected = select_candidates(candidates, 20, random.Random(7))
+
+        self.assertEqual(sum(card.score in (1, 2) for card in selected), 14)
+        self.assertEqual(sum(card.score == 3 for card in selected), 6)
+
     def test_new_form_reservation_uses_active_set_and_frequency_priority(self) -> None:
         candidates = [
             Candidate("word_form", "ordinary", "present-3sg", 0, None, 1),
@@ -263,6 +275,26 @@ class QuizSelectionTests(unittest.TestCase):
         selected = select_candidates(candidates, 1, random.Random(7))
 
         self.assertEqual([(card.base_word, card.target_form) for card in selected], [("set-word", "present-1pl")])
+
+    def test_overdue_form_precedes_an_ordinary_active_set_form(self) -> None:
+        candidates = [
+            Candidate("word_form", "overdue", "present-3sg", 0, None, 500, form_available_batch_count=3, form_available_since="2026-01-01T00:00:00+00:00"),
+            Candidate("word_form", "set-word", "present-1pl", 0, None, 1, in_active_learning_set=True),
+        ]
+
+        selected = select_candidates(candidates, 1, random.Random(7))
+
+        self.assertEqual([(card.base_word, card.target_form) for card in selected], [("overdue", "present-3sg")])
+
+    def test_oldest_overdue_form_precedes_newer_overdue_forms(self) -> None:
+        candidates = [
+            Candidate("word_form", "newer", "present-3sg", 0, None, 1, form_available_batch_count=3, form_available_since="2026-02-01T00:00:00+00:00"),
+            Candidate("word_form", "older", "present-1pl", 0, None, 500, form_available_batch_count=3, form_available_since="2026-01-01T00:00:00+00:00"),
+        ]
+
+        selected = select_candidates(candidates, 1, random.Random(7))
+
+        self.assertEqual([(card.base_word, card.target_form) for card in selected], [("older", "present-1pl")])
 
     def test_new_form_reservation_keeps_total_score_zero_cards_at_five(self) -> None:
         candidates = [
