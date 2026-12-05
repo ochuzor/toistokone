@@ -791,5 +791,40 @@ Voisitko säätää tätä radiota? - Could you please tune this radio?
 Eduskunta sääti uuden lain. - Eduskunta passed a new law.
 Pekka on ainoa lapseni. - Pekka is my only child.
 Lähetän tiedoston sähköpostin liitteenä. - I'll send the file as an email attachment.
-Pihallani oleva auto ei ole minun - se kuuluu leasing-yhtiölle. - The car that is on my yard is not mine - it belongs to a leasing firm.
+Pihallani oleva auto ei ole minun - The car that is on my yard is not mine
+Auto kuuluu leasing-yhtiölle. - The car belongs to a leasing firm.
 Myöhässä oleva bussi on parempi kuin ei bussia ollenkaan. - A bus that is late is better than no bus at all.
+
+Työpaikka on turvallinen. - The workplace is safe.
+Työskentely on turvallista. - Working is safe.
+Kirja on mielenkiintoinen. - The book is interesting.
+Lukeminen on mielenkiintoista. - Reading is interesting.
+Auto on kallis. - The car is expensive.
+Bensiini on kallista. - Petrol is expensive.
+Elokuva on tylsä. - The movie is boring.
+Odottaminen on tylsää. - Waiting is boring.
+Uutinen on surullinen. - The news item is sad.
+Se on surullista. - That is sad (the situation).
+Se on ihan normaalia. - That's completely normal.
+Se on vähän outoa. - That's a little strange.
+Se on todella tärkeää. - That's really important.
+Se on liian vaarallista. - That's too dangerous.
+Se on aika hankalaa. - That's quite tricky.
+Se on tosi mukavaa. - That's really nice.
+Se on ihan mahdollista. - That's entirely possible.
+Se on ymmärrettävää. - That's understandable.
+Tämä talo on kaunis. - This house is beautiful.
+Odottaminen on tylsää. - Waiting is boring.
+Tämä vaihtoehto on mahdollinen. - This option is possible.
+Bensiini on kallista. - Petrol is expensive.
+Uiminen on hauskaa. - Swimming is fun.
+Tämä kirja on mielenkiintoinen. - This book is interesting.
+Suomen oppiminen on vaikeaa. - Learning Finnish is difficult.
+Tämä auto on kallis. - This car is expensive.
+
+Koiramme on aina niin vilkas. - Our dog is always so lively.
+Sinullapa on vilkas mielikuvitus! - Well you seem to have a vivid imagination!
+luikkia vilkkaasti pakoon - to scurry off quickly
+Helsingissä on aina vilkas liikenne. - The traffic is always busy in Helsinki.
+Kuuntele, mitä minulla on asiaa. - Please listen to the matter I have to talk to you about.
+Tämä ei ole sinun asiasi! - This is none of your business!

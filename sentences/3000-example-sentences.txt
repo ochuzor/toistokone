@@ -255,7 +255,7 @@ Siis mitä? - So what?
 Entä sinä? - What about you? 
 Entä te? - What about you? 
 Entä sinulla? - What about you? 
-Entä sinun? - What about you? 
+
 Entä sinulle? - What about you?
 Entä sitten? - What then?
 Entä nyt? - What about now?
@@ -1703,16 +1703,9 @@ Onko selvä? - Is it clear?
 En ymmärrä. - I do not understand.
 Entä sinä? Entä te? - What about you? 
 Entä sinulla? - What about you? 
-Entä sinun? - What about you? 
+Entä sinun? - What about yours? 
 Entä sinulle? - What about you?
-Niin on. - That is so.
-Juuri niin. - That's right. 
-Niin juuri. - That's right. 
-Aivan niin. - That's right. 
-Ihan totta. - That's right. 
-Aivan oikein. - That's right.
-Niin minäkin. - So do I.
-Ole kiltti. - Please.
+
 Olen kunnossa. - I am fine.
 Tiedän sen. - I know that.
 Oletko valmis? - Are you ready?
@@ -1722,8 +1715,7 @@ Ihanko totta? - Is that true?
 Ihanko tosi? - Is that true? 
 Pitääkö paikkansa? - Is that true?
 Tiedätkö mitä? - You know what?
-En mitään. - Nothing.
-Vai niin. - Or so.
+
 Kuka siellä? - Who's there?
 Entä sitten? - What then?
 Odota hetki. - Please wait.
@@ -1734,17 +1726,12 @@ Kyllä vain. - Yes only.
 Mitä tapahtuu? - What's going on?
 Ei tarvitse. - Not required.
 
-Anna mennä. - Let go.
 Suokaa anteeksi. - Forgive me.
 En minäkään. - Neither do I.
-Ei käy. - Not applicable.
 Hei, kulta. - Hey, honey.
-Tule sisään. Käy sisään. - Come in.
-Siinä kaikki. - That's all.
-Ei vielä. - Not yet. 
-En vielä. - Not yet. 
-Et vielä. - Not yet. 
-Emme vielä. - Not yet.
+Tule sisään. - Come in. 
+Käy sisään. - Come in.
+
 Ole varovainen. - Be careful.
 Kuka olet? - Who are you?
 
@@ -1766,9 +1753,7 @@ Kuinka voit? - How can you?
 Luojan kiitos. - Thank God.
 Anna olla. - Let be.
 Enpä tiedä. - I don't know.
-Olkaa hyvä. - Please. 
-Olkaa hyvät. - Please. 
-Olkaa kiltti. - Please.
+
 Katso minua. - Look at me.
 Minne menet? - Where did you go?
 Luota minuun. - Trust me.
@@ -1792,23 +1777,14 @@ Mikä on? - What is it?
 Ihan sama. - Exactly the same. 
 Aivan sama. - Exactly the same.
 Palaan pian. - I will be back soon.
-Ei kestä. - Not sustainable.
-Enpä usko. - I don't think so. 
-Enpä taida. - I don't think so.
+
 Anteeksi kuinka? - Sorry how?
 Kaikki järjestyy. - Everything will be fine.
 Hyvää huomenta. - Good morning.
 Olit oikeassa. - You were right.
 Siinäkö kaikki? - Is that all?
-Kyllä on. - Yes it is.
 Kuuntele minua. - Listen to me.
-Ei niin. - Not so. 
-En niin. - Not so. 
-Et niin. - Not so.
-Niin kai. - Of course. 
-Totta kai. - Of course.
-Tätä tietä. - This way.
-Hyvä luoja. - Good Creator.
+
 Mitä luulet? - What do you think?
 Hei, isä. - Hi, Dad.
 Pitää mennä. - Gotta go. 
@@ -1818,7 +1794,6 @@ Se riittää. - That is enough.
 Hei, äiti. - Hi, Mom.
 Mitä siitä? - What about that?
 Hyvänen aika. - Dear time.
-Ei aavistustakaan. - No idea.
 Näytät hyvältä. - You look good.
 En muista. - I do not remember.
 Minä tiedän. - I know. 
@@ -1827,11 +1802,7 @@ Pidän siitä. - I like it.
 Olen valmis. - I'm ready.
 Anna anteeksi. - Forgive me.
 Hyvä poika. - Good boy.
-Oikein hyvä. - Very good. 
-Oikein hyvää. - Very good.
-En oikeastaan. - Not really. 
-Ei oikeastaan. - Not really.
-Ai niin. - Oh yes.
+
 Nähdään huomenna. - See you tomorrow.
 Ei nyt. Älä nyt. - Not now.
 En halua. - I don't want to.

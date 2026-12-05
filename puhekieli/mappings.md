@@ -15,3 +15,7 @@ spoken Finnish while ToistoKone continues to quiz standard Finnish forms.
 | minun | mun |
 | sinun | sun |
 | kiitos | kiitti |
+| televisio | telkkari |
+| jalkapallo | futis |
+| asia | juttu |
+| elokuva | leffa |

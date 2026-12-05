@@ -2196,3 +2196,65 @@ Sainpas! - Gotcha!
 yrttitee - herb tea
 kamomillatee - camomile tea
 minttutee - mint tea
+Ole kiltti. - Please.
+Niin on. - That is so.
+Juuri niin. - That's right. 
+Niin juuri. - That's right. 
+Aivan niin. - That's right. 
+Ihan totta. - That's right. 
+Aivan oikein. - That's right.
+Niin minäkin. - So do I.
+En mitään. - Nothing.
+Vai niin. - Or so.
+Anna mennä. - Let go.
+Siinä kaikki. - That's all.
+Ei vielä. - Not yet. 
+En vielä. - Not yet. 
+Et vielä. - Not yet. 
+Emme vielä. - Not yet.
+Ei käy. - Not applicable.
+Olkaa hyvä. - Please. 
+Olkaa hyvät. - Please. 
+Olkaa kiltti. - Please.
+Ei kestä. - Not sustainable.
+Enpä usko. - I don't think so. 
+Enpä taida. - I don't think so.
+Kyllä on. - Yes it is.
+Ei niin. - Not so. 
+En niin. - Not so. 
+Et niin. - Not so.
+Niin kai. - Of course. 
+Totta kai. - Of course.
+Tätä tietä. - This way.
+Hyvä luoja. - Good Creator.
+Ei aavistustakaan. - No idea.
+Oikein hyvä. - Very good. 
+Oikein hyvää. - Very good.
+En oikeastaan. - Not really. 
+Ei oikeastaan. - Not really.
+Ai niin. - Oh yes.
+palovaroitin - fire alarm (device)
+varoitin - alarm / detector / warning device
+arvo - value / price / worth / rank
+
+haaste - challenge / summons
+viitenumero - reference number
+kohtaus - fit, spell / fit, frenzy / meeting
+kanava - canal / duct, canal / channel
+varoitus - warning
+varoittaa - to warn; to forewarn
+varoitusaika - the time of notice, advance notification or prior notification; the period of time given for someone or something to prepare
+arvostella - to review, critique, criticise/criticize / to evaluate, rate, appraise, assess, judge / to criticize/criticise, protest, attack, disparage, fault
+arvostelu - criticism / review / grading
+arvostelija - examiner / critic, reviewer
+pystyttää - to erect, put up, set up, pitch
+
+Elättää itsensä - To make one's own living
+palvelus - service / favor
+palvelu - service / service, utility
+palvelutalo - sheltered home, sheltered accommodation, assisted living building
+elättää - to maintain; to support, provide for; feed, provide food for
+vilkas - lively, vivacious, perky / vivid / quick, fast, rapid, nimble
+käy töissä - goes to work
+asia - piece / item / case / matter / topic
+kokis - Coca-Cola
