@@ -260,6 +260,17 @@ it prefers eligible score-0 words and generated forms after explicit focus-word
 requests, and adds its surfaces to contextual reading breaks. Reviews, mastery,
 and form-unlock stages remain unchanged.
 
+### How new cards enter practice
+
+A card can be eligible without appearing immediately: each batch first reserves
+its review quotas, then uses at most five score-0 cards only for remaining
+space. There is no reserved new-card slot. Within the selected new-card mix,
+focus requests and the active learning set take priority; new vocabulary also
+uses frequency and contextual usefulness, while new single-word forms use their
+exact frequency rank (for example, *on* can precede *olemme*). Multi-word forms
+are unranked and equal ranks remain randomized. The detailed current algorithm
+is in [the technical specification](docs/toistokone_technical_spec.md#5-quiz-selection-algorithm).
+
 ### Learning paths
 
 Learning paths arrange learning sets into an ordered curriculum. Add direct-child

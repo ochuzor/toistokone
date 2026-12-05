@@ -421,16 +421,17 @@ Report should include imported vocabulary/forms/sentences/translations/frequency
 
 Let `N = QUIZ_BATCH_SIZE` (positive integer). For v1 use `quota_12 = floor(0.7 * N)` and `quota_3 = N - quota_12`. **Rounding for sizes other than 20 is a proposed convention requiring confirmation.**
 
-1. Build eligible cards from current content and progress. Vocabulary is always eligible. Generated grammar cards require base-vocabulary score 3 and at least two distinct options in their nominal or verb profile.
+1. Build eligible cards from the learner's current journey scope: free practice uses all content; a standalone set retains that global candidate scope while prioritizing its members and opening their core form frontier after its own gate; an active path restricts cards to its released sets through its current set. Generated grammar cards also require base-vocabulary score 3 (or a forms-only entry), an open grammar family, and at least two distinct options in their nominal or verb profile. Eligibility means that a score-0 card may enter a future batch; it does not reserve a place in one.
 2. From score 1–2 cards, select up to `quota_12`.
 3. From score 3 cards, select up to `quota_3`.
 4. If the result contains fewer than `N` cards, select **once** up to `min(5, N - count)` score-0 cards.
 5. **Do not backfill** missing score-1/2 or score-3 allocations from other buckets, except the single score-0 step.
-6. Preserve the chosen vocabulary/form mix in the score-0 selection. For its never-practised vocabulary slots, use the best available `frequency_words.frequency_rank`; unranked vocabulary follows ranked vocabulary and ties stay randomized. Do not prioritize word forms or previously practised score-0 cards this way.
-7. Never repeat a card within a batch.
-8. Within each bucket, order by `last_practiced_at` ascending, with NULL first; break ties randomly.
-9. For score-3 selected word-form cards, choose a mastery-weighted exact matching sentence, blank every target occurrence, and include its translations. If no match exists, generate the stored base-word and grammar-label prompt. Score-0–2 cards always use the grammar-label prompt.
-10. Generate answer options and shuffle cards and options before returning.
+6. Preserve the initially selected vocabulary/form mix in the score-0 selection. Rank its never-practised vocabulary slots as follows: oldest focus-word request, active learning-set membership, then frequency band, contextual breadth, reinforcement potential, sentence support, learning-chain diversity, and exact frequency rank. An optional same-band learning-chain companion may join the selected new vocabulary.
+7. Rank its never-practised form slots with active learning-set forms first, then the exact single-word form's `frequency_words.frequency_rank`; unranked forms follow ranked forms and equal ranks remain randomized. Multi-word forms have no surface-frequency rank and therefore follow ranked single-word forms. There is currently no availability-age or fairness safeguard for score-0 forms.
+8. Never repeat a card within a batch.
+9. Within each bucket, order by `last_practiced_at` ascending, with NULL first; break ties randomly.
+10. For score-3 selected word-form cards, choose a mastery-weighted exact matching sentence, blank every target occurrence, and include its translations. If no match exists, generate the stored base-word and grammar-label prompt. Score-0–2 cards always use the grammar-label prompt.
+11. Generate answer options and shuffle cards and options before returning.
 
 Example results at N=20:
 
