@@ -2286,3 +2286,41 @@ pitkään - far / at length / for long
 kuollut - dead / deceased / extinct
 ensin - first / before / at first / first of all
 aukioloajat - opening hours / business hours / office hours
+
+kolmas - 3rd
+neljäs - 4th
+viides - 5th
+kuudes - 6th
+seitsemäs - 7th
+kahdeksas - 8th
+yhdeksäs - 9th
+kymmenes - 10th
+yhdestoista - 11th
+kahdestoista - 12th
+kolmastoista - 13th
+neljästoista - 14th
+viidestoista - 15th
+kuudestoista - 16th
+seitsemästoista - 17th
+kahdeksastoista - 18th
+yhdeksästoista - 19th
+kahdeskymmenes - 20th
+kahdeskymmenesensimmäinen - 21st
+kahdeskymmenestoinen - 22nd
+kahdeskymmeneskolmas - 23rd
+kahdeskymmenesneljäs - 24th
+kahdeskymmenesviides - 25th
+kahdeskymmeneskuudes - 26th
+kahdeskymmenesseitsemäs - 27th
+kahdeskymmeneskahdeksas - 28th
+kahdeskymmenesyhdeksäs - 29th
+kolmaskymmenes - 30th
+
+neljäskymmenes - 40th
+viideskymmenes - 50th
+kuudeskymmenes - 60th
+seitsemäskymmenes - 70th
+kahdeksaskymmenes - 80th
+yhdeksäskymmenes - 90th
+sadas - 100th
+tuhannes - 1000th

@@ -1354,7 +1354,7 @@ Pienissä kaupoissa on usein hyvä palvelu. - Small shops often have good servic
 Nämä tavarat ovat pienissä laatikoissa. - These things are in small boxes.
 Hallitus yrittää parantaa taloutta. - The government is trying to improve the economy.
 Opiskelen taloutta yliopistossa. - I study economics at university.
-Hän on listalla toisella sijalla. - He is in second place on the list. / She is in second place on the list.
+Hän on listalla toisella sijalla. - He/she is in second place on the list.
 Joukkue on nyt ensimmäisellä sijalla. - The team is now in first place.
 Uudet asunnot ovat kalliita. - The new apartments are expensive.
 Kaikki asunnot ovat jo varattuja. - All the apartments are already reserved.

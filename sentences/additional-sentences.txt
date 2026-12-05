@@ -831,3 +831,5 @@ Tämä ei ole sinun asiasi! - This is none of your business!
 Tänään oli töissä hyvä päivä. - Today was a good day at work.
 Hän on töissä tehtaalla. - He works at the factory.
 Odotitko pitkäänkin? - Did you wait for very long?
+Jätin paketin postiin. - I dropped the packet off at the post office.
+Jätin hakemukseni viime maanantaina. - I submitted my application last Monday.
