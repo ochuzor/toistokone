@@ -262,14 +262,14 @@ and form-unlock stages remain unchanged.
 
 ### How new cards enter practice
 
-A card can be eligible without appearing immediately: each batch first reserves
-its review quotas, then uses at most five score-0 cards only for remaining
-space. There is no reserved new-card slot. Within the selected new-card mix,
-focus requests and the active learning set take priority; new vocabulary also
-uses frequency and contextual usefulness, while new single-word forms use their
-exact frequency rank (for example, *on* can precede *olemme*). Multi-word forms
-are unranked and equal ranks remain randomized. The detailed current algorithm
-is in [the technical specification](docs/toistokone_technical_spec.md#5-quiz-selection-algorithm).
+A card can be eligible without appearing immediately. When a never-practised
+form is eligible, each batch reserves one introduction slot for it by reducing
+score-3 reinforcement by one; the score-1/2 review quota remains intact. Up to
+five score-0 cards may still enter a batch in total. The active learning set and
+exact single-word form frequency decide which new form uses the slot (for
+example, *on* can precede *olemme*). Multi-word forms are unranked and equal
+ranks remain randomized. The detailed current algorithm is in [the technical
+specification](docs/toistokone_technical_spec.md#5-quiz-selection-algorithm).
 
 ### Learning paths
 

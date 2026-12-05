@@ -228,7 +228,54 @@ class QuizSelectionTests(unittest.TestCase):
 
         self.assertEqual([card.base_word for card in selected], ["set-word", "ordinary"])
 
-    def test_new_form_ranking_preserves_the_selected_card_type_mix(self) -> None:
+    def test_new_form_reservation_replaces_one_score_three_card(self) -> None:
+        candidates = [
+            *(Candidate("vocabulary", f"review-{index}", "", 1, f"2026-01-{index + 1:02d}T00:00:00+00:00") for index in range(14)),
+            *(Candidate("vocabulary", f"mastered-{index}", "", 3, f"2026-02-{index + 1:02d}T00:00:00+00:00") for index in range(6)),
+            Candidate("word_form", "olla", "present-3sg", 0, None, 1),
+        ]
+
+        selected = select_candidates(candidates, 20, random.Random(7))
+
+        self.assertEqual(sum(card.score in (1, 2) for card in selected), 14)
+        self.assertEqual(sum(card.score == 3 for card in selected), 5)
+        self.assertEqual([(card.base_word, card.target_form) for card in selected if card.card_type == "word_form"], [("olla", "present-3sg")])
+
+    def test_attempted_score_zero_form_does_not_reserve_an_introduction_slot(self) -> None:
+        candidates = [
+            *(Candidate("vocabulary", f"review-{index}", "", 1, f"2026-01-{index + 1:02d}T00:00:00+00:00") for index in range(14)),
+            *(Candidate("vocabulary", f"mastered-{index}", "", 3, f"2026-02-{index + 1:02d}T00:00:00+00:00") for index in range(6)),
+            Candidate("word_form", "olla", "present-3sg", 0, "2026-03-01T00:00:00+00:00", 1),
+        ]
+
+        selected = select_candidates(candidates, 20, random.Random(7))
+
+        self.assertEqual(sum(card.score in (1, 2) for card in selected), 14)
+        self.assertEqual(sum(card.score == 3 for card in selected), 6)
+        self.assertNotIn(("olla", "present-3sg"), {(card.base_word, card.target_form) for card in selected})
+
+    def test_new_form_reservation_uses_active_set_and_frequency_priority(self) -> None:
+        candidates = [
+            Candidate("word_form", "ordinary", "present-3sg", 0, None, 1),
+            Candidate("word_form", "set-word", "present-1pl", 0, None, 500, in_active_learning_set=True),
+        ]
+
+        selected = select_candidates(candidates, 1, random.Random(7))
+
+        self.assertEqual([(card.base_word, card.target_form) for card in selected], [("set-word", "present-1pl")])
+
+    def test_new_form_reservation_keeps_total_score_zero_cards_at_five(self) -> None:
+        candidates = [
+            Candidate("word_form", f"word-{index}", "present-3sg", 0, None, index + 1)
+            for index in range(10)
+        ]
+
+        selected = select_candidates(candidates, 20, random.Random(7))
+
+        self.assertEqual(len(selected), 5)
+        self.assertEqual(len({(card.card_type, card.base_word, card.target_form) for card in selected}), 5)
+
+    def test_new_form_reservation_adds_a_form_without_displacing_multiple_cards(self) -> None:
         candidates = [
             Candidate("vocabulary", f"word-{index}", "", 0, None, 100 + index)
             for index in range(4)
@@ -238,15 +285,9 @@ class QuizSelectionTests(unittest.TestCase):
             Candidate("word_form", "olla", "present-1pl", 0, None, 3),
             Candidate("word_form", "olla", "present-2pl", 0, None, 4),
         ]
-        expected_initial = list(candidates)
-        random.Random(11).shuffle(expected_initial)
-
         selected = select_candidates(candidates, 5, random.Random(11))
 
-        self.assertEqual(
-            sum(card.card_type == "word_form" for card in selected),
-            sum(card.card_type == "word_form" for card in expected_initial[:5]),
-        )
+        self.assertGreaterEqual(sum(card.card_type == "word_form" for card in selected), 1)
         selected_form_ranks = sorted(card.frequency_rank for card in selected if card.card_type == "word_form")
         self.assertEqual(selected_form_ranks, list(range(1, len(selected_form_ranks) + 1)))
 
@@ -713,12 +754,13 @@ class GrammarBatchTests(unittest.TestCase):
             encoding="utf-8",
         )
         (self.root / "sentences" / "possessive.txt").write_text("Talossa taloni on. - My house is in the house.\n", encoding="utf-8")
+        (self.root / "sentences" / "lesson.txt").write_text("", encoding="utf-8")
         self.activate_journey((1, 2))
         self.master_words(self.core_nouns)
         self.master_form("talo", "nominal:inessive")
 
         question = next(
-            item for item in build_batch(self.content, self.progress, 100, random.Random(4))
+            item for item in build_batch(self.content, self.progress, 1000, random.Random(4))
             if item["card"]["target_form"] == "nominal:inessive" and item["hint"] is None and "taloni" in item["prompt"].casefold()
         )
 

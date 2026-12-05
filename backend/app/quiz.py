@@ -53,7 +53,7 @@ class PassageCandidate:
 
 
 def select_candidates(candidates: list[Candidate], batch_size: int, rng: random.Random) -> list[Candidate]:
-    """Apply the PRD's non-backfilling 70/30/up-to-five-new selection rule."""
+    """Apply the review quotas with one reserved slot for a newly introduced form."""
     def take(items: list[Candidate], limit: int, *, prioritize_new_cards: bool = False) -> list[Candidate]:
         shuffled = list(items)
         rng.shuffle(shuffled)
@@ -79,11 +79,22 @@ def select_candidates(candidates: list[Candidate], batch_size: int, rng: random.
         return selected
 
     quota_12 = math.floor(0.7 * batch_size)
-    quota_3 = batch_size - quota_12
+    new_form_candidates = [
+        card for card in candidates
+        if card.card_type == "word_form" and card.score == 0 and card.last_practiced_at is None
+    ]
+    reserved_new_form = _select_new_forms(new_form_candidates, 1, rng)
+    quota_3 = batch_size - quota_12 - len(reserved_new_form)
     selected = take([card for card in candidates if card.score in (1, 2)], quota_12)
     selected.extend(take([card for card in candidates if card.score == 3], quota_3))
+    selected.extend(reserved_new_form)
     if len(selected) < batch_size:
-        selected.extend(take([card for card in candidates if card.score == 0], min(5, batch_size - len(selected)), prioritize_new_cards=True))
+        selected_keys = {(card.card_type, card.base_word, card.target_form) for card in selected}
+        selected.extend(take(
+            [card for card in candidates if card.score == 0 and (card.card_type, card.base_word, card.target_form) not in selected_keys],
+            min(5 - len(reserved_new_form), batch_size - len(selected)),
+            prioritize_new_cards=True,
+        ))
     rng.shuffle(selected)
     return selected
 

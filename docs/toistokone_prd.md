@@ -177,20 +177,25 @@ Every vocabulary and word-form card starts at score 0 and has a score from 0 thr
 Batch size is configured by `QUIZ_BATCH_SIZE` in `.env`, default `20`. For a batch of size N:
 
 1. Select up to 70% of N from eligible score-1/2 cards.
-2. Select up to 30% of N from eligible score-3 cards.
-3. If slots remain, select **once** up to five eligible score-0 cards (or fewer if fewer slots/cards are available).
+2. When an eligible, never-practised score-0 form exists, reserve one slot for it and reduce the score-3 quota by one.
+3. Select the remaining score-3 quota from eligible score-3 cards.
+4. If slots remain, select score-0 cards up to a total of five (including the reserved form).
 
-For the default N=20, these quotas are 14, 6, and at most 5 respectively. Do not redistribute unused quota between the first two groups or perform further backfilling. Return an undersized batch if necessary.
+For the default N=20, a batch with a new form has quotas of 14 score-1/2, 5 score-3, 1 reserved new form, and at most 5 total score-0 cards. Without a new form, the existing 14/6 review quotas apply. Do not redistribute unused review quota between the score groups or perform further backfilling. Return an undersized batch if necessary.
 
-Within each score group, select the **least recently practiced** cards first, prioritizing never-practiced cards. Preserve the initially selected score-0 vocabulary/form mix, then rank its vocabulary slots by focus request, active learning-set membership, frequency, and contextual usefulness. Rank its form slots by active learning-set membership and the exact single-word form's frequency rank; unranked and equal-ranked forms retain randomized ordering. A score-0 card is available to this step only when its current learning journey makes it eligible; there is no reserved new-card slot. Never duplicate a card within a batch. Mix vocabulary and word-form questions and shuffle their presentation order.
+Within each score group, select the **least recently practiced** cards first, prioritizing never-practiced cards. Choose the reserved form using active learning-set membership and the exact single-word form's frequency rank; unranked and equal-ranked forms retain randomized ordering. Preserve the initially selected vocabulary/form mix for any remaining score-0 fallback slots, then rank vocabulary by focus request, active learning-set membership, frequency, and contextual usefulness. A score-0 card is available to this step only when its current learning journey makes it eligible. Never duplicate a card within a batch. Mix vocabulary and word-form questions and shuffle their presentation order.
 
-Examples (available score 1/2, score 3, score 0 → selected):
+Examples when score-0 availability includes an eligible never-practised form
+(available score 1/2, score 3, score 0 → selected):
 
-- 20, 20, 20 → 14 + 6 = 20
-- 8, 20, 20 → 8 + 6 + 5 = 19
-- 20, 2, 20 → 14 + 2 + 4 = 20
-- 5, 3, 2 → 5 + 3 + 2 = 10
-- 0, 0, 20 → 5
+- 20, 20, 20 → 14 + 5 + 1 = 20
+- 8, 20, 20 → 8 + 5 + 1 + 4 = 18
+- 20, 2, 20 → 14 + 2 + 1 + 3 = 20
+- 5, 3, 2 → 5 + 3 + 1 + 1 = 10
+- 0, 0, 20 → 1 + 4 = 5
+
+Without an eligible never-practised form, the former 14/6 review allocation
+applies before the ordinary score-0 fallback.
 
 ## 6. Continuous frontend quiz queue
 
