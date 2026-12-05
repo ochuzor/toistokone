@@ -828,3 +828,6 @@ luikkia vilkkaasti pakoon - to scurry off quickly
 Helsingissä on aina vilkas liikenne. - The traffic is always busy in Helsinki.
 Kuuntele, mitä minulla on asiaa. - Please listen to the matter I have to talk to you about.
 Tämä ei ole sinun asiasi! - This is none of your business!
+Tänään oli töissä hyvä päivä. - Today was a good day at work.
+Hän on töissä tehtaalla. - He works at the factory.
+Odotitko pitkäänkin? - Did you wait for very long?

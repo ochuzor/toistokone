@@ -1002,7 +1002,7 @@ neuvolapalvelut - maternity and child health clinic services
 kuntosali - gym
 parempi - better
 kuulolaite - hearing aid
-syödä - to eat
+syödä - to eat / consume
 apuvälineet - assistive devices
 tietosuoja - data protection
 ruokavalio - diet
@@ -2054,7 +2054,7 @@ aikuinen - adult
 thaimaalainen - Thai
 ruokakauppa - grocery store, grocery shop, grocery, grocer's
 puoli - half / mid / half an hour before, 30 minutes before
-arkipäivä - weekday / of things that are or have become part of normal life
+arkipäivä - weekday / a not-weekend day
 sunnuntai - Sunday
 maanantai - Monday
 eilen - yesterday
@@ -2258,3 +2258,31 @@ vilkas - lively, vivacious, perky / vivid / quick, fast, rapid, nimble
 käy töissä - goes to work
 asia - piece / item / case / matter / topic
 kokis - Coca-Cola
+palvella - to serve / attend to / cater for / service / wait on
+siksi - therefore / that's why / consequently / hence
+viesti - message / errand
+
+hetkinen - moment, minute
+kyltti - sign, signpost, signboard / plaque
+lakimies - jurist, lawyer
+lastentarhanopettaja - kindergarten teacher
+makaronilaatikko - macaroni casserole
+myöhä - late
+paikoitushalli - synonym of pysäköintihalli
+parkkihalli - synonym of pysäköintihalli
+pesula - laundry
+purukumi - chewing gum / bubblegum
+pysäköidä - to park
+salmiakki - salty licorice, salty liquorice / rhombus
+termospullo - thermos, thermos flask
+tulitikku - match / matchstick
+tupakoida - to smoke
+työpäivä - working day, workday
+välipala - snack / snack food
+varattu - engaged / reserved / occupied / busy
+tulitikut - matches
+töissä - at work
+pitkään - far / at length / for long
+kuollut - dead / deceased / extinct
+ensin - first / before / at first / first of all
+aukioloajat - opening hours / business hours / office hours
