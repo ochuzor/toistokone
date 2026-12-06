@@ -2324,3 +2324,37 @@ kahdeksaskymmenes - 80th
 yhdeksäskymmenes - 90th
 sadas - 100th
 tuhannes - 1000th
+
+enemmän kuin - over
+enemmän tai vähemmän - more or less
+enempää - anymore
+nousta ylös - stand up / get/rise up
+nousta seisomaan - stand up
+nousta esiin - to stand out / come to the fore
+nousta maihin - to land / to disembark
+nousta pintaan - to surface / resurface
+nousta pinnalle - to surface
+pinta - surface / coat / plane
+
+onnekas sattuma - happy accident / fluke / serendipity
+onnekas asia - blessing
+onneksi olkoon - congratulations / mazel tov
+
+seurata - to follow, accompany / to keep track, monitor, track, follow, trace / to follow, carry out according to
+jättää - to leave, leave behind / to leave, spare, save / to leave
+luonnontiede - natural science
+astua - to step, tread, pace, stride / to enter, step, set foot / to mount, serve, breed, cover, sire
+tulos - result / result, outcome, conclusion / profit
+enempi - further
+rahoitus - funding, financing / finance
+rahoittaa - to finance, fund, bankroll, pay for, support financially, provide financial/monetary support/backing for; to sponsor
+rahoittaja - financier, funder
+rahaton - penniless, impecunious, broke, busted, skint
+omistusoikeus - right of ownership / ownership right, property right / freehold
+omistautua - to devote oneself, dedicate oneself [with allative ‘to’]
+onni - happiness, pleasure, contentment, gratification, bliss / joy, delight, pleasure / luck, fortune
+onnettomuus - accident / misadventure / misfortune
+onnekas - lucky, fortunate
+onneton - unhappy / miserable / very poor, terrible, wretched
+onnettomasti - unhappily
+onnellinen - happy, glad, pleased, gratified, content / synonym of onnekas
