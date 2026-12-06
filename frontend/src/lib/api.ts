@@ -78,6 +78,13 @@ export type PracticePassage = {
   paragraphs: { heading: string | null; finnish: string }[]
 }
 
+export type WordConnectionInterlude = {
+  key: string
+  title: string
+  kind: 'network' | 'pattern'
+  relationships: { source: string; target: string; meanings: string[] }[]
+}
+
 export type PracticeReadingBreak =
   | { kind: 'sentences'; sentences: PracticeSentence[]; passage: null; guidance: GuidanceBundle }
   | { kind: 'passage'; sentences: PracticeSentence[]; passage: PracticePassage; guidance: GuidanceBundle }
@@ -254,6 +261,14 @@ export function fetchSentenceBreak(preferPassage = false): Promise<PracticeReadi
 
 export function markPassageRead(key: string): Promise<{ read: boolean }> {
   return request(`/api/practice/passages/${encodeURIComponent(key)}/read`, { method: 'POST' })
+}
+
+export async function fetchWordConnectionInterlude(): Promise<WordConnectionInterlude | null> {
+  return (await request<{ connection: WordConnectionInterlude | null }>('/api/practice/word-connections/next', { method: 'POST' })).connection
+}
+
+export function markWordConnectionPrompted(key: string): Promise<{ prompted: boolean }> {
+  return request(`/api/practice/word-connections/${encodeURIComponent(key)}/prompted`, { method: 'POST' })
 }
 
 export function fetchContentVersion(): Promise<{ revision: string; practice_context_revision: string }> {

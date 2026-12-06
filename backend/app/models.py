@@ -380,6 +380,27 @@ class PassageReadResponse(BaseModel):
     read: bool
 
 
+class WordConnectionRelationship(BaseModel):
+    source: str
+    target: str
+    meanings: list[str]
+
+
+class WordConnectionInterlude(BaseModel):
+    key: str
+    title: str
+    kind: Literal["network", "pattern"]
+    relationships: list[WordConnectionRelationship]
+
+
+class WordConnectionInterludeResponse(BaseModel):
+    connection: WordConnectionInterlude | None = None
+
+
+class WordConnectionPromptedResponse(BaseModel):
+    prompted: bool
+
+
 ContentHealthCategory = Literal["missing_profiles", "base_without_sentences", "under_supported_forms", "untracked_sentences"]
 
 

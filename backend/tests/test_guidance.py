@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import unittest
 
-from backend.app.guidance import card_guidance, reading_break_guidance, sentence_guidance
+from backend.app.guidance import card_guidance, reading_break_guidance, sentence_guidance, word_connection_interlude
 
 
 def guide(key: str, *, kind: str = "awareness", seen: bool = False, sentence_specific: bool = False) -> dict[str, object]:
@@ -63,3 +63,14 @@ class ReadingGuidanceTests(unittest.TestCase):
         self.assertEqual(bundle["automatic"], [
             {"source": "guide", "key": "spoken"}, {"source": "guide", "key": "other"},
         ])
+
+
+class WordConnectionGuidanceTests(unittest.TestCase):
+    def test_prefers_unseen_then_least_recently_prompted_connection(self) -> None:
+        selected = word_connection_interlude([
+            {"key": "seen", "last_prompted_attempt_count": 20, "last_prompted_at": "2026-01-01"},
+            {"key": "unseen-b", "last_prompted_attempt_count": None, "last_prompted_at": None},
+            {"key": "unseen-a", "last_prompted_attempt_count": None, "last_prompted_at": None},
+        ])
+
+        self.assertEqual(selected["key"], "unseen-a")

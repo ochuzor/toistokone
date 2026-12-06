@@ -394,6 +394,34 @@ Other applicable guides and sentence notes remain available through `?`.
 This keeps the current guide behaviour consistent and leaves room for future
 optional word-connection activities without changing mastery scoring.
 
+### Word connections
+
+Add direct-child Markdown files under `word-connections/` to show related
+Finnish words as occasional, optional exposure moments. Each relationship must
+use exact dictionary headwords, but related words do not need to be in the
+active learning path or set:
+
+```md
+---
+id: raha-network
+type: network
+---
+
+# Raha-related words
+
+- raha -> rahoitus
+- raha -> rahoittaa
+- raha -> rahasto
+```
+
+`type` may be `network` or `pattern`; it labels the authored group without
+changing its first-version display. When a source word reaches score 3, only
+that source's lines become eligible. After at least 20 ordinary answered cards,
+Practice offers the least-recently shown eligible group. Choosing **Show me**
+or **Keep practising** records that opportunity and spaces it by another 20
+answers. The exposure shows each related word and its dictionary translation;
+it never creates cards, changes scores, or changes learning-path progress.
+
 For spoken-Finnish recognition in reading breaks, maintain the two-column table
 in `puhekieli/mappings.md`. Each row maps one standard Finnish surface to one
 spoken surface, for example `olen | oon`. These mappings do not create cards or

@@ -89,6 +89,19 @@ CREATE TABLE word_forms (
 );
 CREATE INDEX idx_word_forms_vocab ON word_forms(vocabulary_id);
 
+CREATE TABLE word_connection_groups (
+  key TEXT PRIMARY KEY,
+  title TEXT NOT NULL,
+  kind TEXT NOT NULL CHECK (kind IN ('network', 'pattern'))
+);
+CREATE TABLE word_connection_edges (
+  group_key TEXT NOT NULL REFERENCES word_connection_groups(key) ON DELETE CASCADE,
+  source_vocabulary_id INTEGER NOT NULL REFERENCES vocabulary(id) ON DELETE CASCADE,
+  target_vocabulary_id INTEGER NOT NULL REFERENCES vocabulary(id) ON DELETE CASCADE,
+  ordinal INTEGER NOT NULL,
+  PRIMARY KEY (group_key, ordinal)
+);
+
 CREATE TABLE learning_sets (
   key TEXT PRIMARY KEY,
   title TEXT NOT NULL
@@ -269,8 +282,7 @@ never introduce themselves. On reading breaks, the first unseen applicable
 guide may introduce itself; notes remain behind each sentence's `?` control.
 The frontend acknowledges an item using the existing progress endpoints and
 suppresses it in the loaded queue, so at most one automatic introduction
-interrupts a card. This policy preserves the existing source-specific gates
-and is the extension point for future optional word-connection interludes.
+interrupts a card. This policy preserves the existing source-specific gates.
 `GET /api/grammar-guides/{guide_key}` returns the full guide and
 `POST /api/grammar-guides/{guide_key}/seen` idempotently records acknowledgement.
 The frontend interstitial leaves the queued card in place; later help uses the
@@ -286,6 +298,20 @@ returned only for the current user after its parent guide has been acknowledged;
 it may appear with other contextual help in sentence reading breaks and score-3
 sentence-cloze cards. Notes never trigger an introduction, update progress, or
 change selection and scoring.
+
+**Word connections:** Direct-child `word-connections/*.md` files define a
+stable lower-case kebab-case ID, a `network` or `pattern` type, an H1 title,
+and one or more `- source -> related word` relationships. Both words must be
+exact dictionary headwords. The content database stores groups, ordered edges,
+and dictionary meanings for the related word. After 20 ordinary answered
+cards, the guidance policy selects the least-recently prompted group with at
+least one source whose vocabulary card has score 3; it returns only that
+mastered source's relationships. Learner-specific prompt history lives in
+`word_connection_progress`. Choosing either the invitation's show or decline
+action records the opportunity and requires another 20 ordinary answers before
+that group is due again. The interlude is optional exposure only: it never
+creates quiz cards, records an answer, changes mastery, or alters journey
+progress.
 Supported targets are `nominal:genitive`, `nominal:partitive`,
 `nominal:nominative-plural`, `nominal:accusative`,
 `nominal:partitive-plural`, `nominal-plural:accusative`,
@@ -569,6 +595,13 @@ chosen unread-first, then least recently read. `POST /api/practice/passages/{key
 records a completed passage for the current user. Ordinary sentence breaks do
 not retain exposure history.
 
+### `POST /api/practice/word-connections/next`
+
+Returns `{ "connection": null }` when no optional connection is due, otherwise
+one group with its title, type, and mastered-source relationships including the
+related word's dictionary meanings. `POST /api/practice/word-connections/{key}/prompted`
+records an accepted or declined invitation for the current user.
+
 ### `GET /api/content-health`
 
 Returns a read-only audit of the current content database. Query parameters are
@@ -638,7 +671,7 @@ Store locally (e.g. `localStorage` under a versioned key):
 
 ```ts
 type SavedPracticeState = {
-  schemaVersion: 3;
+  schemaVersion: 15;
   contentRevision: string;
   queue: QuizQuestion[];
   capacity: number;
@@ -647,6 +680,7 @@ type SavedPracticeState = {
   quizzesSincePassageBreak: number;
   nextPassageBreakAt: number;
   readingBreak?: { kind: 'sentences' | 'passage'; ... };
+  wordConnection?: { key: string; title: string; relationships: ...; invitation: boolean };
   currentAnswer?: {
     questionId: string;
     selectedOptionId: string;
@@ -668,8 +702,11 @@ type SavedPracticeState = {
   target. At that target, request a passage-preferred break immediately. A
   passage or its sentence fallback resets both schedules; ordinary sentence
   breaks reset only the sentence schedule.
-- Existing schema-version-2 queues migrate with a fresh interval and no
-  pending reading break.
+- After an ordinary answer, ask the backend whether a source-mastery-gated
+  word-connection exposure is due. An invitation takes priority over a reading
+  break for that transition; declining or completing it leaves the ordinary
+  queue and reading-break counters intact.
+- Earlier queue schemas are discarded and replaced with a fresh queue.
 - When remaining queue count is **<= 3**, request a new batch and append unique card keys not already in the queue. Prevent concurrent replenishment requests.
 - If backend returns zero questions, show a friendly empty-state message and a Retry button rather than an endless request loop.
 - A returning learner sees the same unanswered questions, options, and sentence choices while their issued questions remain within their 24-hour lifetime. If a card was already answered but Next was not pressed, restore the feedback state rather than resubmitting the answer. Expired queues are discarded and replaced.

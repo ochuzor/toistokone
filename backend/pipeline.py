@@ -95,6 +95,7 @@ class ImportReport:
     grammar_guide_file_count: int = 0
     sentence_note_file_count: int = 0
     learning_landmark_file_count: int = 0
+    word_connection_file_count: int = 0
     passage_file_count: int = 0
     vocabulary_count: int = 0
     form_count: int = 0
@@ -129,6 +130,7 @@ class ImportReport:
             f"- Grammar-guide files: {self.grammar_guide_file_count}",
             f"- Sentence-note files: {self.sentence_note_file_count}",
             f"- Learning-landmark files: {self.learning_landmark_file_count}",
+            f"- Word-connection files: {self.word_connection_file_count}",
             f"- Passage files: {self.passage_file_count}",
             f"- Recommendation lemma index rebuilt: {'yes' if self.recommendation_lemma_index_rebuilt else 'no'}",
             f"- Imported vocabulary: {self.vocabulary_count}", f"- Imported grammar forms: {self.form_count}",
@@ -242,6 +244,7 @@ class ImportedContent:
     negative_context_surfaces: dict[str, set[str]]
     spoken_mappings: dict[str, str]
     learning_landmarks: list["LearningLandmark"]
+    word_connections: list["WordConnection"]
     report: ImportReport
 
 
@@ -337,6 +340,14 @@ class LearningLandmark:
     summary: str
     examples: tuple[tuple[str, str], ...]
     details_markdown: str
+
+
+@dataclass(frozen=True)
+class WordConnection:
+    key: str
+    title: str
+    kind: str
+    edges: tuple[tuple[str, str], ...]
 
 
 @dataclass(frozen=True)
@@ -695,6 +706,90 @@ def _parse_grammar_guides(root: Path, report: ImportReport) -> list[GrammarGuide
     return guides
 
 
+def _parse_word_connections(
+    root: Path, vocabulary: OrderedDict[str, list[str]], report: ImportReport,
+) -> list[WordConnection]:
+    """Read curated, low-pressure word relationship groups."""
+    directory = root / "word-connections"
+    paths = sorted(directory.glob("*.md")) if directory.exists() else []
+    report.word_connection_file_count = len(paths)
+    connections: list[WordConnection] = []
+    known_ids: dict[str, tuple[Path, int]] = {}
+    for path in paths:
+        lines = list(_read_lines(path))
+        fields: dict[str, str] = {}
+        position = 0
+        if not lines or lines[0][1].strip() != "---":
+            report.fatal_errors.append(f"{path}: line 1: expected opening '---' for word-connection metadata")
+        else:
+            position = 1
+            closed = False
+            while position < len(lines):
+                number, raw_line = lines[position]
+                position += 1
+                line = raw_line.strip()
+                if not line:
+                    continue
+                if line == "---":
+                    closed = True
+                    break
+                if ": " not in line:
+                    report.fatal_errors.append(f"{path}: line {number}: expected word-connection metadata")
+                    continue
+                field, value = line.split(": ", 1)
+                if field not in {"id", "type"} or not value.strip() or field in fields:
+                    report.fatal_errors.append(f"{path}: line {number}: expected unique id or type metadata")
+                else:
+                    fields[field] = value.strip()
+            if not closed:
+                report.fatal_errors.append(f"{path}: missing closing '---' for word-connection metadata")
+        title: str | None = None
+        edges: list[tuple[str, str]] = []
+        for number, raw_line in lines[position:]:
+            line = raw_line.strip()
+            if not line:
+                continue
+            if title is None:
+                if line.startswith("# ") and line[2:].strip():
+                    title = line[2:].strip()
+                else:
+                    report.fatal_errors.append(f"{path}: line {number}: expected a '# Title' heading")
+                continue
+            if not line.startswith("- ") or line.count(" -> ") != 1:
+                report.fatal_errors.append(f"{path}: line {number}: expected '- source -> related word'")
+                continue
+            source, target = (part.strip() for part in line[2:].split(" -> ", 1))
+            if not source or not target:
+                report.fatal_errors.append(f"{path}: line {number}: word-connection words cannot be empty")
+            elif source not in vocabulary or target not in vocabulary:
+                missing = source if source not in vocabulary else target
+                report.fatal_errors.append(f"{path}: line {number}: word-connection word '{missing}' is missing from dictionary.txt")
+            elif (source, target) in edges:
+                report.fatal_errors.append(f"{path}: line {number}: duplicate word-connection relationship '{source} -> {target}'")
+            else:
+                edges.append((source, target))
+        key = fields.get("id")
+        kind = fields.get("type", "network")
+        if not key:
+            report.fatal_errors.append(f"{path}: missing word-connection ID")
+        elif not LEARNING_SET_ID_PATTERN.fullmatch(key):
+            report.fatal_errors.append(f"{path}: word-connection ID '{key}' must use lower-case kebab-case")
+        elif key in known_ids:
+            previous_path, previous_line = known_ids[key]
+            report.fatal_errors.append(f"{path}: word-connection ID '{key}' conflicts with {previous_path}: line {previous_line}")
+        else:
+            known_ids[key] = (path, 1)
+        if kind not in {"network", "pattern"}:
+            report.fatal_errors.append(f"{path}: word-connection type must be 'network' or 'pattern'")
+        if title is None:
+            report.fatal_errors.append(f"{path}: expected a '# Title' heading")
+        if not edges:
+            report.fatal_errors.append(f"{path}: word connection requires at least one relationship")
+        if key and LEARNING_SET_ID_PATTERN.fullmatch(key) and known_ids.get(key, (None,))[0] == path and kind in {"network", "pattern"} and title and edges:
+            connections.append(WordConnection(key, title, kind, tuple(edges)))
+    return connections
+
+
 def _parse_sentence_notes(
     root: Path, sentences: OrderedDict[str, list[str]], grammar_guides: list[GrammarGuide], report: ImportReport,
 ) -> list[SentenceNote]:
@@ -992,6 +1087,9 @@ def parse_content(project_root: Path, *, progress: ProgressReporter | None = Non
     grammar_guides = _parse_grammar_guides(project_root, report)
     learning_landmarks = _parse_learning_landmarks(project_root, learning_sets, learning_paths, report)
     if progress:
+        progress("Reading word connections")
+    word_connections = _parse_word_connections(project_root, vocabulary, report)
+    if progress:
         progress("Reading passages")
     passages = _parse_passages(project_root, report)
 
@@ -1073,7 +1171,7 @@ def parse_content(project_root: Path, *, progress: ProgressReporter | None = Non
     if report.fatal_errors:
         return ImportedContent(
             vocabulary, forms_only_words, OrderedDict((word, []) for word in vocabulary), sentences, SentenceSupportIndex(sentences),
-            passages, frequency_words, {}, learning_sets, learning_paths, grammar_guides, sentence_notes, {}, {}, {}, {}, {}, learning_landmarks, report,
+            passages, frequency_words, {}, learning_sets, learning_paths, grammar_guides, sentence_notes, {}, {}, {}, {}, {}, learning_landmarks, word_connections, report,
         )
 
     government_lemmas = {lemma for guide in grammar_guides for lemma in guide.government_lemmas}
@@ -1169,7 +1267,7 @@ def parse_content(project_root: Path, *, progress: ProgressReporter | None = Non
         frequency_ranks={token: rank for rank, token in enumerate(frequency_words, start=1)},
         sentence_support=sentence_support,
     )
-    return ImportedContent(vocabulary, forms_only_words, forms, sentences, sentence_support, passages, frequency_words, lemma_mappings, learning_sets, learning_paths, grammar_guides, sentence_notes, government_surfaces, imperative_surfaces, possessive_surfaces, negative_surfaces, spoken_mappings, learning_landmarks, report)
+    return ImportedContent(vocabulary, forms_only_words, forms, sentences, sentence_support, passages, frequency_words, lemma_mappings, learning_sets, learning_paths, grammar_guides, sentence_notes, government_surfaces, imperative_surfaces, possessive_surfaces, negative_surfaces, spoken_mappings, learning_landmarks, word_connections, report)
 
 
 SCHEMA = """
@@ -1198,6 +1296,9 @@ CREATE TABLE grammar_guide_prerequisites (guide_key TEXT NOT NULL REFERENCES gra
 CREATE TABLE grammar_guide_spoken_surfaces (guide_key TEXT NOT NULL REFERENCES grammar_guides(key) ON DELETE CASCADE, surface TEXT NOT NULL, standard_surface TEXT NOT NULL, PRIMARY KEY (guide_key, surface));
 CREATE INDEX idx_grammar_guide_spoken_surfaces_surface ON grammar_guide_spoken_surfaces(surface, guide_key);
 CREATE TABLE learning_landmarks (key TEXT PRIMARY KEY, target_type TEXT NOT NULL CHECK (target_type IN ('path', 'set')), target_key TEXT NOT NULL, title TEXT NOT NULL, summary TEXT NOT NULL, examples_json TEXT NOT NULL, details_markdown TEXT NOT NULL, UNIQUE(target_type, target_key));
+CREATE TABLE word_connection_groups (key TEXT PRIMARY KEY, title TEXT NOT NULL, kind TEXT NOT NULL CHECK (kind IN ('network', 'pattern')));
+CREATE TABLE word_connection_edges (group_key TEXT NOT NULL REFERENCES word_connection_groups(key) ON DELETE CASCADE, source_vocabulary_id INTEGER NOT NULL REFERENCES vocabulary(id) ON DELETE CASCADE, target_vocabulary_id INTEGER NOT NULL REFERENCES vocabulary(id) ON DELETE CASCADE, ordinal INTEGER NOT NULL, PRIMARY KEY (group_key, ordinal), UNIQUE(group_key, source_vocabulary_id, target_vocabulary_id));
+CREATE INDEX idx_word_connection_edges_source ON word_connection_edges(source_vocabulary_id, group_key);
 CREATE TABLE sentences (id INTEGER PRIMARY KEY, finnish TEXT NOT NULL UNIQUE);
 CREATE TABLE sentence_translations (sentence_id INTEGER NOT NULL REFERENCES sentences(id) ON DELETE CASCADE, english TEXT NOT NULL, ordinal INTEGER NOT NULL, PRIMARY KEY (sentence_id, english));
 CREATE INDEX idx_sentence_translations_sentence ON sentence_translations(sentence_id);
@@ -1237,6 +1338,18 @@ def _build_database(path: Path, content: ImportedContent, revision: str) -> None
                 [(learning_set.key, vocabulary_ids[word]) for learning_set in content.learning_sets for word in learning_set.words],
             )
             connection.executemany("INSERT INTO learning_landmarks (key, target_type, target_key, title, summary, examples_json, details_markdown) VALUES (?, ?, ?, ?, ?, ?, ?)", [(item.key, item.target_type, item.target_key, item.title, item.summary, json.dumps(item.examples, ensure_ascii=False), item.details_markdown) for item in content.learning_landmarks])
+            connection.executemany(
+                "INSERT INTO word_connection_groups (key, title, kind) VALUES (?, ?, ?)",
+                [(connection_group.key, connection_group.title, connection_group.kind) for connection_group in content.word_connections],
+            )
+            connection.executemany(
+                "INSERT INTO word_connection_edges (group_key, source_vocabulary_id, target_vocabulary_id, ordinal) VALUES (?, ?, ?, ?)",
+                [
+                    (connection_group.key, vocabulary_ids[source], vocabulary_ids[target], ordinal)
+                    for connection_group in content.word_connections
+                    for ordinal, (source, target) in enumerate(connection_group.edges)
+                ],
+            )
             connection.executemany(
                 "INSERT INTO learning_paths (key, title, grammar_thresholds_json) VALUES (?, ?, ?)",
                 [(learning_path.key, learning_path.title, json.dumps(learning_path.grammar_thresholds)) for learning_path in content.learning_paths],
