@@ -422,6 +422,12 @@ or **Keep practising** records that opportunity and spaces it by another 20
 answers. The exposure shows each related word and its dictionary translation;
 it never creates cards, changes scores, or changes learning-path progress.
 
+When the current set in an active learning path reaches its existing 70%
+score-2 base-word milestone, Practice shows a one-time completion notice before
+optional word-connection or reading interludes. Choose **Continue to …** to
+activate the next path set and load a fresh queue, or **Keep practising** to
+remain in the current set. The app never advances a path automatically.
+
 For spoken-Finnish recognition in reading breaks, maintain the two-column table
 in `puhekieli/mappings.md`. Each row maps one standard Finnish surface to one
 spoken surface, for example `olen | oon`. These mappings do not create cards or

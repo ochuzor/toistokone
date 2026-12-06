@@ -401,6 +401,22 @@ class WordConnectionPromptedResponse(BaseModel):
     prompted: bool
 
 
+class PathSetCompletionNotice(BaseModel):
+    path_key: str
+    set_key: str
+    set_title: str
+    next_set_key: str | None = None
+    next_set_title: str | None = None
+
+
+class PathSetCompletionNoticeResponse(BaseModel):
+    notice: PathSetCompletionNotice | None = None
+
+
+class PathSetCompletionAcknowledgement(BaseModel):
+    acknowledged: bool
+
+
 ContentHealthCategory = Literal["missing_profiles", "base_without_sentences", "under_supported_forms", "untracked_sentences"]
 
 

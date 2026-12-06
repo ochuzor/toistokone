@@ -217,6 +217,13 @@ page present this recap persistently. Choosing an incomplete successor uses the
 normal path activation action; completion does not automatically leave or switch
 the active path.
 
+When an active path's current set first reaches its 70% base-card threshold,
+Practice offers one persisted milestone before optional word-connection or
+reading interludes. `users.sqlite` records acknowledgement by path and set.
+The learner may explicitly activate the newly available next set from the
+notice; dismissal leaves the queue and active set unchanged. Final-set notices
+have no advance action, because path-level form completion remains separate.
+
 **Journey modes:** `journey.py` owns the shared grammar-family wave policy.
 Active paths use their configured thresholds over released path vocabulary.
 Without a path, free practice uses the default `20, 50, 100, 180, 300`
@@ -671,7 +678,7 @@ Store locally (e.g. `localStorage` under a versioned key):
 
 ```ts
 type SavedPracticeState = {
-  schemaVersion: 15;
+  schemaVersion: 16;
   contentRevision: string;
   queue: QuizQuestion[];
   capacity: number;
@@ -681,6 +688,7 @@ type SavedPracticeState = {
   nextPassageBreakAt: number;
   readingBreak?: { kind: 'sentences' | 'passage'; ... };
   wordConnection?: { key: string; title: string; relationships: ...; invitation: boolean };
+  pathSetCompletionNotice?: { path_key: string; set_key: string; ... };
   currentAnswer?: {
     questionId: string;
     selectedOptionId: string;
@@ -706,6 +714,10 @@ type SavedPracticeState = {
   word-connection exposure is due. An invitation takes priority over a reading
   break for that transition; declining or completing it leaves the ordinary
   queue and reading-break counters intact.
+- Before optional connection and reading interludes, check whether the active
+  path's current set has an unacknowledged completion milestone. Dismissing it
+  preserves the queue; advancing clears the saved queue and loads the newly
+  active set's context.
 - Earlier queue schemas are discarded and replaced with a fresh queue.
 - When remaining queue count is **<= 3**, request a new batch and append unique card keys not already in the queue. Prevent concurrent replenishment requests.
 - If backend returns zero questions, show a friendly empty-state message and a Retry button rather than an endless request loop.

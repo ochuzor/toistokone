@@ -7,9 +7,9 @@ from fastapi.responses import JSONResponse
 from fastapi.middleware.trustedhost import TrustedHostMiddleware
 
 from .config import Settings, load_settings
-from .db import answer_issued_question, card_exists, clear_issued_questions, continue_active_learning_path, get_content_revision, get_learning_journey_summary, get_practice_context_revision, get_grammar_guide, get_learning_landmark, get_learning_path_detail, get_learning_set_detail, get_stats, get_word_connection_interlude, initialize_progress_database, issue_questions, list_focus_words, list_learning_paths, list_learning_sets, list_vocabulary, mark_grammar_guide_seen, mark_learning_landmark_seen, mark_passage_read, mark_word_connection_prompted, record_form_introduction_batch, remove_focus_word, request_focus_word, reset_card, set_active_learning_path, set_active_learning_set, set_current_user_id
+from .db import acknowledge_active_path_set_completion, answer_issued_question, card_exists, clear_issued_questions, continue_active_learning_path, get_active_path_set_completion_notice, get_content_revision, get_learning_journey_summary, get_practice_context_revision, get_grammar_guide, get_learning_landmark, get_learning_path_detail, get_learning_set_detail, get_stats, get_word_connection_interlude, initialize_progress_database, issue_questions, list_focus_words, list_learning_paths, list_learning_sets, list_vocabulary, mark_grammar_guide_seen, mark_learning_landmark_seen, mark_passage_read, mark_word_connection_prompted, record_form_introduction_batch, remove_focus_word, request_focus_word, reset_card, set_active_learning_path, set_active_learning_set, set_current_user_id
 from .content_health import get_learning_path_readiness, get_stored_content_health_category
-from .models import ActiveLearningPathRequest, ActiveLearningPathResponse, ActiveLearningSetRequest, ActiveLearningSetResponse, AdminUser, AdminUsersResponse, AnswerRequest, AnswerResult, ChangePasswordRequest, ContentHealthCategory, ContentHealthResponse, ContentVersionResponse, CreateAdminUserRequest, FocusWordRequest, FocusWordResponse, GrammarGuideDetail, GrammarGuideSeenResponse, LearningJourneySummary, LearningLandmarkDetail, LearningPathDetail, LearningPathReadinessDetail, LearningPathReadinessResponse, LearningPathsResponse, LearningSetDetail, LearningSetsResponse, PassageReadResponse, RecommendationsResponse, ResetRequest, ResetResult, SentenceBreakResponse, StatsResponse, TemporaryPasswordResponse, VocabularyResponse, WordConnectionInterludeResponse, WordConnectionPromptedResponse
+from .models import ActiveLearningPathRequest, ActiveLearningPathResponse, ActiveLearningSetRequest, ActiveLearningSetResponse, AdminUser, AdminUsersResponse, AnswerRequest, AnswerResult, ChangePasswordRequest, ContentHealthCategory, ContentHealthResponse, ContentVersionResponse, CreateAdminUserRequest, FocusWordRequest, FocusWordResponse, GrammarGuideDetail, GrammarGuideSeenResponse, LearningJourneySummary, LearningLandmarkDetail, LearningPathDetail, LearningPathReadinessDetail, LearningPathReadinessResponse, LearningPathsResponse, LearningSetDetail, LearningSetsResponse, PassageReadResponse, PathSetCompletionAcknowledgement, PathSetCompletionNoticeResponse, RecommendationsResponse, ResetRequest, ResetResult, SentenceBreakResponse, StatsResponse, TemporaryPasswordResponse, VocabularyResponse, WordConnectionInterludeResponse, WordConnectionPromptedResponse
 from .models import QuizBatchResponse
 from .guidance import reading_break_guidance
 from .quiz import build_batch_plan, build_passage_break, build_sentence_break
@@ -487,3 +487,23 @@ def word_connection_prompted(connection_key: str) -> WordConnectionPromptedRespo
     if not mark_word_connection_prompted(settings.content_db_path, current_progress_path(), connection_key):
         raise HTTPException(status_code=404, detail="Word connection does not exist in current content.")
     return WordConnectionPromptedResponse(prompted=True)
+
+
+@app.post("/api/practice/path-set-completion", response_model=PathSetCompletionNoticeResponse)
+def active_path_set_completion() -> PathSetCompletionNoticeResponse:
+    settings = get_settings()
+    if not settings.content_db_path.exists():
+        raise HTTPException(status_code=503, detail="Content database is missing; run the import pipeline.")
+    return PathSetCompletionNoticeResponse(notice=get_active_path_set_completion_notice(
+        settings.content_db_path, current_progress_path()
+    ))
+
+
+@app.post("/api/practice/path-set-completion/{path_key}/{set_key}/acknowledge", response_model=PathSetCompletionAcknowledgement)
+def acknowledge_path_set_completion(path_key: str, set_key: str) -> PathSetCompletionAcknowledgement:
+    settings = get_settings()
+    if not settings.content_db_path.exists():
+        raise HTTPException(status_code=503, detail="Content database is missing; run the import pipeline.")
+    if not acknowledge_active_path_set_completion(settings.content_db_path, current_progress_path(), path_key, set_key):
+        raise HTTPException(status_code=409, detail="Learning-set completion notice is no longer available.")
+    return PathSetCompletionAcknowledgement(acknowledged=True)

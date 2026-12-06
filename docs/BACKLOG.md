@@ -6,6 +6,7 @@
 ## Later
 
 ## Completed
+- [x] Notify learners in Practice when an active learning-path set is complete
 - [x] Add optional source-mastery-gated word-connection exposure interludes
 - [x] Consolidate practice guidance delivery behind a guidance engine
 - [x] Add fairness scheduling for newly available form cards

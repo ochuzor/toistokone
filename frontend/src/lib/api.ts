@@ -85,6 +85,14 @@ export type WordConnectionInterlude = {
   relationships: { source: string; target: string; meanings: string[] }[]
 }
 
+export type PathSetCompletionNotice = {
+  path_key: string
+  set_key: string
+  set_title: string
+  next_set_key: string | null
+  next_set_title: string | null
+}
+
 export type PracticeReadingBreak =
   | { kind: 'sentences'; sentences: PracticeSentence[]; passage: null; guidance: GuidanceBundle }
   | { kind: 'passage'; sentences: PracticeSentence[]; passage: PracticePassage; guidance: GuidanceBundle }
@@ -269,6 +277,14 @@ export async function fetchWordConnectionInterlude(): Promise<WordConnectionInte
 
 export function markWordConnectionPrompted(key: string): Promise<{ prompted: boolean }> {
   return request(`/api/practice/word-connections/${encodeURIComponent(key)}/prompted`, { method: 'POST' })
+}
+
+export async function fetchPathSetCompletionNotice(): Promise<PathSetCompletionNotice | null> {
+  return (await request<{ notice: PathSetCompletionNotice | null }>('/api/practice/path-set-completion', { method: 'POST' })).notice
+}
+
+export function acknowledgePathSetCompletion(pathKey: string, setKey: string): Promise<{ acknowledged: boolean }> {
+  return request(`/api/practice/path-set-completion/${encodeURIComponent(pathKey)}/${encodeURIComponent(setKey)}/acknowledge`, { method: 'POST' })
 }
 
 export function fetchContentVersion(): Promise<{ revision: string; practice_context_revision: string }> {

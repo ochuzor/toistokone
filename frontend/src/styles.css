@@ -126,6 +126,8 @@ button.button { border: 0; cursor: pointer; font: inherit; }
 .practice-sentence p { margin: 0 0 .2rem; color: #1f2937; font-weight: 650; }
 .practice-sentence small { display: block; color: #52616f; line-height: 1.45; }
 .passage-break { max-width: 44rem; }
+.path-set-completion-break { max-width: 42rem; }
+.path-set-completion-break > p:not(.eyebrow) { max-width: 38rem; color: #52616f; line-height: 1.55; }
 .word-connection-break { max-width: 42rem; }
 .word-connection-break > p:not(.eyebrow) { max-width: 38rem; color: #52616f; line-height: 1.55; }
 .word-connection-list { display: grid; gap: .7rem; margin: 1.75rem 0; }

@@ -1,4 +1,4 @@
-import type { AnswerResult, PracticeReadingBreak, PracticeSentence, QuizQuestion, WordConnectionInterlude } from './api'
+import type { AnswerResult, PathSetCompletionNotice, PracticeReadingBreak, PracticeSentence, QuizQuestion, WordConnectionInterlude } from './api'
 
 const STORAGE_KEY = 'toistokone.practice-queue.v1'
 let userKey = 'anonymous'
@@ -14,7 +14,7 @@ export type SavedAnswer = {
 }
 
 export type SavedPracticeState = {
-  schemaVersion: 15
+  schemaVersion: 16
   contentRevision: string
   queue: QuizQuestion[]
   capacity: number
@@ -25,6 +25,7 @@ export type SavedPracticeState = {
   nextPassageBreakAt: number
   readingBreak?: PracticeReadingBreak & { resetsPassageSchedule: boolean }
   wordConnection?: WordConnectionInterlude & { invitation: boolean }
+  pathSetCompletionNotice?: PathSetCompletionNotice
 }
 
 type RawSavedPracticeState = Omit<Partial<SavedPracticeState>, 'schemaVersion'> & { schemaVersion?: number }
@@ -68,14 +69,20 @@ function isWordConnection(value: unknown): value is NonNullable<SavedPracticeSta
   return typeof connection.key === 'string' && typeof connection.title === 'string' && (connection.kind === 'network' || connection.kind === 'pattern') && typeof connection.invitation === 'boolean' && Array.isArray(connection.relationships) && connection.relationships.every((relationship) => !!relationship && typeof relationship === 'object' && typeof relationship.source === 'string' && typeof relationship.target === 'string' && Array.isArray(relationship.meanings) && relationship.meanings.every((meaning) => typeof meaning === 'string'))
 }
 
+function isPathSetCompletionNotice(value: unknown): value is PathSetCompletionNotice {
+  if (!value || typeof value !== 'object') return false
+  const notice = value as Partial<PathSetCompletionNotice>
+  return typeof notice.path_key === 'string' && typeof notice.set_key === 'string' && typeof notice.set_title === 'string' && (notice.next_set_key === null || typeof notice.next_set_key === 'string') && (notice.next_set_title === null || typeof notice.next_set_title === 'string')
+}
+
 export function loadPracticeState(): SavedPracticeState | null {
   try {
     const raw = localStorage.getItem(storageKey())
     if (!raw) return null
     const saved = JSON.parse(raw) as RawSavedPracticeState
-    if (saved.schemaVersion !== 15 || typeof saved.contentRevision !== 'string' || !Array.isArray(saved.queue) || !saved.queue.every(isQuestion) || typeof saved.capacity !== 'number' || saved.capacity < saved.queue.length) return null
+    if (saved.schemaVersion !== 16 || typeof saved.contentRevision !== 'string' || !Array.isArray(saved.queue) || !saved.queue.every(isQuestion) || typeof saved.capacity !== 'number' || saved.capacity < saved.queue.length) return null
     if (saved.currentAnswer && (typeof saved.currentAnswer.questionId !== 'string' || typeof saved.currentAnswer.selectedOptionId !== 'string' || typeof saved.currentAnswer.attemptId !== 'string' || typeof saved.currentAnswer.submitted !== 'boolean' || saved.queue[0]?.question_id !== saved.currentAnswer.questionId)) return null
-    if (typeof saved.quizzesSinceSentenceBreak !== 'number' || saved.quizzesSinceSentenceBreak < 0 || !Number.isInteger(saved.quizzesSinceSentenceBreak) || typeof saved.nextSentenceBreakAt !== 'number' || saved.nextSentenceBreakAt < 3 || saved.nextSentenceBreakAt > 10 || !Number.isInteger(saved.nextSentenceBreakAt) || typeof saved.quizzesSincePassageBreak !== 'number' || saved.quizzesSincePassageBreak < 0 || !Number.isInteger(saved.quizzesSincePassageBreak) || typeof saved.nextPassageBreakAt !== 'number' || saved.nextPassageBreakAt < 20 || saved.nextPassageBreakAt > 25 || !Number.isInteger(saved.nextPassageBreakAt) || (saved.readingBreak !== undefined && !isReadingBreak(saved.readingBreak)) || (saved.wordConnection !== undefined && !isWordConnection(saved.wordConnection))) return null
+    if (typeof saved.quizzesSinceSentenceBreak !== 'number' || saved.quizzesSinceSentenceBreak < 0 || !Number.isInteger(saved.quizzesSinceSentenceBreak) || typeof saved.nextSentenceBreakAt !== 'number' || saved.nextSentenceBreakAt < 3 || saved.nextSentenceBreakAt > 10 || !Number.isInteger(saved.nextSentenceBreakAt) || typeof saved.quizzesSincePassageBreak !== 'number' || saved.quizzesSincePassageBreak < 0 || !Number.isInteger(saved.quizzesSincePassageBreak) || typeof saved.nextPassageBreakAt !== 'number' || saved.nextPassageBreakAt < 20 || saved.nextPassageBreakAt > 25 || !Number.isInteger(saved.nextPassageBreakAt) || (saved.readingBreak !== undefined && !isReadingBreak(saved.readingBreak)) || (saved.wordConnection !== undefined && !isWordConnection(saved.wordConnection)) || (saved.pathSetCompletionNotice !== undefined && !isPathSetCompletionNotice(saved.pathSetCompletionNotice))) return null
     return saved as SavedPracticeState
   } catch {
     return null

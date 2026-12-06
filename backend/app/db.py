@@ -115,6 +115,13 @@ CREATE TABLE IF NOT EXISTS word_connection_progress (
 );
 CREATE INDEX IF NOT EXISTS idx_word_connection_progress_user_last_prompted
   ON word_connection_progress(user_id, last_prompted_attempt_count, last_prompted_at);
+CREATE TABLE IF NOT EXISTS path_set_completion_notice_progress (
+  user_id INTEGER NOT NULL DEFAULT 1,
+  path_key TEXT NOT NULL,
+  set_key TEXT NOT NULL,
+  acknowledged_at TEXT NOT NULL,
+  PRIMARY KEY (user_id, path_key, set_key)
+);
 """
 
 
@@ -145,7 +152,7 @@ def initialize_progress_database(path: Path) -> None:
 _USER_SCOPED_TABLES = (
     "card_progress", "practice_attempts", "focus_vocabulary", "active_learning_set", "active_learning_path",
     "grammar_guide_progress", "learning_landmark_progress", "passage_reading_progress", "issued_questions",
-    "form_introduction_progress", "word_connection_progress",
+    "form_introduction_progress", "word_connection_progress", "path_set_completion_notice_progress",
 )
 _current_user_id: ContextVar[int | None] = ContextVar("current_user_id", default=None)
 
@@ -1089,6 +1096,57 @@ def continue_active_learning_path(content_path: Path, progress_path: Path) -> di
         )
         _set_active_learning_set(connection, set_key)
     return {"path_key": path_key, "set_key": set_key}
+
+
+def get_active_path_set_completion_notice(content_path: Path, progress_path: Path) -> dict[str, object] | None:
+    """Return the unacknowledged base-word completion milestone for the active path step."""
+    try:
+        with sqlite3.connect(content_path) as connection:
+            attach_user_progress(connection, progress_path)
+            active_path = connection.execute(
+                "SELECT path_key, set_key FROM user_active_learning_path WHERE singleton = 1"
+            ).fetchone()
+            if active_path is None or active_path[1] is None:
+                return None
+            path_key, set_key = active_path
+            steps = _learning_path_steps(connection, path_key)
+            current_step = next((step for step in steps if step["key"] == set_key), None)
+            if current_step is None or current_step["state"] != "completed":
+                return None
+            acknowledged = connection.execute(
+                "SELECT 1 FROM user_path_set_completion_notice_progress WHERE path_key = ? AND set_key = ?",
+                (path_key, set_key),
+            ).fetchone()
+            if acknowledged is not None:
+                return None
+            next_step = next((step for step in steps if step["state"] == "available"), None)
+            return {
+                "path_key": path_key,
+                "set_key": set_key,
+                "set_title": current_step["title"],
+                "next_set_key": next_step["key"] if next_step is not None else None,
+                "next_set_title": next_step["title"] if next_step is not None else None,
+            }
+    except sqlite3.OperationalError:
+        return None
+
+
+def acknowledge_active_path_set_completion(
+    content_path: Path, progress_path: Path, path_key: str, set_key: str,
+) -> bool:
+    """Acknowledge only the current active path set's valid completion milestone."""
+    notice = get_active_path_set_completion_notice(content_path, progress_path)
+    if notice is None or notice["path_key"] != path_key or notice["set_key"] != set_key:
+        return False
+    with sqlite3.connect(progress_path) as connection:
+        connection.execute(
+            """INSERT INTO path_set_completion_notice_progress
+               (user_id, path_key, set_key, acknowledged_at)
+               VALUES (?, ?, ?, ?)
+               ON CONFLICT(user_id, path_key, set_key) DO NOTHING""",
+            (current_user_id(), path_key, set_key, _now().isoformat()),
+        )
+    return True
 
 
 def list_learning_sets(content_path: Path, progress_path: Path) -> list[dict[str, object]]:
