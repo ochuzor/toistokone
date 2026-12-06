@@ -771,21 +771,36 @@ def build_batch_plan(content_path: Path, progress_path: Path, batch_size: int, r
             guide_rows = connection.execute(
                 """SELECT grammar_guides.key, grammar_guides.kind, grammar_guide_triggers.target_form, grammar_guides.title,
                           grammar_guides.summary, grammar_guides.examples_json,
-                          grammar_guide_progress.guide_key IS NOT NULL
+                          grammar_guide_progress.guide_key IS NOT NULL, vocabulary.finnish
                    FROM grammar_guides
                    JOIN grammar_guide_triggers ON grammar_guide_triggers.guide_key = grammar_guides.key
                    LEFT JOIN user_grammar_guide_progress AS grammar_guide_progress
                      ON grammar_guide_progress.guide_key = grammar_guides.key
+                   LEFT JOIN grammar_guide_words ON grammar_guide_words.guide_key = grammar_guides.key
+                   LEFT JOIN vocabulary ON vocabulary.id = grammar_guide_words.vocabulary_id
+                   WHERE NOT EXISTS (
+                       SELECT 1
+                       FROM grammar_guide_prerequisites
+                       LEFT JOIN user_grammar_guide_progress AS prerequisite_progress
+                         ON prerequisite_progress.guide_key = grammar_guide_prerequisites.prerequisite_guide_key
+                       WHERE grammar_guide_prerequisites.guide_key = grammar_guides.key
+                         AND prerequisite_progress.guide_key IS NULL
+                   )
                    ORDER BY grammar_guide_triggers.target_form,
                             CASE grammar_guides.kind WHEN 'form' THEN 0 ELSE 1 END,
                             grammar_guides.key"""
             ).fetchall()
-            for key, kind, target_form, title, summary, examples_json, seen in guide_rows:
-                grammar_guides.setdefault(target_form, []).append({
+            guides_by_form_and_key: dict[tuple[str, str], dict[str, object]] = {}
+            for key, kind, target_form, title, summary, examples_json, seen, target_word in guide_rows:
+                guide = guides_by_form_and_key.setdefault((target_form, key), {
                     "key": key, "kind": kind, "title": title, "summary": summary,
                     "examples": [{"finnish": finnish, "english": english} for finnish, english in json.loads(examples_json)],
-                    "seen": bool(seen),
+                    "seen": bool(seen), "target_words": set(),
                 })
+                if target_word is not None:
+                    guide["target_words"].add(target_word)
+            for (target_form, _), guide in guides_by_form_and_key.items():
+                grammar_guides.setdefault(target_form, []).append(guide)
             for key, surface in connection.execute("SELECT guide_key, surface FROM grammar_guide_government_surfaces"):
                 government_surfaces.setdefault(key, set()).add(surface)
             for key, title, summary, examples_json, seen, surface in connection.execute(
@@ -904,7 +919,12 @@ def build_batch_plan(content_path: Path, progress_path: Path, batch_size: int, r
                         source_sentence = sentence
                         prompt = blank_form(sentence, form_card.form)
                         hint = None
-            guides = [guide for guide in grammar_guides.get(card.target_form, []) if guide["key"] not in government_surfaces]
+            guides = [
+                {key: value for key, value in guide.items() if key != "target_words"}
+                for guide in grammar_guides.get(card.target_form, [])
+                if guide["key"] not in government_surfaces
+                and (not guide["target_words"] or card.base_word in guide["target_words"])
+            ]
             if card.score == 3 and hint is None:
                 matching_government_guides = _government_guide_keys(prompt, government_surfaces)
                 guides.extend({**guide, "sentence_specific": True} for guide in grammar_guides.get(card.target_form, []) if guide["key"] in matching_government_guides)

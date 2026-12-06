@@ -246,6 +246,9 @@ stable guide ID, a concise summary, and at least two
 Finnish-English examples, followed by an H1 title and Markdown detail text. The
 default form-guide metadata uses one supported `form`; an awareness guide uses
 `kind: awareness` plus one or more supported comma-separated `triggers`.
+An awareness guide can add comma-separated `words` to restrict those form
+triggers to exact dictionary base words. The pipeline validates every target
+word and stores the associations with the guide.
 Sentence-specific awareness guides instead use a supported `sentence` trigger;
 their Kaikki-verified surfaces are compared only with a selected score-3
 sentence-cloze prompt. Imperative guidance recognises affirmative second-person
@@ -263,10 +266,10 @@ forms, while treating mapped spoken surfaces as tracked by Content Health.
 Context-dependent pairs that are also valid standard Finnish forms belong in
 learning-set or learning-path landmarks instead of this automatic mapping
 table.
-Sentence-specific guides may declare comma-separated `requires` guide IDs; the
-pipeline validates them and practice exposes the contextual reminder only after
-each prerequisite guide has been acknowledged. Negative conditional, present
-passive, and imperative patterns use this mechanism and their verified
+Guides may declare comma-separated `requires` guide IDs; the pipeline validates
+them and practice exposes the guide only after each prerequisite has been
+acknowledged. Negative conditional, present passive, and imperative patterns
+use this mechanism and their verified
 multi-word surfaces are also treated as tracked by Content Health.
 The content database stores guide text and its form associations. The pipeline
 rejects malformed metadata, duplicate IDs, missing examples, and

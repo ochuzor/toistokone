@@ -472,6 +472,34 @@ class PipelineTests(unittest.TestCase):
                 "SELECT target_form FROM grammar_guide_triggers WHERE guide_key = 'question-particle' ORDER BY ordinal"
             )], ["verb:present-1sg", "verb:present-2sg", "verb:present-3sg"])
 
+    def test_word_targeted_awareness_guide_validates_and_persists_its_dictionary_words(self) -> None:
+        self.write_sources("talo - house\nruoka - food\n")
+        directory = self.root / "grammar-guides"
+        directory.mkdir()
+        (directory / "time.md").write_text(
+            "---\nid: talo-time\nkind: awareness\ntriggers: nominal:essive, nominal:inessive\nwords: talo\n"
+            "summary: A word-specific guide.\nexample: Talona se toimii. | It works as a house.\n"
+            "example: Talossa asun. | I live in the house.\n---\n\n# Talo guide\n",
+            encoding="utf-8",
+        )
+
+        run_import(self.root)
+
+        with sqlite3.connect(self.root / "data" / "content.sqlite") as database:
+            self.assertEqual(database.execute(
+                "SELECT vocabulary.finnish FROM grammar_guide_words JOIN vocabulary ON vocabulary.id = grammar_guide_words.vocabulary_id WHERE guide_key = 'talo-time'"
+            ).fetchall(), [("talo",)])
+
+        (directory / "time.md").write_text(
+            "---\nid: talo-time\nkind: awareness\ntriggers: nominal:essive\nwords: missing, missing\n"
+            "summary: A word-specific guide.\nexample: Talo. | A house.\nexample: Talossa. | In a house.\n---\n\n# Talo guide\n",
+            encoding="utf-8",
+        )
+        with self.assertRaises(ImportValidationError) as raised:
+            run_import(self.root, dry_run=True)
+        self.assertTrue(any("grammar-guide words must be unique" in error for error in raised.exception.report.fatal_errors))
+        self.assertTrue(any("grammar-guide word 'missing' is not in dictionary.txt" in error for error in raised.exception.report.fatal_errors))
+
     def test_object_awareness_guide_accepts_existing_object_form_triggers(self) -> None:
         self.write_sources("talo - house\n")
         directory = self.root / "grammar-guides"

@@ -337,6 +337,10 @@ control and offers a guide chooser when more than one applies. Awareness guides
 can use a supported `sentence` trigger for a Kaikki-verified contextual pattern.
 Use optional comma-separated `requires` guide IDs when a contextual reminder
 must wait until its prerequisite guide has been acknowledged.
+An awareness guide can also use comma-separated `words` to limit its form
+triggers to exact dictionary base words; this is useful for a focused comparison
+such as *vuonna* versus *vuodessa* without showing it for every essive or
+inessive card.
 
 ### Sentence grammar notes
 
@@ -374,6 +378,10 @@ example: Haluatko kahvia? | Do you want coffee?
 example: Onko tämä hyvä? | Is this good?
 ---
 ```
+
+For example, `words: vuosi` limits a guide to form cards whose base word is
+*vuosi*. Word-targeted guides may use `requires`; their triggers are unavailable
+until every prerequisite has been acknowledged.
 
 The pipeline rejects malformed metadata, duplicate IDs, missing
 examples, and unsupported target forms before expensive imports. The first time

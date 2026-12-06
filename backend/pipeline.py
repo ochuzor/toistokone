@@ -282,6 +282,7 @@ class GrammarGuide:
     examples: tuple[tuple[str, str], ...]
     details_markdown: str
     government_lemmas: tuple[str, ...] = ()
+    target_words: tuple[str, ...] = ()
     sentence_trigger: str | None = None
     prerequisite_guide_keys: tuple[str, ...] = ()
 
@@ -592,7 +593,7 @@ def _parse_learning_paths(root: Path, learning_sets: list[LearningSet], report: 
     return learning_paths
 
 
-def _parse_grammar_guides(root: Path, report: ImportReport) -> list[GrammarGuide]:
+def _parse_grammar_guides(root: Path, vocabulary: OrderedDict[str, list[str]], report: ImportReport) -> list[GrammarGuide]:
     directory = root / "grammar-guides"
     paths = sorted(directory.glob("*.md")) if directory.exists() else []
     report.grammar_guide_file_count = len(paths)
@@ -628,8 +629,8 @@ def _parse_grammar_guides(root: Path, report: ImportReport) -> list[GrammarGuide
                     fields["verbs"] = f"{fields['verbs']},{line[6:].strip()}".strip(",")
                 elif ": " in line:
                     field, value = line.split(": ", 1)
-                    if field not in {"id", "kind", "form", "triggers", "sentence", "requires", "summary"} or not value.strip() or field in fields:
-                        report.fatal_errors.append(f"{path}: line {number}: expected unique id, kind, form, triggers, sentence, requires, summary, or example metadata")
+                    if field not in {"id", "kind", "form", "triggers", "words", "sentence", "requires", "summary"} or not value.strip() or field in fields:
+                        report.fatal_errors.append(f"{path}: line {number}: expected unique id, kind, form, triggers, words, sentence, requires, summary, or example metadata")
                     else:
                         fields[field] = value.strip()
                 else:
@@ -654,6 +655,7 @@ def _parse_grammar_guides(root: Path, report: ImportReport) -> list[GrammarGuide
         kind = fields.get("kind", "form")
         target_form = fields.get("form")
         trigger_forms = tuple(part.strip() for part in fields.get("triggers", "").split(",") if part.strip())
+        target_words = tuple(part.strip() for part in fields.get("words", "").split(",") if part.strip())
         government_lemmas = tuple(part.strip().casefold() for part in fields.get("verbs", "").split(",") if part.strip())
         sentence_trigger = fields.get("sentence")
         prerequisite_guide_keys = tuple(part.strip() for part in fields.get("requires", "").split(",") if part.strip())
@@ -672,6 +674,8 @@ def _parse_grammar_guides(root: Path, report: ImportReport) -> list[GrammarGuide
             report.fatal_errors.append(f"{path}: unsupported grammar-guide form '{target_form or ''}'")
         elif kind == "form" and trigger_forms:
             report.fatal_errors.append(f"{path}: form guides require one supported form and no triggers")
+        if target_words and kind != "awareness":
+            report.fatal_errors.append(f"{path}: word-targeted guides require awareness kind")
         if kind == "awareness" and (target_form is not None or (not trigger_forms and sentence_trigger is None)):
             report.fatal_errors.append(f"{path}: awareness guides require triggers or a sentence trigger, and no form")
         if government_lemmas and kind != "awareness":
@@ -685,6 +689,11 @@ def _parse_grammar_guides(root: Path, report: ImportReport) -> list[GrammarGuide
             report.fatal_errors.append(f"{path}: unsupported grammar-guide trigger '{invalid_triggers[0]}'")
         if len(set(trigger_forms)) != len(trigger_forms):
             report.fatal_errors.append(f"{path}: grammar-guide triggers must be unique")
+        if len(set(target_words)) != len(target_words):
+            report.fatal_errors.append(f"{path}: grammar-guide words must be unique")
+        for word in target_words:
+            if word not in vocabulary:
+                report.fatal_errors.append(f"{path}: grammar-guide word '{word}' is not in dictionary.txt")
         if len(set(prerequisite_guide_keys)) != len(prerequisite_guide_keys):
             report.fatal_errors.append(f"{path}: grammar-guide prerequisites must be unique")
         if "summary" not in fields:
@@ -695,7 +704,7 @@ def _parse_grammar_guides(root: Path, report: ImportReport) -> list[GrammarGuide
             report.fatal_errors.append(f"{path}: expected a '# Title' heading")
         effective_triggers = (target_form,) if kind == "form" and target_form in SUPPORTED_GRAMMAR_GUIDE_FORMS else trigger_forms
         if key and kind in {"form", "awareness"} and (effective_triggers or sentence_trigger in SENTENCE_GUIDE_TRIGGERS) and not invalid_triggers and title and "summary" in fields and len(examples) >= 2 and known_ids.get(key, (None,))[0] == path:
-            guides.append(GrammarGuide(key, kind, effective_triggers, title, fields["summary"], tuple(examples), "\n".join(details).strip(), government_lemmas, sentence_trigger, prerequisite_guide_keys))
+            guides.append(GrammarGuide(key, kind, effective_triggers, title, fields["summary"], tuple(examples), "\n".join(details).strip(), government_lemmas, target_words, sentence_trigger, prerequisite_guide_keys))
     guide_keys = {guide.key for guide in guides}
     for guide in guides:
         for prerequisite in guide.prerequisite_guide_keys:
@@ -1084,7 +1093,7 @@ def parse_content(project_root: Path, *, progress: ProgressReporter | None = Non
     learning_paths = _parse_learning_paths(project_root, learning_sets, report)
     if progress:
         progress("Reading grammar guides")
-    grammar_guides = _parse_grammar_guides(project_root, report)
+    grammar_guides = _parse_grammar_guides(project_root, vocabulary, report)
     learning_landmarks = _parse_learning_landmarks(project_root, learning_sets, learning_paths, report)
     if progress:
         progress("Reading word connections")
@@ -1286,6 +1295,8 @@ CREATE INDEX idx_learning_path_sets_set ON learning_path_sets(set_key);
 CREATE TABLE grammar_guides (key TEXT PRIMARY KEY, kind TEXT NOT NULL CHECK (kind IN ('form', 'awareness')), sentence_trigger TEXT, title TEXT NOT NULL, summary TEXT NOT NULL, examples_json TEXT NOT NULL, details_markdown TEXT NOT NULL);
 CREATE TABLE grammar_guide_triggers (guide_key TEXT NOT NULL REFERENCES grammar_guides(key) ON DELETE CASCADE, target_form TEXT NOT NULL, ordinal INTEGER NOT NULL, PRIMARY KEY (guide_key, target_form), UNIQUE (guide_key, ordinal));
 CREATE INDEX idx_grammar_guide_triggers_target_form ON grammar_guide_triggers(target_form, guide_key);
+CREATE TABLE grammar_guide_words (guide_key TEXT NOT NULL REFERENCES grammar_guides(key) ON DELETE CASCADE, vocabulary_id INTEGER NOT NULL REFERENCES vocabulary(id) ON DELETE CASCADE, PRIMARY KEY (guide_key, vocabulary_id));
+CREATE INDEX idx_grammar_guide_words_vocabulary ON grammar_guide_words(vocabulary_id, guide_key);
 CREATE TABLE grammar_guide_government_surfaces (guide_key TEXT NOT NULL REFERENCES grammar_guides(key) ON DELETE CASCADE, surface TEXT NOT NULL, PRIMARY KEY (guide_key, surface));
 CREATE INDEX idx_grammar_guide_government_surfaces_surface ON grammar_guide_government_surfaces(surface, guide_key);
 CREATE TABLE grammar_guide_imperative_surfaces (guide_key TEXT NOT NULL REFERENCES grammar_guides(key) ON DELETE CASCADE, surface TEXT NOT NULL, PRIMARY KEY (guide_key, surface));
@@ -1399,6 +1410,14 @@ def _build_database(path: Path, content: ImportedContent, revision: str) -> None
                     (guide.key, target_form, ordinal)
                     for guide in content.grammar_guides
                     for ordinal, target_form in enumerate(guide.trigger_forms)
+                ],
+            )
+            connection.executemany(
+                "INSERT INTO grammar_guide_words (guide_key, vocabulary_id) VALUES (?, ?)",
+                [
+                    (guide.key, vocabulary_ids[word])
+                    for guide in content.grammar_guides
+                    for word in guide.target_words
                 ],
             )
             connection.executemany(

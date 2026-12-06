@@ -940,6 +940,59 @@ class GrammarBatchTests(unittest.TestCase):
             ("nominal-partitive", "form"), ("predicative-partitive", "awareness"),
         ])
 
+    def test_word_targeted_guide_waits_for_prerequisites_and_excludes_other_words(self) -> None:
+        directory = self.root / "grammar-guides"
+        directory.mkdir()
+        (directory / "essive.md").write_text(
+            "---\nid: nominal-essive\nform: nominal:essive\nsummary: Essive form.\n"
+            "example: Talona se toimii. | It works as a house.\nexample: Koira on ystävänä. | The dog is a friend.\n---\n\n# Essiivi\n",
+            encoding="utf-8",
+        )
+        (directory / "inessive.md").write_text(
+            "---\nid: nominal-inessive\nform: nominal:inessive\nsummary: Inessive form.\n"
+            "example: Talossa asun. | I live in the house.\nexample: Koirassa on voimaa. | There is strength in a dog.\n---\n\n# Inessiivi\n",
+            encoding="utf-8",
+        )
+        (directory / "talo.md").write_text(
+            "---\nid: talo-time\nkind: awareness\ntriggers: nominal:essive, nominal:inessive\nwords: talo\n"
+            "requires: nominal-essive, nominal-inessive\nsummary: Talo-specific guide.\n"
+            "example: Talona se toimii. | It works as a house.\nexample: Talossa asun. | I live in the house.\n---\n\n# Talo guide\n",
+            encoding="utf-8",
+        )
+        run_import(self.root)
+        self.activate_journey((1, 2, 3))
+        self.master_words(self.core_nouns)
+        record_answer(
+            self.progress,
+            CardReference(type="word_form", base_word="talo", target_form="nominal:essive"),
+            "word-targeted-guide", True, cooldown_minutes=0,
+        )
+        record_answer(
+            self.progress,
+            CardReference(type="word_form", base_word="ruoka", target_form="nominal:essive"),
+            "other-word-guide", True, cooldown_minutes=0,
+        )
+
+        before_prerequisites = next(
+            question for question in build_batch(self.content, self.progress, 100, random.Random(12))
+            if question["card"] == {"type": "word_form", "base_word": "talo", "target_form": "nominal:essive"}
+        )
+        self.assertEqual([guide["key"] for guide in before_prerequisites["grammar_guides"]], ["nominal-essive"])
+
+        self.assertTrue(mark_grammar_guide_seen(self.content, self.progress, "nominal-essive"))
+        self.assertTrue(mark_grammar_guide_seen(self.content, self.progress, "nominal-inessive"))
+        after_prerequisites = next(
+            question for question in build_batch(self.content, self.progress, 100, random.Random(12))
+            if question["card"] == {"type": "word_form", "base_word": "talo", "target_form": "nominal:essive"}
+        )
+        self.assertEqual([guide["key"] for guide in after_prerequisites["grammar_guides"]], ["nominal-essive", "talo-time"])
+
+        other_word = next(
+            question for question in build_batch(self.content, self.progress, 100, random.Random(12))
+            if question["card"] == {"type": "word_form", "base_word": "ruoka", "target_form": "nominal:essive"}
+        )
+        self.assertEqual([guide["key"] for guide in other_word["grammar_guides"]], ["nominal-essive"])
+
     def test_sentence_break_uses_mastered_base_words_and_forms_and_ignores_stale_progress(self) -> None:
         self.assertEqual(build_sentence_break(self.content, self.progress), [])
         self.master("talo")
