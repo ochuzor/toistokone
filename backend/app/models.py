@@ -319,6 +319,17 @@ class LearningLandmarkDetail(LearningLandmarkSummary):
     details_markdown: str
 
 
+class GuidanceReference(BaseModel):
+    source: Literal["guide", "note", "landmark"]
+    key: str
+
+
+class GuidanceBundle(BaseModel):
+    automatic: list[GuidanceReference] = Field(default_factory=list)
+    on_demand: list[GuidanceReference] = Field(default_factory=list)
+    landmark_reminders: list[GuidanceReference] = Field(default_factory=list)
+
+
 class QuizQuestion(BaseModel):
     question_id: str
     expires_at: str
@@ -331,6 +342,7 @@ class QuizQuestion(BaseModel):
     grammar_guides: list[GrammarGuideSummary] = Field(default_factory=list)
     sentence_notes: list[SentenceNoteSummary] = Field(default_factory=list)
     learning_landmarks: list[LearningLandmarkSummary] = Field(default_factory=list)
+    guidance: GuidanceBundle = Field(default_factory=GuidanceBundle)
     journey_explanation: JourneyCardExplanation
 
 
@@ -343,6 +355,7 @@ class PracticeSentence(BaseModel):
     english_translations: list[str]
     grammar_guides: list[GrammarGuideSummary] = Field(default_factory=list)
     sentence_notes: list[SentenceNoteSummary] = Field(default_factory=list)
+    guidance: GuidanceBundle = Field(default_factory=GuidanceBundle)
 
 
 class PracticePassageParagraph(BaseModel):
@@ -360,6 +373,7 @@ class SentenceBreakResponse(BaseModel):
     kind: Literal["sentences", "passage"]
     sentences: list[PracticeSentence] = Field(default_factory=list)
     passage: PracticePassage | None = None
+    guidance: GuidanceBundle = Field(default_factory=GuidanceBundle)
 
 
 class PassageReadResponse(BaseModel):

@@ -387,6 +387,13 @@ the relationship between partitive and total objects. The object note appears
 on existing Genetiivi, Partitiivi, nominative-plural, and personal-pronoun
 accusative cards; it does not add a new card type or change scoring.
 
+Practice delivers teaching material through a shared guidance engine. It shows
+at most one automatic introduction before a card: an unseen learning landmark
+comes before a form guide, which comes before an eligible awareness guide.
+Other applicable guides and sentence notes remain available through `?`.
+This keeps the current guide behaviour consistent and leaves room for future
+optional word-connection activities without changing mastery scoring.
+
 For spoken-Finnish recognition in reading breaks, maintain the two-column table
 in `puhekieli/mappings.md`. Each row maps one standard Finnish surface to one
 spoken surface, for example `olen | oon`. These mappings do not create cards or

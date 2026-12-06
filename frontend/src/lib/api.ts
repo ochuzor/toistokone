@@ -19,6 +19,7 @@ export type QuizQuestion = {
   grammar_guides: GrammarGuideSummary[]
   sentence_notes: SentenceNote[]
   learning_landmarks: LearningLandmarkSummary[]
+  guidance: GuidanceBundle
   journey_explanation: JourneyCardExplanation
 }
 
@@ -52,6 +53,8 @@ export type SentenceNote = {
 }
 export type LearningLandmarkSummary = { key: string; target_type: 'path' | 'set'; target_key: string; title: string; summary: string; examples: { finnish: string; english: string }[]; seen: boolean }
 export type LearningLandmarkDetail = LearningLandmarkSummary & { details_markdown: string }
+export type GuidanceReference = { source: 'guide' | 'note' | 'landmark'; key: string }
+export type GuidanceBundle = { automatic: GuidanceReference[]; on_demand: GuidanceReference[]; landmark_reminders: GuidanceReference[] }
 
 export type AnswerResult = {
   correct: boolean
@@ -66,6 +69,7 @@ export type PracticeSentence = {
   english_translations: string[]
   grammar_guides: GrammarGuideSummary[]
   sentence_notes: SentenceNote[]
+  guidance: GuidanceBundle
 }
 
 export type PracticePassage = {
@@ -75,8 +79,8 @@ export type PracticePassage = {
 }
 
 export type PracticeReadingBreak =
-  | { kind: 'sentences'; sentences: PracticeSentence[]; passage: null }
-  | { kind: 'passage'; sentences: PracticeSentence[]; passage: PracticePassage }
+  | { kind: 'sentences'; sentences: PracticeSentence[]; passage: null; guidance: GuidanceBundle }
+  | { kind: 'passage'; sentences: PracticeSentence[]; passage: PracticePassage; guidance: GuidanceBundle }
 
 export type Stats = {
   activity: {

@@ -11,6 +11,7 @@ from .db import answer_issued_question, card_exists, clear_issued_questions, con
 from .content_health import get_learning_path_readiness, get_stored_content_health_category
 from .models import ActiveLearningPathRequest, ActiveLearningPathResponse, ActiveLearningSetRequest, ActiveLearningSetResponse, AdminUser, AdminUsersResponse, AnswerRequest, AnswerResult, ChangePasswordRequest, ContentHealthCategory, ContentHealthResponse, ContentVersionResponse, CreateAdminUserRequest, FocusWordRequest, FocusWordResponse, GrammarGuideDetail, GrammarGuideSeenResponse, LearningJourneySummary, LearningLandmarkDetail, LearningPathDetail, LearningPathReadinessDetail, LearningPathReadinessResponse, LearningPathsResponse, LearningSetDetail, LearningSetsResponse, PassageReadResponse, RecommendationsResponse, ResetRequest, ResetResult, SentenceBreakResponse, StatsResponse, TemporaryPasswordResponse, VocabularyResponse
 from .models import QuizBatchResponse
+from .guidance import reading_break_guidance
 from .quiz import build_batch_plan, build_passage_break, build_sentence_break
 from .recommendations import get_recommendations
 from .auth import authenticate, change_password, configure_admin, create_session, create_temporary_user, deactivate_user, initialize as initialize_accounts, list_users, reset_temporary_password, revoke_session, user_for_session
@@ -454,10 +455,8 @@ def sentence_break(prefer_passage: bool = False) -> SentenceBreakResponse:
         passage = build_passage_break(settings.content_db_path, current_progress_path())
         if passage is not None:
             return SentenceBreakResponse(kind="passage", passage=passage)
-    return SentenceBreakResponse(
-        kind="sentences",
-        sentences=build_sentence_break(settings.content_db_path, current_progress_path())
-    )
+    sentences = build_sentence_break(settings.content_db_path, current_progress_path())
+    return SentenceBreakResponse(kind="sentences", sentences=sentences, guidance=reading_break_guidance(sentences))
 
 
 @app.post("/api/practice/passages/{passage_key}/read", response_model=PassageReadResponse)

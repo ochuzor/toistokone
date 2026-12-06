@@ -1,7 +1,8 @@
 import { Fragment, useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 
-import { fetchBatch, fetchContentVersion, fetchLearningSets, fetchSentenceBreak, markGrammarGuideSeen, markLearningLandmarkSeen, markPassageRead, type GrammarGuideSummary, type PracticeReadingBreak, type QuizQuestion, type SentenceNote, resetMastery, submitAnswer } from '../lib/api'
+import { fetchBatch, fetchContentVersion, fetchLearningSets, fetchSentenceBreak, markGrammarGuideSeen, markLearningLandmarkSeen, markPassageRead, type GrammarGuideSummary, type PracticeReadingBreak, type QuizQuestion, resetMastery, submitAnswer } from '../lib/api'
+import { automaticGuidance, guidanceKey, landmarkReminders, onDemandGuidance, type HelpGuidanceItem } from '../lib/guidance'
 import { englishNominalCue } from '../lib/nominalCues'
 import { cardKey, clearPracticeState, loadPracticeState, randomPassageBreakInterval, randomSentenceBreakInterval, savePracticeState, type SavedAnswer } from '../lib/queue'
 
@@ -21,17 +22,6 @@ function verbTenseLabel(targetForm: string): string | null {
   if (targetForm.startsWith('verb:past-')) return 'Past tense · imperfekti'
   if (targetForm.startsWith('verb:conditional-')) return 'Conditional · konditionaali'
   return null
-}
-
-type SentenceHelpItem =
-  | { key: string; type: 'guide'; guide: GrammarGuideSummary }
-  | { key: string; type: 'note'; note: SentenceNote }
-
-function sentenceHelpItems(guides: GrammarGuideSummary[], notes: SentenceNote[]): SentenceHelpItem[] {
-  return [
-    ...guides.map((guide) => ({ key: `guide:${guide.key}`, type: 'guide' as const, guide })),
-    ...notes.map((note) => ({ key: `note:${note.key}`, type: 'note' as const, note })),
-  ]
 }
 
 function inlineMarkdown(text: string) {
@@ -64,14 +54,13 @@ export default function Practice() {
   const [readingBreak, setReadingBreak] = useState<(PracticeReadingBreak & { resetsPassageSchedule: boolean }) | null>(null)
   const [loadingReadingBreak, setLoadingReadingBreak] = useState(false)
   const [activeLearningSet, setActiveLearningSet] = useState<string | null>(null)
-  const [seenGuideKeys, setSeenGuideKeys] = useState<Set<string>>(() => new Set())
+  const [acknowledgedGuidanceKeys, setAcknowledgedGuidanceKeys] = useState<Set<string>>(() => new Set())
   const [questionHelpOpen, setQuestionHelpOpen] = useState(false)
   const [selectedQuestionHelpKey, setSelectedQuestionHelpKey] = useState<string | null>(null)
-  const [introducedGuideQuestionId, setIntroducedGuideQuestionId] = useState<string | null>(null)
-  const [introducedLandmarkQuestionId, setIntroducedLandmarkQuestionId] = useState<string | null>(null)
+  const [introducedGuidanceQuestionId, setIntroducedGuidanceQuestionId] = useState<string | null>(null)
   const [sentenceGuideHelpOpen, setSentenceGuideHelpOpen] = useState(false)
   const [selectedSentenceHelpKey, setSelectedSentenceHelpKey] = useState<string | null>(null)
-  const [activeSentenceHelpItems, setActiveSentenceHelpItems] = useState<SentenceHelpItem[]>([])
+  const [activeSentenceHelpItems, setActiveSentenceHelpItems] = useState<HelpGuidanceItem[]>([])
   const [journeyHelpOpen, setJourneyHelpOpen] = useState(false)
   const refillInFlight = useRef(false)
   const initialLoadInFlight = useRef(false)
@@ -88,28 +77,31 @@ export default function Practice() {
   const nominalEnglishCue = current && isNominalPrompt ? englishNominalCue(current.card.target_form) : null
   const tenseLabel = current?.card.type === 'word_form' && current.hint ? verbTenseLabel(current.card.target_form) : null
   const grammarGuides = current?.grammar_guides ?? []
-  const questionHelpItems = sentenceHelpItems(grammarGuides, current?.sentence_notes ?? [])
-  const automaticGuide = grammarGuides.find((guide) => !guide.seen && !seenGuideKeys.has(guide.key) && (guide.kind === 'form' || current?.score !== 3 || guide.sentence_specific))
-  const selectedQuestionHelp = questionHelpItems.find((item) => item.key === selectedQuestionHelpKey) ?? (questionHelpItems.length === 1 ? questionHelpItems[0] : null)
-  const automaticLandmark = (current?.learning_landmarks ?? []).find((landmark) => !landmark.seen)
-  const showLandmarkIntro = !!automaticLandmark && !answer && introducedLandmarkQuestionId !== current?.question_id
-  const showGuideIntro = !!automaticGuide && !answer && introducedGuideQuestionId !== current?.question_id && introducedLandmarkQuestionId !== current?.question_id
+  const questionSources = { guides: grammarGuides, notes: current?.sentence_notes ?? [], landmarks: current?.learning_landmarks ?? [] }
+  const questionHelpItems = onDemandGuidance(current?.guidance, questionSources)
+  const automaticQuestionGuidance = automaticGuidance(current?.guidance, questionSources, acknowledgedGuidanceKeys)
+  const selectedQuestionHelp = questionHelpItems.find((item) => `${item.source}:${item.key}` === selectedQuestionHelpKey) ?? (questionHelpItems.length === 1 ? questionHelpItems[0] : null)
+  const landmarkLinks = landmarkReminders(current?.guidance, questionSources)
+  const automaticLandmark = automaticQuestionGuidance?.source === 'landmark' ? automaticQuestionGuidance.landmark : null
+  const automaticGuide = automaticQuestionGuidance?.source === 'guide' ? automaticQuestionGuidance.guide : null
+  const showLandmarkIntro = !!automaticLandmark && !answer && introducedGuidanceQuestionId !== current?.question_id
+  const showGuideIntro = !!automaticGuide && !answer && introducedGuidanceQuestionId !== current?.question_id
   const sentenceGuides: GrammarGuideSummary[] = readingBreak?.kind === 'sentences'
     ? Array.from(new Map(readingBreak.sentences.flatMap((sentence) => sentence.grammar_guides).map((guide) => [guide.key, guide])).values())
     : []
-  const automaticSentenceGuide = sentenceGuides.find((guide) => !guide.seen && !seenGuideKeys.has(guide.key))
-  const selectedSentenceHelp = activeSentenceHelpItems.find((item) => item.key === selectedSentenceHelpKey) ?? (activeSentenceHelpItems.length === 1 ? activeSentenceHelpItems[0] : null)
+  const automaticSentenceItem = automaticGuidance(readingBreak?.guidance, { guides: sentenceGuides, notes: [] }, acknowledgedGuidanceKeys)
+  const automaticSentenceGuide = automaticSentenceItem?.source === 'guide' ? automaticSentenceItem.guide : null
+  const selectedSentenceHelp = activeSentenceHelpItems.find((item) => `${item.source}:${item.key}` === selectedSentenceHelpKey) ?? (activeSentenceHelpItems.length === 1 ? activeSentenceHelpItems[0] : null)
 
   useEffect(() => {
     setQuestionHelpOpen(false)
     setSelectedQuestionHelpKey(null)
-    setIntroducedGuideQuestionId(null)
-    setIntroducedLandmarkQuestionId(null)
+    setIntroducedGuidanceQuestionId(null)
     setJourneyHelpOpen(false)
   }, [current?.question_id])
 
   useEffect(() => {
-    if (contentRevision && (queue.length || readingBreak)) savePracticeState({ schemaVersion: 13, contentRevision, queue, capacity: Math.max(capacity, queue.length), quizzesSinceSentenceBreak, nextSentenceBreakAt, quizzesSincePassageBreak, nextPassageBreakAt, ...(answer ? { currentAnswer: answer } : {}), ...(readingBreak ? { readingBreak } : {}) })
+    if (contentRevision && (queue.length || readingBreak)) savePracticeState({ schemaVersion: 14, contentRevision, queue, capacity: Math.max(capacity, queue.length), quizzesSinceSentenceBreak, nextSentenceBreakAt, quizzesSincePassageBreak, nextPassageBreakAt, ...(answer ? { currentAnswer: answer } : {}), ...(readingBreak ? { readingBreak } : {}) })
     else if (!loading) clearPracticeState()
   }, [answer, capacity, contentRevision, loading, nextPassageBreakAt, nextSentenceBreakAt, queue, quizzesSincePassageBreak, quizzesSinceSentenceBreak, readingBreak])
 
@@ -217,7 +209,7 @@ export default function Practice() {
     if (!current || answer) return
     const pending: SavedAnswer = { questionId: current.question_id, selectedOptionId: optionId, attemptId: crypto.randomUUID(), submitted: false }
     setAnswer(pending)
-    if (contentRevision) savePracticeState({ schemaVersion: 13, contentRevision, queue, capacity, quizzesSinceSentenceBreak, nextSentenceBreakAt, quizzesSincePassageBreak, nextPassageBreakAt, currentAnswer: pending, ...(readingBreak ? { readingBreak } : {}) })
+    if (contentRevision) savePracticeState({ schemaVersion: 14, contentRevision, queue, capacity, quizzesSinceSentenceBreak, nextSentenceBreakAt, quizzesSincePassageBreak, nextPassageBreakAt, currentAnswer: pending, ...(readingBreak ? { readingBreak } : {}) })
     void submitPendingAnswer(current, pending)
   }
 
@@ -234,8 +226,8 @@ export default function Practice() {
     if (!automaticGuide || !current) return
     try {
       await markGrammarGuideSeen(automaticGuide.key)
-      setSeenGuideKeys((keys) => new Set(keys).add(automaticGuide.key))
-      setIntroducedGuideQuestionId(current.question_id)
+      setAcknowledgedGuidanceKeys((keys) => new Set(keys).add(guidanceKey({ source: 'guide', key: automaticGuide.key })))
+      setIntroducedGuidanceQuestionId(current.question_id)
       setQueue((questions) => questions.map((question) => ({
         ...question,
         grammar_guides: question.grammar_guides.map((guide) => guide.key === automaticGuide.key ? { ...guide, seen: true } : guide),
@@ -247,7 +239,7 @@ export default function Practice() {
     if (!automaticSentenceGuide) return
     try {
       await markGrammarGuideSeen(automaticSentenceGuide.key)
-      setSeenGuideKeys((keys) => new Set(keys).add(automaticSentenceGuide.key))
+      setAcknowledgedGuidanceKeys((keys) => new Set(keys).add(guidanceKey({ source: 'guide', key: automaticSentenceGuide.key })))
       setReadingBreak((previous) => previous?.kind === 'sentences' ? {
         ...previous,
         sentences: previous.sentences.map((sentence) => ({
@@ -260,7 +252,7 @@ export default function Practice() {
   }
   const continueLandmark = async () => {
     if (!automaticLandmark || !current) return
-    try { await markLearningLandmarkSeen(automaticLandmark.key); setIntroducedLandmarkQuestionId(current.question_id); setQueue((items) => items.map((question) => ({ ...question, learning_landmarks: question.learning_landmarks.map((item) => item.key === automaticLandmark.key ? { ...item, seen: true } : item) }))); setError(null) }
+    try { await markLearningLandmarkSeen(automaticLandmark.key); setAcknowledgedGuidanceKeys((keys) => new Set(keys).add(guidanceKey({ source: 'landmark', key: automaticLandmark.key }))); setIntroducedGuidanceQuestionId(current.question_id); setQueue((items) => items.map((question) => ({ ...question, learning_landmarks: question.learning_landmarks.map((item) => item.key === automaticLandmark.key ? { ...item, seen: true } : item) }))); setError(null) }
     catch (caught) { setError(caught instanceof Error ? caught.message : 'Unable to save that you read this introduction.') }
   }
 
@@ -348,11 +340,11 @@ export default function Practice() {
       <p className="eyebrow">Reading break</p>
       <h1>Read these sentences</h1>
       <div className="sentence-list">{readingBreak.sentences.map((sentence) => {
-        const helpItems = sentenceHelpItems(sentence.grammar_guides, sentence.sentence_notes)
-        return <article className="practice-sentence" key={sentence.finnish}><div className="practice-sentence-heading"><p>{sentence.finnish}</p>{helpItems.length > 0 && <button aria-label={helpItems.length === 1 ? `Help: ${helpItems[0].type === 'guide' ? helpItems[0].guide.title : helpItems[0].note.title}` : 'Sentence tips'} className="sentence-guide-help" onClick={() => { setActiveSentenceHelpItems(helpItems); setSelectedSentenceHelpKey(helpItems.length === 1 ? helpItems[0].key : null); setSentenceGuideHelpOpen(true) }} type="button">?</button>}</div>{sentence.english_translations.map((translation) => <small key={translation}>{translation}</small>)}</article>
+        const helpItems = onDemandGuidance(sentence.guidance, { guides: sentence.grammar_guides, notes: sentence.sentence_notes })
+        return <article className="practice-sentence" key={sentence.finnish}><div className="practice-sentence-heading"><p>{sentence.finnish}</p>{helpItems.length > 0 && <button aria-label={helpItems.length === 1 ? `Help: ${helpItems[0].source === 'guide' ? helpItems[0].guide.title : helpItems[0].note.title}` : 'Sentence tips'} className="sentence-guide-help" onClick={() => { setActiveSentenceHelpItems(helpItems); setSelectedSentenceHelpKey(helpItems.length === 1 ? `${helpItems[0].source}:${helpItems[0].key}` : null); setSentenceGuideHelpOpen(true) }} type="button">?</button>}</div>{sentence.english_translations.map((translation) => <small key={translation}>{translation}</small>)}</article>
       })}</div>
-      {sentenceGuideHelpOpen && selectedSentenceHelp && <div className="grammar-guide-dialog-backdrop" role="presentation" onClick={() => setSentenceGuideHelpOpen(false)}><section aria-labelledby="sentence-guide-help-title" aria-modal="true" className="grammar-guide-dialog" onClick={(event) => event.stopPropagation()} role="dialog"><button aria-label="Close grammar help" className="grammar-guide-close" onClick={() => setSentenceGuideHelpOpen(false)} type="button">×</button>{selectedSentenceHelp.type === 'guide' ? <><p className="eyebrow">Reading tip</p><h2 id="sentence-guide-help-title">{selectedSentenceHelp.guide.title}</h2><p>{selectedSentenceHelp.guide.summary}</p><div className="grammar-guide-examples">{selectedSentenceHelp.guide.examples.map((example) => <p key={example.finnish}><strong>{example.finnish}</strong><span>{example.english}</span></p>)}</div><Link className="text-button" to={`/grammar-guides/${selectedSentenceHelp.guide.key}`}>Learn more</Link></> : <><p className="eyebrow">Sentence note</p><h2 id="sentence-guide-help-title">{selectedSentenceHelp.note.title}</h2><p>{selectedSentenceHelp.note.summary}</p><div className="grammar-guide-body">{sentenceNoteBody(selectedSentenceHelp.note.details_markdown)}</div><Link className="text-button" to={`/grammar-guides/${selectedSentenceHelp.note.guide_key}`}>Learn more about this grammar</Link></>}</section></div>}
-      {sentenceGuideHelpOpen && !selectedSentenceHelp && <div className="grammar-guide-dialog-backdrop" role="presentation" onClick={() => setSentenceGuideHelpOpen(false)}><section aria-labelledby="sentence-guide-help-title" aria-modal="true" className="grammar-guide-dialog" onClick={(event) => event.stopPropagation()} role="dialog"><button aria-label="Close grammar help" className="grammar-guide-close" onClick={() => setSentenceGuideHelpOpen(false)} type="button">×</button><p className="eyebrow">Sentence tips</p><h2 id="sentence-guide-help-title">Helpful reminders</h2><div className="grammar-guide-choice-list">{activeSentenceHelpItems.map((item) => <button key={item.key} onClick={() => setSelectedSentenceHelpKey(item.key)} type="button"><strong>{item.type === 'guide' ? item.guide.title : item.note.title}</strong></button>)}</div></section></div>}
+      {sentenceGuideHelpOpen && selectedSentenceHelp && <div className="grammar-guide-dialog-backdrop" role="presentation" onClick={() => setSentenceGuideHelpOpen(false)}><section aria-labelledby="sentence-guide-help-title" aria-modal="true" className="grammar-guide-dialog" onClick={(event) => event.stopPropagation()} role="dialog"><button aria-label="Close grammar help" className="grammar-guide-close" onClick={() => setSentenceGuideHelpOpen(false)} type="button">×</button>{selectedSentenceHelp.source === 'guide' ? <><p className="eyebrow">Reading tip</p><h2 id="sentence-guide-help-title">{selectedSentenceHelp.guide.title}</h2><p>{selectedSentenceHelp.guide.summary}</p><div className="grammar-guide-examples">{selectedSentenceHelp.guide.examples.map((example) => <p key={example.finnish}><strong>{example.finnish}</strong><span>{example.english}</span></p>)}</div><Link className="text-button" to={`/grammar-guides/${selectedSentenceHelp.guide.key}`}>Learn more</Link></> : <><p className="eyebrow">Sentence note</p><h2 id="sentence-guide-help-title">{selectedSentenceHelp.note.title}</h2><p>{selectedSentenceHelp.note.summary}</p><div className="grammar-guide-body">{sentenceNoteBody(selectedSentenceHelp.note.details_markdown)}</div><Link className="text-button" to={`/grammar-guides/${selectedSentenceHelp.note.guide_key}`}>Learn more about this grammar</Link></>}</section></div>}
+      {sentenceGuideHelpOpen && !selectedSentenceHelp && <div className="grammar-guide-dialog-backdrop" role="presentation" onClick={() => setSentenceGuideHelpOpen(false)}><section aria-labelledby="sentence-guide-help-title" aria-modal="true" className="grammar-guide-dialog" onClick={(event) => event.stopPropagation()} role="dialog"><button aria-label="Close grammar help" className="grammar-guide-close" onClick={() => setSentenceGuideHelpOpen(false)} type="button">×</button><p className="eyebrow">Sentence tips</p><h2 id="sentence-guide-help-title">Helpful reminders</h2><div className="grammar-guide-choice-list">{activeSentenceHelpItems.map((item) => <button key={`${item.source}:${item.key}`} onClick={() => setSelectedSentenceHelpKey(`${item.source}:${item.key}`)} type="button"><strong>{item.source === 'guide' ? item.guide.title : item.note.title}</strong></button>)}</div></section></div>}
       <button className="button next-button" onClick={() => void next()}>Next</button>
     </>}
   </section>
@@ -361,7 +353,7 @@ export default function Practice() {
   return <section className={`card practice-card${answer?.submitted ? ' feedback-visible' : ''}`}>
     <div className="practice-header"><div><p className="eyebrow">Practice</p><p className="queue-progress">{queue.length} card{queue.length === 1 ? '' : 's'} remaining</p></div><span aria-label={masteryLabel(score)} className="mastery-icon" title={masteryLabel(score)}>{masteryIcon(score)}</span></div>
     <div className="progress-track" aria-label="Queue progress"><div className="progress-fill" style={{ width: `${capacity ? queue.length / capacity * 100 : 0}%` }} /></div>
-    {activeLearningSet && <p className="active-learning-set">Learning set: {activeLearningSet}{(current.learning_landmarks?.length ?? 0) === 1 && <Link aria-label="Open learning note" className="learning-landmark-help" to={`/learning-landmarks/${current.learning_landmarks[0].key}`}>?</Link>}</p>}
+    {activeLearningSet && <p className="active-learning-set">Learning set: {activeLearningSet}{landmarkLinks.length === 1 && <Link aria-label="Open learning note" className="learning-landmark-help" to={`/learning-landmarks/${landmarkLinks[0].key}`}>?</Link>}</p>}
     {queueNotice && <p className="notice" role="status">{queueNotice}</p>}
     {showLandmarkIntro ? <section className="grammar-guide-intro">
       <p className="eyebrow">Learning landmark</p><h1>{automaticLandmark.title}</h1><p>{automaticLandmark.summary}</p>
@@ -375,7 +367,7 @@ export default function Practice() {
       {error && <p className="error" role="alert">{error}</p>}
       <div className="grammar-guide-actions"><Link className="text-button" to={`/grammar-guides/${automaticGuide.key}`}>Learn more</Link><button className="button" onClick={() => void continueGrammarGuide()}>Continue to question</button></div>
     </section> : <>
-    {questionHelpItems.length > 0 && <button aria-label={questionHelpItems.length === 1 ? `Help: ${questionHelpItems[0].type === 'guide' ? questionHelpItems[0].guide.title : questionHelpItems[0].note.title}` : 'Grammar tips'} className="grammar-guide-help" onClick={() => { setSelectedQuestionHelpKey(questionHelpItems.length === 1 ? questionHelpItems[0].key : null); setQuestionHelpOpen(true) }} type="button">?</button>}
+    {questionHelpItems.length > 0 && <button aria-label={questionHelpItems.length === 1 ? `Help: ${questionHelpItems[0].source === 'guide' ? questionHelpItems[0].guide.title : questionHelpItems[0].note.title}` : 'Grammar tips'} className="grammar-guide-help" onClick={() => { setSelectedQuestionHelpKey(questionHelpItems.length === 1 ? `${questionHelpItems[0].source}:${questionHelpItems[0].key}` : null); setQuestionHelpOpen(true) }} type="button">?</button>}
     {nominalPrompt ? <div className="nominal-prompt">
       <p className="nominal-base">{current.hint}</p>
       <p className="nominal-instruction">Choose the <strong>{nominalPrompt.formName}</strong>{(nominalPrompt.questionCue || nominalEnglishCue) && <span>{nominalPrompt.questionCue}{nominalPrompt.questionCue && nominalEnglishCue ? ' ' : ''}{nominalEnglishCue && `(${nominalEnglishCue})`}</span>}</p>
@@ -401,7 +393,7 @@ export default function Practice() {
       return <button className={`option${feedbackClass}`} disabled={!!answer} key={option.id} onClick={() => chooseOption(option.id)}>{option.text}</button>
     })}</div>
     {answer && <div className="feedback" role="status">{result ? <><p>{result.correct ? 'Correct!' : 'Not quite — the correct answer is highlighted.'}</p><button className="text-button" onClick={() => void reset()}>Reset mastery</button><button className="button next-button" onClick={() => void next()}>Next</button></> : <><p>Saving your answer…</p>{error && <button className="button" onClick={() => void submitPendingAnswer(current, answer)}>Retry submission</button>}</>}</div>}
-    {questionHelpOpen && <div className="grammar-guide-dialog-backdrop" role="presentation" onClick={() => setQuestionHelpOpen(false)}><section aria-labelledby="grammar-guide-help-title" aria-modal="true" className="grammar-guide-dialog" onClick={(event) => event.stopPropagation()} role="dialog"><button aria-label="Close grammar help" className="grammar-guide-close" onClick={() => setQuestionHelpOpen(false)} type="button">×</button>{selectedQuestionHelp ? selectedQuestionHelp.type === 'guide' ? <><p className="eyebrow">Grammar tip</p><h2 id="grammar-guide-help-title">{selectedQuestionHelp.guide.title}</h2><p>{selectedQuestionHelp.guide.summary}</p><div className="grammar-guide-examples">{selectedQuestionHelp.guide.examples.map((example) => <p key={example.finnish}><strong>{example.finnish}</strong><span>{example.english}</span></p>)}</div>{questionHelpItems.length > 1 && <button className="text-button" onClick={() => setSelectedQuestionHelpKey(null)} type="button">All grammar tips</button>}<Link className="text-button" to={`/grammar-guides/${selectedQuestionHelp.guide.key}`}>Learn more</Link></> : <><p className="eyebrow">Sentence note</p><h2 id="grammar-guide-help-title">{selectedQuestionHelp.note.title}</h2><p>{selectedQuestionHelp.note.summary}</p><div className="grammar-guide-body">{sentenceNoteBody(selectedQuestionHelp.note.details_markdown)}</div>{questionHelpItems.length > 1 && <button className="text-button" onClick={() => setSelectedQuestionHelpKey(null)} type="button">All grammar tips</button>}<Link className="text-button" to={`/grammar-guides/${selectedQuestionHelp.note.guide_key}`}>Learn more about this grammar</Link></> : <><p className="eyebrow">Grammar tips</p><h2 id="grammar-guide-help-title">Helpful reminders</h2><div className="grammar-guide-choice-list">{questionHelpItems.map((item) => <button key={item.key} onClick={() => setSelectedQuestionHelpKey(item.key)} type="button"><strong>{item.type === 'guide' ? item.guide.title : item.note.title}</strong>{item.type === 'guide' && !item.guide.seen && <span>New</span>}</button>)}</div></>}</section></div>}
+    {questionHelpOpen && <div className="grammar-guide-dialog-backdrop" role="presentation" onClick={() => setQuestionHelpOpen(false)}><section aria-labelledby="grammar-guide-help-title" aria-modal="true" className="grammar-guide-dialog" onClick={(event) => event.stopPropagation()} role="dialog"><button aria-label="Close grammar help" className="grammar-guide-close" onClick={() => setQuestionHelpOpen(false)} type="button">×</button>{selectedQuestionHelp ? selectedQuestionHelp.source === 'guide' ? <><p className="eyebrow">Grammar tip</p><h2 id="grammar-guide-help-title">{selectedQuestionHelp.guide.title}</h2><p>{selectedQuestionHelp.guide.summary}</p><div className="grammar-guide-examples">{selectedQuestionHelp.guide.examples.map((example) => <p key={example.finnish}><strong>{example.finnish}</strong><span>{example.english}</span></p>)}</div>{questionHelpItems.length > 1 && <button className="text-button" onClick={() => setSelectedQuestionHelpKey(null)} type="button">All grammar tips</button>}<Link className="text-button" to={`/grammar-guides/${selectedQuestionHelp.guide.key}`}>Learn more</Link></> : <><p className="eyebrow">Sentence note</p><h2 id="grammar-guide-help-title">{selectedQuestionHelp.note.title}</h2><p>{selectedQuestionHelp.note.summary}</p><div className="grammar-guide-body">{sentenceNoteBody(selectedQuestionHelp.note.details_markdown)}</div>{questionHelpItems.length > 1 && <button className="text-button" onClick={() => setSelectedQuestionHelpKey(null)} type="button">All grammar tips</button>}<Link className="text-button" to={`/grammar-guides/${selectedQuestionHelp.note.guide_key}`}>Learn more about this grammar</Link></> : <><p className="eyebrow">Grammar tips</p><h2 id="grammar-guide-help-title">Helpful reminders</h2><div className="grammar-guide-choice-list">{questionHelpItems.map((item) => <button key={`${item.source}:${item.key}`} onClick={() => setSelectedQuestionHelpKey(`${item.source}:${item.key}`)} type="button"><strong>{item.source === 'guide' ? item.guide.title : item.note.title}</strong>{item.source === 'guide' && !item.guide.seen && <span>New</span>}</button>)}</div></>}</section></div>}
     {journeyHelpOpen && <div className="grammar-guide-dialog-backdrop" role="presentation" onClick={() => setJourneyHelpOpen(false)}><section aria-labelledby="journey-card-help-title" aria-modal="true" className="grammar-guide-dialog" onClick={(event) => event.stopPropagation()} role="dialog"><button aria-label="Close card explanation" className="grammar-guide-close" onClick={() => setJourneyHelpOpen(false)} type="button">×</button><p className="eyebrow">Learning journey</p><h2 id="journey-card-help-title">Why this card?</h2><p><strong>{current.journey_explanation.mode_label}:</strong> {current.journey_explanation.scope_label}</p><p>{current.journey_explanation.reason}</p></section></div>}
     </>}
   </section>

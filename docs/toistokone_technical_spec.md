@@ -258,6 +258,19 @@ an ordered list and the practice UI exposes them through one help control.
 Only one unseen guide is introduced ahead of a given queued question. Awareness
 guides introduce only on score-0–2 grammar prompts, but remain available through
 help for score-3 sentence-cloze cards.
+
+**Guidance engine:** `backend.app.guidance` owns delivery policy for imported
+grammar guides, sentence notes, and learning landmarks. Quiz and reading-break
+payloads retain their source content and include an ordered `guidance` bundle
+of automatic candidates, on-demand help, and landmark reminders. On an
+ordinary card, an unseen active landmark takes precedence over an unseen form
+guide, which takes precedence over an eligible awareness guide. Sentence notes
+never introduce themselves. On reading breaks, the first unseen applicable
+guide may introduce itself; notes remain behind each sentence's `?` control.
+The frontend acknowledges an item using the existing progress endpoints and
+suppresses it in the loaded queue, so at most one automatic introduction
+interrupts a card. This policy preserves the existing source-specific gates
+and is the extension point for future optional word-connection interludes.
 `GET /api/grammar-guides/{guide_key}` returns the full guide and
 `POST /api/grammar-guides/{guide_key}/seen` idempotently records acknowledgement.
 The frontend interstitial leaves the queued card in place; later help uses the

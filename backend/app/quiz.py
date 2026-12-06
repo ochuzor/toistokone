@@ -11,6 +11,7 @@ from pathlib import Path
 from typing import TypeVar
 
 from .db import attach_user_progress, consume_focus_words, get_active_path_journey, get_active_set_journey, get_free_practice_journey, get_learning_journey_summary
+from .guidance import card_guidance, sentence_guidance
 from .journey import grammar_family_label, grammar_waves
 from .sentences import blank_form, matches_form, tokens
 
@@ -599,6 +600,7 @@ def build_sentence_break(
                 "english_translations": translations,
                 "grammar_guides": deduplicated_guides,
                 "sentence_notes": sentence_notes_by_finnish.get(finnish, []),
+                "guidance": sentence_guidance(deduplicated_guides, sentence_notes_by_finnish.get(finnish, [])),
             })
         return result
 
@@ -912,7 +914,8 @@ def build_batch_plan(content_path: Path, progress_path: Path, batch_size: int, r
                 guides.extend(sentence_guides[key] for key, surfaces in sentence_surfaces.items() if any(matches_form(prompt, surface) for surface in surfaces))
                 if _has_recognized_question_particle(prompt, question_particle_stems):
                     guides.extend(question_particle_guides)
-            questions.append({"question_id": str(uuid.uuid4()), "card": {"type": card.card_type, "base_word": card.base_word, "target_form": card.target_form}, "score": card.score, "prompt": prompt, "hint": hint, "english_translations": english_translations, "options": options, "correct_option_id": correct_id, "grammar_guides": guides, "sentence_notes": sentence_notes_by_finnish.get(source_sentence, []), "learning_landmarks": learning_landmarks, "journey_explanation": _card_journey_explanation(card, journey_summary)})
+            notes = sentence_notes_by_finnish.get(source_sentence, [])
+            questions.append({"question_id": str(uuid.uuid4()), "card": {"type": card.card_type, "base_word": card.base_word, "target_form": card.target_form}, "score": card.score, "prompt": prompt, "hint": hint, "english_translations": english_translations, "options": options, "correct_option_id": correct_id, "grammar_guides": guides, "sentence_notes": notes, "learning_landmarks": learning_landmarks, "guidance": card_guidance(guides, notes, learning_landmarks, card.score), "journey_explanation": _card_journey_explanation(card, journey_summary)})
     consume_focus_words(progress_path, [
         card.base_word for card in selected_cards
         if card.card_type == "vocabulary" and card.focus_requested_at is not None

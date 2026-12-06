@@ -6,6 +6,7 @@
 ## Later
 
 ## Completed
+- [x] Consolidate practice guidance delivery behind a guidance engine
 - [x] Add fairness scheduling for newly available form cards
 - [x] Reserve a new-form introduction slot in practice batches
 - [x] Document the current new-card admission and ranking behavior
