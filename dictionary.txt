@@ -2415,3 +2415,20 @@ valtakunta - domain / independent state; country, state, kingdom, empire, nation
 valtavasti - hugely / enormously / very many, a lot
 valtameri - ocean
 valtakunnallinen - state, national, nationwide
+maanjäristys - earthquake
+valmistelu - preparation / arrangement
+kustannusarvion alitus - minor estimate
+kustannusarvion ylitys - major estimate
+arvioida uudelleen - reassess / re-evaluate / rethink / revise
+arvioida väärin - miscalculate
+arvioida liian suureksi - overrate
+
+valmistaa - to make, prepare / to make, produce, manufacture / to prepare
+valmistaja - manufacturer
+valmistus - manufacturing, making, fabrication, production
+työhuone - office, study / workroom
+kustannus - expense, cost / publishing
+kustannusarvio - budget / cost estimate
+arvio - estimate, assessment, evaluation / estimate / review, assessment
+arvioija - assessor, estimator / synonym of arvostelija / grader
+arviointi - evaluation, assessment / review, criticism / valuation, assessment

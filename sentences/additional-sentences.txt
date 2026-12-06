@@ -845,3 +845,5 @@ Keinotekoisen solun luominen on onnistunut. - The creation of an artificial cell
 Huomenna aion mennä uimaan. - Tomorrow I'm going swimming.
 rikkeen vakavuus - gravity of offence
 Tämä jäähalli on minun valtakuntani. - This hockey hall is my kingdom.
+Hanke valmistui kymmenessä kuukaudessa. - The project was completed within ten months.
+Kun valmistuin, sain heti hyvän työpaikan. - When I graduated, I got a good job at once.
