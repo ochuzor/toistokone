@@ -966,7 +966,7 @@ nukkua - to sleep
 psykologi - psychologist
 aamupala - breakfast
 kärsiä - to suffer
-vakava - serious
+vakava - serious / severe
 herätä - to wake up
 fysioterapia - physiotherapy
 krooninen sairaus - chronic illness
@@ -1436,7 +1436,7 @@ edistää - to promote / to advance
 ihmisoikeudet - human rights
 yhteisö - community
 integraatio - integration
-valta - power
+valta - power / authority / reign
 sallittu - allowed
 päätös - decision
 osuus - share / proportion
@@ -2358,3 +2358,60 @@ onnekas - lucky, fortunate
 onneton - unhappy / miserable / very poor, terrible, wretched
 onnettomasti - unhappily
 onnellinen - happy, glad, pleased, gratified, content / synonym of onnekas
+huomattava - notable / prominent / outstanding / distinguished
+vakaa - steady / firm / stable
+vakaa päätös - a firm decision
+huomata - to notice, take notice, take note, note, see, discern, tell, spot / to realise/realize, become aware of, detect / to find, discover, realise/realize
+huomio - attention / observation, remark, note, comment
+huomioida - to notice, take notice of / to take into consideration, consider, take into account/consideration, regard / to observe, make observations
+vakavasti - seriously / severely
+vakavuus - severity / seriousness / graveness, gravity
+virallinen kieli - official language
+virallinen lehti - gazette / official/formal newspaper
+virallinen hoito - formal childcare/care
+virallinen valvonta - official supervision/surveillance
+markkina-alue - market sector/area
+markkina-arvo - market value / market capitalization
+markkinahinta - market price
+työn alla - in the making / on the go
+syntymäpäiväkakku - birthday cake
+syntymäpäiväkortti - birthday card
+syntymäpäivälahja - birthday present
+julkinen yhtiö - public company
+julkinen valta - public authority / government
+
+valtakatu - main street
+valtaväylä - mainstream
+Mongolien valtakunta - Mongol Empire
+Kolmas valtakunta - Third Reich
+Keskustan valtakunta - Middle Kingdom
+Taivasten valtakunta - Kingdom of Heaven
+uudistushaluinen - uudistushaluinen
+uudistussopimus - reform treaty
+markkinat - market / fair
+
+virallinen - official / formal
+uudistus - reform / regeneration
+uudistusmielinen - reformist
+uudistustyö - renewal work / reform work
+työmatka - commute, commuting / business trip
+työmarkkinat - labor market
+markkinatalous - market economy
+markkinointi - marketing
+markkinoida - to market
+markkinoija - marketer
+markkinaosuus - market share
+työtön - unemployed, jobless
+työpaikka - workplace / position, post, situation, job
+työntää - to push
+työnjohtaja - foreman
+hupsu - silly, funny
+hupsutus - acting like a fool, acting silly
+hupsusti - in a silly or funny manner
+valtatie - highway, main road
+valtava - huge, vast, colossal, enormous, massive, tremendous
+valtakirja - power of attorney, letter of attorney
+valtakunta - domain / independent state; country, state, kingdom, empire, nation, realm, etc. / realm, domain, kingdom
+valtavasti - hugely / enormously / very many, a lot
+valtameri - ocean
+valtakunnallinen - state, national, nationwide

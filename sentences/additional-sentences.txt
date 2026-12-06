@@ -195,7 +195,7 @@ Jää tähän! - Stay here!
 (Sinä) et jää tänne. - You don't stay here.
 Hän ei jää tänne. - He/She doesn't stay here.
 (Me) emme jää tänne. - We don't stay here.
-(Te) ette jää tänne. - You don't stay here.
+(Te) ette jää tänne. - You(pl) don't stay here.
 He eivät jää tänne. - They don't stay here.
 Koivun syyt ovat yleensä suorat. - The grain of birch is usually straight.
 Syy tähän on... - The reason for this is...
@@ -616,11 +616,11 @@ Tavallinen suomalainen käy saunassa kerran viikossa. - The average Finn goes to
 Kansallinen identiteetti rakentuu historian ja kulttuurin varaan. - National identity is built on history and culture.
 Sauna on suosittu harrastus kaikenikäisten keskuudessa. - Sauna is a popular pastime among people of all ages.
 Elokuva oli hauska. - The movie was funny.
-(Minä) en - I don't kill.
-(Sinä) et - You don't kill.
-Hän ei - We don't kill.
-(Me) emme - You don't kill.
-(Te) ette - She/He doesn't kill.
+(Minä) en tapa - I don't kill.
+(Sinä) et tapa - You don't kill.
+Hän ei tapa - He/she don't kill.
+(Me) emme tapa - We don't kill.
+(Te) ette tapa - You(pl) don't kill.
 He eivät tapa. - They don't kill.
 Älä tapa! - Don't kill! / Thou shalt not kill.
 
@@ -842,3 +842,6 @@ Tämä kysymys nousi esiin viime vuosisadalla ja on askarruttanut poliitikkoja v
 Tämä apuraha antaa nuorten lahjakkaiden ihmisten nousta esiin yliopistossamme. - This scholarship will allow talented young people to come to the fore at our university.
 pöydän pinta - table surface
 Keinotekoisen solun luominen on onnistunut. - The creation of an artificial cell has been successful.
+Huomenna aion mennä uimaan. - Tomorrow I'm going swimming.
+rikkeen vakavuus - gravity of offence
+Tämä jäähalli on minun valtakuntani. - This hockey hall is my kingdom.
