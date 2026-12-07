@@ -45,6 +45,19 @@ export default function Home({ isAdmin }: { isAdmin: boolean }) {
       .finally(() => setStartingSuccessor(false))
   }
 
+  const activePath = paths.find((path) => path.active)
+  const activePathCard = (path: LearningPath) => path.next_step ? <article className="home-learning-path active" key={path.key}>
+    <p className="eyebrow">Active learning path</p>
+    <h3>{path.active_set_key === path.next_step.key ? `Continue: ${path.next_step.title}` : `Next: ${path.next_step.title}`}</h3>
+    <p>Base cards: {path.next_step.vocabulary.qualified} / {path.next_step.vocabulary.total} at score 2+ ({path.next_step.vocabulary.percent}%)</p>
+    <p>{formProgressText(path.next_step.word_forms)}</p>
+    <Link className="text-button" to={`/learning-paths/${encodeURIComponent(path.key)}`}>Manage path</Link>
+  </article> : <article className="home-learning-path complete active" key={path.key}>
+    <p className="eyebrow">Active learning path</p>
+    <h3>Learning path complete</h3>
+    {path.completion_summary ? <PathCompletionSummary summary={path.completion_summary} headingId={`${path.key}-completion-heading`} starting={startingSuccessor} onStartSuccessor={startSuccessor} /> : <><p>{path.sets.mastered} / {path.sets.total} sets completed.</p><Link className="text-button" to={`/learning-paths/${encodeURIComponent(path.key)}`}>View path</Link></>}
+  </article>
+
   return (
     <section className="card">
       <p className="eyebrow">ToistoKone</p>
@@ -57,20 +70,15 @@ export default function Home({ isAdmin }: { isAdmin: boolean }) {
           <div className="stat overall"><span>Practice streak</span><strong>{stats.activity.streak_days}</strong><small>day{stats.activity.streak_days === 1 ? '' : 's'} in a row</small></div>
         </div>
         {pathError ? <p className="notice">{pathError}</p> : paths.length > 0 && <section className="home-learning-paths" aria-labelledby="learning-path-heading">
-          <div className="activity-heading"><div><p className="eyebrow">Learning paths</p><h2 id="learning-path-heading">What to work on next</h2></div></div>
-          <div className="home-learning-path-list">
-            {paths.map((path) => path.next_step ? <article className="home-learning-path" key={path.key}>
-              <p className="eyebrow">{path.title}{path.active ? ' · Active path' : ''}</p>
-              <h3>{path.active && path.active_set_key === path.next_step.key ? `Current: ${path.next_step.title}` : `Next: ${path.next_step.title}`}</h3>
-              <p>Base cards: {path.next_step.vocabulary.qualified} / {path.next_step.vocabulary.total} at score 2+ ({path.next_step.vocabulary.percent}%)</p>
-              <p>{formProgressText(path.next_step.word_forms)}</p>
-              <Link className="text-button" to={`/learning-paths/${encodeURIComponent(path.key)}`}>{path.active ? 'Manage path' : 'View path'}</Link>
-            </article> : <article className="home-learning-path complete" key={path.key}>
-              <p className="eyebrow">{path.title}</p>
-              <h3>Learning path complete</h3>
-              {path.completion_summary ? <PathCompletionSummary summary={path.completion_summary} headingId={`${path.key}-completion-heading`} starting={startingSuccessor} onStartSuccessor={startSuccessor} /> : <><p>{path.sets.mastered} / {path.sets.total} sets completed.</p><Link className="text-button" to={`/learning-paths/${encodeURIComponent(path.key)}`}>View path</Link></>}
-            </article>)}
-          </div>
+          {activePath ? <>
+            <div className="activity-heading"><div><p className="eyebrow">Learning path</p><h2 id="learning-path-heading">Continue learning</h2></div></div>
+            <div className="home-learning-path-list">{activePathCard(activePath)}</div>
+            <Link className="text-button home-learning-paths-link" to="/learning-paths">View all learning paths</Link>
+          </> : <>
+            <div className="activity-heading"><div><p className="eyebrow">Learning paths</p><h2 id="learning-path-heading">Choose a learning path</h2></div></div>
+            <p className="activity-detail">No learning path is active right now.</p>
+            <Link className="text-button home-learning-paths-link" to="/learning-paths">View learning paths</Link>
+          </>}
         </section>}
         {journey?.mode === 'free_practice' && <JourneySummary journey={journey} />}
         <section className="activity-section" aria-labelledby="activity-heading">
