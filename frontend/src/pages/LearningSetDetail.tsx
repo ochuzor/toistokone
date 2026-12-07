@@ -13,6 +13,7 @@ export default function LearningSetDetailPage() {
   const [error, setError] = useState<string | null>(null)
   const [loading, setLoading] = useState(true)
   const [journey, setJourney] = useState<LearningJourneySummary | null>(null)
+  const [scoreFilter, setScoreFilter] = useState<number | null>(null)
 
   const refresh = async () => {
     setLoading(true)
@@ -38,6 +39,7 @@ export default function LearningSetDetailPage() {
     (progress, word) => ({ total: progress.total + word.word_forms.total, mastered: progress.mastered + word.word_forms.mastered }),
     { total: 0, mastered: 0 },
   ) ?? { total: 0, mastered: 0 }
+  const visibleWords = learningSet?.words.filter((word) => scoreFilter === null || word.score === scoreFilter) ?? []
 
   const select = async () => {
     if (!learningSet) return
@@ -82,16 +84,28 @@ export default function LearningSetDetailPage() {
           </div>
         </div>
       </section>
-      <ul className="learning-set-word-list">
-        {learningSet.words.map((word) => <li key={word.finnish}>
+      <section className="learning-set-words" aria-labelledby="learning-set-words-heading">
+        <div className="learning-set-words-heading">
+          <div>
+            <p className="eyebrow">Words</p>
+            <h2 id="learning-set-words-heading">{scoreFilter === null ? `${learningSet.words.length} words` : `${masteryLabel(scoreFilter)} (${visibleWords.length})`}</h2>
+          </div>
+        </div>
+        <div className="learning-set-score-filters" role="group" aria-label="Filter words by score">
+          <button type="button" className={scoreFilter === null ? 'active' : ''} aria-pressed={scoreFilter === null} onClick={() => setScoreFilter(null)}>All <span>{learningSet.words.length}</span></button>
+          {wordScores.map((count, score) => <button type="button" className={scoreFilter === score ? 'active' : ''} aria-label={`${masteryLabel(score)}: ${count} words`} aria-pressed={scoreFilter === score} key={score} title={masteryLabel(score)} onClick={() => setScoreFilter(score)}>{masteryIcon(score)} <span>{count}</span></button>)}
+        </div>
+        <ul className="learning-set-word-list">
+          {visibleWords.map((word) => <li key={word.finnish}>
           <span aria-label={masteryLabel(word.score)} className="learning-set-mastery-icon" title={masteryLabel(word.score)}>{masteryIcon(word.score)}</span>
           <div>
             <strong>{word.finnish}</strong>
             <span>{word.meanings.join(' / ')}</span>
             <small>{word.word_forms.total === 0 ? 'No form cards introduced yet' : `${word.word_forms.mastered} / ${word.word_forms.total} introduced forms mastered`}</small>
           </div>
-        </li>)}
-      </ul>
+          </li>)}
+        </ul>
+      </section>
     </>}
   </section>
 }

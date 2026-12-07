@@ -221,7 +221,16 @@ button.button { border: 0; cursor: pointer; font: inherit; }
 .learning-set-progress-card li { display: flex; align-items: center; gap: .15rem; }
 .learning-set-progress-card li span { color: #16704b; font-size: 1.1rem; font-weight: 700; }
 .learning-set-no-forms { align-self: center; min-height: 2.5rem; font-size: .95rem !important; }
-.learning-set-word-list { display: grid; gap: .6rem; margin: 1.5rem 0 0; padding: 0; list-style: none; }
+.learning-set-words { margin-top: 1.5rem; }
+.learning-set-words-heading h2 { margin: .25rem 0 0; font-size: 1.2rem; }
+.learning-set-words-heading .eyebrow { margin: 0; }
+.learning-set-score-filters { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: 1rem; }
+.learning-set-score-filters button { padding: .45rem .65rem; border: 1px solid #cbd5e1; border-radius: .5rem; background: #fff; color: #475569; cursor: pointer; font: inherit; font-size: .85rem; font-weight: 700; }
+.learning-set-score-filters button:hover { border-color: #16704b; color: #16704b; }
+.learning-set-score-filters button.active { border-color: #16704b; background: #e8f5eb; color: #145c40; }
+.learning-set-score-filters button span { margin-left: .2rem; color: #64748b; font-weight: 600; }
+.learning-set-score-filters button:focus-visible { outline: 3px solid #86efac; outline-offset: 2px; }
+.learning-set-word-list { display: grid; gap: .6rem; margin: 1rem 0 0; padding: 0; list-style: none; }
 .learning-set-word-list li { display: flex; gap: .85rem; padding: .85rem; border-radius: .6rem; background: #f1f5f9; }
 .learning-set-word-list li > div { display: grid; min-width: 0; gap: .15rem; }
 .learning-set-word-list strong { color: #162b24; font-size: 1.05rem; }
