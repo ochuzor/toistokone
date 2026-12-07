@@ -2031,7 +2031,7 @@ Eikö vain? - Isn't it?
 Tulen sinne. - I'll be there.
 Onko valmista? - Is it ready?
 Mennään sitten. - Let's go then.
-Pystyt siihen. - You can do it.
+
 Tänne päin. - This way.
 Mihin menet? - Where are you going?
 Tulehan tänne. - Come here.

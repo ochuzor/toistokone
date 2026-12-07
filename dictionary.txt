@@ -2475,3 +2475,31 @@ elintaso - living standard
 vauhti - speed, velocity, pace / momentum / speed
 laskelma - a calculation
 ihailla - to adore, admire, revere
+siihen - there / thereat / thither
+ärsyttävä - irritating / obnoxious / annoying
+ujo - shy, coy, timid, bashful
+ahkera - industrious, hardworking, diligent
+itsevarma - self-assured, self-confident, confident
+optimisti - optimist
+itsekäs - selfish
+kunnianhimoinen - ambitious
+kohtelias - polite
+pessimisti - pessimist
+musta - black
+
+nuuka - stingy, ungenerous
+kova - hard / strict, harsh, severe, unfriendly, hard, stern, brutal / tough
+matala - low-pitched, low / synonym of alavireinen / low
+märkä - wet
+jäykkä - stiff, rigid
+vankka - robust, sturdy, strong, staunch / staunch, resolute, firm, loyal
+arka - timid, shy, bashful, fearful / tender, sore / sensitive, vulnerable
+leuto - balmy, temperate, mild, gentle
+aito - real, authentic, genuine, bona fide / proper
+tarkka - accurate, exact, precise / particular, pedantic, strict / careful, attentive, cautious, focused
+rento - easygoing, laid-back, relaxed, casual / limp, relaxed
+rankka - burdensome, hard / intense / harsh, tough
+herkkä - delicate, vulnerable / physically sensitive, tender / sensitive, easily offended
+hoikka - slim, slender, thin, lean
+söpö - cute
+tavu - syllable / byte / octet
