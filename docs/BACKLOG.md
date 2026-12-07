@@ -6,6 +6,7 @@
 ## Later
 
 ## Completed
+- [x] Guarantee gradual base-vocabulary coverage in active learning paths
 - [x] Filter learning-set words by mastery level
 - [x] Add a word-targeted `vuosi` time-expression grammar guide
 - [x] Notify learners in Practice when an active learning-path set is complete

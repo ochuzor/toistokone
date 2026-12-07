@@ -264,8 +264,11 @@ and form-unlock stages remain unchanged.
 
 A card can be eligible without appearing immediately. When a never-practised
 form is eligible, each batch reserves one introduction slot for it by reducing
-score-3 reinforcement by one; the score-1/2 review quota remains intact. Up to
-five score-0 cards may still enter a batch in total. The active learning set and
+score-3 reinforcement by one; the score-1/2 review quota remains intact. An
+active learning path also reserves one slot for a score-0 base word from its
+least-covered released set, using the current set to break a tie. When no such
+base word remains, that slot returns to score-3 reinforcement. Up to five
+score-0 cards may still enter a batch in total. The active learning set and
 exact single-word form frequency decide which new form uses the slot (for
 example, *on* can precede *olemme*). A form that remains eligible but
 unintroduced through three successfully issued batches becomes overdue and

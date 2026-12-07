@@ -7,6 +7,7 @@ import sqlite3
 import uuid
 from collections import defaultdict
 from dataclasses import dataclass, field
+from fractions import Fraction
 from pathlib import Path
 from typing import TypeVar
 
@@ -37,6 +38,7 @@ class Candidate:
     form_available_batch_count: int = 0
     form_available_since: str | None = None
     form_introduced_at: str | None = None
+    base_introduction_priority: tuple[Fraction, int, int] | None = None
 
 
 @dataclass(frozen=True)
@@ -64,7 +66,7 @@ class PassageCandidate:
 
 
 def select_candidates(candidates: list[Candidate], batch_size: int, rng: random.Random) -> list[Candidate]:
-    """Apply the review quotas with one reserved slot for a newly introduced form."""
+    """Apply review quotas with reserved new-form and active-path base-word slots."""
     def take(items: list[Candidate], limit: int, *, prioritize_new_cards: bool = False) -> list[Candidate]:
         shuffled = list(items)
         rng.shuffle(shuffled)
@@ -98,15 +100,18 @@ def select_candidates(candidates: list[Candidate], batch_size: int, rng: random.
         and card.form_introduced_at is None
     ]
     reserved_new_form = _select_new_forms(new_form_candidates, 1, rng)
-    quota_3 = batch_size - quota_12 - len(reserved_new_form)
+    base_slot_available = batch_size - quota_12 - len(reserved_new_form)
+    reserved_new_base = _select_new_base_vocabulary(candidates, 1) if base_slot_available > 0 else []
+    quota_3 = batch_size - quota_12 - len(reserved_new_form) - len(reserved_new_base)
     selected = take([card for card in candidates if card.score in (1, 2)], quota_12)
     selected.extend(take([card for card in candidates if card.score == 3], quota_3))
     selected.extend(reserved_new_form)
+    selected.extend(reserved_new_base)
     if len(selected) < batch_size:
         selected_keys = {(card.card_type, card.base_word, card.target_form) for card in selected}
         selected.extend(take(
             [card for card in candidates if card.score == 0 and (card.card_type, card.base_word, card.target_form) not in selected_keys],
-            min(5 - len(reserved_new_form), batch_size - len(selected)),
+            min(5 - len(reserved_new_form) - len(reserved_new_base), batch_size - len(selected)),
             prioritize_new_cards=True,
         ))
     rng.shuffle(selected)
@@ -182,6 +187,30 @@ def _select_new_forms(candidates: list[Candidate], limit: int, rng: random.Rando
         candidate.frequency_rank or 0,
     ))
     return shuffled[:limit]
+
+
+def _select_new_base_vocabulary(candidates: list[Candidate], limit: int) -> list[Candidate]:
+    """Reserve gradual base-word coverage for the least-covered released path set."""
+    eligible = [
+        card for card in candidates
+        if card.card_type == "vocabulary"
+        and card.score == 0
+        and card.base_introduction_priority is not None
+    ]
+    selected: list[Candidate] = []
+    while eligible and len(selected) < limit:
+        card = min(
+            eligible,
+            key=lambda candidate: (
+                candidate.base_introduction_priority,
+                candidate.last_practiced_at is not None,
+                candidate.last_practiced_at or "",
+                _new_vocabulary_key(candidate, frozenset()),
+            ),
+        )
+        selected.append(card)
+        eligible.remove(card)
+    return selected
 
 
 def _profile_options(cards: list[FormCard], profile: str) -> list[str]:
@@ -344,11 +373,54 @@ def _load_content(content_path: Path, progress_path: Path) -> tuple[dict[str, li
                     (active_path_journey.active_set_key,),
                 )
             }
+        base_introduction_priorities: dict[str, tuple[Fraction, int, int]] = {}
+        if active_path_journey is not None:
+            coverage_rows = connection.execute(
+                """SELECT learning_path_sets.set_key, learning_path_sets.ordinal,
+                          COUNT(CASE WHEN vocabulary.meaning_quizzable = 1 THEN 1 END),
+                          COUNT(CASE WHEN vocabulary.meaning_quizzable = 1
+                                       AND COALESCE(vocabulary_progress.score, 0) >= 1 THEN 1 END)
+                   FROM learning_path_sets
+                   JOIN learning_set_words ON learning_set_words.set_key = learning_path_sets.set_key
+                   JOIN vocabulary ON vocabulary.id = learning_set_words.vocabulary_id
+                   LEFT JOIN user_card_progress AS vocabulary_progress
+                     ON vocabulary_progress.card_type = 'vocabulary'
+                    AND vocabulary_progress.base_word = vocabulary.finnish
+                    AND vocabulary_progress.target_form = ''
+                   WHERE learning_path_sets.path_key = ?
+                     AND learning_path_sets.ordinal <= (
+                         SELECT ordinal FROM learning_path_sets
+                         WHERE path_key = ? AND set_key = ?
+                     )
+                   GROUP BY learning_path_sets.set_key, learning_path_sets.ordinal""",
+                (active_path_journey.path_key, active_path_journey.path_key, active_path_journey.active_set_key),
+            ).fetchall()
+            set_priorities = {
+                set_key: (Fraction(qualified, total), int(set_key != active_path_journey.active_set_key), ordinal)
+                for set_key, ordinal, total, qualified in coverage_rows
+                if total
+            }
+            for set_key, word in connection.execute(
+                """SELECT learning_set_words.set_key, vocabulary.finnish
+                   FROM learning_path_sets
+                   JOIN learning_set_words ON learning_set_words.set_key = learning_path_sets.set_key
+                   JOIN vocabulary ON vocabulary.id = learning_set_words.vocabulary_id
+                   WHERE learning_path_sets.path_key = ?
+                     AND learning_path_sets.ordinal <= (
+                         SELECT ordinal FROM learning_path_sets
+                         WHERE path_key = ? AND set_key = ?
+                     )
+                     AND vocabulary.meaning_quizzable = 1""",
+                (active_path_journey.path_key, active_path_journey.path_key, active_path_journey.active_set_key),
+            ):
+                priority = set_priorities.get(set_key)
+                if priority is not None:
+                    base_introduction_priorities[word] = min(base_introduction_priorities.get(word, priority), priority)
         candidates: list[Candidate] = []
         for word, score, last_practiced_at in connection.execute("SELECT vocabulary.finnish, COALESCE(user_card_progress.score, 0), user_card_progress.last_practiced_at FROM vocabulary LEFT JOIN user_card_progress ON user_card_progress.card_type = 'vocabulary' AND user_card_progress.base_word = vocabulary.finnish AND user_card_progress.target_form = '' WHERE vocabulary.meaning_quizzable = 1"):
             breadth, sentence_count, related_families, reinforcement_quality = context_support.get(word, (0, 0, frozenset(), 0))
             if active_path_journey is None or word in active_path_journey.released_words:
-                candidates.append(Candidate("vocabulary", word, "", score, last_practiced_at, frequency_ranks.get(word.casefold()), breadth, sentence_count, related_families, reinforcement_quality, direct_chain_families.get(word, frozenset()), focus_requests.get(word), word in active_learning_set_words))
+                candidates.append(Candidate("vocabulary", word, "", score, last_practiced_at, frequency_ranks.get(word.casefold()), breadth, sentence_count, related_families, reinforcement_quality, direct_chain_families.get(word, frozenset()), focus_requests.get(word), word in active_learning_set_words, base_introduction_priority=base_introduction_priorities.get(word)))
         for base_word, card_key, form, profile, score, last_practiced_at, vocabulary_score, meaning_quizzable, available_batch_count, available_since, introduced_at in connection.execute("SELECT vocabulary.finnish, word_forms.card_key, word_forms.form, word_forms.profile, COALESCE(form_progress.score, 0), form_progress.last_practiced_at, COALESCE(vocabulary_progress.score, 0), vocabulary.meaning_quizzable, COALESCE(form_introduction_progress.available_batch_count, 0), form_introduction_progress.available_since, form_introduction_progress.introduced_at FROM word_forms JOIN vocabulary ON vocabulary.id = word_forms.vocabulary_id LEFT JOIN user_card_progress AS form_progress ON form_progress.card_type = 'word_form' AND form_progress.base_word = vocabulary.finnish AND form_progress.target_form = word_forms.card_key LEFT JOIN user_card_progress AS vocabulary_progress ON vocabulary_progress.card_type = 'vocabulary' AND vocabulary_progress.base_word = vocabulary.finnish AND vocabulary_progress.target_form = '' LEFT JOIN user_form_introduction_progress AS form_introduction_progress ON form_introduction_progress.base_word = vocabulary.finnish AND form_introduction_progress.target_form = word_forms.card_key"):
             if (active_path_journey is None or base_word in active_path_journey.released_words) and card_key in unlocked_form_keys[base_word] and len(_profile_options(unlocked_forms[base_word], profile)) >= 2:
                 form_token = _single_token(form)

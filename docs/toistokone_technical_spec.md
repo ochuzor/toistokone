@@ -473,30 +473,32 @@ Let `N = QUIZ_BATCH_SIZE` (positive integer). For v1 use `quota_12 = floor(0.7 *
 1. Build eligible cards from the learner's current journey scope: free practice uses all content; a standalone set retains that global candidate scope while prioritizing its members and opening their core form frontier after its own gate; an active path restricts cards to its released sets through its current set. Generated grammar cards also require base-vocabulary score 3 (or a forms-only entry), an open grammar family, and at least two distinct options in their nominal or verb profile. Eligibility means that a score-0 card may enter a future batch; it does not reserve a place in one.
 2. From score 1–2 cards, select up to `quota_12`.
 3. If at least one eligible never-practised score-0 word-form card exists, reserve one introduction slot for it and reduce `quota_3` by one; otherwise preserve the full `quota_3` score-3 allocation.
-4. From score-3 cards, select up to the resulting `quota_3`.
-5. Fill the reserved introduction slot with the highest-priority eligible form. It is not used for vocabulary or previously attempted score-0 forms.
-6. If the result contains fewer than `N` cards, select further score-0 cards once, up to a total of five score-0 cards including the reserved form.
-7. **Do not backfill** missing score-1/2 or score-3 allocations from other review buckets.
-8. Preserve the initially selected vocabulary/form mix in the remaining score-0 fallback selection. Rank its never-practised vocabulary slots as follows: oldest focus-word request, active learning-set membership, then frequency band, contextual breadth, reinforcement potential, sentence support, learning-chain diversity, and exact frequency rank. An optional same-band learning-chain companion may join the selected new vocabulary.
-9. Store user-scoped form-introduction state when a batch is successfully issued. An eligible, never-practised form increments its waiting count unless it is selected; selected forms are marked introduced. If it ceases to be eligible before introduction, discard its waiting state. After three issued batches, a form is overdue and ranks ahead of all ordinary new forms globally, oldest availability first. Otherwise rank the reserved form and any never-practised fallback form slots with active learning-set forms first, then the exact single-word form's `frequency_words.frequency_rank`; unranked forms follow ranked forms and equal ranks remain randomized. Multi-word forms have no surface-frequency rank and therefore follow ranked single-word forms.
-10. Never repeat a card within a batch.
-11. Within each bucket, order by `last_practiced_at` ascending, with NULL first; break ties randomly.
-12. For score-3 selected word-form cards, choose a mastery-weighted exact matching sentence, blank every target occurrence, and include its translations. If no match exists, generate the stored base-word and grammar-label prompt. Score-0–2 cards always use the grammar-label prompt.
-13. Generate answer options and shuffle cards and options before returning.
+4. In an active learning path, if a released set has a score-0 meaning card, reserve one base-foundation slot and reduce `quota_3` by one more. Rank released sets by their proportion of base cards at score 1 or higher, lowest first; the current set wins an equal-coverage tie. If no such base card exists, do not reserve this slot.
+5. From score-3 cards, select up to the resulting `quota_3`.
+6. Fill the form slot with the highest-priority eligible form. Fill the base-foundation slot with a score-0 vocabulary card from its selected released set; it may be previously attempted after never-practised candidates from that set.
+7. If the result contains fewer than `N` cards, select further score-0 cards once, up to a total of five score-0 cards including the reserved cards.
+8. **Do not backfill** missing score-1/2 or score-3 allocations from other review buckets.
+9. Preserve the initially selected vocabulary/form mix in the remaining score-0 fallback selection. Rank its never-practised vocabulary slots as follows: oldest focus-word request, active learning-set membership, then frequency band, contextual breadth, reinforcement potential, sentence support, learning-chain diversity, and exact frequency rank. An optional same-band learning-chain companion may join the selected new vocabulary.
+10. Store user-scoped form-introduction state when a batch is successfully issued. An eligible, never-practised form increments its waiting count unless it is selected; selected forms are marked introduced. If it ceases to be eligible before introduction, discard its waiting state. After three issued batches, a form is overdue and ranks ahead of all ordinary new forms globally, oldest availability first. Otherwise rank the reserved form and any never-practised fallback form slots with active learning-set forms first, then the exact single-word form's `frequency_words.frequency_rank`; unranked forms follow ranked forms and equal ranks remain randomized. Multi-word forms have no surface-frequency rank and therefore follow ranked single-word forms.
+11. Never repeat a card within a batch.
+12. Within each bucket, order by `last_practiced_at` ascending, with NULL first; break ties randomly.
+13. For score-3 selected word-form cards, choose a mastery-weighted exact matching sentence, blank every target occurrence, and include its translations. If no match exists, generate the stored base-word and grammar-label prompt. Score-0–2 cards always use the grammar-label prompt.
+14. Generate answer options and shuffle cards and options before returning.
 
 Example results at N=20 when score-0 availability includes an eligible
-never-practised form:
+never-practised form and an active-path base-foundation candidate:
 
 | Available (score 1–2, score 3, score 0) | Result |
 |---|---|
-| (20, 20, 20) | 14 + 5 + 1 = 20 |
-| (8, 20, 20) | 8 + 5 + 1 + 4 = 18 |
-| (20, 2, 20) | 14 + 2 + 1 + 3 = 20 |
-| (5, 3, 2) | 5 + 3 + 1 + 1 = 10 |
-| (0, 0, 20) | 1 + 4 = 5 |
+| (20, 20, 20) | 14 + 4 + 1 form + 1 base = 20 |
+| (8, 20, 20) | 8 + 4 + 1 form + 1 base + 4 fallback = 18 |
+| (20, 2, 20) | 14 + 2 + 1 form + 1 base + 2 fallback = 20 |
+| (5, 3, 2) | 5 + 3 + 1 form + 1 base = 10 |
+| (0, 0, 20) | 1 form + 1 base + 3 fallback = 5 |
 
-Without an eligible never-practised form, the full 14/6 review allocation
-remains in place before the ordinary score-0 fallback.
+Without an eligible never-practised form or active-path base candidate, the
+full 14/6 review allocation remains in place before the ordinary score-0
+fallback. Each missing reservation returns one score-3 slot.
 
 **Important:** Batch uniqueness is per request only. Because the backend never tracks the active frontend queue, a later batch can include a card still queued locally. The frontend should filter duplicates against its remaining queue and append only unique cards. Do not ask the backend to persist queue state.
 

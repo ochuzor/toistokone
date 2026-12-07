@@ -9,7 +9,7 @@ from pathlib import Path
 
 from backend.app.db import get_learning_journey_summary, get_practice_context_revision, initialize_progress_database, list_focus_words, mark_grammar_guide_seen, mark_passage_read, record_answer, request_focus_word, set_active_learning_path, set_active_learning_set
 from backend.app.models import CardReference
-from backend.app.quiz import Candidate, _context_support, _government_guide_keys, _load_content, _select_diverse_new_vocabulary, _select_new_forms, _sentence_break_weight, _sentence_weight, build_batch, build_passage_break, build_sentence_break, select_candidates
+from backend.app.quiz import Candidate, _context_support, _government_guide_keys, _load_content, _select_diverse_new_vocabulary, _select_new_base_vocabulary, _select_new_forms, _sentence_break_weight, _sentence_weight, build_batch, build_passage_break, build_sentence_break, select_candidates
 from backend.pipeline import run_import
 from backend.tests.kaikki_fixture import write_kaikki
 
@@ -240,6 +240,41 @@ class QuizSelectionTests(unittest.TestCase):
         self.assertEqual(sum(card.score in (1, 2) for card in selected), 14)
         self.assertEqual(sum(card.score == 3 for card in selected), 5)
         self.assertEqual([(card.base_word, card.target_form) for card in selected if card.card_type == "word_form"], [("olla", "present-3sg")])
+
+    def test_active_path_base_reservation_replaces_an_additional_score_three_card(self) -> None:
+        candidates = [
+            *(Candidate("vocabulary", f"review-{index}", "", 1, f"2026-01-{index + 1:02d}T00:00:00+00:00") for index in range(14)),
+            *(Candidate("vocabulary", f"mastered-{index}", "", 3, f"2026-02-{index + 1:02d}T00:00:00+00:00") for index in range(6)),
+            Candidate("word_form", "olla", "present-3sg", 0, None, 1),
+            Candidate("vocabulary", "path-foundation", "", 0, None, 100, base_introduction_priority=(0.0, 0, 1)),
+        ]
+
+        selected = select_candidates(candidates, 20, random.Random(7))
+
+        self.assertEqual(sum(card.score in (1, 2) for card in selected), 14)
+        self.assertEqual(sum(card.score == 3 for card in selected), 4)
+        self.assertIn(("olla", "present-3sg"), {(card.base_word, card.target_form) for card in selected})
+        self.assertIn("path-foundation", {card.base_word for card in selected})
+
+    def test_base_reservation_prefers_the_least_covered_released_set(self) -> None:
+        candidates = [
+            Candidate("vocabulary", "current", "", 0, None, 10, base_introduction_priority=(0.5, 0, 2)),
+            Candidate("vocabulary", "earlier", "", 0, None, 100, base_introduction_priority=(0.25, 1, 1)),
+        ]
+
+        selected = _select_new_base_vocabulary(candidates, 1)
+
+        self.assertEqual([card.base_word for card in selected], ["earlier"])
+
+    def test_base_reservation_prefers_the_current_set_when_coverage_is_equal(self) -> None:
+        candidates = [
+            Candidate("vocabulary", "earlier", "", 0, None, 10, base_introduction_priority=(0.25, 1, 1)),
+            Candidate("vocabulary", "current", "", 0, None, 100, base_introduction_priority=(0.25, 0, 2)),
+        ]
+
+        selected = _select_new_base_vocabulary(candidates, 1)
+
+        self.assertEqual([card.base_word for card in selected], ["current"])
 
     def test_attempted_score_zero_form_does_not_reserve_an_introduction_slot(self) -> None:
         candidates = [
