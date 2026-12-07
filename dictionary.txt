@@ -599,7 +599,7 @@ ettet - contraction of että + et, literally "that not".
 kohta - spot, location / part, piece / paragraph
 pikku - little / small
 lapsi - child
-vuonna - in the year
+
 aiempi - earlier
 yhtään - at all
 oma - own
@@ -811,7 +811,7 @@ ruokala - canteen
 opintoviikko - credit / study week
 
 oppiaine - school subject
-tuki - support
+
 pääsykoe - entrance examination
 mahdollinen - possible
 opintolaina - student loan
@@ -1670,7 +1670,7 @@ irtisanoutua - to resign
 kokeilla - to try (out)
 kiireinen - busy
 ansiosidonnainen - earnings-related
-tulot - income
+
 työvuoro - work shift
 neuvotella - to negotiate
 palkkakuitti - pay slip
@@ -1858,7 +1858,7 @@ olla kotoisin - to come from / hail from
 paras - top / best / number one
 olla yhdessä - to be together
 yksinhuoltaja - single parent / sole provider
-mitä - the / most, very
+mitä - what / the / most, very
 
 nolla - 0
 neljä - 4
@@ -2190,7 +2190,7 @@ Tietenkin! - Of course!
 Häivy! - Get lost!
 Hyvästi! - Goodbye!
 Näkemiin! - Goodbye!
-Mitä? - What?
+
 Kippis! - Cheers!
 Sainpas! - Gotcha!
 yrttitee - herb tea
@@ -2432,3 +2432,46 @@ kustannusarvio - budget / cost estimate
 arvio - estimate, assessment, evaluation / estimate / review, assessment
 arvioija - assessor, estimator / synonym of arvostelija / grader
 arviointi - evaluation, assessment / review, criticism / valuation, assessment
+
+vuonna - in the year / in a particular year
+vuodessa - In a year
+kuukautena - In a particular month
+kuukaudessa - In a month
+viikkona - In a particular week
+viikossa - In a week
+päivänä - On a particular day
+päivässä - In a day
+tuntina - During a particular hour
+tunnissa - In an hour
+ensi-ilta - opening night / premiere
+ensi-isku - first strike
+ensiapu - first-aid
+höpinä - nonsense / drivel
+Mitä vain. - Whatever.
+Mitä vaan. - Whatever.
+yhä - still / more and more / all the more
+yhä enemmän - ever more / more and more / increasingly
+yhä uudelleen - over and over (again) / again and again
+yhä useammin - more and more
+yhä useampi - more and more
+tuttuus - familiarity
+
+tulot - income / revenue / earnings
+tulotuki - income support
+tuki - support / assisntance / backing / endoresement
+tulo - arrival, coming / income, revenue, earning
+tuloslaskelma - income statement
+tulossa - on the way (as in 'in progress') / uderway
+tulossa oleva - pending
+oleva - being / existing / effective
+olevainen - existence
+ennen kaikkea - above all / most of all / first and foremost
+ennen kuin - till / until / prior to / before something
+ennennäkemätön - unforeseen / unprecedented / novel
+ennenkuulumaton - unprecedented / unheard-of / incredible
+ennenaikainen - premature / untimely / preliminary / early
+taso - level / quality / class / standard / tier / rank / layer
+elintaso - living standard
+vauhti - speed, velocity, pace / momentum / speed
+laskelma - a calculation
+ihailla - to adore, admire, revere

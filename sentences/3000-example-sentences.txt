@@ -20,7 +20,6 @@ Mitä niin? - What so?
 Mikä niin? - What so?
 Niin oli. - That was the case.
 Mutta mitä? - But what?
-Mitä vain. - Whatever.
 Minä olen. - I am.
 Minä en. - I do not. / I will not.
 En minä. - Not me.
@@ -826,7 +825,7 @@ Voin tehdä sen. - I can do it.
 Ihan miten vain. - Anyway. 
 Ihan miten vaan. - Anyway.
 Voin ihan hyvin. - I'm fine.
-Ihan mitä vain. - Anything. You are a good guy.
+
 Mene nyt vain. - Just go now.
 Mene sinä vain. - You just go.
 Se on totta. - That is true. 
@@ -2047,7 +2046,7 @@ Katso häntä. - Look at him.
 Nähdään taas. - See you again.
 Sulje silmäsi. - Close your eyes.
 Anna palaa. - Let's go back.
-Vauhtia nyt. - Momentum now.
+
 Rauhoitu nyt. - Calm down now.
 Sehän nähdään. - That's what we'll see.
 Niin minullakin. Niin minunkin. - So do I.
