@@ -154,7 +154,9 @@ than assuming it works.
   their modification is explicitly approved.
 - Keep content and progress databases separate.
 - Never modify progress data during content imports.
-- Use `npm run dev` to start frontend and backend.
+- Use `npm run dev` to start frontend and backend only when the user has
+  explicitly asked for it or confirmed that it is safe to do so. Do not start
+  it automatically: the user may already have an app instance running.
 - Write and run relevant automated tests.
 - Fix failing tests introduced by the change.
 - Do not introduce Docker, authentication, PostgreSQL,
@@ -172,6 +174,16 @@ For each change:
 3. Use Playwright MCP for browser-facing changes.
 4. Verify that existing functionality remains intact.
 5. Report any tests that could not be executed.
+
+### Protecting the user's live practice data
+
+Treat a running local app and its progress data as protected state. Do not
+start the development server or interact with the user's live browser session
+unless the user explicitly confirms that it is safe. Prefer isolated automated
+tests with temporary databases for backend-only changes. Before Playwright
+tests that can answer cards or otherwise write progress, ask the user to stop
+the app or provide a safe test setup; never use their real practice progress as
+test data.
 
 Never claim tests passed unless they were actually run.
 
