@@ -874,3 +874,4 @@ Tämän päivän kuluttaja haluaa yhä enemmän vaihtoehtoja. - The consumer of 
 Yhä useammin lapset ottavat uudet teknologiat ensimmäisten joukossa käyttöön. - More and more, children are among the first to take up new technologies.
 Yhä useammilla (ihmisillä) on nykyään lemmikkejä. - There are more and more people who keep pets these days.
 Myöhässä oleva bussi on parempi kuin ei bussia ollenkaan. - A bus that is late is better than no bus at all.
+Löysin sen autotallista. - I found it in the garage.

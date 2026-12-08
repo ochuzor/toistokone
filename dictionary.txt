@@ -608,7 +608,7 @@ huomenna - tomorrow
 tuntua - to feel / to be felt / to feel like, seem, appear
 ottaa - to take / to take, ingest or drink / to deprive of, bereave of
 tavata - to meet / to meet up / to encounter
-odottaa - to wait, await, expect, anticipate / to expect, to anticipate / to be expecting, be pregnant / to wait / to expect
+odottaa - to wait, await, expect, anticipate / to expect, to anticipate / to be expecting, be pregnant / to expect
 alkaa - to begin, start / to begin, start, initiate, set in, be initiated, originate, be originated
 hetki - moment, instant / moment, minute, while / hour
 sama - same
@@ -625,7 +625,8 @@ kulta - gold / gold; gold medal / darling, dear, baby
 tyttö - girl / synonym of tytär / girl, lass
 varma - sure, certain / sure [with elative ‘of’], confident
 hieno - fine / good-looking, fine / fine; select; elegant, fancy, posh
-
+voittoisa - victorious / trifecta / triumphant
+voittoputki - winning streak
 
 pääsiäinen - Easter
 perintö - inheritance / heritage / legacy
@@ -2504,3 +2505,18 @@ hoikka - slim, slender, thin, lean
 söpö - cute
 tavu - syllable / byte / octet
 todellakin - indeed / certainly / really / absolutely
+todella hyvä - great
+todellisuus - reality
+todellisuudessa - as a matter of fact
+todellisuudentaju - sense of reality
+todella harvoin - once in a blue moon
+voittopuolisuus - predominance
+löytää uudestaan - rediscover
+löytää paras ratkaisu - optimise
+löytää sattumalta - chance upon / come across
+löytää perille - find one's way
+löytäjä - finder
+löytäjä saa pitää - finders keepers
+löytäminen - (the act of) finding / detection
+löytö - find / discovery
+tehdä löytö - to make a discovery
