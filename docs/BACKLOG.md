@@ -6,6 +6,8 @@
 ## Later
 
 ## Completed
+- [x] Split single-word Tatoeba entries from sentence tiers
+- [x] Split Tatoeba extraction into strict simple-sentence tiers
 - [x] Guarantee gradual base-vocabulary coverage in active learning paths
 - [x] Filter learning-set words by mastery level
 - [x] Add a word-targeted `vuosi` time-expression grammar guide

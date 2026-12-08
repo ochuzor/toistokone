@@ -77,7 +77,7 @@ Open `http://127.0.0.1:5173`. The frontend proxies `/api` requests to the local 
 | `.venv/bin/python -m backend.kaikki_meaning_suggestions --passage passages/PATH.md` | Reviewing vocabulary in one reading passage | Writes a passage report with resolved base forms and copy-ready suggested additions. |
 | `.venv/bin/python -m backend.kaikki_meaning_suggestions --words PATH.txt` | Reviewing a hand-picked list of new Finnish words | Writes a report with resolved base forms and copy-ready suggested additions. |
 | `.venv/bin/python -m backend.deduplicate_dictionary --apply` | One-time cleanup after accidental duplicate headwords | Backs up and rewrites `dictionary.txt`; rerun the pipeline afterwards. |
-| `.venv/bin/python -m backend.tatoeba_extract` | One-time preparation of raw Tatoeba data | Creates an import-ready filtered sentence file and extraction report. It will not overwrite its outputs unless you add `--force`. |
+| `.venv/bin/python -m backend.tatoeba_extract` | One-time preparation of raw Tatoeba data | Creates a single-word source, three import-ready simple-sentence tiers, and an extraction report. It will not overwrite its outputs unless you add `--force`. |
 
 ### Accounts and deployment maintenance
 
@@ -137,15 +137,20 @@ once:
 .venv/bin/python -m backend.tatoeba_extract
 ```
 
-It reads `tatoeba/fi_50k.txt` and `tatoeba/finn-eng.txt`, then writes
-`sentences/tatoeba-filtered.txt` and `reports/tatoeba-extraction-report.txt`. The
-default beginner filter keeps Finnish sentences of at most eight word tokens
-with no more than two words outside the 10,000 most frequent listed forms.
-Missing frequency forms count as uncommon. Duplicate Finnish sentences are
-merged with their distinct English translations. The extractor refuses to
-overwrite either output unless `--force` is supplied. It is separate from the
-normal import pipeline, so the raw Tatoeba files are no longer needed after you
-have verified the generated source file.
+It reads `frequency/fi_50k.txt` and `tatoeba/finn-eng.txt`, then writes four
+mutually exclusive import-ready files: `sentences/tatoeba-single-word.txt`,
+`sentences/tatoeba-very-simple.txt`, `sentences/tatoeba-simple.txt`, and
+`sentences/tatoeba-later.txt`, plus `reports/tatoeba-extraction-report.txt`.
+Single-word entries contain exactly one Finnish word token and use a listed
+frequency form. Very simple sentences have at most six tokens and use only the
+top 3,000 frequency forms. Simple sentences have at most eight tokens, use only
+the top 8,000 forms, and contain at most one form outside the top 3,000. Later
+sentences have at most ten tokens, use only the top 10,000 forms, and contain at
+most two forms outside the top 3,000. Missing frequency forms reject a sentence.
+Duplicate Finnish sentences are merged with their distinct English translations.
+The extractor refuses to overwrite any output unless `--force` is supplied. Use
+`--single-output` to access the legacy one-file extractor and its
+`--max-tokens`, `--top-rank`, and `--max-rare-tokens` options.
 
 ### Source formats
 

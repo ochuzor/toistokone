@@ -8,7 +8,7 @@ from pathlib import Path
 
 from backend.pipeline import run_import
 from backend.tests.kaikki_fixture import write_kaikki
-from backend.tatoeba_extract import ExtractionReport, extract_sentences, main, run_extraction
+from backend.tatoeba_extract import ExtractionReport, SINGLE_WORD_KEY, TIERS, TieredExtractionReport, _tier_for_tokens, extract_sentences, extract_tiered_sentences, main, run_extraction, run_tiered_extraction
 
 
 class TatoebaExtractionTests(unittest.TestCase):
@@ -68,6 +68,69 @@ class TatoebaExtractionTests(unittest.TestCase):
         self.assertEqual(sentences, {})
         self.assertEqual(report.rejected_too_rare_count, 1)
 
+    def test_tiers_apply_rank_and_length_boundaries(self) -> None:
+        ranks = {"common": 3_000, "simple": 3_001, "simple-edge": 8_000, "later": 8_001, "rare": 10_001}
+
+        self.assertEqual(_tier_for_tokens(["common"] * 6, ranks), TIERS[0])
+        self.assertEqual(_tier_for_tokens(["common"] * 5 + ["simple"], ranks), TIERS[1])
+        self.assertEqual(_tier_for_tokens(["common"] * 7 + ["simple-edge"], ranks), TIERS[1])
+        self.assertEqual(_tier_for_tokens(["common"] * 8 + ["later"], ranks), TIERS[2])
+        self.assertIsNone(_tier_for_tokens(["common"] * 7 + ["simple", "simple", "simple"], ranks))
+        self.assertIsNone(_tier_for_tokens(["common", "rare"], ranks))
+
+    def test_tiered_extraction_assigns_each_sentence_once_and_merges_translations(self) -> None:
+        self.write_source(
+            "Yleinen tuttu. - Common familiar.\n"
+            "Yleinen tuttu. - Familiar common.\n"
+            "Yleinen puuttuva. - Missing form.\n"
+        )
+
+        sentences, report = extract_tiered_sentences(self.frequency_path, self.source_path)
+
+        self.assertEqual(sentences["very-simple"], {"Yleinen tuttu.": ["Common familiar.", "Familiar common."]})
+        self.assertEqual(sentences["simple"], {})
+        self.assertEqual(sentences["later"], {})
+        self.assertEqual(report.duplicate_sentence_count, 1)
+        self.assertEqual(report.rejected_too_rare_count, 1)
+
+    def test_tiered_extraction_routes_punctuated_single_words_exclusively(self) -> None:
+        self.frequency_path.write_text("kauhea 100\nyleinen 90\ntuttu 80\n", encoding="utf-8")
+        self.write_source(
+            "Kauhea! - Terrible!\n"
+            "Yleinen tuttu. - Common familiar.\n"
+            "Puuttuva! - Missing!\n"
+        )
+
+        sentences, report = extract_tiered_sentences(self.frequency_path, self.source_path)
+
+        self.assertEqual(sentences[SINGLE_WORD_KEY], {"Kauhea!": ["Terrible!"]})
+        self.assertEqual(sentences["very-simple"], {"Yleinen tuttu.": ["Common familiar."]})
+        self.assertEqual(sentences["simple"], {})
+        self.assertEqual(sentences["later"], {})
+        self.assertEqual(report.rejected_too_rare_count, 1)
+
+    def test_tiered_run_writes_all_import_ready_sources_without_overwriting(self) -> None:
+        self.write_source("Yleinen tuttu. - Common familiar.\n")
+        output_directory = self.root / "sentences"
+        report_path = self.root / "audit" / "report.txt"
+
+        report = run_tiered_extraction(self.frequency_path, self.source_path, output_directory, report_path)
+
+        self.assertEqual(report.tier_sentence_counts, {"single-word": 0, "very-simple": 1, "simple": 0, "later": 0})
+        self.assertTrue((output_directory / "tatoeba-single-word.txt").exists())
+        self.assertEqual((output_directory / "tatoeba-very-simple.txt").read_text(encoding="utf-8"), "Yleinen tuttu. - Common familiar.\n")
+        self.assertTrue((output_directory / "tatoeba-simple.txt").exists())
+        self.assertTrue((output_directory / "tatoeba-later.txt").exists())
+        self.assertIn("Single-word entries", report_path.read_text(encoding="utf-8"))
+        with self.assertRaises(FileExistsError):
+            run_tiered_extraction(self.frequency_path, self.source_path, output_directory, report_path)
+
+        (self.root / "dictionary.txt").write_text("yleinen - common\ntuttu - familiar\n", encoding="utf-8")
+        (self.root / "frequency").mkdir()
+        (self.root / "frequency" / "fi_50k.txt").write_text("yleinen 100\ntuttu 90\n", encoding="utf-8")
+        imported = run_import(self.root)
+        self.assertEqual(imported.sentence_count, 1)
+
     def test_run_writes_import_ready_source_and_audit_report_without_overwriting(self) -> None:
         self.write_source("Yleinen tuttu. - Common familiar.\n")
         output_path = self.root / "sentences" / "tatoeba-filtered.txt"
@@ -94,10 +157,11 @@ class TatoebaExtractionTests(unittest.TestCase):
         with self.assertRaises(FileExistsError):
             run_extraction(self.frequency_path, self.source_path, output_path, report_path, top_rank=2)
 
-    def test_default_command_writes_the_audit_to_reports(self) -> None:
-        with patch("backend.tatoeba_extract.run_extraction", return_value=ExtractionReport()) as extraction, patch("sys.argv", ["tatoeba_extract"]), patch("sys.stdout", io.StringIO()):
+    def test_default_command_writes_tiered_output_to_sentences(self) -> None:
+        with patch("backend.tatoeba_extract.run_tiered_extraction", return_value=TieredExtractionReport()) as extraction, patch("sys.argv", ["tatoeba_extract"]), patch("sys.stdout", io.StringIO()):
             main()
 
+        self.assertEqual(extraction.call_args.args[2].name, "sentences")
         self.assertEqual(extraction.call_args.args[3].name, "tatoeba-extraction-report.txt")
         self.assertEqual(extraction.call_args.args[3].parent.name, "reports")
 
