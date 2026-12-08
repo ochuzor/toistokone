@@ -68,7 +68,7 @@ Tällainen musiikki ei ole minun juttuni. - This sort of music is not my cup of 
 Haluaisin tietää milloin on paras hetki sanoa itsensä irti. - I'd like to know when the best moment is to quit a job.
 Kissa on ruskea. - The cat is brown.
 Tänään on minun syntymäpäiväni. - Today is my birthday.
-Ole hyvä ja ota vapaasti syötävää. - Please feel free to help yourself to some food.
+Ole hyvä ja ota vapaasti syötävää. - Please help yourself.
 Älä puhu hölynpölyä. - Don't talk nonsense! / Don't talk rubbish.
 Koira puri minua käteen. - The dog bit me in the hand.
 Ihmiset rakastavat vapautta. - People love freedom.
@@ -936,7 +936,6 @@ He lähtivät ennen esityksen loppua. - They left before the end of the performa
 Te kaksi tunnetteko toisenne? - Do you two know each other?
 Aion yrittää maksaa mitä olen velkaa kuun loppuun mennessä. - I will try to pay what I owe by the end of the month.
 Onko sinulla ongelmia ymmärtää mitä naiset ja lapset sanovat sinulle? - Do you have problems understanding what women and children say to you?
-Tanssitaan. - Let's dance.
 Anna minun mennä ostamaan hieman leipää. - Let me go and buy some bread.
 Olisi mukavaa viettää kesä vuorilla. - It would be nice to spend the summer in the mountains.
 Hän eli kurjaa elämää nuorena. - He lived a wretched life when young.
@@ -1054,7 +1053,6 @@ Juuri nyt tuolla on kaksi epäiltyä. - Right now there are two suspects.
 Pelaaja kävi tuomarin kimppuun. - The player attacked the referee.
 Uusi tunneli on kaksi kertaa niin pitkä kuin vanha. - The new tunnel is twice as long as the old one.
 Uusi malli ei välttämättä ole yhtään parempi kuin vanha. - A new model isn't necessarily any better than the older one.
-Laulan. - I sing.
 Miten tavallisesti päätät mitä syödä. - How do you usually decide what to eat?
 Se ei vienyt kauaa. - That didn't take long.
 Tuo kuulostaa hauskalta. - That sounds like fun. / That sounds fun. / That does sound fun.
@@ -1338,7 +1336,6 @@ Hänellä ei ole tietoa saati kokemusta. - He has no knowledge, not to mention e
 Hän ei juo edes olutta ja vielä vähemmän viskiä. - He doesn't even drink beer, not to mention whiskey.
 Hän ei osaa puhua vain espanjaa vaan vielä lisäksi englantia. - He can speak Spanish, not to mention English.
 Hän ei osaa edes lukea ja vielä vähemmän kirjoittaa. - He can't even read, let alone write.
-Ryhdistäydy! - Get a grip on yourself! / Get a grip! / Man up! / Get a grip on yourself. / Pull yourself together!
 Ryhdistäydy, Tom. - Get a grip, Tom.
 Toivotaan, että saamme tauon. - Let's hope we get a break.
 Toivotaan, että meidän käy hyvä tuuri. - Let's hope we get a break.
@@ -1408,7 +1405,6 @@ Tein typerän jutun viime yönä. - I did a stupid thing last night.
 Tein typerän asian eilen illalla. - I did a stupid thing last night.
 Tom teki typerän päätöksen. - Tom made a stupid decision.
 Tässä varastossa on paljon vaarallista tavaraa. - There's a lot of dangerous stuff in this warehouse.
-Väistä! - Stand aside. / Duck! / Move!
 Todellista vaaraa ei koskaan ollutkaan. - There never was any real danger.
 "Avusta minua." "En." "Auta minua." "En." "Pelasta minut!" "En." - "Aid me." "No." "Help me." "No." "Save me!" "No."
 Autan sinua ranskassa, jos sinä autat minua englannissa. - I'll help you with your French, if you help me with my English.
@@ -1783,7 +1779,6 @@ Tänä aamuna on erityisen kylmää. - It is especially cold this morning.
 Hän sanoi: ”Minulla oli paha olo, mutta nyt olen kunnossa.” - He said, "I felt ill, but I am all right."
 Pysykää rauhallisina. - Stay calm. / Stay cool. / Stay calm!
 Koeta pärjätä. - Take care. / Take care of yourself. / Take care!
-Pärjäile. - Take care. / Take care!
 Hän voitti sen kilpailun helposti. - He won the race easily.
 Kaikki laivaan! - All aboard!
 Olenko erehtynyt? - Am I wrong?
@@ -1937,7 +1932,6 @@ Minusta on parempi mennä jalan kuin bussilla. - I'd rather walk than take a bus
 Älä mene ulos sen jälkeen kun on tullut pimeää. - Don't go out after dark.
 Älä mene ulos pimeän jälkeen. - Don't go out after dark.
 Voi kun olisi kiva, jos ei tarvitsisi tehdä töitä. - I wish I didn't have to work.
-Myöhästyn. - I'll be late.
 Minä myöhästyn. - I'll be late.
 En tarvitse rahojasi. Tarvitsen vain aikaasi. - I don't need your money. I just need your time.
 Tom ei sanonut minulle koskaan, että hän on naimisissa. - Tom never told me he was married.
@@ -3285,7 +3279,6 @@ Koulutus alkaa kotona. - Education begins at home.
 Täytyykö minun oikeasti pitää puhe? - Do I really have to give a speech?
 Menisin mieluummin bussilla. - I'd rather take the bus.
 Kato, mitä me löydettiin. - Look what we've found.
-Pahoitteluni. - I apologize.
 Linda rakastaa suklaata. - Linda loves chocolate.
 Lynn juoksee nopeasti. - Lynn runs fast.
 Se tuoksuu hyvälle! - It smells good!
@@ -3543,7 +3536,6 @@ Me selvisimme. - We survived.
 Hän putosi jokeen. - He fell into the river.
 Ehkä pääsemme Tomin kyydissä. - Maybe Tom will give us a ride.
 Missä on Pariisi? - Where is Paris?
-Relaa! - Relax!
 Oletko puhunut Tomin vanhempien kanssa? - Have you talked to Tom's parents?
 En antaudu koskaan. - I'll never surrender.
 Olisipa minulla enemmän läheisiä ystäviä. - I wish I had more close friends.
@@ -3617,20 +3609,15 @@ Astu sivuun. - Step aside.
 Savua ilmestyi. - Smoke appeared.
 Kaikki valehtelevat. - Everybody lies. / Everyone's lying.
 Seiso suorassa. - Straighten up.
-Fantastista! - Fantastic!
 Lukekaa tämä. - Read this.
 Hänellä on iso ravintola järven lähellä. - He has a big restaurant near the lake.
 Tahdotko hyvät vai huonot uutiset? - Do you want the good news or the bad news?
 Napatkaa hänet. - Catch him.
-Onnistuimme! - We succeeded!
 Hyvää yötä, Timmy. - Goodnight, Timmy.
 Kaikki voittavat. - Everyone wins.
-Hölynpölyä! - What nonsense! / Rubbish! / Blarney!
 Miten ärsyttävää! - How annoying!
-Selvisimme! - We survived!
 Vapauttakaa hänet. - Release him. / Let her go.
 Makaa aloillasi. - Lie still.
-Onnistuimme. - We succeeded.
 Me onnistuimme. - We succeeded.
 Ole aloillasi. - Be still.
 Tämä oli ennen Tomin pyörä. - This bicycle used to belong to Tom.
@@ -3676,7 +3663,6 @@ Minä vain rakastuin. - I just fell in love.
 Luulen, että alan ymmärtää täsmälleen mitä oikea rakkaus on. - I think I'm starting to understand exactly what real love is.
 Me rakastamme sinua juuri sellaisena kuin olet. - We love you just the way you are.
 Missä lapsenne nyt ovat? - Where are your children now?
-Salasana? - Password?
 Tomin pitäisi hyödyntää tämä tilaisuus. - Tom should take advantage of this opportunity.
 Maa pyörii auringon ympäri. - The Earth revolves around the sun.
 Maa pyörii Auringon ympäri. - The Earth revolves around the sun.
@@ -4063,7 +4049,6 @@ Tiedän, millaisia miehet ovat. He haluavat vain yhtä asiaa. - I know what men 
 Oletko varma, että et halua opiskella minun luonani? - Are you sure you don't want to study at my house?
 Opettajan mukaan Hitler tappoi itsensä. - The teacher told me that Hitler killed himself.
 Jos tietäisin sen, kertoisin sinulle. - If I knew that, I'd tell you.
-Häh? - Huh?
 Onko keittiössä veistä? - Is there a knife in the kitchen?
 Minun ei tarvinnut käskeä kahdesti. - I didn't have to say it twice.
 Kuunnellaan nauha. - Let's listen to the tape.
@@ -4247,7 +4232,6 @@ Tomin radio on rikki. - Tom's radio is broken.
 Mikä yllätti sinua eniten? - What surprised you the most?
 Minä vietin sinun takiasi kuukausia vankilassa. - I spent months in jail because of you.
 Olimme niin huolissamme sinusta. - We were so worried about you.
-Leikitään. - Let's play. / Let's play!
 Kuinka monta veljeä sinulla on? - How many brothers do you have?
 Kuinka monta veljeä teillä on? - How many brothers do you have?
 Montako veljeä sinulla on? - How many brothers do you have?
@@ -4335,7 +4319,6 @@ Siihen kylään ei pääse bussilla. - There is no bus service to the village.
 Kylään ei pääse bussilla. - There is no bus service to the village.
 Hänen autonsa varastettiin eilen. - He had his car stolen yesterday. / She had her car stolen yesterday.
 Hän ui. - He's swimming. / She is swimming. / She was swimming.
-Hymyä! - Smile. / Smile!
 Olen lukenut kirjasi. Se oli hyvin mielenkiintoinen. - I've read your book. It was very interesting.
 Tomin koira osaa uida hyvin. - Tom's dog can swim well.
 Minä yritin uudestaan ja uudestaan, mutta en vain onnistunut. - I tried again and again, but I couldn't succeed.
@@ -4356,7 +4339,6 @@ Tomin on hyvin ujo poika. - Tom is a very shy boy.
 Hänellä on vaalea tukka. - He has blond hair. / She has blonde hair.
 Älä myöhästy! - Don't be late. / Be on time. / Don't be late!
 Hän polttaa runsaasti. - She smokes a lot.
-Hiljaisuutta! - Silence!
 Hän ei ole mikään tavallinen laulaja. - She is no ordinary singer. / He is no ordinary singer.
 Et voi olla liian varovainen, kun teet tämän kokeen. - You can't be too careful when doing this experiment.
 Ette voi olla liian varovaisia, kun teette tämän kokeen. - You can't be too careful when doing this experiment.
@@ -4382,12 +4364,7 @@ Ne kirjat ovat pöydällä. - The books are on the table.
 Kirjat ovat sillä pöydällä. - The books are on the table.
 Ne kirjat ovat sillä pöydällä. - The books are on the table.
 Hän auttoi köyhiä. - She helped the poor. / He helped the poor.
-Lukekaa! - Read!
-Hölynpölyä. - Poppycock. / Nonsense.
-Hämmästyttävää. - Marvellous.
-Au! - Ow!
 Puu kaatuu! - Timber!
-Osuma! - Touché!
 Lasket leikkiä! - You're joking!
 Sinä lasket leikkiä! - You're joking!
 He ovat puhumassa. - They're talking. / They are talking.
@@ -4401,7 +4378,6 @@ Juhla on ohi. - The party's over. / The party is over.
 Juhla loppuu. - The party's over. / The party is over.
 Vapauttakaa hänet! - Let him go! / Release him! / Let her go!
 Sattuiko ketään? - Did anybody get hurt? / Did somebody get hurt? / Did anyone get hurt?
-Myytävänä. - For sale.
 Jos olisin tiennyt tuon, en olisi sanonut sellaista hänelle. - Had I known that, I wouldn't have said such a thing to her.
 Jos olisin tiennyt tuon, niin en olisi sanonut sellaista hänelle. - Had I known that, I wouldn't have said such a thing to her.
 Jos minä olisin tiennyt tuon, en olisi sanonut sellaista hänelle. - Had I known that, I wouldn't have said such a thing to her.
@@ -4446,18 +4422,6 @@ Se nainen on sairaanhoitaja. - The woman is a nurse.
 Nainen on sairaanhoitaja. - The woman is a nurse.
 Hei, älkää koskeko mitään! - Hey, don't touch anything!
 Hei, älkää koskeko mihinkään! - Hey, don't touch anything!
-Mieluusti. - Gladly.
-Ajakaa! - Drive!
-Ajakaa. - Drive.
-Järjestyksessä? - Sorted?
-Hämmästyttävää! - Amazing!
-Hulluutta! - Insanity!
-Pese! - Wash!
-Tunnusta! - Confess!
-Järjestystä! - Order!
-Antaudu! - Capitulate! / Surrender!
-Kärsivällisyyttä! - Patience!
-Hyi! - Yuck. / Yuck!
 Sinä olet laiha. - You are thin.
 Olet laiha. - You are thin.
 Minun nimeni on Andrea. - My name is Andrea.
@@ -4506,9 +4470,7 @@ Onko se totta, että sinä et ollut tässä eilen? - Is it true that you weren't
 Onko se totta, että sinä et ollut täällä eilen? - Is it true that you weren't here yesterday?
 Onko se totta, että te ette olleet tässä eilen? - Is it true that you weren't here yesterday?
 Onko se totta, että te ette olleet täällä eilen? - Is it true that you weren't here yesterday?
-Jes. - Yep.
 Laske yhdestä kymmeneen. - Count from one to ten.
-Unohditko? - Did you forget?
 Mitä haluaisitte tehdä? - What would you like to do?
 Mitä te haluaisitte tehdä? - What would you like to do?
 Mitä aiotte valmistaa? - What will you make?
@@ -4541,11 +4503,6 @@ Miksi teknologia vihaa minua? - Why does technology hate me?
 Olisin todella kiitollinen, jos voisit lainata minulle vähän rahaa. - If you could lend me some money, I'd be very grateful.
 Nenäni on todella iso, ja kaiken lisäksi vinossa. - My nose is really big, and it's crooked as well.
 Mä nautin tästä kirjasta tosi paljon. - I'm really enjoying this book.
-Kadu! - Repent!
-Rikolliset! - Criminals!
-Lukekaa. - Read.
-Keskeytä! - Halt! / Cease!
-Fantastista. - Fantastic!
 Napatkaa hänet! - Get him!
 Pidättekö musiikista? - Do you like music?
 Pidättekö te musiikista? - Do you like music?
@@ -4559,7 +4516,6 @@ Hätä ei lue lakia. - Necessity knows no law.
 Minä autan sinua mieluusti. - I will gladly help you.
 Autan sinua mieluusti. - I will gladly help you.
 Syökää jotain! - Eat something.
-Syökää! - Eat!
 Se jää sulaa. - The ice is melting.
 Puhukaa hitaammin. - Talk slower. / Speak slower. / Speak more slowly.
 Oli satamassa lunta. - It was snowing.
@@ -4579,11 +4535,7 @@ Miltä avaruudessa oleminen tuntuu? - What does it feel like to be in space?
 Paljonko vietät aikaa suihkussa? - How much time do you spend in the shower?
 Tomin ystävät ovat kivoja. - Tom's friends are nice.
 Se oli vain yksi suudelma. - It was just one kiss.
-Ah! - Ah!
 Tottahan toki! - Absolutely!
-Hiljaisuutta. - Silence.
-Avoinna! - Open!
-Heittäkää. - Throw.
 Tulipalo! Juoskaa! - Fire! Run!
 Ampukaa! Juoskaa! - Fire! Run!
 Onpas fiksua! - How smart!
@@ -4749,26 +4701,19 @@ Kuka sää oot? - Who are you?
 Jopa idiootit voivat antaa hyviä neuvoja. - Even idiots can give good advice.
 Menin puun taakse piiloon. - I hid myself behind the tree.
 Tämä on sinun ainoa mahdollisuutesi. - This is your only chance.
-Syökää. - Eat.
-Varasta! - Feck!
-Heittäkää! - Feck!
 Avaa lukko. - Unlock.
 Avatkaa lukko. - Unlock.
 Hiljaisuutta, pyydän. - Order, please. / Quiet please.
 Hyvä pointti! - Fair does!
 Onko kuumetta? - Any fever?
 Lainkaan kuumetta? - Any fever?
-Pahoitteluni! - My condolences!
 Oho! Ihan oikeastiko? - Oh! Seriously?
 Näyttäkää itsenne! - Show yourself!
 Harkitse eroa. - Consider divorce.
-Kuolit. - You dead.
 Sinä kuolit. - You dead.
 Syökää lunta. - Eat snow.
 Laiva näkyvissä! - Ship ahoy!
 Minä hävisin. - I lost.
-Hävisin. - I lost.
-Hymyä. - Please smile.
 Napatkaa tuo. - Grab that.
 Napatkaa tämä. - Grab this.
 Annahan olla. - Come on.
@@ -4907,8 +4852,6 @@ Pidä suusi kiinni, tai lyön sinut maahan. - Shut up, or I'll knock you out.
 Odottakaa, älkää ampuko toisianne! - Wait, don't shoot at each other!
 Nyt olemme hyviä ystäviä, mutta aluksi emme pitäneet toisistamme. - We are good friends now, but we didn't like each other at first. / We're good friends now, but we didn't like each other at first.
 Tiedän Tomin tietävän, miksi meidän ei ole tarpeen tehdä tuota. - I know Tom knows why we don't need to do that.
-Antaudu. - Surrender.
-Jääkää. - Stay.
 Tuo pelasi. - That worked.
 Napatkaa Tom. - Take Tom.
 Kutsukaa taksi. - Call me a taxi.
@@ -5086,7 +5029,6 @@ Tom ei ole koskaan tavannut Maryn vanhempia. - Tom has never met Mary's parents.
 Lähdin heti jälkeesi. - I left right after you.
 Tom ei ottanut lääkettä, jonka lääkäri määräsi. - Tom didn't take the medicine that the doctor prescribed.
 Tämä käännös on väärin. - This translation is wrong.
-Kärsivällisyyttä. - Be patient.
 Minulla ei ole kärsivällisyyttä. - I have no patience.
 Kaikki virtaa, mikään ei pysy paikallaan. - Everything flows, nothing stands still.
 Olen hieman huolestunut. - I'm a bit worried.
@@ -5376,7 +5318,6 @@ Kolme henkilöä on kateissa. - Three people are missing.
 Esitys oli erinomainen. - The performance was excellent.
 Se esitys oli erinomainen. - The performance was excellent.
 He eivät näytä pitävän toisistaan. - They don't seem to like one another.
-Hintti! - Bender!
 Herään todella aikaisin. - I wake up very early.
 Minä herään hyvin aikaisin. - I wake up very early.
 Minä herään tosi aikaisin. - I wake up very early.
@@ -5510,7 +5451,6 @@ Haluaisin myös vuokrata auton. - I would also like to rent a car.
 En voi uskoa, että istun Tomin vieressä. - I can't believe I'm sitting next to Tom.
 Minä lennän. - I am flying. / I'm flying.
 Mä lennän. - I am flying. / I'm flying.
-Lennän. - I'm flying.
 Oli hirveä sää. - It was dreadful weather.
 Jos tulee joitain vaikeuksia, soita minulle! - If there are difficulties give me a call!
 Napatkaa varas! - Get the thief!
@@ -5743,7 +5683,6 @@ Selkäni on kipeä. - I have a backache. / I feel a pain in my back. / I have a 
 He päättivät rakentaa sillan. - They decided to build a bridge.
 Helppo nakki. - It's a piece of cake.
 On helpompi nousta kuin laskeutua. - Taking off is easier than landing.
-Ryhdistäydy. - Pull yourself together.
 Luulen että lopultakin menen eläkkeelle. - I think I am finally going to retire.
 Haluaisin matkustaa Ranskaan joskus. - I'd like to go to France one day.
 Tarvitseeko minut leikata? - Do I need surgery?

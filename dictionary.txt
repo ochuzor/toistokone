@@ -1758,14 +1758,14 @@ sinne - to there
 tänne - to here
 ohi - past
 edessä - in front of
-Hei! - Hi!
+Hei! - Hi! / Hello! / Greetings! / Hey! / Oi!
 en - I am not / I will not
 et - you are not / you will not
 ulos - out / outside / outward
-Apua! - Help!
+Apua! - Help! / Please help!
 Katso! - Look!
-Varo! - Watch out!/Look out!
-Väistä! - Duck! Dodge!
+Varo! - Watch out!/Look out! / Look out! / Watch out! / Beware!
+Väistä! - Duck! Dodge! / Stand aside. / Duck! / Move!
 aamulla - in the morning
 päivällä - in the afternoon
 illalla - in the evening
@@ -1775,7 +1775,7 @@ aivan - absolutely / precisely / that's right / indeed
 uskoa - to believe (in) / have faith in / trust
 jokin - some / something
 lisää - more
-Lopeta! - Stop! / Wait!
+Lopeta! - Stop! / Wait! / Cut it out! / Cut it out. / Stop that! / Stop doing that. / Cut that out! / Stop that. / Give it a rest. / Stop it! / Cease!
 vaali - election / poll
 nämä - these
 täältä - from here
@@ -1865,8 +1865,8 @@ nolla - 0
 neljä - 4
 seitsemän - 7
 kahdeksan - 8
-yhdeksän  - 9
-kymmenen  - 10
+yhdeksän - 9
+kymmenen - 10
 
 yksitoista - 11
 kaksitoista - 12
@@ -2186,52 +2186,52 @@ panos - load, explosive charge / cartridge, pellet / stake, wager
 leijua - hover / float
 ainoa - only / sole / mere
 tuota - well
-Mahtavaa! - Great!
-Tietenkin! - Of course!
-Häivy! - Get lost!
-Hyvästi! - Goodbye!
-Näkemiin! - Goodbye!
+Mahtavaa! - Great! / Wow! / That's brilliant. / Bravo! / Terrific! / Wonderful! / Awesome! / Hotshot!
+Tietenkin! - Of course! / Definitely!
+Häivy! - Get lost! / Get out. / Beat it. / Get away! / Go away. / Go away! / Get outta here! / Scram! / Get out! / Be gone! / Bug off! / Fuck off! / Piss off! / Go to hell! / Hit the bricks!
+Hyvästi! - Goodbye! / Good-bye! / Farewell! / Good bye! / Goodbye.
+Näkemiin! - Goodbye! / See you! / See you later!
 
-Kippis! - Cheers!
+Kippis! - Cheers! / Toast!
 Sainpas! - Gotcha!
 yrttitee - herb tea
 kamomillatee - camomile tea
 minttutee - mint tea
 Ole kiltti. - Please.
 Niin on. - That is so.
-Juuri niin. - That's right. 
-Niin juuri. - That's right. 
-Aivan niin. - That's right. 
-Ihan totta. - That's right. 
+Juuri niin. - That's right.
+Niin juuri. - That's right.
+Aivan niin. - That's right.
+Ihan totta. - That's right.
 Aivan oikein. - That's right.
 Niin minäkin. - So do I.
 En mitään. - Nothing.
 Vai niin. - Or so.
 Anna mennä. - Let go.
 Siinä kaikki. - That's all.
-Ei vielä. - Not yet. 
-En vielä. - Not yet. 
-Et vielä. - Not yet. 
+Ei vielä. - Not yet.
+En vielä. - Not yet.
+Et vielä. - Not yet.
 Emme vielä. - Not yet.
 Ei käy. - Not applicable.
-Olkaa hyvä. - Please. 
-Olkaa hyvät. - Please. 
+Olkaa hyvä. - Please.
+Olkaa hyvät. - Please.
 Olkaa kiltti. - Please.
 Ei kestä. - Not sustainable.
-Enpä usko. - I don't think so. 
+Enpä usko. - I don't think so.
 Enpä taida. - I don't think so.
 Kyllä on. - Yes it is.
-Ei niin. - Not so. 
-En niin. - Not so. 
+Ei niin. - Not so.
+En niin. - Not so.
 Et niin. - Not so.
-Niin kai. - Of course. 
+Niin kai. - Of course.
 Totta kai. - Of course.
 Tätä tietä. - This way.
 Hyvä luoja. - Good Creator.
 Ei aavistustakaan. - No idea.
-Oikein hyvä. - Very good. 
+Oikein hyvä. - Very good.
 Oikein hyvää. - Very good.
-En oikeastaan. - Not really. 
+En oikeastaan. - Not really.
 Ei oikeastaan. - Not really.
 Ai niin. - Oh yes.
 palovaroitin - fire alarm (device)
@@ -2520,3 +2520,1054 @@ löytäjä saa pitää - finders keepers
 löytäminen - (the act of) finding / detection
 löytö - find / discovery
 tehdä löytö - to make a discovery
+
+Hei. - Hello! / Hi. / Hello. / Hey. / G'day.
+Sataa. - It is raining. / It's raining. / It rains.
+Onnea! - Good luck! / I wish you luck. / I wish you good luck. / Congrats! / Godspeed! / Congratulations! / Break a leg!
+Opiskeletko? - Are you studying?
+Ei. - No. / Nay.
+Miksi? - Why? / For what?
+Auttaisitko? - Please help me.
+Tiedän. - I know.
+Riittää! - Enough!
+Tervetuloa! - Welcome. / Welcome!
+Opiskelen. - I study. / I am studying.
+Mahdotonta! - It can't be! / Impossible! / No way!
+Anteeksi. - I'm sorry. / Excuse me. / Sorry.
+Hetkinen. - Just a minute. / Hold on, please. / Hold on a minute, please. / Please wait a bit. / Please wait a moment. / Please wait a minute. / Hold on a second. / Just a moment. / Wait a minute.
+Vahinko. - What a pity!
+Runkkari. - Wanker.
+Mitä? - What? / Pardon?
+Mielenkiintoista. - That is intriguing. / It's interesting. / That's interesting. / That's intriguing. / This is interesting. / Interesting.
+Aloitetaanko? - Shall we begin? / Shall we start?
+Toivotaan! - Let's hope so!
+Minäkin. - Me, too. / Me too. / So do I. / Me too!
+Poltatko? - Do you smoke?
+Rauhoitu! - Calm down. / Calm down! / Cool off! / Chill!
+Kiitos! - Thank you! / Thanks! / Cheers!
+Nukahdin. - I fell asleep.
+Herää! - Wake up! / Wake up.
+Katsotaanpa. - Let's have a look. / Let's see.
+Lopultakin! - Finally!
+Selvästi! - Clearly!
+Katso. - Have a look. / Watch. / Look. / Behold.
+Sanonpa! - I'll say!
+Arvaa. - Make a guess. / Guess.
+Mene! - Go!
+Häpeäisit. - Shame on you.
+Vittu! - Fuck!
+Perkele! - Fuck! / Damn! / Give me strength, God of thunder!
+Helvetti! - Fuck!
+Tietysti! - Definitely! / Of course. / Of course! / Yes, of course.
+Hys! - Hush! / Shh!
+Tanssitaanko? - Shall we dance?
+Tulethan? - Please come.
+Nukuitko? - Were you sleeping?
+Nauroin. - I was laughing. / I laughed.
+Satoi. - It was raining. / It rained.
+Onnittelut! - Congratulations!
+Nukahdit. - You dozed off.
+Äpärä! - Bastard!
+Tappelemme. - We're fighting.
+Ymmärrän. - I understand. / I see. / ic
+Pärjäsin. - I survived.
+Tanssitaan. - Let's dance.
+Todellako? - Really?
+Rauhoittukaa. - Calm down. / Chill.
+Laulan. - I sing.
+Polvillesi! - Get on your knees.
+Nopeasti! - Make it quick. / Quick! / Quickly!
+Huomio! - Attention! / Attention please!
+Syömään! - Time to eat!
+Loukkaannuin. - I got hurt.
+Piristy! - Cheer up.
+Rauhoitu. - Calm down. / Cool down. / Take it easy. / Chill. / Calm your nerves.
+Anteeksi! - Sorry! / Pardon!
+Hetkinen! - Hold on there.
+Nerokasta! - That's brilliant.
+Nopeammin. - Speed it up.
+Paskapuhetta! - That's bullshit!
+Säälittävää! - It's pathetic.
+Ryhdistäydy! - Get a grip on yourself! / Get a grip! / Man up! / Get a grip on yourself. / Pull yourself together!
+Terveydeksi! - Bless you! / Gesundheit!
+Onnitteluni! - Congratulations!
+Voititko? - Did you win?
+Oikeesti? - Really? / Seriously? / Oh, really?
+Nähdään! - See you! / See you later! / See you again.
+Yritetään. - Let's try.
+Kokeillaan. - Let's try.
+Suojaudu! - Take cover!
+Juodaan. - Let's drink.
+Paikallasi! - Stand still! / Stay still! / Don't move! / Don't move.
+Vaihdetaan. - Let's switch.
+Keskity. - Keep focused. / Stay focused. / Focus.
+Paikka! - Stay!
+Kiitti! - Thanks! / Cheers!
+Siistiä! - Wow! / Cool!
+Vau! - Wow! / Whoa! / Holy smokes.
+Hyppää! - Jump!
+Hypätkää! - Jump!
+Seis! - Stop! / Freeze! / Halt!
+Pysähdy! - Stop! / Halt!
+Kuuntele. - Listen.
+Mennään! - Let's go!
+Miksei? - Why not?
+Pyörryin. - I fainted.
+Ulos! - Get out.
+Luovutan. - I give up. / I surrender.
+Antaudun. - I surrender.
+Sori! - Sorry!
+Ehdottomasti! - Definitely! / Absolutely!
+Pärjäile. - Take care. / Take care!
+Pöyristyttävää! - That's preposterous.
+Löytyi! - I've found it. / I found it.
+Luovutin. - I gave up.
+Niinkö? - Is that so? / Is that right? / Really?
+Aijaa? - Is that so?
+Väsyttää! - I'm tired. / I'm sleepy! / I am tired. / I'm sleepy. / I am tired!
+Moi! - Hello! / Hi!
+Terve! - Hello! / Greetings! / Hail! / Hi!
+Heippa! - Hello! / Hi!
+Moikka! - Hello! / Hi!
+Moro! - Hello! / Hi. / Howdy! / Hi!
+Haloo? - Hello! / Hello?
+Suurkiitokset! - Thank you very much! / Many thanks.
+Huomiseen. - Until tomorrow. / See you tomorrow.
+Paska! - Shit. / Shit!
+Myöhästyn. - I'll be late.
+Hullu! - Crazy! / Lunatic! / Madwoman!
+Hullua! - Crazy!
+Liikettä! - Let's move!
+Järjestyy! - No problem!
+Kokeillaanpa. - Let's have a try.
+Uidaan. - Let's swim.
+Kyllä. - Yes.
+Herranjumala! - Oh my God! / Omigod!
+Kuka? - Who?
+Syödään. - Let's eat.
+Anteeksi... - Sorry...
+Iltaa. - Good evening.
+Huomenta! - Good morning! / Mornin'! / Morning!
+Kiitoksia! - Thank you! / Thanks!
+Nähdään. - See you. / Bye.
+Liikkumatta! - Stay still! / Stand still! / Don't move! / Freeze! / Don't move.
+Keskittykää. - Stay focused. / Keep focused. / Focus.
+Paikallanne! - Stay still! / Stand still!
+Tule! - Come!
+Tulkaa! - Come!
+Ymmärrätkö? - Do you follow? / Do you understand? / Capisce? / Understand? / You see?
+Syö! - Eat!
+Heräsin. - I woke up.
+Hyökkää! - Attack!
+Hyökätkää! - Attack!
+Katsotaan. - We shall see.
+Aloitetaan! - Let's start. / Let's start!
+Kävellään. - Let's walk.
+Kannatetaan! - I'm for it.
+Kannatan! - I'm for it.
+Kävele! - Walk! / Go!
+Selkis. - Gotcha.
+Hui! - Yikes!
+Pusuja! - Kisses!
+Toki. - Sure!
+Pahoitteluni. - I apologize.
+Kuole! - Die!
+Täydellistä! - Perfect!
+Katselin. - I was watching.
+Jalkani! - My foot!
+Panettaa. - I'm horny.
+Lupasin. - I gave my word.
+Uskomatonta! - Unbelievable! / Incredible!
+Relaa! - Relax!
+Kuollut? - Dead?
+Käyttäydy. - Straighten up. / Behave yourself.
+Eroan. - I resign.
+Upeaa! - Terrific! / Wonderful! / Great! / Amazing! / Respect! / Splendid!
+Upeeta! - Terrific! / Great!
+Hienoa! - Wonderful! / Fantastic! / Sweet! / Lean! / Respect! / Hat off! / Good!
+Fantastista! - Fantastic!
+Mieletöntä! - Terrific!
+Loistavaa! - Wonderful! / Amazing! / Splendid!
+Hyppää. - Jump.
+Hypätkää. - Jump.
+Juokse! - Run!
+Juoskaa! - Run!
+Kiiruhda! - Hurry!
+Oikeasti? - Seriously? / Really?
+Rentoudu. - Relax.
+Odota! - Wait! / Hold it!
+Tulta! - Fire!
+Hymyile. - Smile.
+Mene. - Go.
+Odota. - Wait. / Hold on.
+Juokse. - Run.
+Peseydy. - Wash up.
+Yritän. - I try.
+Yritämme. - We try.
+Maahan! - Get down! / Down!
+Tajusin! - Got it!
+Selvä! - Got it! / Fine! / Roger!
+Rauhoittukaa! - Calm down! / Calm down. / Chill!
+Rauhoituhan. - Please relax.
+Avaa. - Open up. / Unlock.
+Avatkaa. - Open up. / Unlock.
+Anteeksi? - Excuse me? / Come again? / Pardon?
+Unohdin. - I forgot.
+Tajusitko? - Got it?
+Ymmärsitkö? - Got it? / Capisce? / Understood?
+Onnistuimme! - We succeeded!
+Häivy. - Get lost. / Scram.
+Muistele! - Look back!
+Odottakaa. - Hold on.
+Soitin. - I phoned.
+Ymmärsin. - I understood. / I got it.
+Hölynpölyä! - What nonsense! / Rubbish! / Blarney!
+Peräänny. - Step back. / Back off. / Retire.
+Siirry. - Move over. / Move.
+Tiedämme. - We know.
+Valmistaudu. - Prepare yourself. / Get ready. / Get set. / Take precautions.
+Ymmärrämme. - We understand.
+Selvisimme! - We survived!
+Nauroimme. - We laughed.
+Onnistuimme. - We succeeded.
+Näyttäydy. - Show yourself.
+Kiinnostavaa. - That's interesting. / Interesting.
+Salasana? - Password?
+Okei. - Okay. / Ok. / Fine! / Alright. / Okey doke.
+Voitimme. - We won.
+Sairastuin. - I got sick.
+Lupaatko? - Do you promise? / You promise?
+Aloitetaan. - Let's begin.
+Elämme. - We live.
+Seurustelemme. - We're dating.
+Valitse. - Choose.
+Maista. - Taste it. / Try some.
+Kuulimme. - We heard.
+Autolla! - By car!
+Kävelimme. - We walked.
+Hyökätään. - Let's attack.
+Häh? - Huh?
+Täh? - Huh?
+Hä? - Huh? / What?
+Hyppäsin. - I jumped.
+Oikeastiko? - Really?
+Leikitään. - Let's play. / Let's play!
+Muistatko? - Do you remember? / Remember?
+Muistatteko? - Do you remember? / Remember?
+Soititko? - You called?
+Missä? - Where?
+Olen! - I am!
+Olen. - I am.
+Kokkaan. - I'm cooking.
+Haloo. - Hello.
+Luovutit. - You gave up.
+Valehtelija! - Liar!
+Juo. - Drink.
+Myöhemmin. - Later.
+Oikein! - Correct! / That's right! / Right! / That's right.
+Idiootti! - Idiot!
+Jooko? - Please.
+Joohan? - Please.
+Toimintaa! - Action!
+Väärin. - Wrong.
+Kovempaa. - Louder.
+Hiljempaa! - Quieter!
+Kumarru! - Duck!
+Menen. - I am going. / I'm going.
+Kävelen. - I walk.
+Tulen. - I am coming. / I'm coming.
+Luonnollisesti. - Naturally.
+Homo. - Faggot. / Fag. / Homo.
+Täsmälleen! - Precisely! / Exactly!
+Nimenomaan! - Precisely!
+Shakkimatti! - Checkmate!
+Matti! - Checkmate!
+Jarruta. - Hit the brakes. / Brake.
+Jarruta! - Hit the brakes!
+Seuraava! - Next!
+Hölmö! - Fool! / Sucker!
+Typerys! - Fool!
+Naurettavaa! - Ridiculous!
+Oho. - Duh.
+Mahdotonta. - Impossible.
+Hymyä! - Smile. / Smile!
+Hymyile! - Smile. / Smile!
+Hymyilkää! - Smile. / Smile!
+Öö... - Err...
+Muista! - Remember!
+Muistakaa! - Remember!
+Outoa. - Strange.
+Niin? - So? / Yes? / Well?
+Kummallista. - Strange.
+Merkillistä. - Strange.
+Hyvä. - Good. / Great.
+Ei! - No!
+Puhelimessa. - Speaking.
+Tyhmä! - Dumbass!
+Koti! - Home!
+Puhu! - Speak! / Talk! / Speak out!
+Maali! - Goal! / Touchdown!
+Puhukaa! - Speak! / Talk! / Speak out!
+Miau. - Meow.
+Vastaa! - Answer!
+Vastatkaa! - Answer!
+Jänishousu! - Chicken!
+Hurraa! - Hooray! / Hurray! / Hurrah!
+Ruokaa! - Food!
+Täällä? - Here?
+Tässä? - Here?
+Vaikuttavaa! - Chapeau! / Hat off!
+Kuuntele! - Hark! / Listen!
+Kuunnelkaa! - Hark! / Listen!
+Kuulkaa! - Hark!
+Kuule! - Hark!
+Häipykää! - Scram!
+Tietä! - Gangway!
+Villiä! - Wild!
+Katsokaa. - Watch. / Look. / Have a look. / Behold.
+Opiskele! - Study!
+Moi. - Hey. / G'day.
+Moro. - Hey. / G'day.
+Hitto! - Darn! / Blast! / Damn! / Feck! / Strewth!
+Vastalause! - Objection!
+Hiljaisuutta! - Silence!
+Hiljaa! - Quiet! / Silence!
+Yököttävää! - Disgusting! / Gross!
+Varovasti! - Careful!
+Ok. - Ok. / OK.
+Lue! - Read!
+Lukekaa! - Read!
+Roger! - Roger!
+Osallistu! - Participate!
+Todellakin! - Right! / Indeed! / Why!
+Lähde! - Leave!
+Lähtekää! - Leave!
+Vedä! - Pull!
+Vetäkää! - Pull!
+Etelään. - Southward. / To the south.
+Hölynpölyä. - Poppycock. / Nonsense.
+Paskapuhetta. - Bullshit.
+Hevonpaskaa. - Bullshit.
+Hämmästyttävää. - Marvellous.
+Ihmeellistä. - Marvellous. / Wonderful.
+Taasko? - Again?
+Uudestaan? - Again?
+Erinomaista! - Excellent! / Brilliant! / Outstanding!
+Työnnä! - Push!
+Työntäkää! - Push!
+Yritä! - Try!
+Yrittäkää! - Try!
+Aloita! - Begin! / Start!
+Aloittakaa! - Begin! / Start!
+Alkakaa! - Begin!
+Äkkiä! - Quick! / Quickly!
+Vauhdilla! - Quick! / Quickly!
+Kiireesti! - Quick!
+Ryntää! - Charge!
+Laiskuri. - Lazybones.
+Sarkasmia? - Sarcasm?
+Mun. - Dibs.
+Minun. - Dibs.
+Opi! - Learn!
+Oppikaa! - Learn!
+Herranjestas! - Christ! / Blimey! / Omigod! / Strewth!
+Kirjoita! - Write! / Type!
+Kirjoittakaa! - Write! / Type!
+Aloita. - Start. / Begin.
+Aloittakaa. - Start. / Begin.
+Lol! - Lol!
+Vuorotellen. - Alternate.
+Polvistu! - Kneel!
+Polvistukaa! - Kneel!
+Selvä. - Alright. / Roger. / All right. / Roger that.
+Vastaa. - Respond.
+Vastatkaa. - Respond.
+Oho! - Gosh! / Whoa! / Blimey! / My stars!
+Toivottavasti! - Hopefully!
+Väärin! - Wrong!
+Nauti! - Enjoy!
+Nauttikaa! - Enjoy!
+Roskaa! - Rubbish!
+Auts! - Ouch!
+Ai! - Ouch! / Ow!
+Au! - Ow!
+Osuma! - Touché!
+Rauhassa! - Chill!
+Valmiina! - Ready!
+Valmis! - Ready!
+Haleja! - Hugs!
+Luultavasti. - Probably.
+Todennäköisesti. - Probably.
+Varmaan. - Probably.
+Vitsailet! - You're joking!
+Terve. - Hello. / Hi. / G'day.
+Juoksen. - I run. / I am running.
+Katsokaa! - Look!
+Milloin? - When?
+Sattuu! - It hurts!
+Nukkukaa! - Sleep!
+Nuku! - Sleep!
+Kenties. - Maybe.
+Ehkä. - Maybe.
+Ymmärretty. - Understood.
+Kuinka? - How?
+Miten? - How?
+Nouda! - Fetch!
+Sovittu. - Agreed.
+Murhaaja! - Murderer!
+Opetan. - I teach. / I am teaching.
+Myytävänä. - For sale.
+Myynnissä. - For sale.
+Tulin. - I came.
+Totta. - True.
+Todella! - Very! / Really! / Indeed!
+Hyvin! - Very! / Great. / Well!
+Makeeta! - Sweet! / Cool!
+Makeaa! - Sweet! / Cool!
+Hieno! - Sweet! / Lean!
+Makee! - Sweet! / Cool!
+Siisti! - Cool!
+Siistejä! - Cool!
+Surullista! - Sad!
+Eikö? - Right? / No?
+Jatka! - Proceed! / Go on! / Continue!
+Jatkakaa! - Proceed! / Go on!
+Häpeällistä! - Shameful!
+No... - Er...
+Lennä! - Fly!
+Lentäkää! - Fly!
+Pakene! - Fly! / Escape! / Flee!
+Paetkaa! - Fly! / Escape! / Flee!
+Kävele. - Walk.
+Kävelkää. - Walk.
+Toista! - Repeat!
+Toistakaa! - Repeat!
+Valitettavasti! - Unfortunately! / Regrettably! / Alas!
+Viheltää! - Incoming!
+Taas! - Again!
+Uudestaan! - Again! / Encore!
+Ihanaa. - Wonderful.
+Namia! - Yummy!
+Nättiä! - Pretty!
+Mielelläni. - Gladly.
+Mieluusti. - Gladly.
+Aina. - Always.
+Oikein. - Correct.
+Hölmö. - Sucker.
+Varmasti! - Certainly!
+Vanno! - Swear!
+Kiroile! - Swear!
+Matkija! - Copier! / Copycat!
+Taistele! - Fight!
+Taistelkaa! - Fight!
+Ottele! - Fight!
+Tappele! - Fight!
+Tapa! - Kill!
+Tappakaa! - Kill!
+Osta! - Buy!
+Ostakaa! - Buy!
+Näetkö? - See?
+Näettekö? - See?
+Istu. - Sit.
+Istukaa. - Sit.
+Istu! - Sit!
+Istukaa! - Sit!
+Elä. - Live.
+Eläkää. - Live.
+Elä! - Live!
+Eläkää! - Live!
+Hengitä. - Breathe.
+Hengittäkää. - Breathe.
+Hengittäkää! - Breathe!
+Hengitä! - Breathe!
+Taputa! - Clap!
+Taputtakaa! - Clap!
+Ajakaa! - Drive!
+Aja. - Drive.
+Ajakaa. - Drive.
+Aja! - Drive!
+Leikkaa! - Cut!
+Leikatkaa! - Cut!
+Poikki! - Cut!
+Perääntykää. - Retire.
+Lopeta. - Resign. / Quit. / Stop. / Stop it.
+Lopettakaa. - Resign. / Quit. / Stop. / Stop it.
+Tanssi. - Dance.
+Tanssikaa. - Dance.
+Tanssi! - Dance!
+Tanssikaa! - Dance!
+Paska. - Crap.
+Kirjoita. - Type.
+Kirjoittakaa. - Type.
+Ajattele. - Think.
+Ajatelkaa. - Think.
+Mieti. - Think.
+Miettikää. - Think.
+Valmis? - Done? / Sorted?
+Tehty? - Done?
+Järjestyksessä? - Sorted?
+Järjestetty? - Sorted?
+Valmiina? - Sorted?
+Hoidettu? - Sorted?
+Kunnossa? - Sorted?
+Pilvessä? - Sorted?
+Yllätys! - Surprise!
+Juo! - Drink!
+Juokaa! - Drink!
+Kysy! - Ask!
+Kysykää! - Ask!
+Sabotaasia! - Sabotage!
+Tylsää! - Boring!
+Keskity! - Focus!
+Keskittykää! - Focus!
+Hitaasti! - Slowly!
+Täsmälleen. - Exactly.
+Nimenomaan. - Exactly.
+Katoa! - Disappear!
+Vastusta! - Resist!
+Veljet! - Brothers!
+Pahus! - Damn! / Fiddlesticks!
+Hämmästyttävää! - Amazing!
+Jee. - Great.
+Kiva. - Great. / Nice.
+Kivaa. - Great.
+Kivaa! - Great.
+Hyvältä. - Great.
+Ammu! - Shoot!
+Ampukaa! - Shoot!
+Laukaise! - Shoot!
+Laukaiskaa! - Shoot!
+Hulluutta! - Insanity!
+Toinen! - Another!
+Paskiaiset! - Bastards!
+Hölmöt! - Suckers! / Buffoons!
+Pelle! - Buffoon! / Clown!
+Skandaali! - Scandalous!
+Auto! - Car!
+Nojaa! - Lean!
+Anna! - Give!
+Antakaa! - Give!
+Pese! - Wash!
+Peskää! - Wash!
+Tunnusta! - Confess!
+Kiirehdi. - Hurry. / Make haste.
+Kiirehtikää. - Hurry. / Make haste.
+Järjestystä! - Order!
+Muikku! - Cheese!
+Noh! - Well!
+Myy! - Sell!
+Myykää! - Sell!
+Laula! - Sing!
+Laulakaa! - Sing!
+Pelaa! - Play!
+Pelatkaa! - Play!
+Leiki! - Play!
+Leikkikää! - Play!
+Lepää. - Rest.
+Levätkää. - Rest.
+Rehellisesti... - Honestly...
+Ryökäle! - Scoundrel!
+Konna! - Scoundrel!
+Lurjus! - Scoundrel!
+Roisto! - Scoundrel!
+Retku! - Scoundrel!
+Rontti! - Scoundrel!
+Rukoile. - Pray.
+Rukoilkaa. - Pray.
+Rukoile! - Pray!
+Rukoilkaa! - Pray!
+Vittu. - Fuck.
+Pakene. - Escape. / Flee. / Fly.
+Paetkaa. - Escape. / Flee. / Fly.
+Pako. - Escape.
+Pako! - Escape!
+Huuda. - Scream. / Yell.
+Huutakaa. - Scream. / Yell.
+Kilju. - Scream.
+Kilju! - Scream!
+Huuda! - Scream! / Yell!
+Huutakaa! - Scream! / Yell!
+Puhu. - Talk.
+Puhukaa. - Talk.
+Kiipeä. - Climb.
+Kiivetkää. - Climb.
+Kiipeä! - Climb!
+Kiivetkää! - Climb!
+Potkaise. - Kick.
+Potku. - Kick.
+Potkaise! - Kick!
+Potku! - Kick!
+Leiki. - Play.
+Leikkikää. - Play.
+Pelaa. - Play.
+Pelatkaa. - Play.
+Työskentele. - Work.
+Työskentele! - Work!
+Ikuisesti! - Forever!
+Antaudu! - Capitulate! / Surrender!
+Antautukaa! - Capitulate! / Surrender!
+Luovuta! - Capitulate! / Give up!
+Luovuttakaa! - Capitulate! / Give up!
+Välittömästi! - Immediately!
+Heti! - Immediately!
+Pidä. - Keep.
+Pitäkää. - Keep.
+Säilytä. - Keep.
+Säilyttäkää. - Keep.
+Myyty! - Sold!
+Puhelin! - Telephone!
+Ajattele! - Think!
+Ajatelkaa! - Think!
+Kärsivällisyyttä! - Patience!
+Nätti. - Pretty.
+Nättiä. - Pretty.
+Käsittämätöntä! - Unimaginable! / Unthinkable! / Inconceivable!
+Ymmärsittekö? - Capisce? / Understood?
+Ymmärrättekö? - Capisce? / Understand? / You see?
+Sokeria! - Sugar!
+LOL. - LOL.
+Hah. - LOL.
+Heh. - LOL.
+Kuulustele! - Interrogate!
+Tule. - Come.
+Tulkaa. - Come.
+Hassua! - Funny!
+Hassu! - Funny!
+Herkullinen. - Delicious.
+Herkullista. - Delicious.
+Kusipää! - Motherfucker! / Douchebag! / Jerk!
+Illallista! - Dinner!
+Illallinen! - Dinner!
+Pellet! - Buffoons! / Clowns!
+Limanuljaska! - Sleazebag!
+Petturi! - Traitor!
+Soita. - Call. / Play.
+Soittakaa. - Call. / Play.
+Naura! - Laugh!
+Naurakaa! - Laugh!
+Nuku. - Sleep.
+Nukkukaa. - Sleep.
+Bingo! - Bingo!
+Napakymppi! - Bingo! / Bullseye!
+Täysosuma! - Bingo!
+Yök! - Yuck. / Yuck!
+Hyi! - Yuck. / Yuck!
+Hymyilin. - I was smiling.
+Itkin. - I cried. / I was crying.
+Join. - I drank.
+Kyllä! - Yes!
+Jep! - Yes!
+Juu! - Yes! / Yep!
+Joo! - Yes! / Yep!
+Kyl! - Yes!
+Tervetuloa. - Welcome.
+Juokaa. - Drink.
+Näen. - I see.
+Voitan. - I'm winning.
+Nukutko? - Are you asleep? / Are you sleeping?
+Kävelkää! - Go!
+Menkää! - Go!
+Aseisiin! - To arms!
+Puhutte. - You speak. / Ye speak. / You are talking.
+Puhut. - You speak. / Thou speakest. / You are talking.
+Puhutko? - Are you talking?
+Puhutteko? - Are you talking?
+Ostan. - I'm buying.
+Maksan. - I'm buying.
+Odotimme. - We waited. / We were waiting.
+Luimme. - We were reading.
+Jaa. - Yes.
+Juu. - Yep.
+Jep. - Yep.
+Jes. - Yep.
+Joo. - Yep. / Yes.
+Unohditko? - Did you forget?
+Terveydeksi. - Bless you.
+Rauhaa. - Peace.
+Aamiaista! - Breakfast!
+Aamupalaa! - Breakfast!
+Melkein! - Close!
+Lounasta! - Lunch!
+Valitse! - Choose!
+Valitkaa! - Choose!
+Kadu! - Repent!
+Uudelleen! - Encore!
+Rikolliset! - Criminals!
+Paikoillenne. - Get set.
+Paikoillanne. - Get set.
+Valmistautukaa. - Get set. / Brace yourselves. / Take precautions.
+Ilmiselvästi. - Obviously.
+Pötyä. - Nonsense.
+Pötypuhetta. - Nonsense.
+Hitto. - Damn. / Darn.
+Piru. - Damn.
+Pahus. - Damn.
+Perkele. - Damn.
+Vaikka. - Whatever.
+Kuulehan! - Listen!
+Kuunnelkaa. - Listen.
+Nopeammin! - Faster!
+Nopeampaa! - Faster!
+Matti. - Checkmate.
+Shakkimatti. - Checkmate.
+Näkemiin. - Bye.
+Kiitos. - Thanks. / Thank you.
+Kiitoksia. - Thanks.
+Kiitokset. - Thanks.
+Kiitti. - Thanks.
+Aiemmin. - Supra.
+Ylempänä. - Supra.
+Kuitenkin. - Anyway.
+OK. - OK.
+Ookoo. - Okay. / Okey doke.
+Lue. - Read.
+Lukekaa. - Read.
+Aamu! - Morning!
+Aamua! - Morning!
+Sori. - Sorry.
+Nauti. - Enjoy.
+Nauttikaa. - Enjoy.
+Pysähtykää! - Halt!
+Pysäytä! - Halt!
+Pysäyttäkää! - Halt!
+Keskeytä! - Halt! / Cease!
+Keskeyttäkää! - Halt! / Cease!
+Armoa! - Mercy!
+Häipykää. - Scram. / Clear out.
+Työnnä. - Push.
+Työntäkää. - Push.
+Vedä. - Pull.
+Vetäkää. - Pull.
+Kisko. - Pull.
+Lennä. - Fly.
+Lentäkää. - Fly.
+Taputa. - Clap.
+Taputtakaa. - Clap.
+Etene. - Proceed.
+Edetkää. - Proceed.
+Jatka. - Proceed.
+Jatkakaa. - Proceed.
+Fantastista. - Fantastic!
+Upeaa. - Fantastic!
+Hienoa. - Fantastic!
+Varmasti. - Sure. / No doubt.
+Liiku. - Move. / Exercise.
+Liikkukaa. - Move. / Exercise.
+Siirtykää. - Move.
+Muuta. - Move.
+Muuttakaa. - Move.
+Joohan! - Please!
+Jooko! - Please!
+Hyvästi. - Farewell. / Goodbye.
+Piste. - The subject is closed.
+Syön. - I am eating. / I'm eating. / I eat. / I will eat.
+Paskiainen! - Bastard!
+Nukkumaanmenoaika. - It's bedtime.
+Odottakaa! - Wait!
+Kuolkaa! - Die!
+Vauhtia! - Hurry!
+Kiiruhtakaa! - Hurry!
+Syökää! - Eat!
+Valehtelet! - You're lying!
+Valehtelette! - You're lying!
+Lupasimme. - We promised.
+Uppoamme. - We're sinking.
+Selvisitte. - You survived.
+Selvisit. - You survived.
+Auta! - Help! / Please help!
+Auttakaa! - Help! / Please help!
+Mikä? - What?
+Täydellinen! - Perfect!
+Täydelliset! - Perfect!
+Aah! - Ah!
+Ah! - Ah!
+Surullinen. - Sad.
+Surullista. - Sad.
+Surulliset. - Sad.
+Surullisia. - Sad.
+Samoin. - Likewise. / Ditto.
+Sopiiko? - Deal?
+Varovasti. - Caution.
+Kuule... - Listen...
+Kuulkaa... - Listen...
+Kuuntele... - Listen...
+Kuunnelkaa... - Listen...
+Varokaa! - Beware!
+Pysähdy. - Stop.
+Pysähtykää. - Stop.
+Seis. - Stop.
+Ala. - Begin.
+Alkakaa. - Begin.
+Lähde. - Leave.
+Lähtekää. - Leave.
+Jätä. - Leave.
+Jättäkää. - Leave.
+Kuole. - Die.
+Kuolkaa. - Die.
+Tapa. - Kill.
+Tappakaa. - Kill.
+Hiljaisuus. - Silence.
+Hiljaisuutta. - Silence.
+Hiljaa. - Silence. / Quiet.
+Yhä? - Still?
+Edelleen? - Still?
+Vieläkin? - Still?
+Paikallaan? - Still?
+Liikkumatta? - Still?
+Avaa! - Open!
+Avatkaa! - Open!
+Avoinna! - Open!
+Avoimena! - Open!
+Huomenna? - Tomorrow?
+Poika! - Boy!
+Eilen? - Yesterday?
+Hänkö? - Her?
+Usko. - Believe.
+Uskokaa. - Believe.
+Heitä. - Throw.
+Heittäkää. - Throw.
+Kiihdytä. - Accelerate.
+Muista. - Remember.
+Muistakaa. - Remember.
+Opi. - Learn.
+Oppikaa. - Learn.
+Herkullista! - Delicious!
+Herkullinen! - Delicious!
+Herkullisia! - Delicious!
+Jippii! - Yippee!
+Jee! - Yippee!
+Lopettakaa! - Cease!
+Souda. - Row.
+Soutakaa. - Row.
+Riita. - Row.
+Melua. - Row.
+Rivi. - Row.
+Kelpaa! - Fair enough!
+Onnea. - Good luck. / Congratulations.
+Veljeni! - My brothers!
+Juokset. - You run.
+Juoksette. - You run.
+Pakenet. - You run.
+Pakenette. - You run.
+Lähellä. - Close.
+Melkein. - Close.
+Sulje. - Close.
+Sulkekaa. - Close.
+Harjoittelemme. - We exercise.
+Söin. - I ate.
+Terveiset. - Many greetings.
+Terveisiä. - Many greetings.
+Lupaan! - I promise!
+Valehtelet. - You lie.
+Valehtelette. - You lie.
+Elämälle! - To life!
+Autatko? - Will you help?
+Tervemenoa! - Good riddance!
+Epäilemättä. - No doubt.
+Totuus? - The truth?
+Mistä? - From where?
+Jumalauta! - Holy shit!
+Hävisimme. - We lost.
+Päivää! - Good day!
+Antaudumme. - We surrender.
+Tuolla! - Over there!
+Tuonne! - Over there! / That way!
+Tiehesi! - Bug off!
+Onnistiko? - Any luck?
+Kuuntelit. - You were listening.
+Myös. - That, too.
+Eteenpäin! - Forward!
+Kysy. - Ask.
+Kysykää. - Ask.
+Syö. - Eat.
+Syökää. - Eat.
+Ilmiselvästi! - Obviously!
+Todellakin. - Indeed.
+Poliisi! - Police!
+Poliisit! - Police!
+Harjoittele. - Exercise. / Practise.
+Treenaa. - Exercise. / Practise.
+Piru! - Devil!
+Paholainen! - Devil!
+Alas! - Down!
+Kommentoi. - Comment.
+Pölli! - Feck!
+Varasta! - Feck!
+Heitä! - Feck!
+Heittäkää! - Feck!
+Hylkää. - Reject.
+Rauhassa. - At ease.
+Rauhallisesti. - At ease.
+Rennosti. - At ease.
+Tajuatko? - You see?
+Tajuatteko? - You see?
+Tahdon. - I will. / I want.
+Tilaus! - A commission!
+Onnistuu. - No prob.
+Katoat. - You disappear.
+Päivää. - G'day. / Good day.
+Osanottoni! - My condolences!
+Pahoitteluni! - My condolences!
+Sammutetaan. - Shutting down.
+Suljetaan. - Shutting down.
+Näyttäydy! - Show yourself!
+Kerrothan! - Do tell!
+Kertokaahan! - Do tell!
+Luen. - I read.
+Kuolit. - You dead.
+Häpeä. - You dead.
+Hävetkää. - You dead.
+Menestystä. - Good hunting.
+Peräänny! - Back up! / Back off!
+Perääntykää! - Back up! / Back off!
+Hävisin. - I lost.
+Paljonko? - How much?
+Tiedän! - I know!
+Hymyä. - Please smile.
+Maahan. - Get down.
+Alas. - Get down.
+Laskeudu. - Get down.
+Laskeutukaa. - Get down.
+Maistakaa. - Try some.
+Tuskinpa. - Fat chance.
+Kylään. - To the village.
+Kylässä. - In the village.
+Epäreilua! - It's not fair!
+Hätätilanne! - Red alert!
+Jutellaan. - Let's chat.
+Vissiin. - No way!
+Voitit. - You won.
+Tajuan. - ic
+Kysyn. - I'll ask.
+Kunnossa! - Fixed!
+Korjasin! - Fixed!
+Korjattu! - Fixed!
+Kaunista. - Beautiful.
+Kaunis. - Beautiful.
+Kauniit. - Beautiful.
+Onnittelut. - Congratulations.
+Jestas! - Strewth!
+Siirry! - Move!
+Siirtykää! - Move!
+Liiku! - Move!
+Liikkukaa! - Move!
+Siirrä! - Move!
+Siirtäkää! - Move!
+Väistäkää! - Move!
+Antaudu. - Surrender.
+Antautukaa. - Surrender.
+Lähetä. - Submit.
+Lähettäkää. - Submit.
+Tässä! - Here!
+Täällä! - Here!
+No? - Well?
+Hyvinkö? - Well?
+Varattu! - Occupied!
+Käytössä! - Occupied!
+Vallattu! - Occupied!
+Eliminoi. - Eliminate.
+Tuhoa. - Eliminate.
+Tuhotkaa. - Eliminate.
+Poista. - Eliminate.
+Poistakaa. - Eliminate.
+Pois! - Away!
+Poissa! - Away! / It is gone!
+Pissaa! - Pee!
+Kuse! - Pee!
+Kuskaa! - Pee!
+Kusta! - Pee!
+Ymmärretty! - Understood!
+Ällöttävää! - Gross!
+Yäk! - Yuck!
+Hyvä! - Good!
+Nielaise! - Swallow!
+Niele! - Swallow!
+Hävytöntä. - Shameless.
+Piiloon. - Hide.
+Piiloudu. - Hide.
+Piiloutukaa. - Hide.
+Nahka. - Hide.
+Piilota. - Hide.
+Piilottakaa. - Hide.
+Piilottele. - Hide.
+Paikka. - Stay.
+Pysy. - Stay.
+Pysykää. - Stay.
+Jää. - Stay.
+Jääkää. - Stay.
+Kiinnostavaa! - Interesting!
+Kiinnostava! - Interesting!
+Mielenkiintoista! - Interesting!
+Mielenkiintoinen! - Interesting!
+Kauheaa! - Terrible!
+Kauhea! - Terrible!
+Kaamea! - Terrible!
+Huijaus. - Okey doke.
+Maatila! - The farm!
+Pyydän. - I request.
+Kuten? - Such as?
+Toimi. - Take action.
+Toimikaa. - Take action.
+Luovutatko? - Are you giving up?
+Ääliö. - Jerk.
+Idiootti. - Jerk.
+Persereikä. - Asshole.
+Mukava. - Nice.
+Unohda! - Forget!
+Kokeile. - Try it out.
+Murskaa. - Brake.
+Vaivaa. - Brake.
+Soita! - Play! / Call!
+Soittakaa! - Play!
+Toista. - Play. / Play now.
+Soitetaan. - Let's play.
+Pelataan. - Let's play.
+Leikitäänkö? - Shall we play?
+Pelataanko? - Shall we play?
+Soitetaanko? - Shall we play?
+Kärsivällisyyttä. - Be patient.
+Vauhtia. - Speed up.
+Omenaa? - Want an apple?
+Töykeää! - How rude!
+Rukoilkaamme. - Let's all pray together.
+Unelmoi. - Dream.
+Uneksi. - Dream.
+Tosiaan! - Indeed!
+Aivan! - Indeed!
+Niinpä! - Indeed!
+Uneksit. - You're dreaming.
+Mitä?! - What?!
+Shakki. - Check.
+Hups! - Whoops!
+Kompastuin. - I tripped.
+Liikettä. - Get moving.
+Näkemisiin! - See you again.
+Juon. - I'm drinking. / I drink.
+Kerro. - Recount.
+Hintti! - Bender!
+Perjantaihin! - See you on Friday.
+Tunnussana? - Password?
+Kehtaatkin! - How dare you! / How dare you?
+Samoin! - Likewise!
+Pannaanko? - Wanna fuck?
+Pannaan. - Let's fuck.
+Erinomainen! - Outstanding!
+Ylireagoin. - I overreacted.
+Istutko? - Will you sit?
+Lennän. - I'm flying.
+Purin. - I bit.
+Hae! - Search!
+Ehkä! - Maybe!
+Samppanja! - Champagne!
+Kaunis! - Beautiful!
+Kirjoitit. - You wrote.
+Oksensin. - I threw up.
+Pissattaa. - I need to pee.
+Paremmin. - Better.
+Kahvia? - Coffee?
+Anteeksi… - Excuse me...
+Haluan. - I want.
+Hetkonen. - Wait a minute.
+Rokataan! - Let's rock and roll!
+Ryhdistäydy. - Pull yourself together.
+Voitin. - I won.

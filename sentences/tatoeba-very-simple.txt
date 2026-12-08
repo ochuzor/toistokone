@@ -51,11 +51,9 @@ Odotetaan täällä kunnes hän palaa. - Let's wait here till he comes back.
 Tapasin hänet. - I saw him. / I saw her.
 Bob on minun ystäväni. - Bob is my friend.
 Hän on minun ystäväni. - He is my friend. / He's my friend. / She's my friend.
-Hei. - Hello! / Hi. / Hello. / Hey. / G'day.
 Opin häneltä paljon. - I learned a lot from him.
 Sinä tiedät missä ongelma on. - You know where the problem lies.
 He eivät ole vielä täällä. - They aren't here yet. / They haven't arrived yet. / They're not here yet.
-Onnea! - Good luck! / I wish you luck. / I wish you good luck. / Congrats! / Godspeed! / Congratulations! / Break a leg!
 Tänään on vähän kylmä. - It's a little cold today.
 Menen nyt kotiin. - I'm going home now.
 Hän ei ole lääkäri. - He is not a physician. / She is not a physician.
@@ -68,7 +66,6 @@ Oletko uusi täällä? - Are you new? / Are you new here?
 Mitä kuuluu? - How are you? / What's up? / How are you doing? / How're you doing? / How's it going? / How are you going? / How do you do? / How is it going? / How're you feeling? / How're you getting on? / How are things?
 Hiljaa hyvä tulee. - Take it easy! / Pace yourself. / Be cool.
 Oletko lääkäri? - Are you a doctor?
-Ei. - No. / Nay.
 Hitaasti, kiitos. - Slowly, please.
 Minulla ei ole aikaa sinulle. - I don't have time for you.
 Eikö sinulla ole nälkä? - Aren't you hungry? / Are you not hungry? / Don't you feel hungry?
@@ -83,8 +80,6 @@ Hän on vapaa huomenna. - He will be free tomorrow.
 Minuun sattuu, lopeta! - It's so painful. Stop it!
 Mitä olet tekemässä? - What are you doing? / What're you doing?
 Nähdään myöhemmin! - See you later!
-Hyvästi! - Goodbye! / Good-bye! / Farewell! / Good bye! / Goodbye.
-Näkemiin! - Goodbye! / See you! / See you later!
 Kello käy hitaasti. - The watch is slow.
 Aika kulkee hitaasti. - The clock is slow.
 Olen todella pahoillani. - I'm very sorry. / I am very sorry. / I am truly sorry.
@@ -105,7 +100,6 @@ Haluatko mennä? - Do you want to go?
 Se on elämää. - That's life.
 Tietenkin autan sinua. - Of course I'll help you.
 Hyvää päivää. - Good afternoon. / Good day! / G'day. / Good day.
-Miksi? - Why? / For what?
 Luulen että aion pysyä täällä. - I think I'm going to stay here.
 En koskaan sanoisi jotain tuollaista. - I'd never say something like that. / I would never say something like that. / I would never say anything like that. / I would never say such a thing.
 Hän ei tunne ketään meistä. - He knows none of us. / He doesn't know any of us.
@@ -145,7 +139,6 @@ Hoida hänet pois tieltä. - Get them out of the way.
 Älä kerro tätä kenellekään. - Don't tell anyone this.
 Mielestäni kolme vuotta on pitkä aika. - Three years is a long time, I feel.
 Kuinka suuri hän onkaan! - How big he is!
-Tietenkin! - Definitely! / Of course!
 Koska menette naimisiin? - When will you get married? / When are you going to get married? / When are you getting married?
 Minulla on paljon tekemistä tänään. - I have a good many things to do today. / I have a lot to do today. / Today I have a lot of things to do. / I have a lot of things to do today. / I have a great deal to do today. / I have lots of things I need to do today.
 Ajattele aina ennen kuin puhut. - You should always think before you speak.
@@ -163,9 +156,7 @@ Olkaa hyvä ja istukaa. - Sit down, please. / Please have a seat. / Please sit d
 Anteeksi, en kuullut. - Sorry, I didn't hear. / Sorry, I didn't hear you. / Sorry? Pardon?
 Kiitos, sinne kuuluu hyvää. - Thanks, everything is fine there.
 Tiedän että en tiedä. - I know that I do not know. / I know that I don't know.
-Tiedän. - I know.
 Minulla on koti-ikävä. - I feel homesick. / I'm homesick. / I am homesick.
-Riittää! - Enough!
 Kukaan meistä ei ole täydellinen. - None of us is perfect. / None of us are perfect.
 Minä en tiedä. - I don't know. / I do not know.
 Tule tänne. - Come here. / Come over here. / Get over here. / Come over.
@@ -199,7 +190,6 @@ Minulla ei ole nyt aikaa. - I don't have time now.
 Älä päästä irti. - Don't let go. / Hold on to it.
 Hän nukkuu kuin vauva. - He's sleeping like a baby.
 Näetkö häntä usein? - Do you see him often?
-Lopeta! - Cut it out! / Cut it out. / Stop! / Stop that! / Stop doing that. / Cut that out! / Stop that. / Give it a rest. / Stop it! / Cease!
 Toivon, että minulla olisi paljon rahaa. - I wish I had much money.
 Kunpa minulla olisi paljon rahaa. - I wish I had much money.
 Olet kaunis. - You are beautiful. / You're beautiful.
@@ -227,7 +217,6 @@ Voin tänään paljon paremmin. - Today, I am feeling a lot better.
 Kello ei toimi. - The watch doesn't work.
 Pidän hänestä kovasti. - I like him very much. / I like her very much. / I like him a lot.
 Tykkään hänestä kovasti. - I like him very much. / I like her very much.
-Tervetuloa! - Welcome. / Welcome!
 Voit valita minkä tahansa haluat. - You may choose whichever you want.
 Mitä teit eilen illalla? - What did you do last night?
 Hän pyysi minulta vähän rahaa. - He asked me for some money.
@@ -268,17 +257,14 @@ En tunne naista. - I don't know her.
 Hänellä on auto. - He has a car.
 Et voi syyttää kuin itseäsi. - You have no one but yourself to blame.
 Ei voi olla! - It can't be! / No way!
-Mahdotonta! - It can't be! / Impossible! / No way!
 Mitä nyt? - What's the matter? / Now what?
 Mene nyt ja pidä hauskaa. - Now, go have a good time.
 Jotain tällaista hän aina sanoo. - This is one of the things he always says.
 Kerron loput huomenna. - I will tell you the rest tomorrow.
-Anteeksi. - I'm sorry. / Excuse me. / Sorry.
 Anteeksi että olen myöhässä. - I'm sorry I'm so late. / Please pardon me for coming late. / Pardon me for coming late. / I'm sorry I'm late. / Please excuse my being late. / Pardon my being late. / Forgive me for being late. / Sorry to be late. / I'm sorry for being late. / Excuse me for being late. / Please excuse me for coming late. / Sorry I'm late. / Sorry for being late. / Sorry for the delay.
 Seuratkaa minua. - Follow me. / Come along after me.
 Kenelle annat kirjan? - Who will you give the book to?
 Mitä haluaisit syödä? - What would you like to eat?
-Hetkinen. - Just a minute. / Hold on, please. / Hold on a minute, please. / Please wait a bit. / Please wait a moment. / Please wait a minute. / Hold on a second. / Just a moment. / Wait a minute.
 Hän on todella ystävällinen. - He is extremely friendly.
 Olen liian vanha tähän maailmaan. - I am too old for this world. / I'm too old for this world.
 Näyttää siltä, että meillä on kaikki. - It looks like we have everything.
@@ -302,7 +288,6 @@ Tiedän että olette opettaja. - I know that you are a teacher.
 Tiedän että olet opettaja. - I know that you are a teacher.
 Mistä löysit sen, koulusta vai kotoa? - Where did you find it, at school or at home?
 Aiotko tehdä sen uudestaan? - Are you going to do it over again?
-Vahinko. - What a pity!
 Voi harmi! - What a pity!
 Senkin paskiainen! - You son of a bitch!
 Olet idiootti. - You're an idiot. / You're a fool.
@@ -310,11 +295,10 @@ Olen vapaa mies. - I'm a free man. / I'm free.
 Mikset osannut nukkua viime yönä? - Why couldn't you sleep last night?
 Näin koiran. - I saw a dog. / I saw the dog.
 Siitä ei ole mihinkään. - It is good for nothing.
-”Tom!” ”Mary!” - “Tom!” “Mary!”
+
 Hän on tehnyt töitä koko päivän. - He has been working all day long. / He has worked throughout the whole day. / He has been working during the whole day. / He's been working all day long.
 Ei oikeastaan. - No, not really. / Not really.
 Vaikuttaa siltä, että jotain on tapahtunut. - It seems that something has happened.
-Häivy! - Get out. / Beat it. / Get away! / Go away. / Go away! / Get lost! / Get outta here! / Scram! / Get out! / Be gone! / Bug off! / Fuck off! / Piss off! / Go to hell! / Hit the bricks!
 Ennen kaikki oli paremmin. - Everything was better in the past.
 En katso TV:tä. - I don't watch TV.
 Mikset tulisi käymään? - Why don't you drop in?
@@ -350,8 +334,6 @@ Terve, Tom! - Hello, Tom.
 Minä olen. - I am.
 En tunne teitä. - I don't know you.
 En tunne sinua. - I don't know you.
-Mitä? - What? / Pardon?
-Kippis! - Cheers! / Toast!
 Onko hänellä lapsia? - Has he any children? / Does she have children?
 Minne olet menossa? - Where are you going?
 Minun mielestäni hän on oikeassa. - I think he is right. / In my opinion, he's right. / I think he's right. / In my opinion, she is correct.
@@ -360,7 +342,6 @@ Veljesi pyytää apua. - Your brother is asking for help.
 Olen samaa mieltä. - I'd agree. / I agree. / I concur.
 Sinä olet muuttunut. - You've changed.
 Mitä se tarkoittaa? - What does it mean? / What does that mean?
-Mielenkiintoista. - That is intriguing. / It's interesting. / That's interesting. / That's intriguing. / This is interesting. / Interesting.
 Se ei ole minun syytäni! - It's not my fault!
 Hyvää matkaa! - Enjoy your trip. / Have a nice trip! / I hope you have a good trip. / Bon voyage! / Have a good trip! / Godspeed!
 Huomasin sen vasta eilen. - It was not until yesterday that I noticed it.
@@ -375,7 +356,6 @@ Minulla on kissa ja koira. - I have a cat and a dog.
 Sinun täytyy mennä ilman häntä. - You will have to go without her.
 En ymmärrä. - I don't get it. / I do not understand. / I don't understand.
 Missä olet töissä? - Where do you work?
-Mahtavaa! - Wow! / That's brilliant. / Bravo! / Terrific! / Wonderful! / Awesome! / Hotshot!
 Ei, siinä kaikki. - No, that's all.
 Nyt heillä on kolme lasta. - Now they have three children.
 On melko kylmä. - It is pretty cold. / It's pretty cold.
@@ -477,7 +457,6 @@ Taivas on sininen. - The sky is blue.
 Tiedätkö, miksi taivas on sininen? - Do you know why the sky is blue?
 Mikä tämä on? - What is this? / What's this?
 Minulla on kaksi kirjaa. - I have two books.
-Minäkin. - Me, too. / Me too. / So do I. / Me too!
 Minä myös. - Me, too. / Me too. / Me too!
 Jos et ymmärrä, kysy. - If you don't understand, ask.
 Saanko ottaa sinusta kuvan? - May I take your picture?
@@ -499,7 +478,6 @@ Hän on veljeni. - He's my brother. / He is my brother.
 Minulle soitti tyttö. - A girl phoned me.
 Montako kirjaa sinulla on? - How many books do you have?
 Minulla ei ole aikaa laittaa ruokaa. - I don't have time to cook.
-Rauhoitu! - Calm down. / Calm down! / Cool off! / Chill!
 Mitä teit eilen? - What did you do yesterday?
 Haluaisin tietää syyn. - I want to know the reason.
 Meidän kannattaa varmaan odottaa. - We may as well wait.
@@ -507,7 +485,6 @@ Mihin sinulla on noin kiire? - Why are you in such a hurry?
 Olemme puhuneet heistä. - We have talked about them.
 Voinko tulla ulos? - Can I go out of the room?
 Onko tämä kirja sinun? - Is this book yours?
-Kiitos! - Thank you! / Thanks! / Cheers!
 Hienosti tehty! - Well done! / Good job! / Respect!
 Onko sinulla kiire? - Are you in a hurry? / Are you in a rush?
 Minun pitää mennä nyt. - I have to leave now. / I have got to go now. / I must leave now. / Got to go now. / I must be going now. / I've got to go now. / I have to go now. / I must be leaving now. / I must go now. / I ought to go now.
@@ -711,7 +688,6 @@ Tehdään tämä loppuun ja lähdetään täältä. - Let's get this done and ge
 Hän ei kertonut tarkkaan milloin palaa. - He didn't specify when he would return.
 Tom luultavasti nukkuu. - Tom is probably asleep. / Tom is probably sleeping.
 Tom ei tiedä mitä kello on. - Tom doesn't know what time it is.
-Herää! - Wake up! / Wake up.
 Nouse ylös! - Wake up!
 Haluaisin nähdä sen. - I'd like to see it, please. / I'd like to see it.
 Tule mukaan. - Just jump in. / Come along. / Come along with us. / Come with us.
@@ -773,7 +749,6 @@ Tom on ulkona nyt. - Tom is out now.
 Et halua tietää. - You don't want to know.
 Odotan hänen tulevan takaisin. - I'm waiting for him to get back.
 Mitä John tekee juuri nyt? - What's John doing right now?
-Katsotaanpa. - Let's have a look. / Let's see.
 Tämä työ on jotenkin tylsää. - This job is kind of boring.
 Tämä homma on melko ikävää. - This job is kind of boring.
 Tämä ei ole mahdollista. - This isn't possible.
@@ -850,13 +825,11 @@ Katso minua kun puhun sinulle. - Look at me when I talk to you! / Look at me whe
 Tule katsomaan meitä. - Come to see us!
 Tule käymään meillä. - Come to see us!
 He haluavat oppia englantia. - They want to learn English.
-Selvästi! - Clearly!
 Luin kirjeen. - I read a letter.
 Nähdään huomenna koulussa. - See you tomorrow at school. / I'll see you tomorrow at school.
 Nimeni on Henry. - My name is Henry. / My name's Henry.
 Toisinaan en voi luottaa häneen. - At times, I can't trust him.
 Emme voi puhua nyt. - We can't talk now.
-Katso. - Have a look. / Watch. / Look. / Behold.
 Koskaan ei tiedä mitä tapahtuu. - You never know what's going to happen.
 Teen sen nyt. - I'll do it now.
 Mutta hän halusi poikaa oikein kovasti. - But he wanted a son very much.
@@ -871,7 +844,6 @@ Kaikkien vika ei ole kenenkään vika. - Everybody's fault is nobody's fault.
 Tom on veljeni. - Tom is my brother.
 Minulla on ollut todella kova päivä. - I've had a really hard day.
 Se ei ollut tärkeää. - It wasn't important.
-Arvaa. - Make a guess. / Guess.
 Hän oli tilanteen herra. - He was master of the situation.
 Ole kiltti äläkä puhu. - Please don't talk.
 Olet varmaan hullu. - You must be a fool.
@@ -1151,7 +1123,6 @@ Kaipaan kaikkia. - I'll miss everyone.
 Missä teet töitä? - Where do you work?
 Haluan uskoa. - I want to believe.
 Nouse ylös hetkeksi. - Get up for a moment.
-Mene! - Go!
 Katso mikä on vialla, onko selvä? - See what the problem is, OK?
 Kerro minulle mikä on hätänä. - Tell me what the problem is.
 Kerro minulle mikä tässä on ongelma. - Tell me what the problem is.
@@ -1263,10 +1234,7 @@ Mikä vittu se on? - What the bloody fuck is that?
 Mikä helvetti toi on? - What the bloody fuck is that?
 Se on ihan vitun kuuma. - It's fucking hot.
 Se on tosi helvetin kuuma. - It's fucking hot.
-Vittu! - Fuck!
 Voi vittu! - Fuck!
-Perkele! - Fuck! / Damn! / Give me strength, God of thunder!
-Helvetti! - Fuck!
 Vittu perkele! - Fucking damn it!
 Vitun huora. - Fucking whore.
 Painu vittuun siitä! - Fuck off!
@@ -1370,7 +1338,6 @@ En pystynyt tekemään mitään. - I could do nothing.
 Sinä yrität myös! - You make an effort too!
 Kyllä toki. - Yes, of course.
 Hän ei kuuntele. - He doesn't listen. / She doesn't listen.
-Tietysti! - Definitely! / Of course. / Of course! / Yes, of course.
 Ota rauhallisesti. - Take it easy. / Calm down.
 Anteeksi, minulla on toinen tapaaminen. - I'm sorry. I have another appointment.
 Minulla on todella kova nälkä. - I'm really hungry.
@@ -1843,7 +1810,6 @@ On monia sanoja joita en ymmärrä. - There are many words that I don't understa
 En tiedä mitä tarkoitat. - I don't know what you mean.
 En halunnut että tässä käy näin. - I didn't want this to happen.
 Miksi et tulisi käymään? - Why don't you come visit us?
-Onnittelut! - Congratulations!
 Kaikki haluavat tavata sinut. Olet kuuluisa. - Everyone wants to meet you. You're famous!
 Äitini ei puhu englantia kovin hyvin. - My mom doesn't speak English very well.
 Mitä luulet että olen tehnyt? - What do you think I've been doing?
@@ -2309,7 +2275,6 @@ Onko tämä kaikki todellista? - Is this all for real?
 Jokainen ei ole rehellinen. - Not everyone is honest.
 Olen missä tahansa haluat minun olevan. - I'll be whatever you want me to be.
 Tom palasi aikaisin. - Tom came back early.
-Ymmärrän. - I understand. / I see. / ic
 Olet minun isäni. - You are my father. / You're my father.
 Älä usko kaikkea, mitä Tom sanoo. - Don't believe everything Tom says.
 Mitä olemme velkaa? - What do we owe?
@@ -2470,7 +2435,6 @@ Hän oli liian nuori elämään yksin. - He was too young to live alone.
 Miten olet voinut viime aikoina. - How have you been recently?
 Haluatko juoda teetä tai kahvia? - You want to drink tea or coffee?
 Oletko tosissasi? - Are you serious? / Really?
-Todellako? - Really?
 Miksei hän voi jo tulla? - Why can't he come?
 Haluan kertoa sinulle kaiken. - I want to tell you everything.
 Luulin sinun tulevan tänään. - I thought you were coming today.
@@ -2598,7 +2562,6 @@ Onko teillä perhettä? - Do you have a family?
 Kyllä, meillä on kaksi lasta. - Yes, we have two children.
 Hän tulee ehkä huomenna. - She might come tomorrow.
 En oikein tiedä. - I don't really know.
-Rauhoittukaa. - Calm down. / Chill.
 Mitä meillä on täällä? - What do we have here?
 Sinä olet minun ystävä. - You are my friend.
 Hän ei halua mennä kouluun tänään. - He doesn't want to go to school today.
@@ -2982,7 +2945,6 @@ Olet tosi ihana. - You're very sweet.
 Olet tosi kiva. - You're very sweet.
 Oletko sairas? - Are you ill? / Are you sick?
 Oletko kertonut minulle kaiken? - Have you told me everything?
-Nopeasti! - Make it quick. / Quick! / Quickly!
 Sinun täytyy kertoa minulle. - You must tell me.
 Ei minulla ole koko päivää aikaa. - I don't have all day.
 Onko jotain mitä haluat kertoa minulle? - Is there something that you want to tell me?
@@ -3146,8 +3108,6 @@ Meidän täytyy auttaa häntä. - We must help him.
 Kaikki paitsi minä tietävät sen. - Everybody knows it except me.
 Se ei vain ole tarpeeksi. - It's just not enough.
 Kuinka kauan minun täytyy olla täällä? - How long do I have to stay?
-Huomio! - Attention! / Attention please!
-Varo! - Look out! / Watch out! / Beware!
 Varo! Auto tulee! - Look out! There's a car coming.
 Älä puhu minulle noin! - Don't give me that!
 Mene kotiin. - Please go home.
@@ -3159,7 +3119,6 @@ Pidä tätä. - Hold this.
 En usko, että tapaamme uudelleen. - I don't think we'll meet again. / I don't think that we'll meet again.
 Se mitä hän teki, oli väärin. - What he did was wrong.
 Tom oli kuin isä minulle. - Tom was like a dad to me.
-Syömään! - Time to eat!
 Miksi tulit tänne? - Why did you come over here? / Why did you come here?
 Tom tappoi itsensä. - Tom killed himself. / Tom committed suicide.
 Soita apua. - Call for help.
@@ -3337,7 +3296,6 @@ Niin minäkin sinua. - I love you, too.
 Tom pyysi minua kanssaan naimisiin. - Tom asked me to marry him.
 Miksi teet noin? - Why are you doing that?
 Ovatko nämä sinun? - Are these yours?
-Rauhoitu. - Calm down. / Cool down. / Take it easy. / Chill. / Calm your nerves.
 Rauhoitu hyvä ihminen! - Calm down.
 Tule kanssani. - Come with me. / Please come with me.
 Tule mukaani. - Come with me. / Please come with me.
@@ -3347,7 +3305,6 @@ Kuulitko uutiset? - Did you hear the news?
 Onko sinulla jo suunnitelma? - Do you already have a plan?
 Kaikki odottavat sinua. - Everyone is waiting on you. / Everybody is waiting for you.
 Kaikki odottavat teitä. - Everyone is waiting on you.
-Anteeksi! - Sorry! / Pardon!
 Mene pois! - Get out. / Beat it. / Get away! / Go away! / Get lost! / Get outta here!
 Hän on aina oikeassa. - He is always right.
 Hän on hullu. - He is crazy. / She's crazy. / She is crazy. / He's crazy.
@@ -3393,7 +3350,6 @@ Tom tarvitsee vaatteita. - Tom needs clothes.
 Pysy siellä! - Stay in there.
 Minulla on tässä kiire. - I'm busy here.
 Pidä siitä kiinni! - Hold on to it.
-Hetkinen! - Hold on there.
 Se sattuu. - It hurts.
 Okei. Turvallista matkaa. - Okay. Drive safely.
 En vain voi auttaa sinua nyt. - I just can't help you right now.
@@ -3511,7 +3467,6 @@ Voinko ottaa kuvia täällä? - Can I take pictures here?
 Saanko ottaa täällä kuvia? - Can I take pictures here?
 Hän osti kengät. - He bought a pair of shoes.
 Bob halusi puhua jonkun kanssa. - Bob was looking for someone to talk with.
-Nopeammin. - Speed it up.
 Tom luottaa häneen. - Tom trusts her. / Tom trusts him.
 Tom luottaa minuun. - Tom trusts me.
 Tom luottaa meihin. - Tom trusts us.
@@ -3923,7 +3878,6 @@ Peli on melkein loppu. - The game's almost over.
 Tom jää. - Tom'll stay. / Tom is staying.
 Jotain kauheaa tapahtui. - A terrible thing happened.
 Oletko sitä mieltä, että teen virheen? - Do you think I'm making a mistake?
-Nähdään! - See you! / See you later! / See you again.
 Nähdään taas! - See you! / See you later!
 Istu tässä. - Sit here.
 Istu tähän. - Sit here.
@@ -3986,7 +3940,6 @@ Se sopii. - That's OK. / That's cool.
 Se käy. - That's OK. / That'll do.
 Se on OK. - That's OK.
 Katso muualle. - Look away.
-Yritetään. - Let's try.
 Pidä tämä. - Keep this.
 On aika. - It's time.
 Näin yhden. - I saw one.
@@ -4007,7 +3960,6 @@ Pysy sisällä. - Stay inside. / Stay in the house.
 Syy on minun. - I'm to blame. / I am to blame.
 Koulu on ohi. - School's out.
 Katso tarkkaan. - Look closely. / Watch carefully.
-Keskity. - Keep focused. / Stay focused. / Focus.
 Meitä pelottaa. - We're afraid. / We are afraid. / We're frightened.
 Tämä on valtava. - This is huge.
 Tom oli täynnä. - Tom was full.
@@ -4810,7 +4762,6 @@ Tom sanoo, että annoit sen tapahtua. - Tom says you let it happen.
 Kiitos, ystäväni. - Thank you, my friend.
 Se on kadonnut. - It's lost.
 Sinun täytyy tehdä se heti. - You've got to do that right away.
-Paikka! - Stay!
 Sinulla on auto, vai kuinka? - You've got a car, right?
 Sinulla on auto, eikö? - You've got a car, right?
 Hän kysyi minulta kuka olen. - He asked me who I was.
@@ -4838,7 +4789,6 @@ Voit lainata minun. - You can borrow mine.
 Kukaan ei saa tietää. - No one is going to know. / No one will know. / Nobody will know.
 Olet ollut ystäväni pitkän aikaa. - You've been my friend for a long time.
 Tarvitsen apua. - I need help.
-Kiitti! - Thanks! / Cheers!
 Ihmisiä on kaikkialla. - There are people everywhere.
 Olen varma, että Tom sai viestin. - I'm sure Tom got the message.
 Avaa silmäsi. - Open your eyes, please.
@@ -5009,14 +4959,8 @@ Voit ottaa sen mukaasi. - You can take that with you.
 Et voi ottaa sitä mukaasi. - You can't take that with you.
 Hänellä ei ole varaa uuteen autoon. - He can't afford a new car.
 Kuka toi on? - Who's that?
-Siistiä! - Wow! / Cool!
-Vau! - Wow! / Whoa! / Holy smokes.
-Hyppää! - Jump!
-Seis! - Stop! / Freeze! / Halt!
-Pysähdy! - Stop! / Halt!
 Voi ei! - Oh no! / Oh, no!
 Ei hätää! - No problem! / Don't worry. / Don't worry! / No worries!
-Kuuntele. - Listen.
 Kiitos todella paljon! - Thank you very much! / Many thanks. / Thank you very much.
 Kiitos paljon! - Thank you very much! / Thanks a lot!
 Mene ulos! - Get out.
@@ -5035,11 +4979,9 @@ Odottakaa hetkinen. - Hold on, please. / Hold on a minute, please. / Please hold
 Odota viisi minuuttia. - Please wait for five minutes. / Please wait five minutes. / Wait five minutes, please.
 Odottakaa viisi minuuttia. - Please wait for five minutes. / Please wait five minutes. / Wait five minutes, please.
 Onko asia tärkeä? - Is it important?
-Mennään! - Let's go!
 En minäkään. - I don't, either. / Me neither.
 Anna kun katson. - Let me have a look at it. / Let me see.
 Näytä minulle. - Show me.
-Miksei? - Why not?
 Miksei käy? - Why not?
 Mikä ettei. - Why not?
 Ole hiljaa! - Be quiet! / Shut up!
@@ -5114,7 +5056,6 @@ En edes tiennyt sen olevan olemassa. - I didn't even know that existed.
 En tiennyt, että se on olemassa. - I didn't know it existed.
 En tiennyt, että se oli olemassa. - I didn't know it existed.
 Keitä te kaikki olette? - Who are you all?
-Ulos! - Get out.
 ”Kiitos.” ”Ole hyvä.” - "Thanks." "You're welcome." / "Thank you." "You're welcome."
 Ilman muuta! - No problem! / Certainly!
 Hän on vanha. - He is old.
@@ -5141,7 +5082,6 @@ Olen iloinen, etten se ollut minä. - I'm glad it wasn't me.
 Olen iloinen, etten ole nainen. - I'm glad I'm not a woman.
 Kaikki on valmista. - Everything is ready. / Everything's ready. / Everything is ready!
 Kaikki on valmiina. - Everything is ready. / Everything's ready. / Everything is ready!
-Sori! - Sorry!
 Oloni on onnellinen. - I feel happy.
 Tänään on tosi kylmä. - It's very cold today. / It is very cold today. / Today is very cold.
 Tänään on todella kylmä. - It's very cold today. / It is very cold today. / Today is very cold.
@@ -5149,7 +5089,6 @@ Päästä minut sisään. - Let me in.
 Miten olisi, haluatteko jotain juotavaa? - Would you like something to drink?
 Haluaisitko jotain juotavaa? - Would you like something to drink?
 Totta kai! - Definitely! / Of course! / Certainly! / Absolutely!
-Ehdottomasti! - Definitely! / Absolutely!
 Pärjäät kyllä. - You'll be OK. / It will be fine.
 Kaikki menee ihan hyvin. - It will be fine. / It's going to be all right.
 Sinulla ei ole mitään hätää. - You'll be OK.
@@ -5212,7 +5151,6 @@ Tunnen hänet. - I know her. / I know him.
 Tietääkö Tom? - Does Tom know?
 Hänellä on kova ääni. - He has a loud voice.
 Löysin sen! - I've found it. / I found it. / Eureka!
-Löytyi! - I've found it. / I found it.
 Olen Tom. - My name is Tom. / I'm Tom. / My name's Tom. / I am Tom.
 Älä paina. - Don't push.
 Moi, Tom. - Hello, Tom.
@@ -5220,7 +5158,6 @@ Sellaista sattuu. - It happens. / Stuff happens. / Mistakes happen.
 Teet sen vaan. - Just do it.
 Ihanko niin? - Is that so? / Really?
 Ai niinkö? - Is that so? / Is that right?
-Niinkö? - Is that so? / Is that right? / Really?
 Hän oli todella väsynyt. - He was very tired.
 Onko se vapaa? - Is it free?
 Onko hän pitkä? - Is he tall?
@@ -5444,11 +5381,6 @@ Mitä kuuluu? Oliko sinulla mukava matka? - How are you? Did you have a good tri
 Hyvää huomenta, mitä kuuluu? - Good morning. How are you?
 Huomenta, miten menee? - Good morning. How are you?
 ”Mitä kuuluu?” ”Kiitos hyvää.” - "How are you?" "I am fine, thank you." / "How are you?" "I'm fine, thank you."
-Hei! - Hello! / Greetings! / Hey! / Oi! / Hi!
-Moi! - Hello! / Hi!
-Terve! - Hello! / Greetings! / Hail! / Hi!
-Heippa! - Hello! / Hi!
-Haloo? - Hello! / Hello?
 Anteeksi kun tulen myöhässä. - Pardon me for coming late. / Please excuse me for coming late.
 Mihin sinä menet? - Where are you going to? / Where are you going? / Where are you heading?
 Minne sinä menet? - Where are you going?
@@ -5621,7 +5553,6 @@ Sinusta tulisi hyvä äiti. - You would make a great mother.
 Tässä on sydämeni. - Here is my heart.
 Se auttaa. - That will help. / It helps.
 Anna minun olla! - Leave me alone!
-Paska! - Shit. / Shit!
 Anteeksi, kun minulla meni niin myöhään. - I'm sorry I'm so late.
 Kutsu heti lääkäri paikalle. - Send for the doctor at once.
 Laita valot pois päältä. - Turn off the light.
@@ -5719,8 +5650,6 @@ Meidän täytyy lähteä nyt heti. - We have to start at once. / We must start a
 Meidän täytyy lähteä matkaan nyt heti. - We have to start at once. / We must start at once. / We must leave right away.
 Meidän täytyy aloittaa välittömästi. - We have to start at once. / We must start at once.
 Meidän täytyy aloittaa heti. - We have to start at once. / We must start at once.
-Hullu! - Crazy! / Lunatic! / Madwoman!
-Hullua! - Crazy!
 Onko hänellä koira? - Does he have a dog? / Has he got a dog? / Has she got a dog? / Does she have a dog?
 Kysyn häneltä siitä asiasta huomenna. - I will ask him about it tomorrow.
 Kysyn häneltä siitä huomenna. - I will ask him about it tomorrow.
@@ -5740,7 +5669,6 @@ Ethän satuta minua. - Please don't hurt me.
 Me lähdemme ilman häntä. - We'll leave without him.
 Mitä tahansa saattaa tapahtua. - Anything could happen.
 Lähdetään liikkeelle! - Let's move!
-Liikettä! - Let's move!
 Olen tavallaan onnellinen puolestasi. - I'm kind of happy for you.
 Nähdään aamulla. - I'll see you in the morning.
 Parempi kuin ei mitään. - Better than nothing.
@@ -5817,7 +5745,6 @@ Hyvä ajatus! - That is a good idea. / That's a good idea.
 Tämä on viimeinen peli. - This is the last game.
 Tämä kirja on hänen. - This book is hers.
 En voi yhtään hyvin. - I am not well at all. / I'm not well at all.
-Järjestyy! - No problem!
 No niin, sitten itse asiaan. - Let's get down to business.
 Käydään asiaan. - Let's get down to business.
 Miksi sinä olet niin mukava kaikille? - Why are you so nice to everyone?
@@ -6446,7 +6373,6 @@ Olen tuntenut hänet kaksi vuotta. - I have known her for two years.
 Meidän täytyy tehdä jotain. - We must do something. / We have to do something.
 Me voimme tehdä sen. - We can do that.
 Voimme tehdä sen. - We can do that.
-Kyllä. - Yes.
 Hän tietää tämän. - He knows this.
 Luulin, että Tom saisi potkut. - I thought Tom would get fired. / I thought that Tom would get fired.
 Luulin, että olisit väsynyt. - I thought you'd be tired.
@@ -6530,7 +6456,6 @@ Ei ole yhtään kylmä. - It isn't a bit cold.
 Anna pojan mennä. - Let the boy go.
 Asiakas on aina oikeassa. - The customer is always right.
 Onnettomuus ei tule yksin. - Misfortunes never come singly.
-Kuka? - Who?
 Älä huolehdi. Pärjään kyllä. - Don't worry. I'll be fine.
 Missä minun autoni on? - Where is my car? / Where's my car?
 Missä mun auto on? - Where's my car?
@@ -6983,7 +6908,6 @@ Asiasta toiseen, mistä olet kotoisin? - By the way, where are you from?
 Asiasta toiseen, missä sinä asut? - By the way, where do you live?
 Kuinka vanha muuten olet? - By the way, how old are you?
 Miten vanha muuten olet? - By the way, how old are you?
-Anteeksi... - Sorry...
 Olen pahoillani... - Sorry...
 Paljon onnea vaan! - Happy birthday to you! / Happy birthday! / Happy Birthday!
 Olen opettaja. - I'm a teacher. / I am a teacher.
@@ -6992,10 +6916,7 @@ Hauska tutustua minunkin puolestani. - I'm glad to meet you, too.
 Kiitos samoin, hauska tavata. - I'm glad to meet you, too.
 Mikä hänen nimensä on? - What is his name? / What's her name? / What's his name?
 Hyvää iltaa. - Good evening.
-Iltaa. - Good evening.
-Huomenta! - Good morning! / Mornin'! / Morning!
 Mistä päin olet kotoisin? - Where are you from?
-Kiitoksia! - Thank you! / Thanks!
 En voi uskoa sitä! - I can't believe it!
 En usko sitä! - I can't believe it! / I don't believe it!
 Minulla on koulua huomenna. - I have class tomorrow.
@@ -7011,7 +6932,6 @@ Mikä sinun koko nimesi on? - What's your full name?
 Haluaisin kiittää sinua, että tulit tänään. - I'd like to thank you for coming today.
 Kiitos että tulit tänään. - I'd like to thank you for coming today.
 Kiitos että tulitte tänään. - I'd like to thank you for coming today.
-Nähdään. - See you. / Bye.
 Nähdään taas. - See you. / See you again.
 Anna anteeksi! - Forgive me!
 On ilo tavata! - Glad to meet you!
@@ -7350,8 +7270,6 @@ Tom jäi myöhään. - Tom stayed late.
 Pysy siinä missä olen. - Stay where you are.
 Pysykää siinä missä olette. - Stay where you are.
 Pysy kaukana minusta. - Stay away from me.
-Tule! - Come!
-Tulkaa! - Come!
 Tom ei jää. - Tom won't stay. / Tom isn't staying.
 Tom ei voi jäädä. - Tom can't stay.
 Minä sanoin pysy poissa. - I said stay back.
@@ -7570,7 +7488,6 @@ No, mitä nyt tapahtuu? - Well, what happens now?
 Tom ei halunnut ajatella sitä. - Tom didn't want to think about it.
 Oletko samaa mieltä? - Do you agree?
 Kunpa olisin yhtä fiksu kuin sinä. - I wish I were as smart as you are.
-Ymmärrätkö? - Do you follow? / Do you understand? / Capisce? / Understand? / You see?
 Etkö sinä tahdo lähteä juhliin? - Don't you want to go to the party?
 Minun pitäisi mennä nyt takaisin töihin. - I should get back to work now.
 Kuinka monta lasta siellä on? - How many children are there?
@@ -7661,7 +7578,6 @@ Tom osti itselleen koiran. - Tom bought himself a dog.
 Tom puhuu aina itsestään. - Tom always talks about himself.
 Tom tekee sen aina itse. - Tom always does that by himself.
 Ehkä Tom tappoi itsensä. - Maybe Tom killed himself.
-Syö! - Eat!
 Syö kaikki. - Eat everything.
 Minä syön. - I eat. / I'm eating. / I am eating. / I will eat.
 Syö hitaasti. - Eat slowly.
@@ -8375,7 +8291,6 @@ Yritin pelastaa hänet. - I tried to save him. / I tried to save her.
 Älä puhu hänelle, kun hän ajaa. - Don't speak to him while he is driving. / Don't talk to him while he's driving.
 En koskaan menettänyt toivoa. - I never gave up hope.
 Tämä on tehtävä. - This must be done.
-Katsotaan. - We shall see.
 Tämä on minulle todella tärkeää. - This means a lot to me.
 Tämä merkitsee minulle todella paljon. - This means a lot to me.
 Minusta se oli hyvää. - It tasted good to me.
@@ -8429,7 +8344,6 @@ Olet hyvä poika, Tom. - You're a good kid, Tom.
 Et ole tosissasi, vai mitä? - You're kidding, aren't you?
 Odotetaan täällä. - Let's wait here.
 Odotetaan tässä. - Let's wait here.
-Aloitetaan! - Let's start. / Let's start!
 Minä tykkään laittaa ruokaa. - I like cooking.
 Tykkään laulaa. - I like singing.
 Mitä minun pitäisi nyt tehdä? - What should I do now?
@@ -8791,7 +8705,6 @@ Olin erittäin vihainen. - I was so mad.
 Sinä olet niin ilkeä. - You're so mean.
 Ei millään pahalla. - I mean no disrespect.
 Kulta, minä voin selittää. - Honey, I can explain.
-Toki. - Sure!
 Minä olen tyttö. - I am a girl.
 Voit mennä, jos tulet pian takaisin. - If you come back soon, you may go.
 Ilmeisesti Tom oli ennen opettaja. - Apparently, Tom used to be a teacher.
@@ -9054,7 +8967,6 @@ Odotan ulkona. - I'm going to wait outside.
 Anteeksi en kuullut mitä sanoit. - Sorry, I didn't hear you.
 Toivon, että et ymmärrä väärin. - Please don't misunderstand.
 En lukenut sitä. - I didn't read it.
-Kuole! - Die!
 Tuo on parempi. - That's better.
 Nyt on parempi. - That's better.
 Hei, rauhoitu nyt. - Hey, relax.
@@ -9102,7 +9014,6 @@ Mikä on sinun äitisi nimi? - What's your mother's name?
 Olen ollut siellä vain kerran. - I've only been there once.
 Minun olisi pitänyt kuunnella sinua. - I should've listened to you.
 Sinä et siitä päätä. - That's not for you to decide.
-Täydellistä! - Perfect!
 Olen siellä viiden minuutin päästä. - I'll be there in five minutes.
 Ehkä he eivät luota meihin. - Maybe they don't trust us.
 Haluan sen olevan yllätys. - I want it to be a surprise.
@@ -9359,7 +9270,6 @@ Missä olet ollut viimeiset pari päivää? - Where have you been the past coupl
 Onko sinulla tarpeeksi rahaa? - Do you have enough money?
 En muista mitään siitä. - I don't remember anything about it.
 Minun isäni on todella mukava. - My father is very nice.
-Lupasin. - I gave my word.
 Minä lupasin. - I gave my word.
 Haluan tanssia. - I want to dance.
 Olen kuullut, että olet rikas. - I hear you're rich.
@@ -9374,7 +9284,6 @@ Sinulla on vain kolme vaihtoehtoa. - You have only three options.
 Hyvä tietää. - That's good to know.
 Minä kerron kaikille. - I'm going to tell everybody.
 Se on vain ajan kysymys. - It's just a question of when. / It's only a matter of time. / It's only a question of time. / It's just a matter of time.
-Uskomatonta! - Unbelievable! / Incredible!
 Minä olin vihainen. - I was angry.
 Tom puhuu usein puhelimessa. - Tom often talks on the phone.
 Tiedätkö, mitä on rakkaus? - Do you know what love is?
@@ -9695,7 +9604,6 @@ Mistä tiedät? - How do you know?
 Millainen hän on? - What is she like? / What is he like?
 Olemme vielä kunnossa. - We are alright still.
 Voimmeko parantaa kuvaa? - Can we enhance the image?
-Kuollut? - Dead?
 Tarvitsen vain vähän kahvia. - I just need some coffee.
 Siihen mennessä olen jo lähtenyt. - By that time I'll have already left.
 Luulen, että tein häneen vaikutuksen. - I think I impressed her.
@@ -9754,31 +9662,14 @@ Miten kauheaa! - How awful! / How horrible!
 Ole hyvä ja lähde. - Please leave.
 Jatka, ole hyvä. - Please continue.
 Valitse yksi. - Choose one.
-Upeaa! - Terrific! / Wonderful! / Great! / Amazing! / Respect! / Splendid!
-Hienoa! - Wonderful! / Fantastic! / Sweet! / Lean! / Respect! / Hat off! / Good!
-Loistavaa! - Wonderful! / Amazing! / Splendid!
-Apua! - Help! / Please help!
-Hyppää. - Jump.
-Juokse! - Run!
 Pidä kiirettä! - Hurry! / Please hurry!
-Oikeasti? - Seriously? / Really?
-Odota! - Wait! / Hold it!
-Tulta! - Fire!
-Mene. - Go.
-Odota. - Wait. / Hold on.
-Juokse. - Run.
-Yritän. - I try.
 Mitään ei tapahtunut. - Nothing happened.
 Katso alla. - See below.
 Anteeksi kuinka? - Pardon me? / Excuse me?
 Kuinka söpö! - How cute!
 Miten hienoa! - How wonderful!
 Me yritämme. - We try.
-Yritämme. - We try.
-Maahan! - Get down! / Down!
 Yritä kovasti. - Try hard.
-Tajusin! - Got it!
-Selvä! - Got it! / Fine! / Roger!
 Tule sisään. - Come in. / Enter.
 Tulkaa sisään. - Come in. / Enter.
 Mitä muuta? - What else?
@@ -9788,7 +9679,6 @@ Luota minuun. - Trust me. / Confide in me.
 Tom katosi. - Tom disappeared. / Tom went missing.
 Lue tämä. - Read this.
 Avatkaa tuli! - Open fire!
-Rauhoittukaa! - Calm down! / Calm down. / Chill!
 Kirjoita jotain. - Write something.
 En mene naimisiin hänen kanssaan. - I'm not going to marry him.
 Tom tahtoo minun tekevän tämän nyt. - Tom wants me to do this now.
@@ -9803,8 +9693,6 @@ Hän ei ole tarpeeksi hyvä hänelle. - She isn't good enough for him.
 Tom on ollut siellä kolme vuotta. - Tom has been there three years.
 Kuka olet ja mistä tulet? - Who are you and where do you come from?
 Kuuntele tarkasti. - Listen carefully.
-Avaa. - Open up. / Unlock.
-Avatkaa. - Open up. / Unlock.
 Älä välitä. - Never mind!
 Älä välitä! - Never mind!
 Ei mitään! - Never mind! / Nothing!
@@ -9813,25 +9701,20 @@ Sinä idiootti! - You idiot!
 Jumala on olemassa. - God exists.
 Taas kerran. - Once again.
 Puhu selvästi. - Speak clearly.
-Anteeksi? - Excuse me? / Come again? / Pardon?
 Kaikki kuolevat. - Everyone dies.
 Miten pitkään? - How long?
 Miten pitkä? - How long?
 Kuinka pitkään? - How long?
 Kuinka pitkä? - How long?
-Unohdin. - I forgot.
 Ottakaa hänet kiinni. - Catch him.
 Ota hänet kiinni. - Catch him.
 Raha puhuu. - Money talks.
 Eipä mitään. - No problem.
-Häivy. - Get lost. / Scram.
 Miten kivaa! - What fun! / How nice!
 Päätä itse. - Suit yourself.
 En mä tiedä. - Search me.
 Nouse ylös. - Get up. / Stand up.
 Anna anteeksi. - Forgive me.
-Odottakaa. - Hold on.
-Soitin. - I phoned.
 Se toimii. - It works.
 Hän kuoli. - She died. / He died.
 Mitä ihmettä? - What gives?
@@ -9843,7 +9726,6 @@ Kukaan ei kuollut. - Nobody died. / No one died.
 Istu alas. - Sit down.
 Anna tilaa. - Step back.
 Anna olla. - Back off. / Leave it.
-Tiedämme. - We know.
 Hän puhui. - He spoke.
 Teen töitä. - I work.
 Kaikki merkitsee. - Everything matters.
@@ -10012,7 +9894,6 @@ Kiitos, sitä samaa. - Thanks, same to you.
 He ovat kotona äitinsä kanssa. - They're at home with their mother.
 Se ei maksa vaivaa. - It is not worth the effort. / It's not worth the effort.
 Ovatko asiat huonosti? - Are things bad? / Is it bad?
-Okei. - Okay. / Ok. / Fine! / Alright. / Okey doke.
 Tom ei ole rakastunut minuun. - Tom isn't in love with me.
 Autan mielelläni. - I'd love to help.
 Tom on rakastunut minuun. - Tom has fallen in love with me.
@@ -10428,7 +10309,6 @@ En tule koskaan antamaan sinulle anteeksi. - I will never forgive you. / I'll ne
 Ajattelen asiaa. - I'll think about it.
 Olen vielä hereillä. - I'm still awake.
 Ajattele asiaa. - Think about it.
-Aloitetaan. - Let's begin.
 Teen kuolemaa. - I'm dying.
 Minä tiedän sen jo. - I already know. / I already know that.
 Minä tapan hänet. - I'll kill him.
@@ -10552,7 +10432,6 @@ Tom ei mene tänään töihin. - Tom won't go to work today.
 Olen sinun ja sinä minun. - I'm yours and you're mine.
 Olen yhtä rikas kuin Tom. - I'm as rich as Tom.
 Ei sillä ole väliä! - It doesn't matter!
-Valitse. - Choose.
 Tee se uudestaan! - Do it again!
 Tom ei näytä olevan kiireinen. - Tom doesn't seem to be busy.
 Tom juo paljon. - Tom drinks a lot.
@@ -11477,7 +11356,6 @@ Tom on huolissaan. - Tom is concerned. / Tom's worried. / Tom's concerned. / Tom
 Tom on hereillä. - Tom's awake. / Tom is awake.
 Muistatko sen? - Do you remember it?
 Muistatko tuon? - Do you remember that?
-Muistatko? - Do you remember? / Remember?
 Muistatko sinä? - Do you remember?
 Muistatko hänet? - Do you remember him?
 Muistatko sinä hänet? - Do you remember him?
@@ -11571,7 +11449,6 @@ Hänellä on tapana puhua aika nopeasti. - Tom tends to speak quite fast.
 Sinä olet paras. - You are the best.
 En syönyt mitään muuta. - I didn't eat anything else.
 En syönyt muuta. - I didn't eat anything else.
-Missä? - Where?
 Kukaan ei aio satuttaa sinua. - No one is going to hurt you. / Nobody is going to hurt you. / Nobody's going to hurt you. / No one's going to hurt you.
 Minä vihaan tätä paikkaa. - I hate this place.
 Vihaan tätä paikkaa. - I hate this place.
@@ -11653,8 +11530,6 @@ Mitä helvettiä sinä teet täällä? - What the hell are you doing here?
 Mitä helvettiä teette täällä? - What the hell are you doing here?
 Mitä helvettiä te teette täällä? - What the hell are you doing here?
 Minä olen! - I am!
-Olen! - I am!
-Olen. - I am.
 Se on vähän suuri. - It's a little big.
 Se on vähän iso. - It's a little big.
 Tuskin tulen yksin. - I'm unlikely to come by myself.
@@ -11707,7 +11582,6 @@ Minä en voi tehdä sitä yksin. - I can't do it alone. / I can't do it by mysel
 En voi tehdä sitä yksin. - I can't do it alone. / I can't do it by myself.
 Minä en voi tehdä sitä itse. - I can't do it alone. / I can't do it by myself.
 Minulla on pieni ongelma. - I've got a little problem.
-Haloo. - Hello.
 Oliko se teille vain peliä? - Was it just a game to you?
 Oliko se teille pelkkää peliä? - Was it just a game to you?
 Minä tein hänelle palveluksen. - I did her a favor. / I did him a favor.
@@ -11887,25 +11761,17 @@ Teen sen, koska haluan. - I do it because I want to.
 Minä teen sen, koska haluan. - I do it because I want to.
 Teen sen, koska minä haluan. - I do it because I want to.
 Minä teen sen, koska minä haluan. - I do it because I want to.
-Valehtelija! - Liar!
-Juo. - Drink.
-Myöhemmin. - Later.
 Ei kiitos. - No, thank you. / No, thanks.
 Hyvä kysymys! - Good question!
-Oikein! - Correct! / That's right! / Right! / That's right.
-Idiootti! - Idiot!
 Sulje se ovi. - Close the door. / Shut the door.
 Laita se ovi kiinni. - Close the door.
 Oletko lukenut kirjan loppuun? - Are you through with the book?
 Olkaa kiltti. - Please.
 Olkaa niin kiltti. - Please.
 Ole niin kiltti. - Please.
-Väärin. - Wrong.
 Enemmän ääntä. - Louder.
-Menen. - I am going. / I'm going.
 Minä olen menossa. - I am going. / I'm going.
 Olen menossa. - I am going. / I'm going.
-Tulen. - I am coming. / I'm coming.
 Minä tulen. - I am coming. / I'm coming.
 Minä olen tulossa. - I am coming. / I'm coming.
 Hän on kaunis. - She's beautiful. / She is beautiful.
@@ -11918,28 +11784,16 @@ Minä pyysin häntä odottamaan täällä. - I asked him to wait here. / I asked
 Minä pyysin häntä odottamaan tässä. - I asked him to wait here. / I asked her to wait here.
 Pyysin häntä odottamaan täällä. - I asked him to wait here. / I asked her to wait here.
 Pyysin häntä odottamaan tässä. - I asked him to wait here. / I asked her to wait here.
-Homo. - Faggot. / Fag. / Homo.
 Hän rakastaa miestä. - She loves him.
 Hän rakastaa poikaa. - She loves him.
 Nainen rakastaa häntä. - She loves him.
 Tyttö rakastaa häntä. - She loves him.
 Minä olin kotona. - I was at home. / I was home.
-Seuraava! - Next!
-Hölmö! - Fool! / Sucker!
-Typerys! - Fool!
-Naurettavaa! - Ridiculous!
 Ihanko tosi. - Duh.
 Auta minua! - Help me!
-Mahdotonta. - Impossible.
-Muista! - Remember!
-Muistakaa! - Remember!
-Outoa. - Strange.
-Niin? - So? / Yes? / Well?
 Palaa takaisin! - Come back.
 Tulkaa takaisin! - Come back.
 Puhu hitaasti. - Speak slowly.
-Hyvä. - Good. / Great.
-Ei! - No!
 Käyn hakemassa vähän kahvia. Haluatko sinäkin? - I'm going to get myself some coffee. Do you want some?
 Olkaa hiljaa molemmat. - Both of you be quiet.
 Kyllä minä pärjään tämän kanssa. - Look, I can handle this.
@@ -11950,19 +11804,11 @@ Minä olen nainen. - I'm a woman. / I am a woman.
 Olen nainen. - I am a woman. / I'm a woman.
 Minun nimeni on Dan. - My name is Dan.
 Nimeni on Dan. - My name is Dan.
-Puhelimessa. - Speaking.
 Tule sisään! - Enter!
 Tulkaa sisään! - Enter!
-Tyhmä! - Dumbass!
 Isi tekee töitä. - Daddy's working.
 Isi on tekemässä töitä. - Daddy's working. / Dad's working.
 Minä tiedän. - I know.
-Koti! - Home!
-Puhu! - Speak! / Talk! / Speak out!
-Vastaa! - Answer!
-Ruokaa! - Food!
-Täällä? - Here?
-Tässä? - Here?
 Oletko huomenna vapaana? - Are you free tomorrow?
 Oletko sinä huomenna vapaana? - Are you free tomorrow?
 Oletko vapaana huomenna? - Are you free tomorrow?
@@ -11993,10 +11839,6 @@ Minulla on muutama dollaria. - I have a few dollars.
 Teen sen joka tapauksessa. - I'll do it anyway.
 Haluan tietää, mitä tapahtui. - I wanted to know what happened.
 Heistä tuli pian pari. - They soon became a couple.
-Kuuntele! - Hark! / Listen!
-Kuunnelkaa! - Hark! / Listen!
-Kuule! - Hark!
-Tietä! - Gangway!
 Hän on onnellinen. - She is happy. / He is happy. / He's happy. / She's happy.
 Älä tule myöhässä! - Don't be late.
 Ota minut mukaasi. - Please take me along with you.
@@ -12006,12 +11848,7 @@ Hän polttaa paljon. - She smokes a lot.
 Anna kirja minulle. - Give me the book.
 Anna minulle se kirja. - Give me the book.
 Anna se kirja minulle. - Give me the book.
-Katsokaa. - Watch. / Look. / Have a look. / Behold.
-Moi. - Hey. / G'day.
-Hitto! - Darn! / Blast! / Damn! / Feck! / Strewth!
-Hiljaa! - Quiet! / Silence!
 Samaa mieltä. - Agreed.
-Varovasti! - Careful!
 Pää kiinni! - Shut up! / Button it!
 Pidä pääsi kiinni! - Shut up!
 Onko enemmän aina parempi? - Is more always better?
@@ -12063,36 +11900,11 @@ Se on hyvä kysymys. - It's a good question. / It is a good question.
 Tuo on hyvä kysymys. - That's a good question. / That is a good question.
 Antakaa minulle aikaa. - Give me time.
 Anna minulle aikaa. - Give me time.
-Ok. - Ok. / OK.
-Lue! - Read!
 Joo joo. - Fine! / Okey doke.
-Roger! - Roger!
-Todellakin! - Right! / Indeed! / Why!
-Lähde! - Leave!
-Vedä! - Pull!
-Uudestaan? - Again?
 Uudestaan vai? - Again?
-Yritä! - Try!
-Aloita! - Begin! / Start!
-Äkkiä! - Quick! / Quickly!
-Mun. - Dibs.
-Minun. - Dibs.
-Kirjoita! - Write! / Type!
-Aloita. - Start. / Begin.
-Selvä. - Alright. / Roger. / All right. / Roger that.
 No okei. - Alright.
-Vastaa. - Respond.
-Toivottavasti! - Hopefully!
-Väärin! - Wrong!
-Nauti! - Enjoy!
-Ai! - Ouch! / Ow!
 Sait minut. - Touché!
-Rauhassa! - Chill!
 Ihan rauhassa! - Chill!
-Valmiina! - Ready!
-Valmis! - Ready!
-Luultavasti. - Probably.
-Varmaan. - Probably.
 Minä rakastan teitä! - I love you!
 Pysäytä hänet! - Stop him!
 Jotakin tapahtui. - Something happened.
@@ -12100,7 +11912,6 @@ Yritä taas. - Try again.
 Jotain puuttuu. - Something is missing. / Something's missing.
 Jotakin puuttuu. - Something is missing. / Something's missing.
 He puhuvat. - They're talking. / They are talking.
-Terve. - Hello. / Hi. / G'day.
 Mistä asti? - Since when?
 Mistä lähtien? - Since when?
 Seuratkaa niitä sääntöjä! - Follow the rules.
@@ -12126,15 +11937,6 @@ Löysin ne rahat. - I found the money.
 Löysin rahat. - I found the money.
 Minä löysin ne rahat. - I found the money.
 Minä löysin rahat. - I found the money.
-Katso! - Look!
-Katsokaa! - Look!
-Milloin? - When?
-Sattuu! - It hurts!
-Nuku! - Sleep!
-Kenties. - Maybe.
-Ehkä. - Maybe.
-Kuinka? - How?
-Miten? - How?
 Vettä, kiitos. - Water, please.
 Sulje silmäsi. - Close your eyes.
 Se tyttö hyppää. - The girl is jumping. / The girl hops.
@@ -12168,8 +11970,6 @@ Päästä hänet irti. - Let her go.
 Päästäkää hänet irti. - Let her go.
 Päästä hänet. - Let her go.
 Päästäkää hänet. - Let her go.
-Sovittu. - Agreed.
-Murhaaja! - Murderer!
 Saanko minä? - May I?
 Voinko minä? - May I?
 Kissa syö. - The cat eats. / The cat is eating.
@@ -12177,7 +11977,6 @@ Se kissa syö. - The cat eats. / The cat is eating.
 Se nainen lukee. - The woman reads. / The woman is reading.
 Nainen lukee. - The woman reads. / The woman is reading.
 Mutta miksi? - But why?
-Tulin. - I came.
 Minä tulin. - I came.
 Kiitoksia, herra. - Thank you, sir.
 Kiitos, herra. - Thank you, sir.
@@ -12283,61 +12082,17 @@ Minä olen ihminen. - I'm a person.
 Hei, älä koske mihinkään! - Hey, don't touch anything!
 Hei, älä koske mitään! - Hey, don't touch anything!
 Tästä tulee kuuma päivä. - It's going to be hot today.
-Totta. - True.
 Tosi on. - True.
 Ihan totta. - True.
-Todella! - Very! / Really! / Indeed!
-Hyvin! - Very! / Great. / Well!
-Hieno! - Sweet! / Lean!
-Siisti! - Cool!
-Eikö? - Right? / No?
 Eikö vaan? - Right?
 Vai mitä? - Right?
-Jatka! - Proceed! / Go on! / Continue!
-Jatkakaa! - Proceed! / Go on!
 Ei enää ikinä! - Nevermore!
-No... - Er...
-Toista! - Repeat!
-Valitettavasti! - Unfortunately! / Regrettably! / Alas!
-Taas! - Again!
-Uudestaan! - Again! / Encore!
 Ja sitten? - Therefore?
-Ihanaa. - Wonderful.
-Mielelläni. - Gladly.
-Aina. - Always.
-Oikein. - Correct.
-Hölmö. - Sucker.
-Varmasti! - Certainly!
-Tapa! - Kill!
-Osta! - Buy!
-Näetkö? - See?
 Katso nyt. - See?
 Katsokaa nyt. - See?
-Istu. - Sit.
-Istukaa. - Sit.
-Istu! - Sit!
-Istukaa! - Sit!
-Hengitä. - Breathe.
-Hengitä! - Breathe!
 Hengitä sisään. - Inhale. / Breathe in.
 Hengitä ulos. - Exhale.
-Aja. - Drive.
-Aja! - Drive!
-Poikki! - Cut!
-Lopeta. - Resign. / Quit. / Stop. / Stop it.
-Lopettakaa. - Resign. / Quit. / Stop. / Stop it.
-Paska. - Crap.
-Kirjoita. - Type.
-Ajattele. - Think.
-Mieti. - Think.
-Valmis? - Done? / Sorted?
-Tehty? - Done?
-Valmiina? - Sorted?
 Onko asiat kunnossa? - Sorted?
-Kunnossa? - Sorted?
-Yllätys! - Surprise!
-Juo! - Drink!
-Kysy! - Ask!
 Ilman muuta. - Indubitably. / Undoubtedly.
 Ei ikinä! - Never!
 En ikinä! - Never!
@@ -12351,52 +12106,19 @@ Ette koskaan! - Never!
 Ette ikinä! - Never!
 Eivät koskaan! - Never!
 Eivät ikinä! - Never!
-Tylsää! - Boring!
-Keskity! - Focus!
-Hitaasti! - Slowly!
 Nyt jo?! - Already?!
-Kiva. - Great. / Nice.
-Kivaa. - Great.
-Kivaa! - Great.
-Hyvältä. - Great.
-Ammu! - Shoot!
 Anna tulla! - Shoot!
 Antakaa tulla! - Shoot!
 Menkää sisään. - Enter. / Go in.
 Tule sisälle. - Enter.
 Tulkaa sisälle. - Enter.
 Menkää sisälle. - Enter. / Go in.
-Toinen! - Another!
-Auto! - Car!
-Anna! - Give!
-Antakaa! - Give!
 Pitäkää kiirettä. - Hurry. / Make haste.
-Myy! - Sell!
-Pelaa! - Play!
-Vittu. - Fuck.
-Puhu. - Talk.
-Pelaa. - Play.
 Tee töitä. - Work.
 Tehkää töitä. - Work.
 Tehkää töitä! - Work!
 Tee töitä! - Work!
-Ikuisesti! - Forever!
-Luovuta! - Capitulate! / Give up!
-Välittömästi! - Immediately!
-Heti! - Immediately!
-Pidä. - Keep.
-Pitäkää. - Keep.
-Puhelin! - Telephone!
-Ajattele! - Think!
-Nätti. - Pretty.
 Olipa hauskaa. - LOL.
-Tule. - Come.
-Tulkaa. - Come.
-Hassua! - Funny!
-Kusipää! - Motherfucker! / Douchebag! / Jerk!
-Soita. - Call. / Play.
-Soittakaa. - Call. / Play.
-Nuku. - Sleep.
 Äkkiä, auta. - Hurry, help.
 Äkkiä, apua. - Hurry, help.
 Äkkiä, auttakaa. - Hurry, help.
@@ -12459,11 +12181,7 @@ Te ette auta. - You aren't helping.
 Ette ole avuksi. - You aren't helping.
 Te ette ole avuksi. - You aren't helping.
 Tuo talo kuuluu hänelle. - That house belongs to him.
-Kyllä! - Yes!
 Joo-o! - Yes!
-Jep! - Yes!
-Joo! - Yes! / Yep!
-Tervetuloa. - Welcome.
 Minä olen pahoillani! - I'm sorry!
 Minä olen pahoillani. - I'm sorry. / I am sorry.
 Olen pahoillani! - I'm sorry!
@@ -12473,7 +12191,6 @@ Hyvää päivää, rouva. - Hello, ma'am.
 Etsikää Tom. - Find Tom.
 Etsi Tom. - Find Tom.
 Minä näen. - I see.
-Näen. - I see.
 Minä ymmärrän. - I see.
 Tom auttaa. - Tom's helping.
 Ota minun. - Take mine.
@@ -12482,7 +12199,6 @@ Ole kiltti ja lopeta! - Please stop!
 Kukaan ei vastannut. - No one responded. / Nobody answered.
 Tervetuloa takaisin! - Welcome back!
 Tervetuloa kotiin! - Welcome home!
-Menkää! - Go!
 Kuinka kamalaa! - How horrible!
 Miten kamalaa! - How horrible!
 Kuinka kauheaa! - How horrible!
@@ -12490,8 +12206,6 @@ Kuinka kauheaa! - How horrible!
 Ei kukaan kuole. - Nobody dies. / No one dies.
 Kukaan ei kuole. - Nobody dies. / No one dies.
 Hän lukee. - He is reading. / He's reading. / She is reading. / She's reading.
-Puhutte. - You speak. / Ye speak. / You are talking.
-Puhut. - You speak. / Thou speakest. / You are talking.
 Sinä puhut. - Thou speakest. / You speak. / You are talking.
 Te puhutte. - Ye speak. / You speak. / You are talking.
 Se puhuu. - It speaks.
@@ -12499,7 +12213,6 @@ Sano se. - Say it.
 Sanokaa se. - Say it.
 Katso itse. - See for yourself.
 Katsokaa itse. - See for yourself.
-Maksan. - I'm buying.
 Ei kukaan kysynyt. - Nobody asked.
 Kukaan ei kysynyt. - Nobody asked.
 Hän herää. - She's waking up.
@@ -12573,9 +12286,6 @@ Olet tehnyt sen uudestaan. - You've done it again.
 Sinä olet tehnyt sen uudestaan. - You've done it again.
 Olette tehneet sen uudestaan. - You've done it again.
 Te olette tehneet sen uudestaan. - You've done it again.
-Jaa. - Yes.
-Jep. - Yep.
-Joo. - Yep. / Yes.
 Tuo on totta. - That's true.
 Tuo pitää paikkansa. - That's true.
 Pitää paikkansa. - That's true.
@@ -12791,11 +12501,7 @@ Se matka on pitkä. - The way is long. / The road is long.
 Matka on pitkä. - The way is long. / The road is long.
 Eilen oli todella kuuma päivä. - Yesterday was a very hot day.
 Voisitko selittää minulle tämän? - Could you please explain this to me?
-Rauhaa. - Peace.
-Melkein! - Close!
-Valitse! - Choose!
 Jeesus tulee, oletko valmis? - Repent!
-Uudelleen! - Encore!
 Kyllä, kaksi. - Yes, two.
 Milloin tahansa. - Any time.
 Milloin vaan. - Any time.
@@ -12804,46 +12510,18 @@ Koska vaan. - Any time.
 Mitäs tuosta. - Any time.
 Milloin vain. - Any time.
 Koska vain. - Any time.
-Hitto. - Damn. / Darn.
-Piru. - Damn.
-Perkele. - Damn.
 Paskat siitä. - Whatever.
 Ihan sama. - Whatever. / I don't care.
 Se ja sama. - Whatever.
 Ei kiinnosta. - Whatever.
-Vaikka. - Whatever.
 Niin kai. - Whatever.
 Vaikka niin. - Whatever.
-Kuulehan! - Listen!
-Kuunnelkaa. - Listen.
-Nopeammin! - Faster!
 Tehkää se itse. - DIY.
 Hei hei. - Bye.
-Näkemiin. - Bye.
-Kiitos. - Thanks. / Thank you.
-Kiitoksia. - Thanks.
-Kiitti. - Thanks.
-Aiemmin. - Supra.
-Kuitenkin. - Anyway.
 Siitä huolimatta. - Anyway.
 Joka tapauksessa. - Anyway.
 Hyvänen aika! - Omigod! / Holy guacamole!
-OK. - OK.
-Lue. - Read.
-Aamu! - Morning!
-Sori. - Sorry.
-Nauti. - Enjoy.
-Pysäytä! - Halt!
-Vedä. - Pull.
-Jatka. - Proceed.
-Jatkakaa. - Proceed.
-Upeaa. - Fantastic!
-Hienoa. - Fantastic!
-Varmasti. - Sure. / No doubt.
 □ - QED. / Q.E.D.
-Liiku. - Move. / Exercise.
-Muuta. - Move.
-Hyvästi. - Farewell. / Goodbye.
 Tästä asiasta ei keskustella enempää. - The subject is closed.
 Siihen asti. - Until then.
 Siihen saakka. - Until then.
@@ -12855,7 +12533,6 @@ Mitä katsot? - What do you see?
 Aion yrittää. - I'm going to try.
 Minä yritän. - I'm going to try.
 Hyvää päivää! - Good day!
-Syön. - I am eating. / I'm eating. / I eat. / I will eat.
 Minä olen ruokaa. - I am food.
 Olen ruokaa. - I am food.
 Minä tulen syömään. - I will eat.
@@ -12864,7 +12541,6 @@ Minä aion syödä. - I will eat.
 Aion syödä. - I will eat.
 Soittakaa minulle! - Call me!
 Käykö tämä? - Does this fit?
-Paskiainen! - Bastard!
 Sinä olet tyhmä. - You're stupid. / You are stupid.
 Se taivas on sininen. - The sky is blue.
 Kukaan ei rakasta sotaa. - No one loves war. / Nobody loves war.
@@ -12888,11 +12564,8 @@ Minä autan sinua mielelläni. - I will gladly help you.
 Minun pitää olla varovainen. - I have to be careful. / I've got to be careful.
 Minun on oltava varovainen. - I have to be careful. / I've got to be careful.
 Minulla on kaveri. - I have a friend.
-Odottakaa! - Wait!
-Vauhtia! - Hurry!
 Pitäkää kiirettä! - Hurry! / Please hurry!
 Kuka lukee? - Who is reading?
-Valehtelet! - You're lying!
 Ketkä kuolivat? - Who died?
 Oletteko olemassa? - Do you exist?
 Onko hän olemassa? - Does he exist? / Does she exist?
@@ -12901,10 +12574,6 @@ Usko minua! - Believe me!
 Kuka ajaa? - Who's driving?
 Me voimme! - We can!
 Saisit potkut, jos tekisit niin. - You'd be fired if you did that.
-Auta! - Help! / Please help!
-Auttakaa! - Help! / Please help!
-Mikä? - What?
-Täydellinen! - Perfect!
 Olet ollut kiireinen, eikö niin? - You've been busy, haven't you?
 Minä tarvitsen tuota. - I'll need that.
 Tarvitsen tuota. - I'll need that.
@@ -12939,37 +12608,7 @@ Tämä peli on niin vaikea. - This game is so hard.
 Rakastan teitä. - I love roads. / I love you guys.
 Tämä on minunkin koti. - This is my home, too.
 Olin siellä vain muutama päivää. - I was only there for a few days.
-Surullinen. - Sad.
-Samoin. - Likewise. / Ditto.
-Sopiiko? - Deal?
-Varovasti. - Caution.
-Kuule... - Listen...
-Kuuntele... - Listen...
-Kuunnelkaa... - Listen...
-Varokaa! - Beware!
-Pysähdy. - Stop.
-Seis. - Stop.
-Ala. - Begin.
-Lähde. - Leave.
-Jätä. - Leave.
-Jättäkää. - Leave.
-Kuole. - Die.
-Tapa. - Kill.
-Hiljaa. - Silence. / Quiet.
-Yhä? - Still?
-Edelleen? - Still?
-Vieläkin? - Still?
-Avaa! - Open!
-Avatkaa! - Open!
-Huomenna? - Tomorrow?
-Poika! - Boy!
-Eilen? - Yesterday?
 Hän vai? - Her?
-Usko. - Believe.
-Heitä. - Throw.
-Muista. - Remember.
-Muistakaa. - Remember.
-Lopettakaa! - Cease!
 Tulta! Juokse! - Fire! Run!
 Ammu! Juokse! - Fire! Run!
 Minkä tähden? - For what?
@@ -12977,7 +12616,6 @@ Mitä varten? - For what?
 Minkä vuoksi? - For what?
 Tee jotain! - Do something!
 Tehkää jotain! - Do something!
-Kelpaa! - Fair enough!
 Onpa typerää! - How foolish!
 Kuinka iso? - How big?
 Kuinka suuri? - How big?
@@ -12989,7 +12627,6 @@ Vai että ammuttu? - Shot, huh?
 Ammuttu, vai? - Shot, huh?
 Ammuttiin, vai? - Shot, huh?
 Onnea matkaan. - Good luck. / Break a leg.
-Onnea. - Good luck. / Congratulations.
 Herrat ensin. - Gentlemen first.
 Ehkä myöhemmin. - Maybe later.
 Kenties myöhemmin. - Maybe later.
@@ -12999,7 +12636,6 @@ Ole kiltti ja vastaa. - Please reply.
 Ja sen jälkeen? - And afterward?
 Entä sen jälkeen? - And afterward?
 Kaikki kunnossa? - Everything okay? / Something wrong?
-Veljeni! - My brothers!
 Minun veljeni! - My brothers!
 Hän tuli! - She came!
 Pysy kaukana. - Keep clear.
@@ -13015,9 +12651,6 @@ Naiset ensin! - Ladies first!
 Usko minua. - Believe me.
 Kirjoita pian! - Write soon!
 Kyllä, kiitos. - Yes, please.
-Lähellä. - Close.
-Melkein. - Close.
-Sulje. - Close.
 Hyvin, kiitos. - Fine, thanks.
 Hyvää, kiitos. - Fine, thanks.
 Peli on loppu. - Game over.
@@ -13032,7 +12665,6 @@ Tule nyt. - Come now.
 Tulehan nyt. - Come now.
 Tulkaa nyt. - Come now.
 He ovat? - They are?
-Terveisiä. - Many greetings.
 Nyt, pyydä anteeksi. - Now apologize.
 Mukava nähdä sinut. - Well met.
 Mukava nähdä teidät. - Well met.
@@ -13050,8 +12682,6 @@ Kyllä, todella! - Yes, really!
 Kerro minulle! - Tell me!
 Kertokaa minulle! - Tell me!
 Minä lupaan! - I promise!
-Lupaan! - I promise!
-Valehtelet. - You lie.
 Sinä valehtelet. - You lie.
 Luultavasti ei. - Probably not.
 Tule, kulta. - Come dear.
@@ -13104,11 +12734,8 @@ Ehkäpä ei. - Perhaps not.
 Totuus voittaa. - Truth prevails.
 Luoja tietää. - God knows.
 Ei vielä. - Not yet.
-Totuus? - The truth?
-Mistä? - From where?
 Ihanko totta. - No kidding.
 Ei kai. - No kidding.
-Jumalauta! - Holy shit!
 Kaunis päivä. - Beautiful day.
 Hei taas. - Hello again.
 Tulossa pian. - Coming soon.
@@ -13204,7 +12831,6 @@ Miksi sinä asut yksin? - Why do you live alone?
 Haluan olla kotona aikaisin. - I want to be home early.
 Hän on minun tyttäreni. - She is my daughter. / She's my daughter.
 Hän on tyttäreni. - She is my daughter. / She's my daughter.
-Päivää! - Good day!
 Minä olen puhelimessa. - I'm on the phone. / I'm talking on the phone.
 Tää ei oo hyvä. - This isn't good.
 Tom vain antoi sen minulle. - Tom just gave it to me.
@@ -13258,8 +12884,6 @@ Haluatko yhden? - Want one?
 Moi tyypit. - Hi, guys.
 Mitäs tytöt? - Hello, ladies.
 Tänne päin! - Over here!
-Tuolla! - Over there!
-Tuonne! - Over there! / That way!
 Hei tyyppi. - Hey, dude.
 Herran jestas! - Good God! / My stars!
 Voi hyvä jumala! - Good God!
@@ -13350,7 +12974,6 @@ Me tarvitsemme rahoja. - We need the money.
 Minä näin, kun teitte sen. - I saw you do it.
 Ajattelen, mutta olenko? - I think, but do I exist?
 Minulla on todella hauska työ. - I have a really fun job.
-Myös. - That, too.
 Soitin hänelle eilen. - I phoned him yesterday. / I phoned her yesterday.
 Saanko mennä nyt kotiin? - Can I go home now?
 Kukaan ei puhu siitä. - No one talks about that.
@@ -13359,7 +12982,6 @@ Onko sinulla tylsää? - Are you bored?
 Se ei ollut minun syytäni. - It wasn't my fault.
 Mistä voin ostaa ruokaa? - Where can I buy food?
 Odottakaa minua! - Wait for me!
-Eteenpäin! - Forward!
 En todellakaan ole koskaan nähnyt sitä. - I really have never seen it.
 Arvaa, mitä minä teen! - Guess what I'm doing!
 Haluatko, että vihaan sinua? - Do you want me to hate you?
@@ -13471,28 +13093,16 @@ En tiedä tarkalleen missä. - I don't know where exactly.
 Hoidan sen heti. - I'll take care of it immediately.
 Ole vain sitten varovainen. - Just be very careful.
 Tää on sun ainoa mahdollisuus. - This is your only chance.
-Kysy. - Ask.
-Syö. - Eat.
-Todellakin. - Indeed.
 Näin on. - Indeed. / That's right.
-Poliisi! - Police!
-Poliisit! - Police!
-Piru! - Devil!
-Alas! - Down!
 Mukava tavata sinut! - Charmed!
-Heitä! - Feck!
 Ei ikinä. - Never.
 Ei koskaan. - Never.
-Rauhassa. - At ease.
-Rauhallisesti. - At ease.
 Anteeksi, mitä sanoit? - Sorry? Pardon?
 Voi minua! - Ah, me!
 Oi voi! - Ah, me!
 Ihan totta! - Fair does!
 Niinhän se on! - Fair does!
 Tunne itsesi. - Know thyself. / Know yourself.
-Tajuatko? - You see?
-Tahdon. - I will. / I want.
 Minä tahdon. - I will. / I want.
 Teen sen. - I will.
 Melkein kolme. - Almost three. / Nearly three.
@@ -13511,7 +13121,6 @@ Tosi hyvä! - Really good!
 Tosi hyvin! - Really good!
 Tosi hyvää! - Really good!
 Toimi nopeammin! - Act faster!
-Onnistuu. - No prob.
 Hyvää päivää, herra! - Hello sir!
 Kuka sitten? - Then who?
 Ei taas! - Not again!
@@ -13526,7 +13135,6 @@ Onpa komea! - How handsome!
 Miten komea! - How handsome!
 Ei mitään hätää! - No worries!
 Paska haisee. - Shit stinks.
-Päivää. - G'day. / Good day.
 Otamme osaa! - Our condolences!
 Otan osaa! - My condolences!
 Se riippuu. - It depends.
@@ -13564,17 +13172,13 @@ Olkaa hereillä. - Stay frosty.
 Hyvää onnea. - Good hunting.
 Hei, ystävä! - Hi, friend!
 Kuinka paljon? - How much?
-Paljonko? - How much?
 Miten paljon? - How much?
 Hei, neiti! - Hello Miss!
 Kyllä, rouva. - Yes, mistress.
-Tiedän! - I know!
 Minä tiedän! - I know!
 Perillä jo? - There yet?
-Maahan. - Get down.
 Mene maahan. - Get down.
 Menkää maahan. - Get down.
-Alas. - Get down.
 Mene alas. - Get down.
 Menkää alas. - Get down.
 Tule alas. - Get down.
@@ -13888,7 +13492,6 @@ Tom on vapaa. - Tom's free.
 En syö lihaa. - I don't eat meat.
 Hän ei ole vielä tullut. - He hasn't arrived yet.
 Tunnen veljesi oikein hyvin. - I know your brother very well.
-Jutellaan. - Let's chat.
 Haluan silti mennä. - I still want to go.
 Tämä on koira. - This is a dog.
 En tehnyt mitään. - I did nothing.
@@ -13942,12 +13545,10 @@ Haluan, että menet kotiin. - I want you to go home.
 Onko ulkona kuuma? - Is it hot outside?
 Tarvitsen uusia vaatteita. - I need some new clothes.
 Onko hän tohtori? - Is she a doctor?
-Tajuan. - ic
 Tää ei oo vitsi. - I'm not kidding about this.
 Minä kirjoitan sinulle. - I will write to you.
 En ehdi. - I don't have time.
 Mihin mennään? - Where should we go?
-Kysyn. - I'll ask.
 Me emme tiedä. - We don't know.
 En ole koskaan nähnyt niitä missään. - I have never seen them anywhere.
 Haluaisin hankkia koiran. - I'd like to get a dog.
@@ -14000,30 +13601,9 @@ En halua mennä sinne uudestaan. - I don't want to go there again.
 Minä en halua mennä sinne uudestaan. - I don't want to go there again.
 Voisimmeko lopettaa? - Can we knock it off, please?
 Voisimmeko me lopettaa? - Can we knock it off, please?
-Kunnossa! - Fixed!
-Kaunista. - Beautiful.
-Kaunis. - Beautiful.
-Onnittelut. - Congratulations.
 Onneksi olkoon. - Congratulations.
-Jestas! - Strewth!
-Liiku! - Move!
-Lähetä. - Submit.
-Tässä! - Here!
-Täällä! - Here!
-No? - Well?
 Ai hyvin vai? - Well?
-Pois! - Away!
-Poissa! - Away! / It is gone!
 Selvä on! - Understood!
-Hyvä! - Good!
-Paikka. - Stay.
-Pysy. - Stay.
-Pysykää. - Stay.
-Jää. - Stay.
-Mielenkiintoista! - Interesting!
-Kauheaa! - Terrible!
-Kauhea! - Terrible!
-Pyydän. - I request.
 Minä pyydän. - I request.
 Kaikki ulos. - Everybody leave. / Clear out.
 Ei mitään uutta. - Nothing new.
@@ -14031,7 +13611,6 @@ Taas samaa vanhaa. - Nothing new.
 Onpa outo! - How odd!
 Miten outo! - How odd!
 Jokainen muuttuu. - Everyone changes.
-Kuten? - Such as?
 Tuo toimii. - That works.
 Tuo kelpaa. - That works.
 Tuo pelaa. - That works.
@@ -14045,7 +13624,6 @@ Ottakaa nämä. - Take these.
 Ota nämä. - Take these.
 Ota kaikki. - Take everything.
 Ottakaa kaikki. - Take everything.
-Toimi. - Take action.
 Pysäytä heidät. - Stop them.
 Pysäytä ne. - Stop them.
 Lopeta se. - Stop it.
@@ -14281,10 +13859,6 @@ Pääsen siitä yli tavalla tai toisella. - I'll get over it one way or another.
 En saanut viime yönä unta. - I wasn't able to sleep last night.
 Tästä lähtien en käytä sitä sanaa. - From now on, I will not use that word.
 Voit aloittaa nyt heti. - You can start right now.
-Ääliö. - Jerk.
-Idiootti. - Jerk.
-Mukava. - Nice.
-Unohda! - Forget!
 Autan häntä. - I help him.
 Olitko kotona? - Were you home?
 En halua puhua siitä tänään. - I don't want to talk about that today.
@@ -14348,23 +13922,18 @@ Kaksi olutta, kiitos. - Two beers, please.
 Olen poika. - I am a boy. / I'm a boy.
 Nyt en tarvitse mitään. - I don't need anything now.
 Oliko se vaikea tehdä? - Was it difficult to make?
-Kokeile. - Try it out.
 Yhteys on tänään surkea! - The connexion is miserable today!
 Yhteys on surkea tänään! - The connexion is miserable today!
 Tänään yhteys on surkea! - The connexion is miserable today!
 Se yhteys on tänään surkea! - The connexion is miserable today!
 Se yhteys on surkea tänään! - The connexion is miserable today!
 Tänään se yhteys on surkea! - The connexion is miserable today!
-Vaivaa. - Brake.
 En kysynyt mitään. - I didn't ask anything.
 Oletko raskaana? - Are you pregnant?
 Kuulin huonoja uutisia. - I heard the bad news.
 Mitä huonoja uutisia? - What's the bad news?
 Se on huono uutinen. - It's bad news.
 Minulla on huonoja uutisia. - I have bad news.
-Soita! - Play! / Call!
-Soittakaa! - Play!
-Toista. - Play. / Play now.
 Laita päälle. - Play.
 Soita nyt. - Play now.
 Pelaa nyt. - Play now.
@@ -14468,7 +14037,6 @@ Voitko tulla hakemaan minut? - Can you come pick me up?
 Kerro minulle, mitä haluat minun tekevän. - Tell me what you want me to do.
 Teen mitä vain haluat, että teen. - I'll do whatever you want me to do.
 En tiennyt, mitä sanoa. - I was at a loss for words. / I was speechless. / I didn't know what to say. / I did not know what to say. / I didn't quite know what to say.
-Vauhtia. - Speed up.
 Älä syö meitä. - Don't eat us.
 Miten häät meni? - How was the wedding?
 Mene jo. - Get on with it.
@@ -14832,10 +14400,7 @@ Minä ymmärrän häntä. - I understand her.
 Anna minulle jotain, johon voin kirjoittaa. - Give me something to write on.
 Älä jätä minua! - Don't leave me!
 Totta tosiaan! - Indeed!
-Tosiaan! - Indeed!
-Aivan! - Indeed!
 Aivan totta! - Indeed!
-Niinpä! - Indeed!
 Pidä itsestäsi parempaa huolta. - Take better care of yourself.
 Mitä minun tarvitsee tehdä? - What do I need to do?
 Tässä on sinulle kirje. - Here is a letter for you.
@@ -14995,9 +14560,7 @@ Seuraa häntä ja tee perässä. - Watch him and do likewise.
 Sinähän tiedät kaiken? - You know everything, right?
 Olen kyllästynyt elämään. - I am bored with living.
 Voinko jutella kanssasi? - May I speak with you?
-Mitä?! - What?!
 Älä välitä heistä. - Ignore them.
-Liikettä. - Get moving.
 Et voi tehdä mitään enempää. - There's nothing more you can do.
 Aikaa löytyy aina. - One can always find time.
 Miten niin et tiedä?! - What do you mean you don't know?!
@@ -15253,7 +14816,6 @@ Ei, ei lainkaan. - No, not at all.
 Ei, ei ollenkaan. - No, not at all.
 Meidän koira jäi melkein auton alle. - Our dog was nearly run over by a car.
 Mitä poliisi on tekemässä ulkona? - What are the police doing outside?
-Kerro. - Recount.
 Tom on tuolla ylhäällä. - Tom is up there.
 En ole kuullut hänestä vielä mitään. - I have heard nothing from him yet.
 Voisitko tulla tänne? - Could you come up here, please?
@@ -15306,7 +14868,6 @@ Lupaa minulle, ettet tee mitään typerää. - Promise me that you won't do anyt
 Mielestäni ne ovat kaikki samanlaisia. - I think they are all the same.
 Minusta sinä teet helvetin hyvää työtä. - I think you're doing one helluva good job.
 Kuten samoin! - Likewise!
-Samoin! - Likewise!
 Kuten myös, oli mukava tavata sinut. - Likewise, it was nice to meet you.
 Samoin, oli hauska tavata sinut. - Likewise, it was nice to meet you.
 ”On ilo tavata sinut.” "Samoin." - "It's a pleasure to meet you." "Likewise."
@@ -15413,7 +14974,6 @@ Vitun sika. - Fucking pig.
 Vitun kissa! - Fucking cat!
 Haluatko panna? - Wanna fuck? / Do you wanna fuck?
 Painu vittuun. - Fuck off.
-Pannaan. - Let's fuck.
 No voi vittu! - For fucks sake!
 Haluatko naida? - Do you wanna fuck?
 Olen vitun kännissä. - I'm fucking drunk.
@@ -15589,9 +15149,6 @@ Tämä on niin hullua. - This is so daft.
 Tajusin, että... - I'd realised that...
 Haluaisin nähdä tämän elokuvan. - I'd like to see this film.
 Kaikki menee pieleen, kun lähden. - Everything goes wrong when I leave.
-Hae! - Search!
-Ehkä! - Maybe!
-Kaunis! - Beautiful!
 Hän haluaa vieläkin tulla. - He still wants to come.
 Olen menossa kouluun. - I am going to school. / I'm going to school.
 Melkein unohdin sen. - I almost forgot it.
@@ -15774,7 +15331,6 @@ Soitan sinulle heti kun tiedän. - I'll call you as soon as I know.
 Siihen menee vuosia. - It takes years.
 Mene pois edestä! - Get out of the way.
 Tee se jossain muualla. - Do it somewhere else.
-Paremmin. - Better.
 Miksi sinä et huomannut minua? - Why didn't you notice me?
 Jokaisen pitäisi tietää tämä. - Each should know this.
 Mutta sehän on ongelma. - But that is a problem.
@@ -15833,7 +15389,6 @@ En halua palata. - I don't wanna go back.
 En halua mennä takaisin. - I don't wanna go back.
 Ehkä ymmärrät sen jonain päivänä. - Maybe someday you'll understand that.
 Mitä sinulle on tapahtunut? Oletko loukkaantunut? - What happened to you? Are you hurt?
-Kahvia? - Coffee?
 He tulevat hyvin toimeen. - They're well off.
 Tuo voidaan varmasti tehdä toisella tavalla. - There has to be another way to do that.
 Sinähän tulet takaisin? - You'll come back, right?
@@ -15864,9 +15419,7 @@ Voinko kokeilla uudelleen? - Can I try again?
 Ne ovat vain sanoja. - They're only words.
 On liian kuuma tehdä töitä. - It's too hot to work.
 Kello on puoli neljä. - It's half past three.
-Anteeksi… - Excuse me...
 Jätä auto kotiin. - Leave the car at home.
-Haluan. - I want.
 Minä haluan. - I want.
 Se on hullua. - That's daft.
 Tom teki kaiken minkä voi. - Tom did all he could do.
