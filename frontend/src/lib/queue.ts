@@ -14,16 +14,14 @@ export type SavedAnswer = {
 }
 
 export type SavedPracticeState = {
-  schemaVersion: 16
+  schemaVersion: 17
   contentRevision: string
   queue: QuizQuestion[]
   capacity: number
   currentAnswer?: SavedAnswer
   quizzesSinceSentenceBreak: number
   nextSentenceBreakAt: number
-  quizzesSincePassageBreak: number
-  nextPassageBreakAt: number
-  readingBreak?: PracticeReadingBreak & { resetsPassageSchedule: boolean }
+  readingBreak?: PracticeReadingBreak
   wordConnection?: WordConnectionInterlude & { invitation: boolean }
   pathSetCompletionNotice?: PathSetCompletionNotice
 }
@@ -32,10 +30,6 @@ type RawSavedPracticeState = Omit<Partial<SavedPracticeState>, 'schemaVersion'> 
 
 export function randomSentenceBreakInterval(): number {
   return Math.floor(Math.random() * 8) + 3
-}
-
-export function randomPassageBreakInterval(): number {
-  return Math.floor(Math.random() * 6) + 20
 }
 
 export function cardKey(question: QuizQuestion): string {
@@ -56,11 +50,9 @@ function isSentence(value: unknown): value is PracticeSentence {
 
 function isReadingBreak(value: unknown): value is SavedPracticeState['readingBreak'] {
   if (!value || typeof value !== 'object') return false
-  const readingBreak = value as Partial<PracticeReadingBreak & { resetsPassageSchedule: boolean }>
-  if (typeof readingBreak.resetsPassageSchedule !== 'boolean') return false
+  const readingBreak = value as Partial<PracticeReadingBreak>
   if (!readingBreak.guidance || !Array.isArray(readingBreak.guidance.automatic) || !Array.isArray(readingBreak.guidance.on_demand) || !Array.isArray(readingBreak.guidance.landmark_reminders)) return false
-  if (readingBreak.kind === 'sentences') return Array.isArray(readingBreak.sentences) && readingBreak.sentences.length > 0 && readingBreak.sentences.every(isSentence) && readingBreak.passage === null
-  return readingBreak.kind === 'passage' && Array.isArray(readingBreak.sentences) && !!readingBreak.passage && typeof readingBreak.passage.key === 'string' && typeof readingBreak.passage.title === 'string' && Array.isArray(readingBreak.passage.paragraphs) && readingBreak.passage.paragraphs.length > 0 && readingBreak.passage.paragraphs.every((paragraph) => !!paragraph && typeof paragraph === 'object' && (paragraph.heading === null || typeof paragraph.heading === 'string') && typeof paragraph.finnish === 'string')
+  return readingBreak.kind === 'sentences' && Array.isArray(readingBreak.sentences) && readingBreak.sentences.length > 0 && readingBreak.sentences.every(isSentence)
 }
 
 function isWordConnection(value: unknown): value is NonNullable<SavedPracticeState['wordConnection']> {
@@ -80,9 +72,9 @@ export function loadPracticeState(): SavedPracticeState | null {
     const raw = localStorage.getItem(storageKey())
     if (!raw) return null
     const saved = JSON.parse(raw) as RawSavedPracticeState
-    if (saved.schemaVersion !== 16 || typeof saved.contentRevision !== 'string' || !Array.isArray(saved.queue) || !saved.queue.every(isQuestion) || typeof saved.capacity !== 'number' || saved.capacity < saved.queue.length) return null
+    if (saved.schemaVersion !== 17 || typeof saved.contentRevision !== 'string' || !Array.isArray(saved.queue) || !saved.queue.every(isQuestion) || typeof saved.capacity !== 'number' || saved.capacity < saved.queue.length) return null
     if (saved.currentAnswer && (typeof saved.currentAnswer.questionId !== 'string' || typeof saved.currentAnswer.selectedOptionId !== 'string' || typeof saved.currentAnswer.attemptId !== 'string' || typeof saved.currentAnswer.submitted !== 'boolean' || saved.queue[0]?.question_id !== saved.currentAnswer.questionId)) return null
-    if (typeof saved.quizzesSinceSentenceBreak !== 'number' || saved.quizzesSinceSentenceBreak < 0 || !Number.isInteger(saved.quizzesSinceSentenceBreak) || typeof saved.nextSentenceBreakAt !== 'number' || saved.nextSentenceBreakAt < 3 || saved.nextSentenceBreakAt > 10 || !Number.isInteger(saved.nextSentenceBreakAt) || typeof saved.quizzesSincePassageBreak !== 'number' || saved.quizzesSincePassageBreak < 0 || !Number.isInteger(saved.quizzesSincePassageBreak) || typeof saved.nextPassageBreakAt !== 'number' || saved.nextPassageBreakAt < 20 || saved.nextPassageBreakAt > 25 || !Number.isInteger(saved.nextPassageBreakAt) || (saved.readingBreak !== undefined && !isReadingBreak(saved.readingBreak)) || (saved.wordConnection !== undefined && !isWordConnection(saved.wordConnection)) || (saved.pathSetCompletionNotice !== undefined && !isPathSetCompletionNotice(saved.pathSetCompletionNotice))) return null
+    if (typeof saved.quizzesSinceSentenceBreak !== 'number' || saved.quizzesSinceSentenceBreak < 0 || !Number.isInteger(saved.quizzesSinceSentenceBreak) || typeof saved.nextSentenceBreakAt !== 'number' || saved.nextSentenceBreakAt < 3 || saved.nextSentenceBreakAt > 10 || !Number.isInteger(saved.nextSentenceBreakAt) || (saved.readingBreak !== undefined && !isReadingBreak(saved.readingBreak)) || (saved.wordConnection !== undefined && !isWordConnection(saved.wordConnection)) || (saved.pathSetCompletionNotice !== undefined && !isPathSetCompletionNotice(saved.pathSetCompletionNotice))) return null
     return saved as SavedPracticeState
   } catch {
     return null

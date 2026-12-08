@@ -3628,3 +3628,6 @@ jäteastia - Any type of receptacle for waste materials; a trash can, rubbish bi
 lyödä - to hit, strike, knock / to beat / to beat, win
 vapaasti - freely
 laitos - institution / facility, utility / plant
+katkaista puhelu - to hang up
+katkaista yhteys - to disconnect
+katkaista virta - to switch off

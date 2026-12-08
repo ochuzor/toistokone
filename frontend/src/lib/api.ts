@@ -72,11 +72,8 @@ export type PracticeSentence = {
   guidance: GuidanceBundle
 }
 
-export type PracticePassage = {
-  key: string
-  title: string
-  paragraphs: { heading: string | null; finnish: string }[]
-}
+export type ReadingTextSummary = { key: string; title: string; path_key: string; difficulty: number; unlocked: boolean; progress: { total: number; qualified: number; percent: number } }
+export type ReadingTextDetail = ReadingTextSummary & { paragraphs: { heading: string | null; finnish: string }[] }
 
 export type WordConnectionInterlude = {
   key: string
@@ -93,9 +90,7 @@ export type PathSetCompletionNotice = {
   next_set_title: string | null
 }
 
-export type PracticeReadingBreak =
-  | { kind: 'sentences'; sentences: PracticeSentence[]; passage: null; guidance: GuidanceBundle }
-  | { kind: 'passage'; sentences: PracticeSentence[]; passage: PracticePassage; guidance: GuidanceBundle }
+export type PracticeReadingBreak = { kind: 'sentences'; sentences: PracticeSentence[]; guidance: GuidanceBundle }
 
 export type Stats = {
   activity: {
@@ -263,13 +258,7 @@ export async function fetchBatch(): Promise<QuizQuestion[]> {
   return response.questions
 }
 
-export function fetchSentenceBreak(preferPassage = false): Promise<PracticeReadingBreak> {
-  return request<PracticeReadingBreak>(`/api/practice/sentence-break${preferPassage ? '?prefer_passage=true' : ''}`, { method: 'POST' })
-}
-
-export function markPassageRead(key: string): Promise<{ read: boolean }> {
-  return request(`/api/practice/passages/${encodeURIComponent(key)}/read`, { method: 'POST' })
-}
+export function fetchSentenceBreak(): Promise<PracticeReadingBreak> { return request<PracticeReadingBreak>('/api/practice/sentence-break', { method: 'POST' }) }
 
 export async function fetchWordConnectionInterlude(): Promise<WordConnectionInterlude | null> {
   return (await request<{ connection: WordConnectionInterlude | null }>('/api/practice/word-connections/next', { method: 'POST' })).connection
@@ -345,6 +334,15 @@ export function fetchLearningSet(setKey: string): Promise<LearningSetDetail> {
 export async function fetchLearningPaths(): Promise<LearningPath[]> {
   const response = await request<{ learning_paths: LearningPath[] }>('/api/learning-paths')
   return response.learning_paths
+}
+
+export async function fetchReadingTexts(): Promise<ReadingTextSummary[]> {
+  const response = await request<{ reading_texts: ReadingTextSummary[] }>('/api/reading-texts')
+  return response.reading_texts
+}
+
+export function fetchReadingText(key: string): Promise<ReadingTextDetail> {
+  return request(`/api/reading-texts/${encodeURIComponent(key)}`)
 }
 
 export function fetchLearningPath(pathKey: string): Promise<LearningPathDetail> {

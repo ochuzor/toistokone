@@ -6,7 +6,7 @@ import random
 import sqlite3
 import uuid
 from collections import defaultdict
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 from fractions import Fraction
 from pathlib import Path
 from typing import TypeVar
@@ -57,15 +57,6 @@ class FormCard:
     form: str
     profile: str
     prompt_label: str
-
-
-@dataclass
-class PassageCandidate:
-    key: str
-    title: str
-    last_read_at: str | None
-    paragraphs: dict[int, tuple[str | None, str]] = field(default_factory=dict)
-    token_set: set[str] = field(default_factory=set)
 
 
 def select_candidates(
@@ -721,75 +712,6 @@ def build_sentence_break(
                 "guidance": sentence_guidance(deduplicated_guides, sentence_notes_by_finnish.get(finnish, [])),
             })
         return result
-
-
-def build_passage_break(
-    content_path: Path, progress_path: Path, rng: random.Random | None = None,
-) -> dict[str, object] | None:
-    """Choose a familiar Finnish-only passage, favoring unread then least-recently-read."""
-    rng = rng or random.Random()
-    try:
-        with open_connection(content_path) as connection:
-            attach_user_progress(connection, progress_path)
-            familiar_rows = connection.execute(
-                """SELECT CASE user_card_progress.card_type
-                               WHEN 'vocabulary' THEN vocabulary.finnish
-                               ELSE word_forms.form
-                             END
-                   FROM user_card_progress
-                   LEFT JOIN vocabulary ON user_card_progress.base_word = vocabulary.finnish
-                   LEFT JOIN word_forms ON user_card_progress.card_type = 'word_form'
-                      AND word_forms.vocabulary_id = vocabulary.id
-                      AND user_card_progress.target_form = word_forms.card_key
-                   WHERE user_card_progress.score >= 1
-                     AND ((user_card_progress.card_type = 'vocabulary'
-                           AND user_card_progress.target_form = '' AND vocabulary.id IS NOT NULL)
-                          OR word_forms.id IS NOT NULL)"""
-            ).fetchall()
-            familiar_tokens = {
-                token for (surface,) in familiar_rows if surface and (token := _single_token(surface)) is not None
-            }
-            rows = connection.execute(
-                """SELECT passages.key, passages.title, passage_paragraphs.ordinal,
-                          passage_paragraphs.heading, passage_paragraphs.finnish, passage_tokens.token_casefold,
-                          passage_reading_progress.last_read_at
-                   FROM passages
-                   JOIN passage_paragraphs ON passage_paragraphs.passage_key = passages.key
-                   JOIN passage_tokens ON passage_tokens.passage_key = passages.key
-                   LEFT JOIN user_passage_reading_progress AS passage_reading_progress
-                     ON passage_reading_progress.passage_key = passages.key
-                   ORDER BY passages.key, passage_paragraphs.ordinal"""
-            ).fetchall()
-    except sqlite3.OperationalError:
-        return None
-
-    candidates: dict[str, PassageCandidate] = {}
-    for key, title, ordinal, heading, paragraph, token, last_read_at in rows:
-        candidate = candidates.setdefault(key, PassageCandidate(key, title, last_read_at))
-        candidate.paragraphs[ordinal] = (heading, paragraph)
-        candidate.token_set.add(token)
-    eligible: list[PassageCandidate] = []
-    for candidate in candidates.values():
-        familiar_count = len(candidate.token_set.intersection(familiar_tokens))
-        unfamiliar_count = len(candidate.token_set) - familiar_count
-        if familiar_count * 4 >= len(candidate.token_set) * 3 and unfamiliar_count <= 3:
-            eligible.append(candidate)
-    if not eligible:
-        return None
-    unread = [candidate for candidate in eligible if candidate.last_read_at is None]
-    pool = unread or eligible
-    if not unread:
-        oldest = min(candidate.last_read_at or "" for candidate in pool)
-        pool = [candidate for candidate in pool if candidate.last_read_at == oldest]
-    selected = rng.choice(pool)
-    return {
-        "key": selected.key,
-        "title": selected.title,
-        "paragraphs": [
-            {"heading": heading, "finnish": paragraph}
-            for heading, paragraph in (selected.paragraphs[ordinal] for ordinal in sorted(selected.paragraphs))
-        ],
-    }
 
 
 def _options(texts: list[str], correct_text: str, rng: random.Random) -> tuple[list[dict[str, str]], str]:

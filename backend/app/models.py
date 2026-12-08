@@ -358,26 +358,38 @@ class PracticeSentence(BaseModel):
     guidance: GuidanceBundle = Field(default_factory=GuidanceBundle)
 
 
-class PracticePassageParagraph(BaseModel):
+class ReadingTextParagraph(BaseModel):
     heading: str | None = None
     finnish: str
 
 
-class PracticePassage(BaseModel):
-    key: str
-    title: str
-    paragraphs: list[PracticePassageParagraph]
-
-
 class SentenceBreakResponse(BaseModel):
-    kind: Literal["sentences", "passage"]
+    kind: Literal["sentences"] = "sentences"
     sentences: list[PracticeSentence] = Field(default_factory=list)
-    passage: PracticePassage | None = None
     guidance: GuidanceBundle = Field(default_factory=GuidanceBundle)
 
 
-class PassageReadResponse(BaseModel):
-    read: bool
+class ReadingTextProgress(BaseModel):
+    total: int
+    qualified: int
+    percent: float
+
+
+class ReadingTextSummary(BaseModel):
+    key: str
+    title: str
+    path_key: str
+    difficulty: int
+    unlocked: bool
+    progress: ReadingTextProgress
+
+
+class ReadingTextsResponse(BaseModel):
+    reading_texts: list[ReadingTextSummary]
+
+
+class ReadingTextDetail(ReadingTextSummary):
+    paragraphs: list[ReadingTextParagraph]
 
 
 class WordConnectionRelationship(BaseModel):

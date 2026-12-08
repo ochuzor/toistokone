@@ -76,13 +76,6 @@ CREATE TABLE IF NOT EXISTS learning_landmark_progress (
   seen_at TEXT NOT NULL
   , PRIMARY KEY (user_id, landmark_key)
 );
-CREATE TABLE IF NOT EXISTS passage_reading_progress (
-  user_id INTEGER NOT NULL DEFAULT 1,
-  passage_key TEXT NOT NULL,
-  last_read_at TEXT NOT NULL
-  , PRIMARY KEY (user_id, passage_key)
-);
-CREATE INDEX IF NOT EXISTS idx_passage_reading_progress_user_last_read ON passage_reading_progress(user_id, last_read_at);
 CREATE TABLE IF NOT EXISTS issued_questions (
   question_id TEXT PRIMARY KEY,
   user_id INTEGER NOT NULL DEFAULT 1,
@@ -130,6 +123,12 @@ CREATE TABLE IF NOT EXISTS path_base_introduction_progress (
   issued_batch_count INTEGER NOT NULL DEFAULT 0,
   PRIMARY KEY (user_id, path_key, set_key)
 );
+CREATE TABLE IF NOT EXISTS reading_text_unlock_progress (
+  user_id INTEGER NOT NULL DEFAULT 1,
+  reading_text_key TEXT NOT NULL,
+  unlocked_at TEXT NOT NULL,
+  PRIMARY KEY (user_id, reading_text_key)
+);
 """
 
 
@@ -159,9 +158,10 @@ def initialize_progress_database(path: Path) -> None:
 
 _USER_SCOPED_TABLES = (
     "card_progress", "practice_attempts", "focus_vocabulary", "active_learning_set", "active_learning_path",
-    "grammar_guide_progress", "learning_landmark_progress", "passage_reading_progress", "issued_questions",
+    "grammar_guide_progress", "learning_landmark_progress", "issued_questions",
     "form_introduction_progress", "word_connection_progress", "path_set_completion_notice_progress",
     "path_base_introduction_progress",
+    "reading_text_unlock_progress",
 )
 _current_user_id: ContextVar[int | None] = ContextVar("current_user_id", default=None)
 
@@ -550,22 +550,6 @@ def mark_learning_landmark_seen(content_path: Path, progress_path: Path, landmar
     if get_learning_landmark(content_path, progress_path, landmark_key) is None: return False
     with open_connection(progress_path) as connection:
         connection.execute("INSERT INTO learning_landmark_progress (user_id, landmark_key, seen_at) VALUES (?, ?, ?) ON CONFLICT(user_id, landmark_key) DO NOTHING", (current_user_id(), landmark_key, _now().isoformat()))
-    return True
-
-
-def mark_passage_read(content_path: Path, progress_path: Path, passage_key: str) -> bool:
-    """Record a completed reading break only for a passage in current content."""
-    with open_connection(content_path) as connection:
-        exists = connection.execute("SELECT 1 FROM passages WHERE key = ?", (passage_key,)).fetchone()
-    if exists is None:
-        return False
-    with open_connection(progress_path) as connection:
-        connection.execute(
-            """INSERT INTO passage_reading_progress (user_id, passage_key, last_read_at)
-               VALUES (?, ?, ?)
-               ON CONFLICT(user_id, passage_key) DO UPDATE SET last_read_at = excluded.last_read_at""",
-            (current_user_id(), passage_key, _now().isoformat()),
-        )
     return True
 
 
@@ -1354,6 +1338,67 @@ def list_learning_paths(content_path: Path, progress_path: Path) -> list[dict[st
                 "completion_summary": _path_completion_summary(connection, key, next_path_key, steps, form_progress),
             })
         return summaries
+
+
+def list_reading_texts(content_path: Path, progress_path: Path) -> list[dict[str, object]]:
+    """List generated reading texts and permanently unlock their 70% base milestone."""
+    user_id = current_user_id()
+    newly_unlocked: list[str] = []
+    with open_connection(content_path) as connection:
+        attach_user_progress(connection, progress_path)
+        try:
+            rows = connection.execute(
+                """SELECT reading_texts.key, reading_texts.title, reading_texts.learning_path_key,
+                          reading_texts.difficulty, reading_text_unlock_progress.unlocked_at,
+                          COUNT(DISTINCT CASE WHEN vocabulary.meaning_quizzable = 1 THEN vocabulary.id END),
+                          COUNT(DISTINCT CASE WHEN vocabulary.meaning_quizzable = 1
+                               AND COALESCE(vocabulary_progress.score, 0) >= 2 THEN vocabulary.id END)
+                   FROM reading_texts
+                   JOIN learning_path_sets ON learning_path_sets.path_key = reading_texts.learning_path_key
+                   JOIN learning_set_words ON learning_set_words.set_key = learning_path_sets.set_key
+                   JOIN vocabulary ON vocabulary.id = learning_set_words.vocabulary_id
+                   LEFT JOIN user_card_progress AS vocabulary_progress
+                     ON vocabulary_progress.card_type = 'vocabulary'
+                    AND vocabulary_progress.base_word = vocabulary.finnish
+                    AND vocabulary_progress.target_form = ''
+                   LEFT JOIN user_reading_text_unlock_progress AS reading_text_unlock_progress
+                     ON reading_text_unlock_progress.reading_text_key = reading_texts.key
+                   GROUP BY reading_texts.key, reading_texts.title, reading_texts.learning_path_key,
+                            reading_texts.difficulty, reading_text_unlock_progress.unlocked_at
+                   ORDER BY reading_texts.title COLLATE NOCASE, reading_texts.key"""
+            ).fetchall()
+        except sqlite3.OperationalError:
+            return []
+    result: list[dict[str, object]] = []
+    for key, title, path_key, difficulty, unlocked_at, total, qualified in rows:
+        percent = round((qualified / total * 100) if total else 100, 2)
+        unlocked = unlocked_at is not None or percent >= 70
+        if unlocked_at is None and unlocked:
+            newly_unlocked.append(key)
+        result.append({"key": key, "title": title, "path_key": path_key, "difficulty": difficulty,
+                       "unlocked": unlocked, "progress": {"total": total, "qualified": qualified, "percent": percent}})
+    if newly_unlocked:
+        with open_connection(progress_path) as connection:
+            connection.executemany(
+                """INSERT INTO reading_text_unlock_progress (user_id, reading_text_key, unlocked_at)
+                   VALUES (?, ?, ?) ON CONFLICT(user_id, reading_text_key) DO NOTHING""",
+                ((user_id, key, _now().isoformat()) for key in newly_unlocked),
+            )
+    return result
+
+
+def get_reading_text(content_path: Path, progress_path: Path, key: str) -> dict[str, object]:
+    summary = next((item for item in list_reading_texts(content_path, progress_path) if item["key"] == key), None)
+    if summary is None:
+        raise LookupError("Reading text does not exist")
+    if not summary["unlocked"]:
+        raise PermissionError("Reading text is locked until 70% base-word mastery")
+    with open_connection(content_path) as connection:
+        rows = connection.execute(
+            """SELECT heading, finnish FROM reading_text_paragraphs
+               WHERE reading_text_key = ? ORDER BY ordinal""", (key,)
+        ).fetchall()
+    return {**summary, "paragraphs": [{"heading": heading, "finnish": finnish} for heading, finnish in rows]}
 
 
 def get_learning_path_detail(content_path: Path, progress_path: Path, path_key: str) -> dict[str, object]:

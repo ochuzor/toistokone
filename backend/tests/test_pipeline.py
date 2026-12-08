@@ -83,39 +83,37 @@ class PipelineTests(unittest.TestCase):
         self.assertIn(("verb:negative-present-3pl", "eivät ole"), forms)
         self.assertNotIn("Eivät ole.", [finding.finnish for finding in report.content_health.untracked_sentences])
 
-    def test_imports_markdown_passages_with_ordered_paragraphs_and_tokens(self) -> None:
+    def test_ignores_legacy_passage_files(self) -> None:
         self.write_sources("talo - house\n")
         directory = self.root / "passages"
         directory.mkdir()
-        (directory / "home.md").write_text(
-            "---\nid: home-reading\n---\n\n# Kotona\n\n## Aamulla\n\nTalo on suuri.\n\nAuto on pihalla.\n",
-            encoding="utf-8",
-        )
+        (directory / "invalid.md").write_text("This legacy content is intentionally ignored.\n", encoding="utf-8")
 
         report = run_import(self.root)
 
-        self.assertEqual(report.passage_file_count, 1)
-        self.assertEqual(report.passage_count, 1)
+        self.assertEqual(report.reading_text_file_count, 0)
+        self.assertEqual(report.reading_text_count, 0)
         with open_connection(self.root / "data" / "content.sqlite") as database:
-            self.assertEqual(database.execute("SELECT key, title FROM passages").fetchall(), [("home-reading", "Kotona")])
-            self.assertEqual(database.execute("SELECT heading, finnish FROM passage_paragraphs WHERE passage_key = ? ORDER BY ordinal", ("home-reading",)).fetchall(), [("Aamulla", "Talo on suuri."), ("Aamulla", "Auto on pihalla.")])
-            self.assertEqual({token for token, in database.execute("SELECT token_casefold FROM passage_tokens WHERE passage_key = ?", ("home-reading",))}, {"talo", "on", "suuri", "auto", "pihalla"})
+            self.assertEqual(database.execute("SELECT name FROM sqlite_master WHERE type = 'table' AND name = 'passages'").fetchall(), [])
 
-    def test_imports_one_nested_passage_directory_but_not_deeper(self) -> None:
-        self.write_sources("talo - house\n")
-        directory = self.root / "passages"
-        nested = directory / "oma-suomi"
-        nested.mkdir(parents=True)
-        (nested / "chapter-one.md").write_text("---\nid: chapter-one-reading\n---\n\n# Ensimmäinen\n\nTalo.\n", encoding="utf-8")
-        deeper = nested / "extra"
-        deeper.mkdir()
-        (deeper / "ignored.md").write_text("This file must not be parsed.\n", encoding="utf-8")
+    def test_imports_generated_reading_text_with_ordered_paragraphs_and_tokens(self) -> None:
+        words = ["talo", "ruoka", "auto", "hyvä", "tehdä", "olla", "one", "two", "three", "four"]
+        self.write_sources("".join(f"{word} - meaning\n" for word in words))
+        generated = self.root / "generated-reading-content" / "home"
+        (generated / "learning-sets").mkdir(parents=True)
+        (generated / "learning-paths").mkdir()
+        (generated / "learning-sets" / "01.md").write_text("---\nid: reading-home-01\n---\n# Home\n\n" + "".join(f"- {word}\n" for word in words), encoding="utf-8")
+        (generated / "learning-paths" / "path.md").write_text("---\nid: reading-home\n---\n# Home\n\n- reading-home-01\n", encoding="utf-8")
+        (generated / "reading-text.md").write_text("---\nid: reading-home\nlearning-path: reading-home\ndifficulty: 1\nsource: Example source\n---\n\n# Kotona\n\n## Aamulla\n\nTalo on suuri.\n\nAuto on pihalla.\n", encoding="utf-8")
 
         report = run_import(self.root)
 
-        self.assertEqual(report.passage_file_count, 1)
+        self.assertEqual(report.reading_text_file_count, 1)
+        self.assertEqual(report.reading_text_count, 1)
         with open_connection(self.root / "data" / "content.sqlite") as database:
-            self.assertEqual(database.execute("SELECT key FROM passages").fetchall(), [("chapter-one-reading",)])
+            self.assertEqual(database.execute("SELECT key, title, source FROM reading_texts").fetchall(), [("reading-home", "Kotona", "Example source")])
+            self.assertEqual(database.execute("SELECT heading, finnish FROM reading_text_paragraphs WHERE reading_text_key = ? ORDER BY ordinal", ("reading-home",)).fetchall(), [("Aamulla", "Talo on suuri."), ("Aamulla", "Auto on pihalla.")])
+            self.assertEqual({token for token, in database.execute("SELECT token_casefold FROM reading_text_tokens WHERE reading_text_key = ?", ("reading-home",))}, {"talo", "on", "suuri", "auto", "pihalla"})
 
     def test_imports_one_nested_sentence_directory_but_not_deeper(self) -> None:
         self.write_sources("talo - house\n", {"direct.txt": "Talo on suuri. - The house is big.\n"})
@@ -177,17 +175,6 @@ class PipelineTests(unittest.TestCase):
 
         self.assertIn("source sentence 'Missing sentence.' was not found", caught.exception.report.fatal_errors[0])
         self.assertIn("unknown parent grammar guide 'unknown-guide'", caught.exception.report.fatal_errors[1])
-
-    def test_passage_requires_stable_id_title_and_paragraph(self) -> None:
-        self.write_sources("talo - house\n")
-        directory = self.root / "passages"
-        directory.mkdir()
-        (directory / "invalid.md").write_text("# Missing metadata\n", encoding="utf-8")
-
-        with self.assertRaises(ImportValidationError) as raised:
-            run_import(self.root, dry_run=True)
-
-        self.assertTrue(any("passage ID" in error or "passage requires" in error for error in raised.exception.report.fatal_errors))
 
     def test_imports_possessive_surfaces_for_a_sentence_guide(self) -> None:
         self.write_sources("talo - house\n", {"lesson.txt": "Taloni on pieni. - My house is small.\n"})

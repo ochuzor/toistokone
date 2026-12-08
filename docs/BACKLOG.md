@@ -6,6 +6,8 @@
 ## Later
 
 ## Completed
+- [x] Make reading-path generation handle fixed phrases, source overrides, and non-vocabulary text
+- [x] Retire automatic passage breaks in favor of learning-path-unlocked Reading texts
 - [x] Split single-word Tatoeba entries from sentence tiers
 - [x] Split Tatoeba extraction into strict simple-sentence tiers
 - [x] Guarantee gradual base-vocabulary coverage in active learning paths
@@ -126,6 +128,7 @@
 - [x] Add daily practice statistics
 - [x] Continue introducing base words from earlier released learning sets
 - [x] Close SQLite connections deterministically
+- [x] Generate unlockable reading paths from Finnish texts
 - [x] Add nominative plural grammar cards
 - [x] Optimize the practice screen for mobile
 - [x] Exclude known normalized recommendations and prioritize new forms by frequency

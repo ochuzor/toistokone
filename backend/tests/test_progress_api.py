@@ -12,7 +12,7 @@ from fastapi import HTTPException
 from backend.app.config import Settings
 from backend.app.auth import User
 from backend.app.db import initialize_progress_database, issue_questions, list_vocabulary, record_answer
-from backend.app.main import acknowledge_grammar_guide, active_learning_path, active_learning_set, add_focus_word, answer, app, content_version, continue_learning_path, delete_focus_word, focus_words, grammar_guide, learning_journey, learning_path_detail, learning_paths, learning_set_detail, learning_sets, passage_read, quiz_batch, recommendations, reset, sentence_break, stats, vocabulary
+from backend.app.main import acknowledge_grammar_guide, active_learning_path, active_learning_set, add_focus_word, answer, app, content_version, continue_learning_path, delete_focus_word, focus_words, grammar_guide, learning_journey, learning_path_detail, learning_paths, learning_set_detail, learning_sets, quiz_batch, recommendations, reset, sentence_break, stats, vocabulary
 from backend.app.models import ActiveLearningPathRequest, ActiveLearningSetRequest, AnswerRequest, CardReference, FocusWordRequest, ResetRequest
 from backend.pipeline import run_import
 from backend.tests.kaikki_fixture import write_kaikki
@@ -161,19 +161,6 @@ class ProgressApiTests(unittest.TestCase):
         response = sentence_break()
         self.assertEqual(response.kind, "sentences")
         self.assertEqual(response.sentences, [])
-
-    def test_sentence_break_route_returns_and_records_an_eligible_passage(self) -> None:
-        directory = self.root / "passages"
-        directory.mkdir()
-        (directory / "talo.md").write_text("---\nid: talo-reading\n---\n\n# Talo\n\nTalo.\n", encoding="utf-8")
-        run_import(self.root)
-        record_answer(self.settings.user_db_path, CardReference(type="vocabulary", base_word="talo"), "passage-progress", True, cooldown_minutes=0)
-
-        response = sentence_break(prefer_passage=True)
-
-        self.assertEqual(response.kind, "passage")
-        self.assertEqual(response.passage.key if response.passage else None, "talo-reading")
-        self.assertTrue(passage_read("talo-reading").read)
 
     def test_content_version_route_returns_pipeline_revision(self) -> None:
         response = content_version()

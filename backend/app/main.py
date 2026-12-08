@@ -7,12 +7,12 @@ from fastapi.responses import JSONResponse
 from fastapi.middleware.trustedhost import TrustedHostMiddleware
 
 from .config import Settings, load_settings
-from .db import acknowledge_active_path_set_completion, answer_issued_question, card_exists, clear_issued_questions, continue_active_learning_path, get_active_path_set_completion_notice, get_content_revision, get_learning_journey_summary, get_practice_context_revision, get_grammar_guide, get_learning_landmark, get_learning_path_detail, get_learning_set_detail, get_stats, get_word_connection_interlude, initialize_progress_database, issue_questions, list_focus_words, list_learning_paths, list_learning_sets, list_vocabulary, mark_grammar_guide_seen, mark_learning_landmark_seen, mark_passage_read, mark_word_connection_prompted, record_form_introduction_batch, record_path_base_introduction_batch, remove_focus_word, request_focus_word, reset_card, set_active_learning_path, set_active_learning_set, set_current_user_id
+from .db import acknowledge_active_path_set_completion, answer_issued_question, card_exists, clear_issued_questions, continue_active_learning_path, get_active_path_set_completion_notice, get_content_revision, get_learning_journey_summary, get_practice_context_revision, get_grammar_guide, get_learning_landmark, get_learning_path_detail, get_learning_set_detail, get_reading_text, get_stats, get_word_connection_interlude, initialize_progress_database, issue_questions, list_focus_words, list_learning_paths, list_learning_sets, list_reading_texts, list_vocabulary, mark_grammar_guide_seen, mark_learning_landmark_seen, mark_word_connection_prompted, record_form_introduction_batch, record_path_base_introduction_batch, remove_focus_word, request_focus_word, reset_card, set_active_learning_path, set_active_learning_set, set_current_user_id
 from .content_health import get_learning_path_readiness, get_stored_content_health_category
-from .models import ActiveLearningPathRequest, ActiveLearningPathResponse, ActiveLearningSetRequest, ActiveLearningSetResponse, AdminUser, AdminUsersResponse, AnswerRequest, AnswerResult, ChangePasswordRequest, ContentHealthCategory, ContentHealthResponse, ContentVersionResponse, CreateAdminUserRequest, FocusWordRequest, FocusWordResponse, GrammarGuideDetail, GrammarGuideSeenResponse, LearningJourneySummary, LearningLandmarkDetail, LearningPathDetail, LearningPathReadinessDetail, LearningPathReadinessResponse, LearningPathsResponse, LearningSetDetail, LearningSetsResponse, PassageReadResponse, PathSetCompletionAcknowledgement, PathSetCompletionNoticeResponse, RecommendationsResponse, ResetRequest, ResetResult, SentenceBreakResponse, StatsResponse, TemporaryPasswordResponse, VocabularyResponse, WordConnectionInterludeResponse, WordConnectionPromptedResponse
+from .models import ActiveLearningPathRequest, ActiveLearningPathResponse, ActiveLearningSetRequest, ActiveLearningSetResponse, AdminUser, AdminUsersResponse, AnswerRequest, AnswerResult, ChangePasswordRequest, ContentHealthCategory, ContentHealthResponse, ContentVersionResponse, CreateAdminUserRequest, FocusWordRequest, FocusWordResponse, GrammarGuideDetail, GrammarGuideSeenResponse, LearningJourneySummary, LearningLandmarkDetail, LearningPathDetail, LearningPathReadinessDetail, LearningPathReadinessResponse, LearningPathsResponse, LearningSetDetail, LearningSetsResponse, PathSetCompletionAcknowledgement, PathSetCompletionNoticeResponse, ReadingTextDetail, ReadingTextsResponse, RecommendationsResponse, ResetRequest, ResetResult, SentenceBreakResponse, StatsResponse, TemporaryPasswordResponse, VocabularyResponse, WordConnectionInterludeResponse, WordConnectionPromptedResponse
 from .models import QuizBatchResponse
 from .guidance import reading_break_guidance
-from .quiz import build_batch_plan, build_passage_break, build_sentence_break
+from .quiz import build_batch_plan, build_sentence_break
 from .recommendations import get_recommendations
 from .auth import authenticate, change_password, configure_admin, create_session, create_temporary_user, deactivate_user, initialize as initialize_accounts, list_users, reset_temporary_password, revoke_session, user_for_session
 from .models import CurrentUserResponse, LoginRequest
@@ -355,6 +355,23 @@ def learning_paths() -> LearningPathsResponse:
     return LearningPathsResponse(learning_paths=list_learning_paths(settings.content_db_path, current_progress_path()))
 
 
+@app.get("/api/reading-texts", response_model=ReadingTextsResponse)
+def reading_texts() -> ReadingTextsResponse:
+    settings = get_settings()
+    return ReadingTextsResponse(reading_texts=list_reading_texts(settings.content_db_path, current_progress_path()))
+
+
+@app.get("/api/reading-texts/{text_key}", response_model=ReadingTextDetail)
+def reading_text(text_key: str) -> ReadingTextDetail:
+    settings = get_settings()
+    try:
+        return ReadingTextDetail(**get_reading_text(settings.content_db_path, current_progress_path(), text_key))
+    except LookupError as error:
+        raise HTTPException(status_code=404, detail=str(error)) from error
+    except PermissionError as error:
+        raise HTTPException(status_code=403, detail=str(error)) from error
+
+
 @app.get("/api/learning-paths/{path_key}", response_model=LearningPathDetail)
 def learning_path_detail(path_key: str) -> LearningPathDetail:
     settings = get_settings()
@@ -449,26 +466,12 @@ def quiz_batch() -> QuizBatchResponse:
 
 
 @app.post("/api/practice/sentence-break", response_model=SentenceBreakResponse)
-def sentence_break(prefer_passage: bool = False) -> SentenceBreakResponse:
+def sentence_break() -> SentenceBreakResponse:
     settings = get_settings()
     if not settings.content_db_path.exists():
         raise HTTPException(status_code=503, detail="Content database is missing; run the import pipeline.")
-    if prefer_passage:
-        passage = build_passage_break(settings.content_db_path, current_progress_path())
-        if passage is not None:
-            return SentenceBreakResponse(kind="passage", passage=passage)
     sentences = build_sentence_break(settings.content_db_path, current_progress_path())
     return SentenceBreakResponse(kind="sentences", sentences=sentences, guidance=reading_break_guidance(sentences))
-
-
-@app.post("/api/practice/passages/{passage_key}/read", response_model=PassageReadResponse)
-def passage_read(passage_key: str) -> PassageReadResponse:
-    settings = get_settings()
-    if not settings.content_db_path.exists():
-        raise HTTPException(status_code=503, detail="Content database is missing; run the import pipeline.")
-    if not mark_passage_read(settings.content_db_path, current_progress_path(), passage_key):
-        raise HTTPException(status_code=404, detail="Passage does not exist")
-    return PassageReadResponse(read=True)
 
 
 @app.post("/api/practice/word-connections/next", response_model=WordConnectionInterludeResponse)

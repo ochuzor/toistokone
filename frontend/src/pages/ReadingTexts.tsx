@@ -1,0 +1,11 @@
+import { useEffect, useState } from 'react'
+import { Link, useParams } from 'react-router-dom'
+import { fetchReadingText, fetchReadingTexts, type ReadingTextDetail, type ReadingTextSummary } from '../lib/api'
+
+export default function ReadingTexts() {
+  const { textKey } = useParams(); const [texts, setTexts] = useState<ReadingTextSummary[]>([]); const [text, setText] = useState<ReadingTextDetail | null>(null); const [error, setError] = useState('')
+  useEffect(() => { void fetchReadingTexts().then(setTexts).catch((caught) => setError(caught instanceof Error ? caught.message : 'Unable to load reading texts.')) }, [])
+  useEffect(() => { if (!textKey) { setText(null); return }; void fetchReadingText(textKey).then(setText).catch((caught) => setError(caught instanceof Error ? caught.message : 'Unable to load reading text.')) }, [textKey])
+  if (textKey && text) return <section className="card reading-text-card"><Link className="back-link" to="/reading">← Reading</Link><p className="eyebrow">Reading difficulty {text.difficulty}</p><h1>{text.title}</h1><p className="passage-instruction">Read slowly and see what you can understand. Focus on the overall meaning.</p><div className="passage-text">{text.paragraphs.map((paragraph, index) => <section className="passage-paragraph" key={index}>{paragraph.heading && <h2>{paragraph.heading}</h2>}<p>{paragraph.finnish}</p></section>)}</div></section>
+  return <section className="card reading-text-card"><p className="eyebrow">Reading</p><h1>Texts to unlock</h1>{error && <p className="notice">{error}</p>}<div className="learning-path-list">{texts.map((item) => <article key={item.key}><p className="eyebrow">Reading difficulty {item.difficulty}</p><h2>{item.title}</h2><p>{item.unlocked ? 'Unlocked — ready to read.' : `${item.progress.qualified} / ${item.progress.total} base words at score 2+ (${item.progress.percent}%). Unlocks at 70%.`}</p>{item.unlocked && <Link className="text-button" to={`/reading/${encodeURIComponent(item.key)}`}>Read text</Link>}<Link className="text-button" to={`/learning-paths/${encodeURIComponent(item.path_key)}`}>View learning path</Link></article>)}</div>{!error && !texts.length && <p className="notice">No generated reading texts are imported yet.</p>}</section>
+}
