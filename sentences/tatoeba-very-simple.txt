@@ -552,7 +552,7 @@ Tulin tänne eilen. - I came here yesterday.
 Onko tuo Tom? - Is that Tom?
 Kauanko aiot olla täällä? - How long will you stay here? / How long do you plan on staying here?
 En muista sanoja. - I can't remember the lyrics. / I don't remember the words.
-Mitä hän näkee? - What does he see? / What does she see?
+Mitä hän näkee? - What does she/he see?
 Olet ihminen. - You are human.
 Hän halusi välttämättä auttaa minua. - She insisted on helping me.
 Tulin myöhässä kouluun. - I was late to school.
@@ -12521,7 +12521,7 @@ Hei hei. - Bye.
 Siitä huolimatta. - Anyway.
 Joka tapauksessa. - Anyway.
 Hyvänen aika! - Omigod! / Holy guacamole!
-□ - QED. / Q.E.D.
+
 Tästä asiasta ei keskustella enempää. - The subject is closed.
 Siihen asti. - Until then.
 Siihen saakka. - Until then.
