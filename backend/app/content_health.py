@@ -10,6 +10,7 @@ from pathlib import Path
 
 from .sentences import matches_form, tokens
 from .journey import MINIMUM_COMPATIBLE_WORDS, grammar_family_label, grammar_waves
+from ..sqlite import open_connection
 
 
 @dataclass(frozen=True)
@@ -152,7 +153,7 @@ def _priority_context(progress_path: Path | None, frequency_ranks: Mapping[str, 
     last_practised: dict[str, str] = {}
     if progress_path and progress_path.exists():
         try:
-            with sqlite3.connect(f"file:{progress_path}?mode=ro", uri=True) as connection:
+            with open_connection(f"file:{progress_path}?mode=ro", uri=True) as connection:
                 focus_words = {word for word, in connection.execute("SELECT base_word FROM focus_vocabulary WHERE user_id = ?", (user_id,))}
                 last_practised = {
                     word: practiced_at
@@ -284,7 +285,7 @@ def analyze_content_health(
 
 
 def get_content_health(content_path: Path, progress_path: Path | None = None, user_id: int = 1) -> ContentHealth:
-    with sqlite3.connect(content_path) as connection:
+    with open_connection(content_path) as connection:
         vocabulary = [word for word, in connection.execute("SELECT finnish FROM vocabulary ORDER BY id")]
         forms = list(connection.execute(
             """SELECT vocabulary.finnish, word_forms.form, word_forms.prompt_label
@@ -332,7 +333,7 @@ def get_stored_content_health_category(
     """Read and prioritize one stored category without loading unrelated findings."""
     if category not in _CONTENT_HEALTH_CATEGORIES:
         raise ValueError(f"unknown Content Health category: {category}")
-    with sqlite3.connect(content_path) as connection:
+    with open_connection(content_path) as connection:
         if connection.execute("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'content_health_findings'").fetchone() is None:
             raise LookupError("Content Health has not been generated for this content database; rerun the import pipeline.")
         counts = dict(connection.execute("SELECT category, COUNT(*) FROM content_health_findings GROUP BY category"))
@@ -362,7 +363,7 @@ def get_stored_content_health_category(
 
 
 def get_stored_content_health(content_path: Path, progress_path: Path | None = None, user_id: int = 1) -> ContentHealth:
-    with sqlite3.connect(content_path) as connection:
+    with open_connection(content_path) as connection:
         if connection.execute("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'content_health_findings'").fetchone() is None:
             raise LookupError("Content Health has not been generated for this content database; rerun the import pipeline.")
         frequency_ranks = {token: rank for token, rank in connection.execute("SELECT token_casefold, frequency_rank FROM frequency_words")}
@@ -380,7 +381,7 @@ def get_stored_content_health(content_path: Path, progress_path: Path | None = N
 
 
 def get_learning_path_readiness(content_path: Path) -> list[LearningPathReadiness]:
-    with sqlite3.connect(content_path) as connection:
+    with open_connection(content_path) as connection:
         if connection.execute("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'learning_path_readiness'").fetchone() is None:
             raise LookupError("Learning-path readiness has not been generated for this content database; rerun the import pipeline.")
         paths = connection.execute("SELECT learning_paths.key, learning_paths.title, reachable_families_json, missing_profiles_json, base_without_sentences_json, blocked_families_json FROM learning_paths JOIN learning_path_readiness ON learning_path_readiness.path_key = learning_paths.key ORDER BY learning_paths.title COLLATE NOCASE, learning_paths.key").fetchall()

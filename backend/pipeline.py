@@ -18,6 +18,7 @@ from backend.app.content_health import ContentHealth, LearningPathReadiness, Sen
 from backend.app.journey import DEFAULT_GRAMMAR_THRESHOLDS, grammar_waves
 from backend.app.sentences import tokens
 from backend.kaikki import GeneratedForm, ensure_index, ensure_recommendation_index, generated_forms, government_verb_surfaces, imperative_verb_surfaces, negative_context_surfaces, possessive_form_surfaces, recommendation_lemmas
+from backend.sqlite import open_connection
 
 
 RECOMMENDATION_LEMMA_CANDIDATE_LIMIT = 100
@@ -1332,7 +1333,7 @@ CREATE INDEX idx_learning_path_readiness_forms_path ON learning_path_readiness_f
 
 
 def _build_database(path: Path, content: ImportedContent, revision: str) -> None:
-    with sqlite3.connect(path) as connection:
+    with open_connection(path) as connection:
         connection.executescript(SCHEMA)
         with connection:
             for word, meanings in content.vocabulary.items():

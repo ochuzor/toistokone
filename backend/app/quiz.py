@@ -11,10 +11,11 @@ from fractions import Fraction
 from pathlib import Path
 from typing import TypeVar
 
-from .db import attach_user_progress, consume_focus_words, get_active_path_journey, get_active_set_journey, get_free_practice_journey, get_learning_journey_summary
+from .db import attach_user_progress, consume_focus_words, get_active_path_journey, get_active_set_journey, get_free_practice_journey, get_learning_journey_summary, get_path_base_introduction_batch_count
 from .guidance import card_guidance, sentence_guidance
 from .journey import grammar_family_label, grammar_waves
 from .sentences import blank_form, matches_form, tokens
+from ..sqlite import open_connection
 
 
 T = TypeVar("T")
@@ -38,7 +39,8 @@ class Candidate:
     form_available_batch_count: int = 0
     form_available_since: str | None = None
     form_introduced_at: str | None = None
-    base_introduction_priority: tuple[Fraction, int, int] | None = None
+    current_set_base: bool = False
+    prior_set_base_priority: tuple[Fraction, int] | None = None
 
 
 @dataclass(frozen=True)
@@ -46,6 +48,7 @@ class BatchBuild:
     questions: list[dict[str, object]]
     eligible_new_form_keys: frozenset[tuple[str, str]]
     introduced_new_form_keys: frozenset[tuple[str, str]]
+    active_path_base_cadence: tuple[str, str] | None = None
 
 
 @dataclass(frozen=True)
@@ -65,7 +68,9 @@ class PassageCandidate:
     token_set: set[str] = field(default_factory=set)
 
 
-def select_candidates(candidates: list[Candidate], batch_size: int, rng: random.Random) -> list[Candidate]:
+def select_candidates(
+    candidates: list[Candidate], batch_size: int, rng: random.Random, *, prior_base_due: bool = False
+) -> list[Candidate]:
     """Apply review quotas with reserved new-form and active-path base-word slots."""
     def take(items: list[Candidate], limit: int, *, prioritize_new_cards: bool = False) -> list[Candidate]:
         shuffled = list(items)
@@ -101,7 +106,11 @@ def select_candidates(candidates: list[Candidate], batch_size: int, rng: random.
     ]
     reserved_new_form = _select_new_forms(new_form_candidates, 1, rng)
     base_slot_available = batch_size - quota_12 - len(reserved_new_form)
-    reserved_new_base = _select_new_base_vocabulary(candidates, 1) if base_slot_available > 0 else []
+    reserved_current_base = _select_current_set_base_vocabulary(candidates, 1) if base_slot_available > 0 else []
+    selected_base_keys = {(card.card_type, card.base_word, card.target_form) for card in reserved_current_base}
+    reserve_prior_base = base_slot_available > len(reserved_current_base) or (prior_base_due and bool(reserved_current_base))
+    reserved_prior_base = _select_prior_set_base_vocabulary(candidates, 1, selected_base_keys) if reserve_prior_base else []
+    reserved_new_base = [*reserved_current_base, *reserved_prior_base]
     quota_3 = batch_size - quota_12 - len(reserved_new_form) - len(reserved_new_base)
     selected = take([card for card in candidates if card.score in (1, 2)], quota_12)
     selected.extend(take([card for card in candidates if card.score == 3], quota_3))
@@ -189,20 +198,47 @@ def _select_new_forms(candidates: list[Candidate], limit: int, rng: random.Rando
     return shuffled[:limit]
 
 
-def _select_new_base_vocabulary(candidates: list[Candidate], limit: int) -> list[Candidate]:
-    """Reserve gradual base-word coverage for the least-covered released path set."""
+def _select_current_set_base_vocabulary(candidates: list[Candidate], limit: int) -> list[Candidate]:
+    """Reserve the regular new-base slot for the active path's current set."""
     eligible = [
         card for card in candidates
         if card.card_type == "vocabulary"
         and card.score == 0
-        and card.base_introduction_priority is not None
+        and card.current_set_base
     ]
     selected: list[Candidate] = []
     while eligible and len(selected) < limit:
         card = min(
             eligible,
             key=lambda candidate: (
-                candidate.base_introduction_priority,
+                candidate.last_practiced_at is not None,
+                candidate.last_practiced_at or "",
+                _new_vocabulary_key(candidate, frozenset()),
+            ),
+        )
+        selected.append(card)
+        eligible.remove(card)
+    return selected
+
+
+def _select_prior_set_base_vocabulary(
+    candidates: list[Candidate], limit: int, excluded_keys: set[tuple[str, str, str]] | None = None
+) -> list[Candidate]:
+    """Reserve an occasional base card from the least-covered earlier released set."""
+    excluded_keys = excluded_keys or set()
+    eligible = [
+        card for card in candidates
+        if card.card_type == "vocabulary"
+        and card.score == 0
+        and card.prior_set_base_priority is not None
+        and (card.card_type, card.base_word, card.target_form) not in excluded_keys
+    ]
+    selected: list[Candidate] = []
+    while eligible and len(selected) < limit:
+        card = min(
+            eligible,
+            key=lambda candidate: (
+                candidate.prior_set_base_priority,
                 candidate.last_practiced_at is not None,
                 candidate.last_practiced_at or "",
                 _new_vocabulary_key(candidate, frozenset()),
@@ -284,11 +320,11 @@ def _direct_chain_families(connection: sqlite3.Connection, token_families: dict[
     return {family: frozenset(other_families) for family, other_families in related.items()}
 
 
-def _load_content(content_path: Path, progress_path: Path) -> tuple[dict[str, list[str]], set[str], dict[str, list[FormCard]], dict[str, list[FormCard]], dict[str, set[str]], set[str], list[Candidate]]:
+def _load_content(content_path: Path, progress_path: Path) -> tuple[dict[str, list[str]], set[str], dict[str, list[FormCard]], dict[str, list[FormCard]], dict[str, set[str]], set[str], list[Candidate], bool, tuple[str, str] | None]:
     active_path_journey = get_active_path_journey(content_path, progress_path)
     active_set_journey = get_active_set_journey(content_path, progress_path) if active_path_journey is None else None
     free_practice_journey = get_free_practice_journey(content_path, progress_path) if active_path_journey is None else None
-    with sqlite3.connect(content_path) as connection:
+    with open_connection(content_path) as connection:
         attach_user_progress(connection, progress_path)
         vocabulary: dict[str, list[str]] = {}
         for word, meaning in connection.execute("SELECT vocabulary.finnish, vocabulary_meanings.meaning FROM vocabulary JOIN vocabulary_meanings ON vocabulary.id = vocabulary_meanings.vocabulary_id ORDER BY vocabulary.id, vocabulary_meanings.ordinal"):
@@ -373,8 +409,14 @@ def _load_content(content_path: Path, progress_path: Path) -> tuple[dict[str, li
                     (active_path_journey.active_set_key,),
                 )
             }
-        base_introduction_priorities: dict[str, tuple[Fraction, int, int]] = {}
+        current_set_base_words: set[str] = set()
+        prior_set_base_priorities: dict[str, tuple[Fraction, int]] = {}
+        prior_base_due = False
         if active_path_journey is not None:
+            issued_batch_count = get_path_base_introduction_batch_count(
+                progress_path, active_path_journey.path_key, active_path_journey.active_set_key
+            )
+            prior_base_due = (issued_batch_count + 1) % 3 == 0
             coverage_rows = connection.execute(
                 """SELECT learning_path_sets.set_key, learning_path_sets.ordinal,
                           COUNT(CASE WHEN vocabulary.meaning_quizzable = 1 THEN 1 END),
@@ -396,7 +438,7 @@ def _load_content(content_path: Path, progress_path: Path) -> tuple[dict[str, li
                 (active_path_journey.path_key, active_path_journey.path_key, active_path_journey.active_set_key),
             ).fetchall()
             set_priorities = {
-                set_key: (Fraction(qualified, total), int(set_key != active_path_journey.active_set_key), ordinal)
+                set_key: (Fraction(qualified, total), ordinal)
                 for set_key, ordinal, total, qualified in coverage_rows
                 if total
             }
@@ -413,19 +455,23 @@ def _load_content(content_path: Path, progress_path: Path) -> tuple[dict[str, li
                      AND vocabulary.meaning_quizzable = 1""",
                 (active_path_journey.path_key, active_path_journey.path_key, active_path_journey.active_set_key),
             ):
-                priority = set_priorities.get(set_key)
-                if priority is not None:
-                    base_introduction_priorities[word] = min(base_introduction_priorities.get(word, priority), priority)
+                if set_key == active_path_journey.active_set_key:
+                    current_set_base_words.add(word)
+                else:
+                    priority = set_priorities.get(set_key)
+                    if priority is not None:
+                        existing = prior_set_base_priorities.get(word)
+                        prior_set_base_priorities[word] = priority if existing is None else min(existing, priority)
         candidates: list[Candidate] = []
         for word, score, last_practiced_at in connection.execute("SELECT vocabulary.finnish, COALESCE(user_card_progress.score, 0), user_card_progress.last_practiced_at FROM vocabulary LEFT JOIN user_card_progress ON user_card_progress.card_type = 'vocabulary' AND user_card_progress.base_word = vocabulary.finnish AND user_card_progress.target_form = '' WHERE vocabulary.meaning_quizzable = 1"):
             breadth, sentence_count, related_families, reinforcement_quality = context_support.get(word, (0, 0, frozenset(), 0))
             if active_path_journey is None or word in active_path_journey.released_words:
-                candidates.append(Candidate("vocabulary", word, "", score, last_practiced_at, frequency_ranks.get(word.casefold()), breadth, sentence_count, related_families, reinforcement_quality, direct_chain_families.get(word, frozenset()), focus_requests.get(word), word in active_learning_set_words, base_introduction_priority=base_introduction_priorities.get(word)))
+                candidates.append(Candidate("vocabulary", word, "", score, last_practiced_at, frequency_ranks.get(word.casefold()), breadth, sentence_count, related_families, reinforcement_quality, direct_chain_families.get(word, frozenset()), focus_requests.get(word), word in active_learning_set_words, current_set_base=word in current_set_base_words, prior_set_base_priority=prior_set_base_priorities.get(word)))
         for base_word, card_key, form, profile, score, last_practiced_at, vocabulary_score, meaning_quizzable, available_batch_count, available_since, introduced_at in connection.execute("SELECT vocabulary.finnish, word_forms.card_key, word_forms.form, word_forms.profile, COALESCE(form_progress.score, 0), form_progress.last_practiced_at, COALESCE(vocabulary_progress.score, 0), vocabulary.meaning_quizzable, COALESCE(form_introduction_progress.available_batch_count, 0), form_introduction_progress.available_since, form_introduction_progress.introduced_at FROM word_forms JOIN vocabulary ON vocabulary.id = word_forms.vocabulary_id LEFT JOIN user_card_progress AS form_progress ON form_progress.card_type = 'word_form' AND form_progress.base_word = vocabulary.finnish AND form_progress.target_form = word_forms.card_key LEFT JOIN user_card_progress AS vocabulary_progress ON vocabulary_progress.card_type = 'vocabulary' AND vocabulary_progress.base_word = vocabulary.finnish AND vocabulary_progress.target_form = '' LEFT JOIN user_form_introduction_progress AS form_introduction_progress ON form_introduction_progress.base_word = vocabulary.finnish AND form_introduction_progress.target_form = word_forms.card_key"):
             if (active_path_journey is None or base_word in active_path_journey.released_words) and card_key in unlocked_form_keys[base_word] and len(_profile_options(unlocked_forms[base_word], profile)) >= 2:
                 form_token = _single_token(form)
                 candidates.append(Candidate("word_form", base_word, card_key, score, last_practiced_at, frequency_ranks.get(form_token) if form_token else None, in_active_learning_set=base_word in active_learning_set_words, form_available_batch_count=available_batch_count, form_available_since=available_since, form_introduced_at=introduced_at))
-    return vocabulary, quizzable_vocabulary, forms, unlocked_forms, token_families, mastered_families, candidates
+    return vocabulary, quizzable_vocabulary, forms, unlocked_forms, token_families, mastered_families, candidates, prior_base_due, (active_path_journey.path_key, active_path_journey.active_set_key) if active_path_journey is not None else None
 
 
 def _sentence_weight(sentence: str, token_families: dict[str, set[str]], mastered_families: set[str], excluded_family: str | None = None) -> int:
@@ -506,7 +552,7 @@ def build_sentence_break(
 ) -> list[dict[str, object]]:
     """Return mastery-aware contextual sentences for recently practised mastered cards."""
     rng = rng or random.Random()
-    with sqlite3.connect(content_path) as connection:
+    with open_connection(content_path) as connection:
         attach_user_progress(connection, progress_path)
         mastered_rows = connection.execute(
             """SELECT CASE user_card_progress.card_type
@@ -683,7 +729,7 @@ def build_passage_break(
     """Choose a familiar Finnish-only passage, favoring unread then least-recently-read."""
     rng = rng or random.Random()
     try:
-        with sqlite3.connect(content_path) as connection:
+        with open_connection(content_path) as connection:
             attach_user_progress(connection, progress_path)
             familiar_rows = connection.execute(
                 """SELECT CASE user_card_progress.card_type
@@ -797,9 +843,9 @@ def _card_journey_explanation(card: Candidate, summary: dict[str, object]) -> di
 
 def build_batch_plan(content_path: Path, progress_path: Path, batch_size: int, rng: random.Random | None = None) -> BatchBuild:
     rng = rng or random.Random()
-    vocabulary, quizzable_vocabulary, forms, unlocked_forms, token_families, mastered_families, candidates = _load_content(content_path, progress_path)
+    vocabulary, quizzable_vocabulary, forms, unlocked_forms, token_families, mastered_families, candidates, prior_base_due, active_path_base_cadence = _load_content(content_path, progress_path)
     questions: list[dict[str, object]] = []
-    selected_cards = select_candidates(candidates, batch_size, rng)
+    selected_cards = select_candidates(candidates, batch_size, rng, prior_base_due=prior_base_due)
     eligible_new_form_keys = frozenset(
         (card.base_word, card.target_form)
         for card in candidates
@@ -825,7 +871,7 @@ def build_batch_plan(content_path: Path, progress_path: Path, batch_size: int, r
         for form_card in form_cards
         if (token := _single_token(form_card.form)) is not None
     )
-    with sqlite3.connect(content_path) as connection:
+    with open_connection(content_path) as connection:
         grammar_guides: dict[str, list[dict[str, object]]] = {}
         government_surfaces: dict[str, set[str]] = {}
         imperative_surfaces: dict[str, set[str]] = {}
@@ -1012,7 +1058,7 @@ def build_batch_plan(content_path: Path, progress_path: Path, batch_size: int, r
         card.base_word for card in selected_cards
         if card.card_type == "vocabulary" and card.focus_requested_at is not None
     ])
-    return BatchBuild(questions, eligible_new_form_keys, introduced_new_form_keys)
+    return BatchBuild(questions, eligible_new_form_keys, introduced_new_form_keys, active_path_base_cadence)
 
 
 def build_batch(content_path: Path, progress_path: Path, batch_size: int, rng: random.Random | None = None) -> list[dict[str, object]]:

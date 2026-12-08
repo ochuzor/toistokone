@@ -7,6 +7,7 @@ from itertools import combinations
 from pathlib import Path
 
 from .sentences import tokens
+from ..sqlite import open_connection
 
 
 _SQLITE_VARIABLE_LIMIT = 900
@@ -91,7 +92,7 @@ def _visible_recommendations(
 
 def get_recommendations(content_path: Path, limit: int = 20) -> list[dict[str, object]]:
     """Recommend common unknown tokens found beside tracked vocabulary families."""
-    with sqlite3.connect(content_path) as connection:
+    with open_connection(content_path) as connection:
         token_families: dict[str, set[str]] = defaultdict(set)
         known_base_words: set[str] = set()
         for (base_word,) in connection.execute("SELECT finnish FROM vocabulary"):

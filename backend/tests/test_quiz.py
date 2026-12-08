@@ -5,13 +5,15 @@ import random
 import sqlite3
 import tempfile
 import unittest
+from fractions import Fraction
 from pathlib import Path
 
 from backend.app.db import get_learning_journey_summary, get_practice_context_revision, initialize_progress_database, list_focus_words, mark_grammar_guide_seen, mark_passage_read, record_answer, request_focus_word, set_active_learning_path, set_active_learning_set
 from backend.app.models import CardReference
-from backend.app.quiz import Candidate, _context_support, _government_guide_keys, _load_content, _select_diverse_new_vocabulary, _select_new_base_vocabulary, _select_new_forms, _sentence_break_weight, _sentence_weight, build_batch, build_passage_break, build_sentence_break, select_candidates
+from backend.app.quiz import Candidate, _context_support, _government_guide_keys, _load_content, _select_diverse_new_vocabulary, _select_new_forms, _select_prior_set_base_vocabulary, _sentence_break_weight, _sentence_weight, build_batch, build_passage_break, build_sentence_break, select_candidates
 from backend.pipeline import run_import
 from backend.tests.kaikki_fixture import write_kaikki
+from backend.sqlite import open_connection
 
 
 class SentenceWeightTests(unittest.TestCase):
@@ -64,7 +66,7 @@ class SentenceBreakWeightTests(unittest.TestCase):
 
 class ContextSupportTests(unittest.TestCase):
     def test_context_support_excludes_a_word_family_from_its_own_breadth(self) -> None:
-        with sqlite3.connect(":memory:") as connection:
+        with open_connection(":memory:") as connection:
             connection.execute("CREATE TABLE sentence_tokens (sentence_id INTEGER, token_casefold TEXT)")
             connection.executemany(
                 "INSERT INTO sentence_tokens VALUES (?, ?)",
@@ -77,7 +79,7 @@ class ContextSupportTests(unittest.TestCase):
         self.assertEqual(support["talo"], (1, 1, frozenset({"auto"}), 8))
 
     def test_context_support_rewards_sentences_with_mastered_families(self) -> None:
-        with sqlite3.connect(":memory:") as connection:
+        with open_connection(":memory:") as connection:
             connection.execute("CREATE TABLE sentence_tokens (sentence_id INTEGER, token_casefold TEXT)")
             connection.executemany(
                 "INSERT INTO sentence_tokens VALUES (?, ?)",
@@ -241,12 +243,12 @@ class QuizSelectionTests(unittest.TestCase):
         self.assertEqual(sum(card.score == 3 for card in selected), 5)
         self.assertEqual([(card.base_word, card.target_form) for card in selected if card.card_type == "word_form"], [("olla", "present-3sg")])
 
-    def test_active_path_base_reservation_replaces_an_additional_score_three_card(self) -> None:
+    def test_current_path_base_reservation_replaces_an_additional_score_three_card(self) -> None:
         candidates = [
             *(Candidate("vocabulary", f"review-{index}", "", 1, f"2026-01-{index + 1:02d}T00:00:00+00:00") for index in range(14)),
             *(Candidate("vocabulary", f"mastered-{index}", "", 3, f"2026-02-{index + 1:02d}T00:00:00+00:00") for index in range(6)),
             Candidate("word_form", "olla", "present-3sg", 0, None, 1),
-            Candidate("vocabulary", "path-foundation", "", 0, None, 100, base_introduction_priority=(0.0, 0, 1)),
+            Candidate("vocabulary", "path-foundation", "", 0, None, 100, current_set_base=True),
         ]
 
         selected = select_candidates(candidates, 20, random.Random(7))
@@ -256,25 +258,41 @@ class QuizSelectionTests(unittest.TestCase):
         self.assertIn(("olla", "present-3sg"), {(card.base_word, card.target_form) for card in selected})
         self.assertIn("path-foundation", {card.base_word for card in selected})
 
-    def test_base_reservation_prefers_the_least_covered_released_set(self) -> None:
+    def test_prior_base_reservation_prefers_the_least_covered_released_set(self) -> None:
         candidates = [
-            Candidate("vocabulary", "current", "", 0, None, 10, base_introduction_priority=(0.5, 0, 2)),
-            Candidate("vocabulary", "earlier", "", 0, None, 100, base_introduction_priority=(0.25, 1, 1)),
+            Candidate("vocabulary", "earlier-two", "", 0, None, 10, prior_set_base_priority=(Fraction(0.5), 2)),
+            Candidate("vocabulary", "earlier-one", "", 0, None, 100, prior_set_base_priority=(Fraction(0.25), 1)),
         ]
 
-        selected = _select_new_base_vocabulary(candidates, 1)
+        selected = _select_prior_set_base_vocabulary(candidates, 1)
 
-        self.assertEqual([card.base_word for card in selected], ["earlier"])
+        self.assertEqual([card.base_word for card in selected], ["earlier-one"])
 
-    def test_base_reservation_prefers_the_current_set_when_coverage_is_equal(self) -> None:
+    def test_every_third_batch_adds_an_earlier_set_base_card(self) -> None:
         candidates = [
-            Candidate("vocabulary", "earlier", "", 0, None, 10, base_introduction_priority=(0.25, 1, 1)),
-            Candidate("vocabulary", "current", "", 0, None, 100, base_introduction_priority=(0.25, 0, 2)),
+            *(Candidate("vocabulary", f"review-{index}", "", 1, f"2026-01-{index + 1:02d}T00:00:00+00:00") for index in range(14)),
+            *(Candidate("vocabulary", f"mastered-{index}", "", 3, f"2026-02-{index + 1:02d}T00:00:00+00:00") for index in range(6)),
+            Candidate("word_form", "olla", "present-3sg", 0, None, 1),
+            Candidate("vocabulary", "current", "", 0, None, 100, current_set_base=True),
+            Candidate("vocabulary", "earlier", "", 0, None, 10, prior_set_base_priority=(Fraction(0.25), 1)),
         ]
 
-        selected = _select_new_base_vocabulary(candidates, 1)
+        selected = select_candidates(candidates, 20, random.Random(7), prior_base_due=True)
 
-        self.assertEqual([card.base_word for card in selected], ["current"])
+        self.assertEqual(sum(card.score == 3 for card in selected), 3)
+        self.assertTrue({"current", "earlier"}.issubset({card.base_word for card in selected}))
+
+    def test_prior_base_replaces_the_regular_slot_when_current_set_has_none(self) -> None:
+        candidates = [
+            *(Candidate("vocabulary", f"review-{index}", "", 1, f"2026-01-{index + 1:02d}T00:00:00+00:00") for index in range(14)),
+            *(Candidate("vocabulary", f"mastered-{index}", "", 3, f"2026-02-{index + 1:02d}T00:00:00+00:00") for index in range(6)),
+            Candidate("vocabulary", "earlier", "", 0, None, 10, prior_set_base_priority=(Fraction(0.25), 1)),
+        ]
+
+        selected = select_candidates(candidates, 20, random.Random(7), prior_base_due=True)
+
+        self.assertEqual(sum(card.score == 3 for card in selected), 5)
+        self.assertEqual(sum(card.base_word == "earlier" for card in selected), 1)
 
     def test_attempted_score_zero_form_does_not_reserve_an_introduction_slot(self) -> None:
         candidates = [
@@ -504,7 +522,7 @@ class GrammarBatchTests(unittest.TestCase):
         self.activate_journey((1, 2))
         self.master_words(self.core_nouns)
         self.master_words(self.core_verbs)
-        _, _, _, _, _, _, candidates = _load_content(self.content, self.progress)
+        _, _, _, _, _, _, candidates, _, _ = _load_content(self.content, self.progress)
         self.assertTrue(any(
             candidate.card_type == "word_form"
             and candidate.base_word == "talo"
@@ -601,7 +619,7 @@ class GrammarBatchTests(unittest.TestCase):
         self.activate_journey((1, 2), ("Helsinki",))
         self.master_words(self.core_nouns)
 
-        vocabulary, quizzable_vocabulary, _, _, _, _, candidates = _load_content(self.content, self.progress)
+        vocabulary, quizzable_vocabulary, _, _, _, _, candidates, _, _ = _load_content(self.content, self.progress)
 
         self.assertIn("Helsinki", vocabulary)
         self.assertNotIn("Helsinki", quizzable_vocabulary)
@@ -650,7 +668,7 @@ class GrammarBatchTests(unittest.TestCase):
         for word in ("talo", "ruoka", "auto", "kirja", "koira"):
             self.master(word)
 
-        _, _, _, _, _, _, candidates = _load_content(self.content, self.progress)
+        _, _, _, _, _, _, candidates, _, _ = _load_content(self.content, self.progress)
         form_candidates = {
             (candidate.base_word, candidate.target_form)
             for candidate in candidates if candidate.card_type == "word_form"
@@ -661,13 +679,13 @@ class GrammarBatchTests(unittest.TestCase):
         self.assertNotEqual(revision_before, get_practice_context_revision(self.content, self.progress))
 
         set_active_learning_path(self.content, self.progress, None)
-        _, _, _, _, _, _, free_candidates = _load_content(self.content, self.progress)
+        _, _, _, _, _, _, free_candidates, _, _ = _load_content(self.content, self.progress)
         self.assertFalse(any(candidate.card_type == "word_form" for candidate in free_candidates))
 
         self.master("extra-one")
         self.master("extra-two")
         set_active_learning_set(self.content, self.progress, "core")
-        _, _, _, _, _, _, set_candidates = _load_content(self.content, self.progress)
+        _, _, _, _, _, _, set_candidates, _, _ = _load_content(self.content, self.progress)
         set_forms = {
             (candidate.base_word, candidate.target_form)
             for candidate in set_candidates if candidate.card_type == "word_form"
@@ -689,7 +707,7 @@ class GrammarBatchTests(unittest.TestCase):
             )
         self.activate_journey((1, 2, 3, 4))
         self.master_words(self.core_nouns)
-        with sqlite3.connect(self.content) as database:
+        with open_connection(self.content) as database:
             form_cards = database.execute(
                 "SELECT vocabulary.finnish, word_forms.card_key FROM word_forms JOIN vocabulary ON vocabulary.id = word_forms.vocabulary_id"
             ).fetchall()

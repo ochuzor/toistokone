@@ -8,6 +8,8 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Callable
 
+from .sqlite import open_connection
+
 
 INDEX_SCHEMA = """
 CREATE TABLE metadata (key TEXT PRIMARY KEY, value TEXT NOT NULL);
@@ -265,7 +267,7 @@ _FINNISH_ENTRY = re.compile(r'"lang_code"\s*:\s*"fi"')
 
 def _metadata_value(path: Path, key: str) -> str | None:
     try:
-        with sqlite3.connect(path) as connection:
+        with open_connection(path) as connection:
             row = connection.execute("SELECT value FROM metadata WHERE key = ?", (key,)).fetchone()
     except sqlite3.DatabaseError:
         return None
@@ -284,7 +286,7 @@ def _ensure_entry_locator(source_path: Path, locator_path: Path, progress: Calla
     temporary_path = locator_path.with_suffix(".tmp")
     temporary_path.unlink(missing_ok=True)
     try:
-        with sqlite3.connect(temporary_path) as connection:
+        with open_connection(temporary_path) as connection:
             connection.execute("PRAGMA journal_mode = OFF")
             connection.executescript(LOCATOR_SCHEMA)
             batch: list[tuple[str, str, int, int]] = []
@@ -336,7 +338,7 @@ def _ensure_entry_locator(source_path: Path, locator_path: Path, progress: Calla
 def _entry_locations(locator_path: Path, lemmas: set[str]) -> tuple[list[tuple[int, int]], set[str]]:
     locations: set[tuple[int, int]] = set()
     unresolved: set[str] = set()
-    with sqlite3.connect(locator_path) as connection:
+    with open_connection(locator_path) as connection:
         for lemma in lemmas:
             rows = connection.execute(
                 "SELECT byte_offset, source_order FROM entry_locations WHERE (lookup_kind = 'word' AND lookup_value = ?) OR (lookup_kind = 'template' AND lookup_value = ?) ORDER BY source_order",
@@ -508,7 +510,7 @@ def ensure_index(
     cache_is_current = index_path.exists() and _metadata_value(index_path, "source_signature") == signature
     if cache_is_current:
         try:
-            with sqlite3.connect(index_path) as connection:
+            with open_connection(index_path) as connection:
                 existing_requests = {lemma: bool(imperative) for lemma, imperative in connection.execute("SELECT lemma, imperative_requested FROM indexed_requests")}
         except sqlite3.DatabaseError:
             cache_is_current = False
@@ -518,7 +520,7 @@ def ensure_index(
         temporary_path = index_path.with_suffix(".tmp")
         temporary_path.unlink(missing_ok=True)
         try:
-            with sqlite3.connect(temporary_path) as connection:
+            with open_connection(temporary_path) as connection:
                 connection.execute("PRAGMA journal_mode = OFF")
                 connection.executescript(INDEX_SCHEMA)
                 _populate_index(connection, source_path, locator_path, lemmas, imperative_lemmas, progress)
@@ -545,7 +547,7 @@ def ensure_index(
 
     if progress:
         progress(f"Kaikki form index: adding {len(requested_updates):,} requested entries")
-    with sqlite3.connect(index_path) as connection:
+    with open_connection(index_path) as connection:
         for lemma in requested_updates.intersection(existing_requests):
             connection.execute("DELETE FROM candidates WHERE lemma = ?", (lemma,))
             connection.execute("DELETE FROM imperative_surfaces WHERE lemma = ?", (lemma,))
@@ -575,7 +577,7 @@ def generated_forms(index_path: Path, word: str) -> tuple[list[GeneratedForm], d
     labels.update({("verb", slot): label for slot, label, _ in NEGATIVE_PAST_VERB_SLOTS})
     labels[("verb", PRESENT_PASSIVE_SLOT[0])] = PRESENT_PASSIVE_SLOT[1]
     labels.update({("adjective-comparison", slot): label for slot, label, _ in ADJECTIVE_COMPARISON_SLOTS})
-    with sqlite3.connect(index_path) as connection:
+    with open_connection(index_path) as connection:
         rows = connection.execute(
             """SELECT profile, slot, form FROM candidates WHERE lemma = ?
                ORDER BY profile, slot, source_order""",
@@ -600,7 +602,7 @@ def government_verb_surfaces(index_path: Path, lemmas: set[str]) -> dict[str, se
     result = {lemma.casefold(): set() for lemma in lemmas}
     if not result or not index_path.exists():
         return result
-    with sqlite3.connect(index_path) as connection:
+    with open_connection(index_path) as connection:
         for lemma, form in connection.execute("SELECT lemma, form FROM candidates WHERE lemma IN (%s)" % ",".join("?" for _ in result), tuple(result)):
             result[lemma].add(form.casefold())
     return result
@@ -609,7 +611,7 @@ def government_verb_surfaces(index_path: Path, lemmas: set[str]) -> dict[str, se
 def imperative_verb_surfaces(index_path: Path, lemmas: set[str]) -> dict[str, set[str]]:
     result = {lemma.casefold(): set() for lemma in lemmas}
     if not result or not index_path.exists(): return result
-    with sqlite3.connect(index_path) as connection:
+    with open_connection(index_path) as connection:
         for lemma, surface in connection.execute("SELECT lemma, surface FROM imperative_surfaces WHERE lemma IN (%s)" % ",".join("?" for _ in result), tuple(result)):
             result[lemma].add(surface)
     return result
@@ -619,7 +621,7 @@ def possessive_form_surfaces(index_path: Path, lemmas: set[str]) -> dict[str, se
     result = {lemma.casefold(): set() for lemma in lemmas}
     if not result or not index_path.exists():
         return result
-    with sqlite3.connect(index_path) as connection:
+    with open_connection(index_path) as connection:
         for lemma, surface in connection.execute("SELECT lemma, surface FROM possessive_surfaces WHERE lemma IN (%s)" % ",".join("?" for _ in result), tuple(result)):
             result[lemma].add(surface)
     return result
@@ -630,7 +632,7 @@ def negative_context_surfaces(index_path: Path, lemmas: set[str]) -> dict[str, s
     result: dict[str, set[str]] = {}
     if not lemmas or not index_path.exists():
         return result
-    with sqlite3.connect(index_path) as connection:
+    with open_connection(index_path) as connection:
         placeholders = ",".join("?" for _ in lemmas)
         for category, surface in connection.execute(
             f"SELECT DISTINCT category, surface FROM negative_context_surfaces WHERE lemma IN ({placeholders})",
@@ -657,7 +659,7 @@ def ensure_recommendation_index(source_path: Path, index_path: Path, surfaces: s
     """Build a small reverse morphology cache for recommendation candidates."""
     signature = _recommendation_signature(source_path, surfaces)
     if index_path.exists():
-        with sqlite3.connect(index_path) as connection:
+        with open_connection(index_path) as connection:
             row = connection.execute("SELECT value FROM metadata WHERE key = 'source_signature'").fetchone()
         if row and row[0] == signature:
             if progress:
@@ -669,7 +671,7 @@ def ensure_recommendation_index(source_path: Path, index_path: Path, surfaces: s
     temporary_path = index_path.with_suffix(".tmp")
     temporary_path.unlink(missing_ok=True)
     try:
-        with sqlite3.connect(temporary_path) as connection:
+        with open_connection(temporary_path) as connection:
             connection.executescript(RECOMMENDATION_INDEX_SCHEMA)
             encodings = {json.dumps(surface, ensure_ascii=ensure_ascii) for surface in surfaces for ensure_ascii in (False, True)}
             surface_pattern = r'(?:"form"|"word")\s*:\s*(?:' + "|".join(re.escape(encoded) for encoded in encodings) + r')'
@@ -725,7 +727,7 @@ def recommendation_lemmas(index_path: Path) -> dict[str, str]:
     """Return only unambiguous surface-to-lemma mappings from the cache."""
     if not index_path.exists():
         return {}
-    with sqlite3.connect(index_path) as connection:
+    with open_connection(index_path) as connection:
         rows = connection.execute(
             "SELECT surface, GROUP_CONCAT(lemma), COUNT(*) FROM surface_lemmas GROUP BY surface HAVING COUNT(*) = 1"
         ).fetchall()

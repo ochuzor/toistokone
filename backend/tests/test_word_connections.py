@@ -8,6 +8,7 @@ from pathlib import Path
 
 from backend.app.db import get_word_connection_interlude, initialize_progress_database, mark_word_connection_prompted
 from backend.pipeline import ImportReport, _parse_word_connections
+from backend.sqlite import open_connection
 
 
 class WordConnectionPipelineTests(unittest.TestCase):
@@ -49,7 +50,7 @@ class WordConnectionExposureTests(unittest.TestCase):
         self.content = root / "content.sqlite"
         self.progress = root / "users.sqlite"
         initialize_progress_database(self.progress)
-        with sqlite3.connect(self.content) as connection:
+        with open_connection(self.content) as connection:
             connection.executescript("""
                 CREATE TABLE vocabulary (id INTEGER PRIMARY KEY, finnish TEXT NOT NULL UNIQUE);
                 CREATE TABLE vocabulary_meanings (vocabulary_id INTEGER NOT NULL, meaning TEXT NOT NULL, ordinal INTEGER NOT NULL);
@@ -60,7 +61,7 @@ class WordConnectionExposureTests(unittest.TestCase):
             connection.executemany("INSERT INTO vocabulary_meanings VALUES (?, ?, ?)", [(2, "penniless", 0), (3, "fund", 0)])
             connection.executemany("INSERT INTO word_connection_groups VALUES (?, ?, ?)", [("first", "First", "network"), ("second", "Second", "pattern")])
             connection.executemany("INSERT INTO word_connection_edges VALUES (?, ?, ?, ?)", [("first", 1, 2, 0), ("second", 1, 3, 0)])
-        with sqlite3.connect(self.progress) as connection:
+        with open_connection(self.progress) as connection:
             connection.execute("INSERT INTO card_progress (user_id, card_type, base_word, target_form, score) VALUES (1, 'vocabulary', 'raha', '', 3)")
             connection.executemany(
                 "INSERT INTO practice_attempts (user_id, attempt_id, card_type, base_word, target_form, correct, score_before, score_after, answered_at) VALUES (1, ?, 'vocabulary', 'raha', '', 1, 2, 3, '2026-01-01T00:00:00+00:00')",

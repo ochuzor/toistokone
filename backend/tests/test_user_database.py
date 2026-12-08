@@ -8,6 +8,7 @@ from pathlib import Path
 from backend.app.auth import create_user, initialize as initialize_accounts
 from backend.app.db import initialize_progress_database, record_answer, set_current_user_id
 from backend.app.models import CardReference
+from backend.sqlite import open_connection
 
 
 class UnifiedUserDatabaseTests(unittest.TestCase):
@@ -33,7 +34,7 @@ class UnifiedUserDatabaseTests(unittest.TestCase):
                 set_current_user_id(None, second_token)
 
             self.assertEqual(result["score_before"], 0)
-            with sqlite3.connect(path) as database:
+            with open_connection(path) as database:
                 rows = database.execute(
                     "SELECT user_id, score FROM card_progress WHERE base_word = ? ORDER BY user_id", ("talo",)
                 ).fetchall()
@@ -43,6 +44,6 @@ class UnifiedUserDatabaseTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / "users.sqlite"
             initialize_progress_database(path)
-            with sqlite3.connect(path) as database:
+            with open_connection(path) as database:
                 self.assertEqual(database.execute("PRAGMA journal_mode").fetchone()[0], "wal")
 

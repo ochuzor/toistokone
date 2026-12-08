@@ -37,4 +37,4 @@ slot for a score-0 word from the least-covered released set in an active path.
 
 ## Status
 
-Implemented
+Implemented; superseded by `122-continue-prior-learning-set-base-introductions.md`

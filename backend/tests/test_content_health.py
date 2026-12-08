@@ -14,6 +14,7 @@ from backend.app.db import initialize_progress_database
 from backend.app.main import app, content_health, learning_path_readiness, learning_path_readiness_detail
 from backend.pipeline import run_import
 from backend.tests.kaikki_fixture import write_kaikki
+from backend.sqlite import open_connection
 
 
 class ContentHealthTests(unittest.TestCase):
@@ -58,7 +59,7 @@ class ContentHealthTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             progress_path = Path(directory) / "progress.sqlite"
             initialize_progress_database(progress_path)
-            with sqlite3.connect(progress_path) as connection:
+            with open_connection(progress_path) as connection:
                 connection.execute("INSERT INTO focus_vocabulary (base_word, requested_at) VALUES ('focus', '2026-01-01T00:00:00+00:00')")
                 connection.execute(
                     """INSERT INTO card_progress (card_type, base_word, target_form, score, last_practiced_at)
@@ -167,7 +168,7 @@ class ContentHealthApiTests(unittest.TestCase):
         (root / "dictionary.txt").write_text("talo - house\n", encoding="utf-8")
         (root / "sentences" / "lesson.txt").write_text("Talossa asun. - I live in the house.\nIrrallinen lause. - An unrelated sentence.\n", encoding="utf-8")
         initialize_progress_database(root / "data" / "progress.sqlite")
-        with sqlite3.connect(root / "data" / "progress.sqlite") as connection:
+        with open_connection(root / "data" / "progress.sqlite") as connection:
             connection.execute("INSERT INTO focus_vocabulary (base_word, requested_at) VALUES ('talo', '2026-01-01T00:00:00+00:00')")
         self.progress_hash_before_import = hashlib.sha256((root / "data" / "progress.sqlite").read_bytes()).hexdigest()
         run_import(root)

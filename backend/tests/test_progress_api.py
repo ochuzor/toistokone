@@ -16,6 +16,7 @@ from backend.app.main import acknowledge_grammar_guide, active_learning_path, ac
 from backend.app.models import ActiveLearningPathRequest, ActiveLearningSetRequest, AnswerRequest, CardReference, FocusWordRequest, ResetRequest
 from backend.pipeline import run_import
 from backend.tests.kaikki_fixture import write_kaikki
+from backend.sqlite import open_connection
 
 
 class ProgressApiTests(unittest.TestCase):
@@ -122,7 +123,7 @@ class ProgressApiTests(unittest.TestCase):
         self.assertEqual(before.target_forms, ["nominal:allative"])
         self.assertTrue(acknowledge_grammar_guide("nominal-allative").seen)
         self.assertTrue(grammar_guide("nominal-allative").seen)
-        with sqlite3.connect(self.settings.progress_db_path) as database:
+        with open_connection(self.settings.progress_db_path) as database:
             self.assertEqual(database.execute("SELECT COUNT(*) FROM card_progress").fetchone()[0], 0)
 
     def test_awareness_guide_returns_all_triggers_and_tracks_one_seen_state(self) -> None:
@@ -209,7 +210,7 @@ class ProgressApiTests(unittest.TestCase):
         directory.mkdir()
         (directory / "home.md").write_text("---\nid: home\n---\n# Home life\n" + "".join(f"- {word}\n" for word in words), encoding="utf-8")
         run_import(self.root)
-        with sqlite3.connect(self.settings.progress_db_path) as connection:
+        with open_connection(self.settings.progress_db_path) as connection:
             connection.execute(
                 "INSERT INTO card_progress (card_type, base_word, target_form, score) VALUES ('vocabulary', 'talo', '', 2)"
             )
@@ -275,7 +276,7 @@ class ProgressApiTests(unittest.TestCase):
             encoding="utf-8",
         )
         run_import(self.root)
-        with sqlite3.connect(self.settings.progress_db_path) as progress:
+        with open_connection(self.settings.progress_db_path) as progress:
             progress.executemany(
                 "INSERT INTO card_progress (card_type, base_word, target_form, score) VALUES ('vocabulary', ?, '', 3)",
                 ((word,) for word in first_words[:5]),
@@ -313,7 +314,7 @@ class ProgressApiTests(unittest.TestCase):
 
         initial = learning_path_detail("journey")
         self.assertEqual([step.state for step in initial.steps], ["available", "locked"])
-        with sqlite3.connect(self.settings.progress_db_path) as progress:
+        with open_connection(self.settings.progress_db_path) as progress:
             progress.executemany(
                 "INSERT INTO card_progress (card_type, base_word, target_form, score) VALUES ('vocabulary', ?, '', 2)",
                 ((word,) for word in first_words[:7]),
@@ -327,7 +328,7 @@ class ProgressApiTests(unittest.TestCase):
         summary = learning_paths().learning_paths[0]
         self.assertEqual(summary.sets.model_dump(), {"total": 2, "mastered": 1})
         self.assertEqual(summary.next_step.key, "second")
-        with sqlite3.connect(self.settings.progress_db_path) as progress:
+        with open_connection(self.settings.progress_db_path) as progress:
             progress.execute("UPDATE card_progress SET score = 1 WHERE card_type = 'vocabulary' AND base_word = ?", (first_words[6],))
 
         regressed = learning_path_detail("journey")
@@ -363,7 +364,7 @@ class ProgressApiTests(unittest.TestCase):
         self.assertFalse(learning_path_detail("journey").active)
 
         active_learning_path(ActiveLearningPathRequest(path_key="journey"))
-        with sqlite3.connect(self.settings.progress_db_path) as progress:
+        with open_connection(self.settings.progress_db_path) as progress:
             progress.executemany(
                 "INSERT INTO card_progress (card_type, base_word, target_form, score) VALUES ('vocabulary', ?, '', 2)",
                 ((word,) for word in first_words[:7]),
@@ -378,7 +379,7 @@ class ProgressApiTests(unittest.TestCase):
         self.assertFalse(learning_set_detail("second").active)
 
         active_learning_path(ActiveLearningPathRequest(path_key="journey"))
-        with sqlite3.connect(self.settings.content_db_path) as content:
+        with open_connection(self.settings.content_db_path) as content:
             content.execute("DELETE FROM learning_paths WHERE key = 'journey'")
         self.assertFalse(learning_sets().learning_sets[0].active)
 
@@ -401,7 +402,7 @@ class ProgressApiTests(unittest.TestCase):
         (paths / "journey.md").write_text("---\nid: journey\nnext-path: next-journey\n---\n# My journey\n- first\n- second\n", encoding="utf-8")
         (paths / "next.md").write_text("---\nid: next-journey\n---\n# Next journey\n- next\n", encoding="utf-8")
         run_import(self.root)
-        with sqlite3.connect(self.settings.progress_db_path) as progress:
+        with open_connection(self.settings.progress_db_path) as progress:
             progress.executemany(
                 "INSERT INTO card_progress (card_type, base_word, target_form, score) VALUES ('vocabulary', ?, '', 2)",
                 ((word,) for word in [*first_words[:7], *second_words[:7]]),

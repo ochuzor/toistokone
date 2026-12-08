@@ -178,10 +178,11 @@ Batch size is configured by `QUIZ_BATCH_SIZE` in `.env`, default `20`. For a bat
 
 1. Select up to 70% of N from eligible score-1/2 cards.
 2. When an eligible, never-practised score-0 form exists, reserve one slot for it and reduce the score-3 quota by one.
-3. Select the remaining score-3 quota from eligible score-3 cards.
-4. If slots remain, select score-0 cards up to a total of five (including the reserved form).
+3. In an active learning path, reserve one score-0 base-word slot for the current set when it has one. Every third successfully issued batch for that path step reserves one additional base-word slot from an earlier released set, favoring the set with the lowest share of base cards at score 1 or higher. If the current set has no new base word, its ordinary slot uses an earlier released set instead.
+4. Select the remaining score-3 quota from eligible score-3 cards.
+5. If slots remain, select score-0 cards up to a total of five (including reserved cards).
 
-For the default N=20, a batch with a new form has quotas of 14 score-1/2, 5 score-3, 1 reserved new form, and at most 5 total score-0 cards. Without a new form, the existing 14/6 review quotas apply. Do not redistribute unused review quota between the score groups or perform further backfilling. Return an undersized batch if necessary.
+For the default N=20, a normal active-path batch with a new form and current-set base word has quotas of 14 score-1/2, 4 score-3, 1 reserved new form, and 1 current-set base word. Its every-third batch has 3 score-3 cards and one additional earlier-set base word. Without a reservation, its slot returns to score-3 reinforcement. Do not redistribute unused review quota between the score groups or perform further backfilling. Return an undersized batch if necessary.
 
 Within each score group, select the **least recently practiced** cards first, prioritizing never-practiced cards. A form that stays eligible and unintroduced through three successfully issued batches is overdue; overdue forms globally take the reserved form slot oldest-first. Otherwise choose the reserved form using active learning-set membership and the exact single-word form's frequency rank; unranked and equal-ranked forms retain randomized ordering. Preserve the initially selected vocabulary/form mix for any remaining score-0 fallback slots, then rank vocabulary by focus request, active learning-set membership, frequency, and contextual usefulness. A score-0 card is available to this step only when its current learning journey makes it eligible. Never duplicate a card within a batch. Mix vocabulary and word-form questions and shuffle their presentation order.
 

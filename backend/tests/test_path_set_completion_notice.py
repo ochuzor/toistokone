@@ -6,6 +6,7 @@ import unittest
 from pathlib import Path
 
 from backend.app.db import acknowledge_active_path_set_completion, get_active_path_set_completion_notice, initialize_progress_database
+from backend.sqlite import open_connection
 
 
 class PathSetCompletionNoticeTests(unittest.TestCase):
@@ -15,7 +16,7 @@ class PathSetCompletionNoticeTests(unittest.TestCase):
         self.content = root / "content.sqlite"
         self.progress = root / "users.sqlite"
         initialize_progress_database(self.progress)
-        with sqlite3.connect(self.content) as connection:
+        with open_connection(self.content) as connection:
             connection.executescript("""
                 CREATE TABLE vocabulary (id INTEGER PRIMARY KEY, finnish TEXT NOT NULL, meaning_quizzable INTEGER NOT NULL);
                 CREATE TABLE word_forms (vocabulary_id INTEGER NOT NULL, card_key TEXT NOT NULL);
@@ -29,7 +30,7 @@ class PathSetCompletionNoticeTests(unittest.TestCase):
             connection.executemany("INSERT INTO learning_set_words VALUES (?, ?)", [("first", index) for index in range(1, 11)] + [("second", index) for index in range(11, 21)])
             connection.execute("INSERT INTO learning_paths VALUES ('path', '[1]')")
             connection.executemany("INSERT INTO learning_path_sets VALUES ('path', ?, ?)", [("first", 0), ("second", 1)])
-        with sqlite3.connect(self.progress) as connection:
+        with open_connection(self.progress) as connection:
             connection.execute("INSERT INTO active_learning_path (user_id, singleton, path_key, set_key) VALUES (1, 1, 'path', 'first')")
             connection.executemany(
                 "INSERT INTO card_progress (user_id, card_type, base_word, target_form, score) VALUES (1, 'vocabulary', ?, '', 2)",
@@ -53,17 +54,17 @@ class PathSetCompletionNoticeTests(unittest.TestCase):
         self.assertIsNone(get_active_path_set_completion_notice(self.content, self.progress))
 
     def test_incomplete_or_non_current_set_has_no_notice(self) -> None:
-        with sqlite3.connect(self.progress) as connection:
+        with open_connection(self.progress) as connection:
             connection.execute("UPDATE card_progress SET score = 0 WHERE base_word = 'word-7'")
         self.assertIsNone(get_active_path_set_completion_notice(self.content, self.progress))
 
-        with sqlite3.connect(self.progress) as connection:
+        with open_connection(self.progress) as connection:
             connection.execute("UPDATE card_progress SET score = 2 WHERE base_word = 'word-7'")
             connection.execute("UPDATE active_learning_path SET set_key = 'second' WHERE user_id = 1")
         self.assertIsNone(get_active_path_set_completion_notice(self.content, self.progress))
 
     def test_final_completed_set_has_no_advance_target(self) -> None:
-        with sqlite3.connect(self.progress) as connection:
+        with open_connection(self.progress) as connection:
             connection.executemany(
                 "INSERT INTO card_progress (user_id, card_type, base_word, target_form, score) VALUES (1, 'vocabulary', ?, '', 2)",
                 [(f"word-{index}",) for index in range(11, 18)],

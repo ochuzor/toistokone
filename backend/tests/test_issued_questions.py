@@ -6,7 +6,8 @@ import unittest
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
-from backend.app.db import answer_issued_question, clear_issued_questions, initialize_progress_database, issue_questions, record_form_introduction_batch, set_current_user_id
+from backend.app.db import answer_issued_question, clear_issued_questions, get_path_base_introduction_batch_count, initialize_progress_database, issue_questions, record_form_introduction_batch, record_path_base_introduction_batch, set_current_user_id
+from backend.sqlite import open_connection
 
 
 class IssuedQuestionTests(unittest.TestCase):
@@ -26,6 +27,18 @@ class IssuedQuestionTests(unittest.TestCase):
             "grammar_guides": [],
             "learning_landmarks": [],
         }
+
+    def test_path_base_introduction_cadence_is_scoped_to_user_path_and_set(self) -> None:
+        self.assertEqual(get_path_base_introduction_batch_count(self.progress_path, "path", "first"), 0)
+        record_path_base_introduction_batch(self.progress_path, "path", "first")
+        record_path_base_introduction_batch(self.progress_path, "path", "first")
+        self.assertEqual(get_path_base_introduction_batch_count(self.progress_path, "path", "first"), 2)
+        self.assertEqual(get_path_base_introduction_batch_count(self.progress_path, "path", "second"), 0)
+        user_token = set_current_user_id(2)
+        try:
+            self.assertEqual(get_path_base_introduction_batch_count(self.progress_path, "path", "first"), 0)
+        finally:
+            set_current_user_id(None, user_token)
 
     def tearDown(self) -> None:
         self.temporary_directory.cleanup()
@@ -49,7 +62,7 @@ class IssuedQuestionTests(unittest.TestCase):
             answer_issued_question(self.progress_path, "question-1", "wrong", "attempt-2", 0)
 
         issue_questions(self.progress_path, [{**self.question, "question_id": "expired-question"}])
-        with sqlite3.connect(self.progress_path) as connection:
+        with open_connection(self.progress_path) as connection:
             connection.execute(
                 "UPDATE issued_questions SET expires_at = ? WHERE question_id = ?",
                 ((datetime.now(timezone.utc) - timedelta(seconds=1)).isoformat(), "expired-question"),
@@ -70,7 +83,7 @@ class IssuedQuestionTests(unittest.TestCase):
         record_form_introduction_batch(self.progress_path, eligible, set())
         record_form_introduction_batch(self.progress_path, eligible, set())
 
-        with sqlite3.connect(self.progress_path) as connection:
+        with open_connection(self.progress_path) as connection:
             rows = connection.execute(
                 """SELECT base_word, available_batch_count, introduced_at IS NOT NULL
                    FROM form_introduction_progress ORDER BY base_word"""
@@ -83,7 +96,7 @@ class IssuedQuestionTests(unittest.TestCase):
         record_form_introduction_batch(self.progress_path, set(), set())
         record_form_introduction_batch(self.progress_path, {key}, set())
 
-        with sqlite3.connect(self.progress_path) as connection:
+        with open_connection(self.progress_path) as connection:
             count = connection.execute(
                 """SELECT available_batch_count FROM form_introduction_progress
                    WHERE base_word = ? AND target_form = ?""",
@@ -101,7 +114,7 @@ class IssuedQuestionTests(unittest.TestCase):
         finally:
             set_current_user_id(None, token)
 
-        with sqlite3.connect(self.progress_path) as connection:
+        with open_connection(self.progress_path) as connection:
             rows = connection.execute(
                 """SELECT user_id, available_batch_count FROM form_introduction_progress
                    WHERE base_word = ? AND target_form = ? ORDER BY user_id""",

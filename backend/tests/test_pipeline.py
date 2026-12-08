@@ -11,6 +11,7 @@ from unittest.mock import patch
 from backend.app.content_health import get_content_health
 from backend.pipeline import ImportReport, ImportValidationError, main, run_import
 from backend.tests.kaikki_fixture import write_kaikki
+from backend.sqlite import open_connection
 
 
 class PipelineTests(unittest.TestCase):
@@ -37,7 +38,7 @@ class PipelineTests(unittest.TestCase):
         self.assertTrue(report.recommendation_lemma_index_rebuilt)
         self.assertEqual(report.form_count, 52)
         self.assertEqual(report.missing_lexicon_profiles, ["particle"])
-        with sqlite3.connect(self.root / "data" / "content.sqlite") as database:
+        with open_connection(self.root / "data" / "content.sqlite") as database:
             talo = database.execute("SELECT card_key, form, profile, prompt_label FROM word_forms JOIN vocabulary ON vocabulary.id = vocabulary_id WHERE finnish = 'talo' ORDER BY card_key").fetchall()
             verb = database.execute("SELECT card_key, form, prompt_label FROM word_forms JOIN vocabulary ON vocabulary.id = vocabulary_id WHERE finnish = 'tehdä' ORDER BY card_key").fetchall()
             adjective = database.execute("SELECT card_key, form, profile, prompt_label FROM word_forms JOIN vocabulary ON vocabulary.id = vocabulary_id WHERE finnish = 'hyvä' ORDER BY card_key").fetchall()
@@ -74,7 +75,7 @@ class PipelineTests(unittest.TestCase):
 
         report = run_import(self.root)
 
-        with sqlite3.connect(self.root / "data" / "content.sqlite") as database:
+        with open_connection(self.root / "data" / "content.sqlite") as database:
             forms = database.execute(
                 """SELECT card_key, form FROM word_forms JOIN vocabulary ON vocabulary.id = word_forms.vocabulary_id
                    WHERE vocabulary.finnish = 'olla' ORDER BY card_key"""
@@ -95,7 +96,7 @@ class PipelineTests(unittest.TestCase):
 
         self.assertEqual(report.passage_file_count, 1)
         self.assertEqual(report.passage_count, 1)
-        with sqlite3.connect(self.root / "data" / "content.sqlite") as database:
+        with open_connection(self.root / "data" / "content.sqlite") as database:
             self.assertEqual(database.execute("SELECT key, title FROM passages").fetchall(), [("home-reading", "Kotona")])
             self.assertEqual(database.execute("SELECT heading, finnish FROM passage_paragraphs WHERE passage_key = ? ORDER BY ordinal", ("home-reading",)).fetchall(), [("Aamulla", "Talo on suuri."), ("Aamulla", "Auto on pihalla.")])
             self.assertEqual({token for token, in database.execute("SELECT token_casefold FROM passage_tokens WHERE passage_key = ?", ("home-reading",))}, {"talo", "on", "suuri", "auto", "pihalla"})
@@ -113,7 +114,7 @@ class PipelineTests(unittest.TestCase):
         report = run_import(self.root)
 
         self.assertEqual(report.passage_file_count, 1)
-        with sqlite3.connect(self.root / "data" / "content.sqlite") as database:
+        with open_connection(self.root / "data" / "content.sqlite") as database:
             self.assertEqual(database.execute("SELECT key FROM passages").fetchall(), [("chapter-one-reading",)])
 
     def test_imports_one_nested_sentence_directory_but_not_deeper(self) -> None:
@@ -132,7 +133,7 @@ class PipelineTests(unittest.TestCase):
         self.assertEqual(report.sentence_count, 2)
         self.assertIn("Reading sentences (1/2): direct.txt", progress)
         self.assertIn("Reading sentences (2/2): oma-suomi/chapter-one.txt", progress)
-        with sqlite3.connect(self.root / "data" / "content.sqlite") as database:
+        with open_connection(self.root / "data" / "content.sqlite") as database:
             self.assertEqual(
                 database.execute("SELECT finnish FROM sentences ORDER BY finnish").fetchall(),
                 [("Talo on pieni.",), ("Talo on suuri.",)],
@@ -157,7 +158,7 @@ class PipelineTests(unittest.TestCase):
         report = run_import(self.root)
 
         self.assertEqual(report.sentence_note_file_count, 1)
-        with sqlite3.connect(self.root / "data" / "content.sqlite") as database:
+        with open_connection(self.root / "data" / "content.sqlite") as database:
             self.assertEqual(database.execute(
                 "SELECT sentence_notes.key, sentences.finnish, sentence_notes.guide_key, sentence_notes.title FROM sentence_notes JOIN sentences ON sentences.id = sentence_notes.sentence_id"
             ).fetchall(), [("minka-talon-nait", "Minkä talon näit?", "finnish-objects", "Why minkä?")])
@@ -202,7 +203,7 @@ class PipelineTests(unittest.TestCase):
 
         self.assertNotIn("Taloni on pieni.", [finding.finnish for finding in report.content_health.untracked_sentences])
 
-        with sqlite3.connect(self.root / "data" / "content.sqlite") as database:
+        with open_connection(self.root / "data" / "content.sqlite") as database:
             surfaces = [surface for surface, in database.execute("SELECT surface FROM grammar_guide_possessive_surfaces WHERE guide_key = 'possessive-suffixes' ORDER BY surface")]
         self.assertEqual(surfaces, ["talomme", "taloni", "talonne", "talonsa", "talosi"])
 
@@ -230,7 +231,7 @@ class PipelineTests(unittest.TestCase):
 
         run_import(self.root)
 
-        with sqlite3.connect(self.root / "data" / "content.sqlite") as database:
+        with open_connection(self.root / "data" / "content.sqlite") as database:
             surfaces = {
                 guide_key: {surface for surface, in database.execute(
                     "SELECT surface FROM grammar_guide_government_surfaces WHERE guide_key = ?", (guide_key,)
@@ -258,7 +259,7 @@ class PipelineTests(unittest.TestCase):
         report = run_import(self.root)
 
         self.assertNotIn("Mä oon täällä.", [finding.finnish for finding in report.content_health.untracked_sentences])
-        with sqlite3.connect(self.root / "data" / "content.sqlite") as database:
+        with open_connection(self.root / "data" / "content.sqlite") as database:
             self.assertEqual(database.execute(
                 "SELECT surface, standard_surface FROM grammar_guide_spoken_surfaces WHERE guide_key = 'puhekieli'"
             ).fetchall(), [("oon", "olen")])
@@ -291,7 +292,7 @@ class PipelineTests(unittest.TestCase):
 
         run_import(self.root)
 
-        with sqlite3.connect(self.root / "data" / "content.sqlite") as database:
+        with open_connection(self.root / "data" / "content.sqlite") as database:
             landmark = database.execute(
                 "SELECT key, target_type, target_key, title FROM learning_landmarks"
             ).fetchone()
@@ -314,7 +315,7 @@ class PipelineTests(unittest.TestCase):
 
         self.assertNotIn("Ole hiljaa.", [finding.finnish for finding in report.content_health.untracked_sentences])
         self.assertNotIn("Olkaa hiljaa.", [finding.finnish for finding in report.content_health.untracked_sentences])
-        with sqlite3.connect(self.root / "data" / "content.sqlite") as database:
+        with open_connection(self.root / "data" / "content.sqlite") as database:
             surfaces = [
                 surface
                 for surface, in database.execute(
@@ -366,7 +367,7 @@ class PipelineTests(unittest.TestCase):
         self.assertNotIn("En tekisi sitä.", [finding.finnish for finding in report.content_health.untracked_sentences])
         self.assertNotIn("Ei tehdä sitä.", [finding.finnish for finding in report.content_health.untracked_sentences])
         self.assertNotIn("Älä tee sitä.", [finding.finnish for finding in report.content_health.untracked_sentences])
-        with sqlite3.connect(self.root / "data" / "content.sqlite") as database:
+        with open_connection(self.root / "data" / "content.sqlite") as database:
             self.assertEqual(
                 database.execute(
                     "SELECT prerequisite_guide_key FROM grammar_guide_prerequisites WHERE guide_key = 'negative-conditional'"
@@ -385,14 +386,14 @@ class PipelineTests(unittest.TestCase):
         self.write_sources("talo - house\n")
         run_import(self.root)
         content_path = self.root / "data" / "content.sqlite"
-        with sqlite3.connect(content_path) as database:
+        with open_connection(content_path) as database:
             first_revision = database.execute(
                 "SELECT value FROM content_metadata WHERE key = 'revision'"
             ).fetchone()[0]
 
         run_import(self.root)
 
-        with sqlite3.connect(content_path) as database:
+        with open_connection(content_path) as database:
             second_revision = database.execute(
                 "SELECT value FROM content_metadata WHERE key = 'revision'"
             ).fetchone()[0]
@@ -400,7 +401,7 @@ class PipelineTests(unittest.TestCase):
 
         run_import(self.root, dry_run=True)
 
-        with sqlite3.connect(content_path) as database:
+        with open_connection(content_path) as database:
             self.assertEqual(
                 database.execute(
                     "SELECT value FROM content_metadata WHERE key = 'revision'"
@@ -429,7 +430,7 @@ class PipelineTests(unittest.TestCase):
         )
         report = run_import(self.root)
         self.assertEqual(report.grammar_guide_file_count, 15)
-        with sqlite3.connect(self.root / "data" / "content.sqlite") as database:
+        with open_connection(self.root / "data" / "content.sqlite") as database:
             guides = database.execute(
                 "SELECT grammar_guide_triggers.target_form, grammar_guides.title "
                 "FROM grammar_guides JOIN grammar_guide_triggers ON grammar_guide_triggers.guide_key = grammar_guides.key "
@@ -466,7 +467,7 @@ class PipelineTests(unittest.TestCase):
             encoding="utf-8",
         )
         run_import(self.root)
-        with sqlite3.connect(self.root / "data" / "content.sqlite") as database:
+        with open_connection(self.root / "data" / "content.sqlite") as database:
             self.assertEqual(database.execute("SELECT kind FROM grammar_guides WHERE key = 'question-particle'").fetchone()[0], "awareness")
             self.assertEqual([row[0] for row in database.execute(
                 "SELECT target_form FROM grammar_guide_triggers WHERE guide_key = 'question-particle' ORDER BY ordinal"
@@ -485,7 +486,7 @@ class PipelineTests(unittest.TestCase):
 
         run_import(self.root)
 
-        with sqlite3.connect(self.root / "data" / "content.sqlite") as database:
+        with open_connection(self.root / "data" / "content.sqlite") as database:
             self.assertEqual(database.execute(
                 "SELECT vocabulary.finnish FROM grammar_guide_words JOIN vocabulary ON vocabulary.id = grammar_guide_words.vocabulary_id WHERE guide_key = 'talo-time'"
             ).fetchall(), [("talo",)])
@@ -515,7 +516,7 @@ class PipelineTests(unittest.TestCase):
 
         run_import(self.root)
 
-        with sqlite3.connect(self.root / "data" / "content.sqlite") as database:
+        with open_connection(self.root / "data" / "content.sqlite") as database:
             triggers = [row[0] for row in database.execute(
                 "SELECT target_form FROM grammar_guide_triggers WHERE guide_key = 'finnish-objects' ORDER BY ordinal"
             )]
@@ -566,7 +567,7 @@ class PipelineTests(unittest.TestCase):
         self.assertEqual(report.learning_set_coverage[0].title, "Home life")
         self.assertEqual(report.learning_set_coverage[0].word_count, 10)
         self.assertIn("## Learning-set coverage\n- Home life: 10 words", report.render(dry_run=False))
-        with sqlite3.connect(self.root / "data" / "content.sqlite") as database:
+        with open_connection(self.root / "data" / "content.sqlite") as database:
             membership = database.execute(
                 "SELECT learning_sets.key, learning_sets.title, vocabulary.finnish "
                 "FROM learning_sets JOIN learning_set_words ON learning_set_words.set_key = learning_sets.key "
@@ -633,7 +634,7 @@ class PipelineTests(unittest.TestCase):
         self.assertIn("Kaikki entry locator: reusing existing locator", progress)
         self.assertIn("Kaikki form index: adding 1 requested entries", progress)
         self.assertNotIn("Kaikki form index: scanning unresolved entries", progress)
-        with sqlite3.connect(self.root / "data" / "kaikki-forms.sqlite") as database:
+        with open_connection(self.root / "data" / "kaikki-forms.sqlite") as database:
             forms = database.execute("SELECT form FROM candidates WHERE lemma = 'auto'").fetchall()
         self.assertIn(("autossa",), forms)
 
@@ -697,18 +698,18 @@ class PipelineTests(unittest.TestCase):
 
         run_import(self.root)
 
-        with sqlite3.connect(self.root / "data" / "content.sqlite") as database:
+        with open_connection(self.root / "data" / "content.sqlite") as database:
             flags = database.execute(
                 "SELECT finnish, meaning_quizzable FROM vocabulary ORDER BY finnish"
             ).fetchall()
             helsinki_forms = database.execute(
                 "SELECT card_key, form FROM word_forms JOIN vocabulary ON vocabulary.id = word_forms.vocabulary_id WHERE vocabulary.finnish = 'Helsinki' ORDER BY card_key"
             ).fetchall()
+            talo_forms = database.execute(
+                "SELECT form FROM word_forms JOIN vocabulary ON vocabulary.id = word_forms.vocabulary_id WHERE vocabulary.finnish = 'talo'"
+            ).fetchall()
         self.assertEqual(flags, [("Helsinki", 0), ("Itävalta", 1), ("sauna", 1), ("talo", 1)])
         self.assertIn(("nominal:inessive", "Helsingissä"), helsinki_forms)
-        talo_forms = database.execute(
-            "SELECT form FROM word_forms JOIN vocabulary ON vocabulary.id = word_forms.vocabulary_id WHERE vocabulary.finnish = 'talo'"
-        ).fetchall()
         self.assertNotIn(("Talon-nimi",), talo_forms)
 
     def test_pronoun_forms_are_assigned_to_their_singular_or_plural_lemma(self) -> None:
@@ -747,7 +748,7 @@ class PipelineTests(unittest.TestCase):
         report = run_import(self.root)
 
         self.assertEqual(report.missing_lexicon_profiles, [])
-        with sqlite3.connect(self.root / "data" / "content.sqlite") as database:
+        with open_connection(self.root / "data" / "content.sqlite") as database:
             singular_forms = database.execute(
                 "SELECT card_key, form FROM word_forms JOIN vocabulary ON vocabulary.id = vocabulary_id WHERE finnish = 'se' ORDER BY card_key"
             ).fetchall()
@@ -798,7 +799,7 @@ class PipelineTests(unittest.TestCase):
 
         run_import(self.root)
 
-        with sqlite3.connect(self.root / "data" / "content.sqlite") as database:
+        with open_connection(self.root / "data" / "content.sqlite") as database:
             accusatives = database.execute(
                 "SELECT vocabulary.finnish, word_forms.card_key, word_forms.form, word_forms.prompt_label FROM word_forms JOIN vocabulary ON vocabulary.id = word_forms.vocabulary_id WHERE word_forms.card_key LIKE '%:accusative' ORDER BY vocabulary.finnish"
             ).fetchall()
@@ -810,7 +811,7 @@ class PipelineTests(unittest.TestCase):
             ("sinä", "nominal:accusative", "sinut", "Akkusatiivi"),
             ("te", "nominal-plural:accusative", "teidät", "Akkusatiivi"),
         ])
-        with sqlite3.connect(self.root / "data" / "content.sqlite") as database:
+        with open_connection(self.root / "data" / "content.sqlite") as database:
             personal_pronoun_plural_genitives = database.execute(
                 """SELECT COUNT(*) FROM word_forms JOIN vocabulary ON vocabulary.id = word_forms.vocabulary_id
                    WHERE word_forms.card_key = 'nominal:genitive-plural'
@@ -855,9 +856,18 @@ class PipelineTests(unittest.TestCase):
 
         run_import(self.root)
 
-        with sqlite3.connect(self.root / "data" / "content.sqlite") as database:
+        with open_connection(self.root / "data" / "content.sqlite") as database:
             forms = database.execute(
                 "SELECT vocabulary.finnish, word_forms.form, word_forms.prompt_label FROM word_forms JOIN vocabulary ON vocabulary.id = word_forms.vocabulary_id WHERE word_forms.card_key = 'nominal:partitive-plural' ORDER BY vocabulary.finnish"
+            ).fetchall()
+            genitives = database.execute(
+                "SELECT vocabulary.finnish, word_forms.form, word_forms.prompt_label FROM word_forms JOIN vocabulary ON vocabulary.id = word_forms.vocabulary_id WHERE word_forms.card_key = 'nominal:genitive-plural' ORDER BY vocabulary.finnish"
+            ).fetchall()
+            inessives = database.execute(
+                "SELECT vocabulary.finnish, word_forms.form, word_forms.prompt_label FROM word_forms JOIN vocabulary ON vocabulary.id = word_forms.vocabulary_id WHERE word_forms.card_key = 'nominal:inessive-plural' ORDER BY vocabulary.finnish"
+            ).fetchall()
+            pronoun_genitives = database.execute(
+                "SELECT vocabulary.finnish, word_forms.card_key, word_forms.form FROM word_forms JOIN vocabulary ON vocabulary.id = word_forms.vocabulary_id WHERE vocabulary.finnish = 'ne' AND word_forms.card_key LIKE '%:genitive'"
             ).fetchall()
         self.assertEqual(forms, [
             ("kana", "kanoja", "Partitiivi, monikko (mitä?)"),
@@ -865,27 +875,18 @@ class PipelineTests(unittest.TestCase):
             ("pieni", "pieniä", "Partitiivi, monikko (mitä?)"),
             ("tämä", "näitä", "Partitiivi, monikko (mitä?)"),
         ])
-        genitives = database.execute(
-            "SELECT vocabulary.finnish, word_forms.form, word_forms.prompt_label FROM word_forms JOIN vocabulary ON vocabulary.id = word_forms.vocabulary_id WHERE word_forms.card_key = 'nominal:genitive-plural' ORDER BY vocabulary.finnish"
-        ).fetchall()
         self.assertEqual(genitives, [
             ("kana", "kanojen", "Genetiivi, monikko (minkä?)"),
             ("kolme", "kolmien", "Genetiivi, monikko (minkä?)"),
             ("pieni", "pienten", "Genetiivi, monikko (minkä?)"),
             ("tämä", "näiden", "Genetiivi, monikko (minkä?)"),
         ])
-        inessives = database.execute(
-            "SELECT vocabulary.finnish, word_forms.form, word_forms.prompt_label FROM word_forms JOIN vocabulary ON vocabulary.id = word_forms.vocabulary_id WHERE word_forms.card_key = 'nominal:inessive-plural' ORDER BY vocabulary.finnish"
-        ).fetchall()
         self.assertEqual(inessives, [
             ("kana", "kanoissa", "Inessiivi, monikko (missä?)"),
             ("kolme", "kolmissa", "Inessiivi, monikko (missä?)"),
             ("pieni", "pienissä", "Inessiivi, monikko (missä?)"),
             ("tämä", "näissä", "Inessiivi, monikko (missä?)"),
         ])
-        pronoun_genitives = database.execute(
-            "SELECT vocabulary.finnish, word_forms.card_key, word_forms.form FROM word_forms JOIN vocabulary ON vocabulary.id = word_forms.vocabulary_id WHERE vocabulary.finnish = 'ne' AND word_forms.card_key LIKE '%:genitive'"
-        ).fetchall()
         self.assertEqual(pronoun_genitives, [("ne", "nominal-plural:genitive", "niiden")])
 
     def test_missing_kaikki_source_and_index_is_fatal_and_preserves_databases(self) -> None:
@@ -923,7 +924,7 @@ class PipelineTests(unittest.TestCase):
         self.assertNotIn("first", readiness.missing_profiles)
         self.assertNotIn("second", readiness.base_without_sentences)
         self.assertIn("word-1", readiness.missing_profiles)
-        with sqlite3.connect(self.root / "data" / "content.sqlite") as database:
+        with open_connection(self.root / "data" / "content.sqlite") as database:
             self.assertEqual(database.execute("SELECT key, title, next_path_key FROM learning_paths ORDER BY key").fetchall(), [("journey", "My journey", "next-journey"), ("next-journey", "Next journey", None)])
             self.assertEqual(database.execute("SELECT grammar_thresholds_json FROM learning_paths WHERE key = 'journey'").fetchone()[0], "[20, 50, 100, 180, 300]")
             self.assertEqual(database.execute("SELECT set_key FROM learning_path_sets WHERE path_key = 'journey' ORDER BY ordinal").fetchall(), [("first",), ("second",)])
@@ -968,7 +969,7 @@ class PipelineTests(unittest.TestCase):
         path.write_text("---\nid: journey\ngrammar-thresholds: 15, 40, 80\n---\n# My journey\n- first\n", encoding="utf-8")
 
         run_import(self.root)
-        with sqlite3.connect(self.root / "data" / "content.sqlite") as database:
+        with open_connection(self.root / "data" / "content.sqlite") as database:
             self.assertEqual(database.execute("SELECT grammar_thresholds_json FROM learning_paths WHERE key = 'journey'").fetchone()[0], "[15, 40, 80]")
 
         path.write_text("---\nid: journey\ngrammar-thresholds: 20, 20\n---\n# My journey\n- first\n", encoding="utf-8")

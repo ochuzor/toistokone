@@ -10,6 +10,7 @@ from backend.app.db import get_stats, initialize_progress_database, list_focus_w
 from backend.app.models import CardReference
 from backend.pipeline import run_import
 from backend.tests.kaikki_fixture import write_kaikki
+from backend.sqlite import open_connection
 
 
 class ProgressDatabaseTests(unittest.TestCase):
@@ -47,7 +48,7 @@ class ProgressDatabaseTests(unittest.TestCase):
         first = record_answer(self.progress_path, self.vocabulary, "same-attempt", True, cooldown_minutes=0)
         repeated = record_answer(self.progress_path, self.vocabulary, "same-attempt", False, cooldown_minutes=0)
         self.assertEqual(first, repeated)
-        with sqlite3.connect(self.progress_path) as connection:
+        with open_connection(self.progress_path) as connection:
             self.assertEqual(connection.execute("SELECT attempt_count, correct_count FROM card_progress").fetchone(), (1, 1))
             self.assertEqual(connection.execute("SELECT COUNT(*) FROM practice_attempts").fetchone()[0], 1)
             self.assertIsNotNone(connection.execute("SELECT last_practiced_at FROM card_progress").fetchone()[0])
@@ -65,12 +66,12 @@ class ProgressDatabaseTests(unittest.TestCase):
         self.assertEqual(len(get_stats(self.content_path, self.progress_path)["activity"]["days"]), 14)
 
         reset_card(self.progress_path, self.vocabulary)
-        with sqlite3.connect(self.progress_path) as connection:
+        with open_connection(self.progress_path) as connection:
             self.assertEqual(connection.execute("SELECT COUNT(*) FROM practice_attempts").fetchone()[0], 9)
 
         (self.root / "dictionary.txt").write_text("ruoka - food\n", encoding="utf-8")
         run_import(self.root)
-        with sqlite3.connect(self.progress_path) as connection:
+        with open_connection(self.progress_path) as connection:
             self.assertEqual(
                 connection.execute(
                     "SELECT score FROM card_progress WHERE card_type = 'word_form' AND base_word = 'talo' AND target_form = 'nominal:nominative'"
@@ -100,18 +101,18 @@ class ProgressDatabaseTests(unittest.TestCase):
         self.assertEqual(blocked_correct["score_after"], 1)
         self.assertEqual(blocked_incorrect["score_after"], 1)
         self.assertEqual(eligible["score_after"], 2)
-        with sqlite3.connect(self.progress_path) as connection:
+        with open_connection(self.progress_path) as connection:
             row = connection.execute(
                 "SELECT last_score_increased_at, last_practiced_at, attempt_count FROM card_progress"
             ).fetchone()
         eligible_at = (started_at + timedelta(minutes=15)).isoformat()
         self.assertEqual(row, (eligible_at, eligible_at, 4))
         self.assertEqual(reset_card(self.progress_path, self.vocabulary), 0)
-        with sqlite3.connect(self.progress_path) as connection:
+        with open_connection(self.progress_path) as connection:
             self.assertEqual(connection.execute("SELECT score FROM card_progress").fetchone()[0], 0)
 
     def test_existing_progress_database_is_migrated_in_place(self) -> None:
-        with sqlite3.connect(self.progress_path) as connection:
+        with open_connection(self.progress_path) as connection:
             connection.execute("DROP TABLE card_progress")
             connection.execute(
                 """CREATE TABLE card_progress (
@@ -124,7 +125,7 @@ class ProgressDatabaseTests(unittest.TestCase):
                 "INSERT INTO card_progress VALUES ('vocabulary', 'talo', '', 2, '2026-01-01T00:00:00+00:00', 3, 2)"
             )
         initialize_progress_database(self.progress_path)
-        with sqlite3.connect(self.progress_path) as connection:
+        with open_connection(self.progress_path) as connection:
             columns = {column[1] for column in connection.execute("PRAGMA table_info(card_progress)")}
             progress = connection.execute("SELECT score, attempt_count, correct_count FROM card_progress").fetchone()
         self.assertIn("last_score_increased_at", columns)

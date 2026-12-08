@@ -13,6 +13,7 @@ from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 from .models import CardReference
 from .journey import DEFAULT_GRAMMAR_THRESHOLDS, JourneyFrontier, calculate_frontier, grammar_family_label, grammar_waves
 from .guidance import word_connection_interlude
+from ..sqlite import open_connection
 
 
 PROGRESS_SCHEMA = """
@@ -122,12 +123,19 @@ CREATE TABLE IF NOT EXISTS path_set_completion_notice_progress (
   acknowledged_at TEXT NOT NULL,
   PRIMARY KEY (user_id, path_key, set_key)
 );
+CREATE TABLE IF NOT EXISTS path_base_introduction_progress (
+  user_id INTEGER NOT NULL DEFAULT 1,
+  path_key TEXT NOT NULL,
+  set_key TEXT NOT NULL,
+  issued_batch_count INTEGER NOT NULL DEFAULT 0,
+  PRIMARY KEY (user_id, path_key, set_key)
+);
 """
 
 
 def initialize_progress_database(path: Path) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
-    with sqlite3.connect(path) as connection:
+    with open_connection(path) as connection:
         connection.execute("PRAGMA journal_mode=WAL")
         connection.execute("PRAGMA busy_timeout=5000")
         for table in (
@@ -153,6 +161,7 @@ _USER_SCOPED_TABLES = (
     "card_progress", "practice_attempts", "focus_vocabulary", "active_learning_set", "active_learning_path",
     "grammar_guide_progress", "learning_landmark_progress", "passage_reading_progress", "issued_questions",
     "form_introduction_progress", "word_connection_progress", "path_set_completion_notice_progress",
+    "path_base_introduction_progress",
 )
 _current_user_id: ContextVar[int | None] = ContextVar("current_user_id", default=None)
 
@@ -183,7 +192,7 @@ def get_content_revision(path: Path) -> str:
     """Return the pipeline revision, with a stable fallback for legacy content."""
     fallback = f"legacy-{path.stat().st_mtime_ns}-{path.stat().st_size}"
     try:
-        with sqlite3.connect(path) as connection:
+        with open_connection(path) as connection:
             row = connection.execute(
                 "SELECT value FROM content_metadata WHERE key = 'revision'"
             ).fetchone()
@@ -281,7 +290,7 @@ def _frontier(scope: JourneyScope, thresholds: tuple[int, ...]) -> JourneyEligib
 def get_active_path_journey(content_path: Path, progress_path: Path, user_id: int | None = None) -> ActivePathJourney | None:
     """Return the active path's released vocabulary and grammar frontier."""
     try:
-        with sqlite3.connect(content_path) as connection:
+        with open_connection(content_path) as connection:
             attach_user_progress(connection, progress_path, user_id)
             active_path = connection.execute(
                 "SELECT path_key, set_key FROM user_active_learning_path WHERE singleton = 1"
@@ -318,7 +327,7 @@ def get_active_path_journey(content_path: Path, progress_path: Path, user_id: in
 def get_active_set_journey(content_path: Path, progress_path: Path, user_id: int | None = None) -> ActiveSetJourney | None:
     """Return the capped core frontier for a standalone selected learning set."""
     try:
-        with sqlite3.connect(content_path) as connection:
+        with open_connection(content_path) as connection:
             attach_user_progress(connection, progress_path, user_id)
             if connection.execute("SELECT 1 FROM user_active_learning_path WHERE singleton = 1").fetchone():
                 return None
@@ -341,7 +350,7 @@ def get_active_set_journey(content_path: Path, progress_path: Path, user_id: int
 
 def get_free_practice_journey(content_path: Path, progress_path: Path, user_id: int | None = None) -> JourneyEligibility:
     """Return the global free-practice grammar frontier."""
-    with sqlite3.connect(content_path) as connection:
+    with open_connection(content_path) as connection:
         attach_user_progress(connection, progress_path, user_id)
         return _frontier(_journey_scope(connection), DEFAULT_GRAMMAR_THRESHOLDS)
 
@@ -371,7 +380,7 @@ def _journey_family_summaries(
 
 def get_learning_journey_summary(content_path: Path, progress_path: Path) -> dict[str, object]:
     """Describe the current learner's existing journey frontier without changing it."""
-    with sqlite3.connect(content_path) as connection:
+    with open_connection(content_path) as connection:
         attach_user_progress(connection, progress_path)
         active_path = connection.execute(
             "SELECT path_key, set_key FROM user_active_learning_path WHERE singleton = 1"
@@ -512,7 +521,7 @@ def _learning_set_form_cards(connection: sqlite3.Connection, set_key: str, set_s
 
 def get_practice_context_revision(content_path: Path, progress_path: Path) -> str:
     state = [get_content_revision(content_path)]
-    with sqlite3.connect(progress_path) as connection:
+    with open_connection(progress_path) as connection:
         user_id = current_user_id()
         path = connection.execute("SELECT path_key, set_key FROM active_learning_path WHERE singleton = 1 AND user_id = ?", (user_id,)).fetchone()
         active_set = connection.execute("SELECT set_key FROM active_learning_set WHERE singleton = 1 AND user_id = ?", (user_id,)).fetchone()
@@ -528,29 +537,29 @@ def get_practice_context_revision(content_path: Path, progress_path: Path) -> st
 
 def get_learning_landmark(content_path: Path, progress_path: Path, landmark_key: str) -> dict[str, object] | None:
     try:
-        with sqlite3.connect(content_path) as content:
+        with open_connection(content_path) as content:
             row = content.execute("SELECT key, target_type, target_key, title, summary, examples_json, details_markdown FROM learning_landmarks WHERE key = ?", (landmark_key,)).fetchone()
     except sqlite3.OperationalError: return None
     if not row: return None
-    with sqlite3.connect(progress_path) as progress:
+    with open_connection(progress_path) as progress:
         seen = progress.execute("SELECT 1 FROM learning_landmark_progress WHERE landmark_key = ? AND user_id = ?", (landmark_key, current_user_id())).fetchone()
     return {"key": row[0], "target_type": row[1], "target_key": row[2], "title": row[3], "summary": row[4], "examples": [{"finnish": a, "english": b} for a,b in json.loads(row[5])], "details_markdown": row[6], "seen": bool(seen)}
 
 
 def mark_learning_landmark_seen(content_path: Path, progress_path: Path, landmark_key: str) -> bool:
     if get_learning_landmark(content_path, progress_path, landmark_key) is None: return False
-    with sqlite3.connect(progress_path) as connection:
+    with open_connection(progress_path) as connection:
         connection.execute("INSERT INTO learning_landmark_progress (user_id, landmark_key, seen_at) VALUES (?, ?, ?) ON CONFLICT(user_id, landmark_key) DO NOTHING", (current_user_id(), landmark_key, _now().isoformat()))
     return True
 
 
 def mark_passage_read(content_path: Path, progress_path: Path, passage_key: str) -> bool:
     """Record a completed reading break only for a passage in current content."""
-    with sqlite3.connect(content_path) as connection:
+    with open_connection(content_path) as connection:
         exists = connection.execute("SELECT 1 FROM passages WHERE key = ?", (passage_key,)).fetchone()
     if exists is None:
         return False
-    with sqlite3.connect(progress_path) as connection:
+    with open_connection(progress_path) as connection:
         connection.execute(
             """INSERT INTO passage_reading_progress (user_id, passage_key, last_read_at)
                VALUES (?, ?, ?)
@@ -566,7 +575,7 @@ WORD_CONNECTION_INTERVAL = 20
 def get_word_connection_interlude(content_path: Path, progress_path: Path) -> dict[str, object] | None:
     """Return one due optional word-connection exposure for the current learner."""
     try:
-        with sqlite3.connect(content_path) as connection:
+        with open_connection(content_path) as connection:
             attach_user_progress(connection, progress_path)
             attempt_count = int(connection.execute("SELECT COUNT(*) FROM user_practice_attempts").fetchone()[0])
             rows = connection.execute(
@@ -617,11 +626,11 @@ def get_word_connection_interlude(content_path: Path, progress_path: Path) -> di
 
 def mark_word_connection_prompted(content_path: Path, progress_path: Path, connection_key: str) -> bool:
     """Record an accepted or declined optional connection invitation."""
-    with sqlite3.connect(content_path) as content:
+    with open_connection(content_path) as content:
         exists = content.execute("SELECT 1 FROM word_connection_groups WHERE key = ?", (connection_key,)).fetchone()
     if exists is None:
         return False
-    with sqlite3.connect(progress_path) as connection:
+    with open_connection(progress_path) as connection:
         attempt_count = int(connection.execute(
             "SELECT COUNT(*) FROM practice_attempts WHERE user_id = ?", (current_user_id(),)
         ).fetchone()[0])
@@ -640,7 +649,7 @@ def mark_word_connection_prompted(content_path: Path, progress_path: Path, conne
 def get_grammar_guide(content_path: Path, progress_path: Path, guide_key: str) -> dict[str, object] | None:
     """Return one imported grammar guide with its durable seen state."""
     try:
-        with sqlite3.connect(content_path) as content:
+        with open_connection(content_path) as content:
             row = content.execute(
                 "SELECT key, kind, title, summary, examples_json, details_markdown FROM grammar_guides WHERE key = ?",
                 (guide_key,),
@@ -649,11 +658,11 @@ def get_grammar_guide(content_path: Path, progress_path: Path, guide_key: str) -
         return None
     if not row:
         return None
-    with sqlite3.connect(progress_path) as progress:
+    with open_connection(progress_path) as progress:
         seen = progress.execute(
             "SELECT seen_at FROM grammar_guide_progress WHERE guide_key = ? AND user_id = ?", (guide_key, current_user_id())
         ).fetchone()
-    with sqlite3.connect(content_path) as content:
+    with open_connection(content_path) as content:
         target_forms = [form for (form,) in content.execute(
             "SELECT target_form FROM grammar_guide_triggers WHERE guide_key = ? ORDER BY ordinal", (guide_key,)
         )]
@@ -669,7 +678,7 @@ def mark_grammar_guide_seen(content_path: Path, progress_path: Path, guide_key: 
     guide = get_grammar_guide(content_path, progress_path, guide_key)
     if guide is None:
         return False
-    with sqlite3.connect(progress_path) as connection:
+    with open_connection(progress_path) as connection:
         connection.execute(
             "INSERT INTO grammar_guide_progress (user_id, guide_key, seen_at) VALUES (?, ?, ?) ON CONFLICT(user_id, guide_key) DO NOTHING",
             (current_user_id(), guide_key, _now().isoformat()),
@@ -707,7 +716,7 @@ def record_answer(
     now = now or _now()
     now_text = now.isoformat()
     user_id = current_user_id()
-    with sqlite3.connect(path) as connection:
+    with open_connection(path) as connection:
         connection.execute("BEGIN IMMEDIATE")
         previous = connection.execute(
             "SELECT correct, score_before, score_after FROM practice_attempts WHERE attempt_id = ? AND user_id = ?", (attempt_id, user_id)
@@ -753,7 +762,7 @@ def issue_questions(path: Path, questions: list[dict[str, object]]) -> list[dict
     now_text = now.isoformat()
     expiry = (now + timedelta(hours=24)).isoformat()
     user_id = current_user_id()
-    with sqlite3.connect(path) as connection:
+    with open_connection(path) as connection:
         connection.execute("DELETE FROM issued_questions WHERE user_id = ? AND expires_at <= ?", (user_id, now_text))
         connection.executemany(
             """INSERT OR REPLACE INTO issued_questions
@@ -780,6 +789,30 @@ def issue_questions(path: Path, questions: list[dict[str, object]]) -> list[dict
     ]
 
 
+def get_path_base_introduction_batch_count(path: Path, path_key: str, set_key: str) -> int:
+    """Return issued batches for the currently focused step of a learning path."""
+    with open_connection(path) as connection:
+        row = connection.execute(
+            """SELECT issued_batch_count FROM path_base_introduction_progress
+               WHERE user_id = ? AND path_key = ? AND set_key = ?""",
+            (current_user_id(), path_key, set_key),
+        ).fetchone()
+    return int(row[0]) if row else 0
+
+
+def record_path_base_introduction_batch(path: Path, path_key: str, set_key: str) -> None:
+    """Advance the issued-batch cadence for one active path step."""
+    with open_connection(path) as connection:
+        connection.execute(
+            """INSERT INTO path_base_introduction_progress
+               (user_id, path_key, set_key, issued_batch_count)
+               VALUES (?, ?, ?, 1)
+               ON CONFLICT(user_id, path_key, set_key) DO UPDATE SET
+                 issued_batch_count = path_base_introduction_progress.issued_batch_count + 1""",
+            (current_user_id(), path_key, set_key),
+        )
+
+
 def record_form_introduction_batch(
     path: Path,
     eligible_form_keys: set[tuple[str, str]],
@@ -790,7 +823,7 @@ def record_form_introduction_batch(
     now_text = _now().isoformat()
     introduced_form_keys = introduced_form_keys.intersection(eligible_form_keys)
     waiting_form_keys = eligible_form_keys - introduced_form_keys
-    with sqlite3.connect(path) as connection:
+    with open_connection(path) as connection:
         existing_waiting = connection.execute(
             """SELECT base_word, target_form FROM form_introduction_progress
                WHERE user_id = ? AND introduced_at IS NULL""",
@@ -835,7 +868,7 @@ def answer_issued_question(
     cooldown_minutes: int,
 ) -> dict[str, int | bool | str]:
     now = _now()
-    with sqlite3.connect(path) as connection:
+    with open_connection(path) as connection:
         row = connection.execute(
             """SELECT card_json, options_json, correct_option_id, expires_at,
                       answered_attempt_id, answered_selected_option_id
@@ -858,7 +891,7 @@ def answer_issued_question(
         selected_option_id == row[2],
         cooldown_minutes,
     )
-    with sqlite3.connect(path) as connection:
+    with open_connection(path) as connection:
         connection.execute(
             """UPDATE issued_questions
                SET answered_at = COALESCE(answered_at, ?),
@@ -871,12 +904,12 @@ def answer_issued_question(
 
 
 def clear_issued_questions(path: Path) -> None:
-    with sqlite3.connect(path) as connection:
+    with open_connection(path) as connection:
         connection.execute("DELETE FROM issued_questions WHERE user_id = ?", (current_user_id(),))
 
 
 def reset_card(path: Path, card: CardReference) -> int:
-    with sqlite3.connect(path) as connection:
+    with open_connection(path) as connection:
         connection.execute(
             """UPDATE card_progress SET score = 0
                WHERE user_id = ? AND card_type = ? AND base_word = ? AND target_form = ?""",
@@ -888,7 +921,7 @@ def reset_card(path: Path, card: CardReference) -> int:
 def list_vocabulary(content_path: Path, progress_path: Path, query: str = "", limit: int = 50) -> list[dict[str, object]]:
     """Return current dictionary entries with progress and focus-request state."""
     normalized_query = query.casefold().strip()
-    with sqlite3.connect(content_path) as connection:
+    with open_connection(content_path) as connection:
         attach_user_progress(connection, progress_path)
         rows = connection.execute(
             """SELECT vocabulary.finnish, vocabulary_meanings.meaning,
@@ -923,7 +956,7 @@ def list_vocabulary(content_path: Path, progress_path: Path, query: str = "", li
 
 def list_focus_words(content_path: Path, progress_path: Path) -> list[dict[str, object]]:
     """Return every outstanding focus request, oldest first."""
-    with sqlite3.connect(content_path) as connection:
+    with open_connection(content_path) as connection:
         attach_user_progress(connection, progress_path)
         rows = connection.execute(
             """SELECT vocabulary.finnish, vocabulary_meanings.meaning,
@@ -957,13 +990,13 @@ def request_focus_word(
     now: datetime | None = None,
 ) -> dict[str, str]:
     """Persist a one-time request for a current, never-practised vocabulary card."""
-    with sqlite3.connect(content_path) as content:
+    with open_connection(content_path) as content:
         exists = content.execute(
             "SELECT 1 FROM vocabulary WHERE finnish = ? AND meaning_quizzable = 1", (base_word,)
         ).fetchone()
     if not exists:
         raise LookupError("Vocabulary word does not exist in current content")
-    with sqlite3.connect(progress_path) as connection:
+    with open_connection(progress_path) as connection:
         user_id = current_user_id()
         row = connection.execute(
             """SELECT score, last_practiced_at FROM card_progress
@@ -985,7 +1018,7 @@ def request_focus_word(
 
 
 def remove_focus_word(progress_path: Path, base_word: str) -> dict[str, str] | None:
-    with sqlite3.connect(progress_path) as connection:
+    with open_connection(progress_path) as connection:
         row = connection.execute(
             "SELECT requested_at FROM focus_vocabulary WHERE user_id = ? AND base_word = ?", (current_user_id(), base_word)
         ).fetchone()
@@ -998,19 +1031,19 @@ def remove_focus_word(progress_path: Path, base_word: str) -> dict[str, str] | N
 def consume_focus_words(progress_path: Path, base_words: list[str]) -> None:
     if not base_words:
         return
-    with sqlite3.connect(progress_path) as connection:
+    with open_connection(progress_path) as connection:
         connection.executemany("DELETE FROM focus_vocabulary WHERE user_id = ? AND base_word = ?", ((current_user_id(), word) for word in base_words))
 
 
 def set_active_learning_set(content_path: Path, progress_path: Path, set_key: str | None) -> str | None:
     """Select one current imported learning set, or clear the selection."""
     if set_key is not None:
-        with sqlite3.connect(content_path) as content:
+        with open_connection(content_path) as content:
             if content.execute("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'learning_sets'").fetchone() is None:
                 raise LookupError("Learning set does not exist in current content")
             if content.execute("SELECT 1 FROM learning_sets WHERE key = ?", (set_key,)).fetchone() is None:
                 raise LookupError("Learning set does not exist in current content")
-    with sqlite3.connect(progress_path) as connection:
+    with open_connection(progress_path) as connection:
         user_id = current_user_id()
         active_path = connection.execute(
             "SELECT set_key FROM active_learning_path WHERE singleton = 1 AND user_id = ?", (user_id,)
@@ -1053,14 +1086,14 @@ def _path_next_step(content_path: Path, progress_path: Path, path_key: str) -> d
 def set_active_learning_path(content_path: Path, progress_path: Path, path_key: str | None) -> dict[str, str | None]:
     """Activate a path and its current step, or leave path-guided practice."""
     if path_key is None:
-        with sqlite3.connect(progress_path) as connection:
+        with open_connection(progress_path) as connection:
             connection.execute("DELETE FROM active_learning_path WHERE singleton = 1 AND user_id = ?", (current_user_id(),))
             _set_active_learning_set(connection, None)
         return {"path_key": None, "set_key": None}
 
     next_step = _path_next_step(content_path, progress_path, path_key)
     set_key = str(next_step["key"]) if next_step is not None else None
-    with sqlite3.connect(progress_path) as connection:
+    with open_connection(progress_path) as connection:
         connection.execute(
             "INSERT INTO active_learning_path (user_id, singleton, path_key, set_key) VALUES (?, 1, ?, ?) "
             "ON CONFLICT(user_id, singleton) DO UPDATE SET path_key = excluded.path_key, set_key = excluded.set_key",
@@ -1072,7 +1105,7 @@ def set_active_learning_path(content_path: Path, progress_path: Path, path_key: 
 
 def continue_active_learning_path(content_path: Path, progress_path: Path) -> dict[str, str | None]:
     """Move an active path to its next newly available set."""
-    with sqlite3.connect(progress_path) as connection:
+    with open_connection(progress_path) as connection:
         active_path = connection.execute(
             "SELECT path_key, set_key FROM active_learning_path WHERE singleton = 1 AND user_id = ?", (current_user_id(),)
         ).fetchone()
@@ -1090,7 +1123,7 @@ def continue_active_learning_path(content_path: Path, progress_path: Path) -> di
         raise ValueError("Complete the current learning set before continuing this path.")
 
     set_key = str(next_step["key"])
-    with sqlite3.connect(progress_path) as connection:
+    with open_connection(progress_path) as connection:
         connection.execute(
             "UPDATE active_learning_path SET set_key = ? WHERE singleton = 1 AND user_id = ?", (set_key, current_user_id())
         )
@@ -1101,7 +1134,7 @@ def continue_active_learning_path(content_path: Path, progress_path: Path) -> di
 def get_active_path_set_completion_notice(content_path: Path, progress_path: Path) -> dict[str, object] | None:
     """Return the unacknowledged base-word completion milestone for the active path step."""
     try:
-        with sqlite3.connect(content_path) as connection:
+        with open_connection(content_path) as connection:
             attach_user_progress(connection, progress_path)
             active_path = connection.execute(
                 "SELECT path_key, set_key FROM user_active_learning_path WHERE singleton = 1"
@@ -1138,7 +1171,7 @@ def acknowledge_active_path_set_completion(
     notice = get_active_path_set_completion_notice(content_path, progress_path)
     if notice is None or notice["path_key"] != path_key or notice["set_key"] != set_key:
         return False
-    with sqlite3.connect(progress_path) as connection:
+    with open_connection(progress_path) as connection:
         connection.execute(
             """INSERT INTO path_set_completion_notice_progress
                (user_id, path_key, set_key, acknowledged_at)
@@ -1151,7 +1184,7 @@ def acknowledge_active_path_set_completion(
 
 def list_learning_sets(content_path: Path, progress_path: Path) -> list[dict[str, object]]:
     """Return imported learning sets with their own introduced-card progress."""
-    with sqlite3.connect(content_path) as connection:
+    with open_connection(content_path) as connection:
         if connection.execute("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'learning_sets'").fetchone() is None:
             return []
         attach_user_progress(connection, progress_path)
@@ -1213,7 +1246,15 @@ def _learning_path_steps(connection: sqlite3.Connection, path_key: str) -> list[
         if state != "locked":
             released_set_keys.append(key)
             scope = _journey_scope(connection, tuple(released_set_keys))
-            form_progress = _form_progress(scope, thresholds, {key})
+            set_words = {
+                word for (word,) in connection.execute(
+                    """SELECT vocabulary.finnish FROM learning_set_words
+                       JOIN vocabulary ON vocabulary.id = learning_set_words.vocabulary_id
+                       WHERE learning_set_words.set_key = ?""",
+                    (key,),
+                )
+            }
+            form_progress = _form_progress(scope, thresholds, set_words)
         else:
             form_progress = {"total": 0, "qualified": 0, "percent": None}
         steps.append({
@@ -1288,7 +1329,7 @@ def _path_completion_summary(
 
 def list_learning_paths(content_path: Path, progress_path: Path) -> list[dict[str, object]]:
     """Return imported learning paths with their live completion summaries."""
-    with sqlite3.connect(content_path) as connection:
+    with open_connection(content_path) as connection:
         if connection.execute("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'learning_paths'").fetchone() is None:
             return []
         attach_user_progress(connection, progress_path)
@@ -1317,7 +1358,7 @@ def list_learning_paths(content_path: Path, progress_path: Path) -> list[dict[st
 
 def get_learning_path_detail(content_path: Path, progress_path: Path, path_key: str) -> dict[str, object]:
     """Return one imported learning path with its ordered, live step progress."""
-    with sqlite3.connect(content_path) as connection:
+    with open_connection(content_path) as connection:
         if connection.execute("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'learning_paths'").fetchone() is None:
             raise LookupError("Learning path does not exist in current content")
         learning_path = connection.execute("SELECT key, title, next_path_key FROM learning_paths WHERE key = ?", (path_key,)).fetchone()
@@ -1329,21 +1370,21 @@ def get_learning_path_detail(content_path: Path, progress_path: Path, path_key: 
         active_path = connection.execute(
             "SELECT set_key FROM user_active_learning_path WHERE singleton = 1 AND path_key = ?", (path_key,)
         ).fetchone()
-    return {
-        "key": learning_path[0],
-        "title": learning_path[1],
-        "steps": steps,
-        "completed": _path_is_complete(steps, form_progress),
-        "word_forms": form_progress,
-        "active": active_path is not None,
-        "active_set_key": active_path[0] if active_path is not None else None,
-        "completion_summary": _path_completion_summary(connection, path_key, learning_path[2], steps, form_progress),
-    }
+        return {
+            "key": learning_path[0],
+            "title": learning_path[1],
+            "steps": steps,
+            "completed": _path_is_complete(steps, form_progress),
+            "word_forms": form_progress,
+            "active": active_path is not None,
+            "active_set_key": active_path[0] if active_path is not None else None,
+            "completion_summary": _path_completion_summary(connection, path_key, learning_path[2], steps, form_progress),
+        }
 
 
 def get_learning_set_detail(content_path: Path, progress_path: Path, set_key: str) -> dict[str, object]:
     """Return one imported learning set with its own introduced-form progress."""
-    with sqlite3.connect(content_path) as connection:
+    with open_connection(content_path) as connection:
         if connection.execute("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'learning_sets'").fetchone() is None:
             raise LookupError("Learning set does not exist in current content")
         learning_set = connection.execute(
@@ -1409,7 +1450,7 @@ def get_learning_set_detail(content_path: Path, progress_path: Path, set_key: st
 def card_exists(content_path: Path, card: CardReference) -> bool:
     if not content_path.exists():
         return False
-    with sqlite3.connect(content_path) as connection:
+    with open_connection(content_path) as connection:
         if card.type == "vocabulary":
             return connection.execute(
                 "SELECT 1 FROM vocabulary WHERE finnish = ? AND meaning_quizzable = 1", (card.base_word,)
@@ -1447,7 +1488,7 @@ def _local_activity(
         }
         for offset in range(14)
     }
-    with sqlite3.connect(progress_path) as connection:
+    with open_connection(progress_path) as connection:
         user_id = current_user_id()
         rows = connection.execute(
             """SELECT card_type, base_word, target_form, correct, score_before, score_after, answered_at

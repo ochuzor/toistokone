@@ -124,6 +124,8 @@
 - [x] Normalize recommendation surface forms to lemmas
 - [x] Add direct-context learning chains to recommendations and new-card selection
 - [x] Add daily practice statistics
+- [x] Continue introducing base words from earlier released learning sets
+- [x] Close SQLite connections deterministically
 - [x] Add nominative plural grammar cards
 - [x] Optimize the practice screen for mobile
 - [x] Exclude known normalized recommendations and prioritize new forms by frequency
