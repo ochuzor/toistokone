@@ -3,11 +3,13 @@ from __future__ import annotations
 import tempfile
 import unittest
 from types import SimpleNamespace
+from unittest.mock import patch
 import hashlib
 import sqlite3
 from pathlib import Path
 
 from backend.app.content_health import SentenceSupportIndex, analyze_content_health, analyze_learning_path_readiness, get_content_health, get_stored_content_health, get_stored_content_health_category
+from backend.app.sentences import matches_form
 from backend.app.config import Settings
 from backend.app.auth import User
 from backend.app.db import initialize_progress_database
@@ -37,6 +39,23 @@ class ContentHealthTests(unittest.TestCase):
             sentence_support=support,
         )
         self.assertEqual([(item.form, item.sentence_count) for item in health.under_supported_forms], [("eivät ole", 1), ("talossa", 1)])
+
+    def test_multiword_support_prefilters_by_tokens_before_exact_matching(self) -> None:
+        sentences = {
+            "Eivät ole kotona.": ["They are not at home."],
+            "Eivät kyllä ole kotona.": ["They are not at home, certainly."],
+            "Ole kotona.": ["Be at home."],
+            "Eivät tule kotiin.": ["They are not coming home."],
+        }
+        support = SentenceSupportIndex(sentences)
+
+        with patch("backend.app.content_health.matches_form", wraps=matches_form) as matcher:
+            matches = support.supporting_sentences("eivät ole")
+
+        self.assertEqual(matches, frozenset({"Eivät ole kotona."}))
+        self.assertEqual({call.args[0] for call in matcher.call_args_list}, {
+            "Eivät ole kotona.", "Eivät kyllä ole kotona.",
+        })
 
     def test_analysis_counts_exact_support_and_ignores_untracked_tokens(self) -> None:
         health = analyze_content_health(

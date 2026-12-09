@@ -6,6 +6,7 @@
 ## Later
 
 ## Completed
+- [x] Accelerate multiword Content Health support matching
 - [x] Make reading-path generation handle fixed phrases, source overrides, and non-vocabulary text
 - [x] Retire automatic passage breaks in favor of learning-path-unlocked Reading texts
 - [x] Split single-word Tatoeba entries from sentence tiers

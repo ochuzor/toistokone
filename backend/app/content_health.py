@@ -83,8 +83,18 @@ class SentenceSupportIndex:
         if token is not None:
             return self.sentences_by_token.get(token, frozenset())
         if surface not in self._surface_matches:
+            surface_tokens = tokens(surface)
+            candidate_sets = [self.sentences_by_token.get(token) for token in surface_tokens]
+            if not candidate_sets or any(matches is None for matches in candidate_sets):
+                self._surface_matches[surface] = frozenset()
+                return self._surface_matches[surface]
+            candidates = set(min(candidate_sets, key=len))
+            for matches in candidate_sets:
+                candidates.intersection_update(matches)
+                if not candidates:
+                    break
             self._surface_matches[surface] = frozenset(
-                sentence for sentence in self.tokens_by_sentence if matches_form(sentence, surface)
+                sentence for sentence in candidates if matches_form(sentence, surface)
             )
         return self._surface_matches[surface]
 
