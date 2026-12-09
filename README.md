@@ -410,40 +410,10 @@ Practice delivers teaching material through a shared guidance engine. It shows
 at most one automatic introduction before a card: an unseen learning landmark
 comes before a form guide, which comes before an eligible awareness guide.
 Other applicable guides and sentence notes remain available through `?`.
-This keeps the current guide behaviour consistent and leaves room for future
-optional word-connection activities without changing mastery scoring.
-
-### Word connections
-
-Add direct-child Markdown files under `word-connections/` to show related
-Finnish words as occasional, optional exposure moments. Each relationship must
-use exact dictionary headwords, but related words do not need to be in the
-active learning path or set:
-
-```md
----
-id: raha-network
-type: network
----
-
-# Raha-related words
-
-- raha -> rahoitus
-- raha -> rahoittaa
-- raha -> rahasto
-```
-
-`type` may be `network` or `pattern`; it labels the authored group without
-changing its first-version display. When a source word reaches score 3, only
-that source's lines become eligible. After at least 20 ordinary answered cards,
-Practice offers the least-recently shown eligible group. Choosing **Show me**
-or **Keep practising** records that opportunity and spaces it by another 20
-answers. The exposure shows each related word and its dictionary translation;
-it never creates cards, changes scores, or changes learning-path progress.
 
 When the current set in an active learning path reaches its existing 70%
 score-2 base-word milestone, Practice shows a one-time completion notice before
-optional word-connection or reading interludes. Choose **Continue to …** to
+reading interludes. Choose **Continue to …** to
 activate the next path set and load a fresh queue, or **Keep practising** to
 remain in the current set. The app never advances a path automatically.
 

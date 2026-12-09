@@ -392,27 +392,6 @@ class ReadingTextDetail(ReadingTextSummary):
     paragraphs: list[ReadingTextParagraph]
 
 
-class WordConnectionRelationship(BaseModel):
-    source: str
-    target: str
-    meanings: list[str]
-
-
-class WordConnectionInterlude(BaseModel):
-    key: str
-    title: str
-    kind: Literal["network", "pattern"]
-    relationships: list[WordConnectionRelationship]
-
-
-class WordConnectionInterludeResponse(BaseModel):
-    connection: WordConnectionInterlude | None = None
-
-
-class WordConnectionPromptedResponse(BaseModel):
-    prompted: bool
-
-
 class PathSetCompletionNotice(BaseModel):
     path_key: str
     set_key: str

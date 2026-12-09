@@ -75,13 +75,6 @@ export type PracticeSentence = {
 export type ReadingTextSummary = { key: string; title: string; path_key: string; difficulty: number; unlocked: boolean; progress: { total: number; qualified: number; percent: number } }
 export type ReadingTextDetail = ReadingTextSummary & { paragraphs: { heading: string | null; finnish: string }[] }
 
-export type WordConnectionInterlude = {
-  key: string
-  title: string
-  kind: 'network' | 'pattern'
-  relationships: { source: string; target: string; meanings: string[] }[]
-}
-
 export type PathSetCompletionNotice = {
   path_key: string
   set_key: string
@@ -259,14 +252,6 @@ export async function fetchBatch(): Promise<QuizQuestion[]> {
 }
 
 export function fetchSentenceBreak(): Promise<PracticeReadingBreak> { return request<PracticeReadingBreak>('/api/practice/sentence-break', { method: 'POST' }) }
-
-export async function fetchWordConnectionInterlude(): Promise<WordConnectionInterlude | null> {
-  return (await request<{ connection: WordConnectionInterlude | null }>('/api/practice/word-connections/next', { method: 'POST' })).connection
-}
-
-export function markWordConnectionPrompted(key: string): Promise<{ prompted: boolean }> {
-  return request(`/api/practice/word-connections/${encodeURIComponent(key)}/prompted`, { method: 'POST' })
-}
 
 export async function fetchPathSetCompletionNotice(): Promise<PathSetCompletionNotice | null> {
   return (await request<{ notice: PathSetCompletionNotice | null }>('/api/practice/path-set-completion', { method: 'POST' })).notice

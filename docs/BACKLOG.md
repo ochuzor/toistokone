@@ -14,7 +14,7 @@
 - [x] Filter learning-set words by mastery level
 - [x] Add a word-targeted `vuosi` time-expression grammar guide
 - [x] Notify learners in Practice when an active learning-path set is complete
-- [x] Add optional source-mastery-gated word-connection exposure interludes
+- [x] Retire optional word-connection exposure interludes
 - [x] Consolidate practice guidance delivery behind a guidance engine
 - [x] Add fairness scheduling for newly available form cards
 - [x] Reserve a new-form introduction slot in practice batches

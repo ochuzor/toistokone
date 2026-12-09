@@ -73,19 +73,3 @@ def reading_break_guidance(sentences: Iterable[dict[str, object]]) -> dict[str, 
             if not bool(guide.get("seen")):
                 automatic.append(_reference("guide", key))
     return {"automatic": automatic, "on_demand": [], "landmark_reminders": []}
-
-
-def word_connection_interlude(candidates: Iterable[dict[str, object]]) -> dict[str, object] | None:
-    """Choose the least-recently prompted eligible optional connection."""
-    candidate_list = list(candidates)
-    if not candidate_list:
-        return None
-    return min(
-        candidate_list,
-        key=lambda candidate: (
-            candidate.get("last_prompted_attempt_count") is not None,
-            candidate.get("last_prompted_attempt_count") or -1,
-            str(candidate.get("last_prompted_at") or ""),
-            str(candidate["key"]),
-        ),
-    )

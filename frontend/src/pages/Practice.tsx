@@ -1,7 +1,7 @@
 import { Fragment, useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 
-import { acknowledgePathSetCompletion, continueActiveLearningPath, fetchBatch, fetchContentVersion, fetchLearningSets, fetchPathSetCompletionNotice, fetchSentenceBreak, fetchWordConnectionInterlude, markGrammarGuideSeen, markLearningLandmarkSeen, markWordConnectionPrompted, type GrammarGuideSummary, type PathSetCompletionNotice, type PracticeReadingBreak, type QuizQuestion, type WordConnectionInterlude, resetMastery, submitAnswer } from '../lib/api'
+import { acknowledgePathSetCompletion, continueActiveLearningPath, fetchBatch, fetchContentVersion, fetchLearningSets, fetchPathSetCompletionNotice, fetchSentenceBreak, markGrammarGuideSeen, markLearningLandmarkSeen, type GrammarGuideSummary, type PathSetCompletionNotice, type PracticeReadingBreak, type QuizQuestion, resetMastery, submitAnswer } from '../lib/api'
 import { automaticGuidance, guidanceKey, landmarkReminders, onDemandGuidance, type HelpGuidanceItem } from '../lib/guidance'
 import { englishNominalCue } from '../lib/nominalCues'
 import { cardKey, clearPracticeState, loadPracticeState, randomSentenceBreakInterval, savePracticeState, type SavedAnswer } from '../lib/queue'
@@ -50,7 +50,6 @@ export default function Practice() {
   const [quizzesSinceSentenceBreak, setQuizzesSinceSentenceBreak] = useState(0)
   const [nextSentenceBreakAt, setNextSentenceBreakAt] = useState(randomSentenceBreakInterval)
   const [readingBreak, setReadingBreak] = useState<PracticeReadingBreak | null>(null)
-  const [wordConnection, setWordConnection] = useState<(WordConnectionInterlude & { invitation: boolean }) | null>(null)
   const [pathSetCompletionNotice, setPathSetCompletionNotice] = useState<PathSetCompletionNotice | null>(null)
   const [loadingReadingBreak, setLoadingReadingBreak] = useState(false)
   const [activeLearningSet, setActiveLearningSet] = useState<string | null>(null)
@@ -101,9 +100,9 @@ export default function Practice() {
   }, [current?.question_id])
 
   useEffect(() => {
-    if (contentRevision && (queue.length || readingBreak || wordConnection || pathSetCompletionNotice)) savePracticeState({ schemaVersion: 17, contentRevision, queue, capacity: Math.max(capacity, queue.length), quizzesSinceSentenceBreak, nextSentenceBreakAt, ...(answer ? { currentAnswer: answer } : {}), ...(readingBreak ? { readingBreak } : {}), ...(wordConnection ? { wordConnection } : {}), ...(pathSetCompletionNotice ? { pathSetCompletionNotice } : {}) })
+    if (contentRevision && (queue.length || readingBreak || pathSetCompletionNotice)) savePracticeState({ schemaVersion: 18, contentRevision, queue, capacity: Math.max(capacity, queue.length), quizzesSinceSentenceBreak, nextSentenceBreakAt, ...(answer ? { currentAnswer: answer } : {}), ...(readingBreak ? { readingBreak } : {}), ...(pathSetCompletionNotice ? { pathSetCompletionNotice } : {}) })
     else if (!loading) clearPracticeState()
-  }, [answer, capacity, contentRevision, loading, nextSentenceBreakAt, queue, quizzesSinceSentenceBreak, readingBreak, wordConnection, pathSetCompletionNotice])
+  }, [answer, capacity, contentRevision, loading, nextSentenceBreakAt, queue, quizzesSinceSentenceBreak, readingBreak, pathSetCompletionNotice])
 
   const loadInitialBatch = async (refreshed = false) => {
     if (initialLoadInFlight.current) return
@@ -118,7 +117,6 @@ export default function Practice() {
       setQuizzesSinceSentenceBreak(0)
       setNextSentenceBreakAt(randomSentenceBreakInterval())
       setReadingBreak(null)
-      setWordConnection(null)
       setPathSetCompletionNotice(null)
       setQueueNotice(refreshed ? 'Practice content was updated, so a fresh queue was loaded.' : null)
     } catch (caught) {
@@ -139,14 +137,13 @@ export default function Practice() {
       setContentRevision(practice_context_revision)
       const saved = loadPracticeState()
       const savedQueueExpired = saved?.queue.some((question) => Date.parse(question.expires_at) <= Date.now()) ?? false
-      if (saved && !savedQueueExpired && saved.contentRevision === practice_context_revision && (saved.queue.length || saved.readingBreak || saved.wordConnection || saved.pathSetCompletionNotice)) {
+      if (saved && !savedQueueExpired && saved.contentRevision === practice_context_revision && (saved.queue.length || saved.readingBreak || saved.pathSetCompletionNotice)) {
         setQueue(saved.queue)
         setCapacity(saved.capacity)
         setAnswer(saved.currentAnswer ?? null)
         setQuizzesSinceSentenceBreak(saved.quizzesSinceSentenceBreak)
         setNextSentenceBreakAt(saved.nextSentenceBreakAt)
         setReadingBreak(saved.readingBreak ?? null)
-        setWordConnection(saved.wordConnection ?? null)
         setPathSetCompletionNotice(saved.pathSetCompletionNotice ?? null)
         resumePendingAnswer.current = !!saved.currentAnswer && !saved.currentAnswer.submitted
         setQueueNotice(null)
@@ -209,7 +206,7 @@ export default function Practice() {
     if (!current || answer) return
     const pending: SavedAnswer = { questionId: current.question_id, selectedOptionId: optionId, attemptId: crypto.randomUUID(), submitted: false }
     setAnswer(pending)
-    if (contentRevision) savePracticeState({ schemaVersion: 17, contentRevision, queue, capacity, quizzesSinceSentenceBreak, nextSentenceBreakAt, currentAnswer: pending, ...(readingBreak ? { readingBreak } : {}), ...(wordConnection ? { wordConnection } : {}), ...(pathSetCompletionNotice ? { pathSetCompletionNotice } : {}) })
+    if (contentRevision) savePracticeState({ schemaVersion: 18, contentRevision, queue, capacity, quizzesSinceSentenceBreak, nextSentenceBreakAt, currentAnswer: pending, ...(readingBreak ? { readingBreak } : {}), ...(pathSetCompletionNotice ? { pathSetCompletionNotice } : {}) })
     void submitPendingAnswer(current, pending)
   }
 
@@ -256,17 +253,6 @@ export default function Practice() {
     catch (caught) { setError(caught instanceof Error ? caught.message : 'Unable to save that you read this introduction.') }
   }
 
-  const respondToWordConnection = async (show: boolean) => {
-    if (!wordConnection?.invitation) return
-    try {
-      await markWordConnectionPrompted(wordConnection.key)
-      setWordConnection(show ? { ...wordConnection, invitation: false } : null)
-      setError(null)
-    } catch (caught) {
-      setError(caught instanceof Error ? caught.message : 'Unable to save this word connection reminder.')
-    }
-  }
-
   const dismissPathSetCompletion = async () => {
     if (!pathSetCompletionNotice) return
     try {
@@ -300,10 +286,6 @@ export default function Practice() {
       setNextSentenceBreakAt(randomSentenceBreakInterval())
       return
     }
-    if (wordConnection && !wordConnection.invitation) {
-      setWordConnection(null)
-      return
-    }
     if (!answer?.submitted || loadingReadingBreak) return
     setQueue((remaining) => remaining.slice(1))
     setAnswer(null)
@@ -317,13 +299,8 @@ export default function Practice() {
         setPathSetCompletionNotice(completionNotice)
         return
       }
-      const connection = await fetchWordConnectionInterlude()
-      if (connection) {
-        setWordConnection({ ...connection, invitation: true })
-        return
-      }
     } catch {
-      setQueueNotice('A word connection could not be loaded; practice will continue normally.')
+      setQueueNotice('A learning-set milestone could not be loaded; practice will continue normally.')
     } finally {
       setLoadingReadingBreak(false)
     }
@@ -358,20 +335,6 @@ export default function Practice() {
     <p>You have reached the path’s base-word goal for this set. The next set is ready whenever you are.</p>
     {error && <p className="error" role="alert">{error}</p>}
     <div className="grammar-guide-actions">{pathSetCompletionNotice.next_set_title ? <><button className="text-button" onClick={() => void dismissPathSetCompletion()} type="button">Keep practising</button><button className="button" onClick={() => void continuePathAfterSetCompletion()} type="button">Continue to {pathSetCompletionNotice.next_set_title}</button></> : <button className="button" onClick={() => void dismissPathSetCompletion()} type="button">Keep practising</button>}</div>
-  </section>
-  if (wordConnection?.invitation) return <section className="card practice-card word-connection-break">
-    <p className="eyebrow">Word connection</p>
-    <h1>{wordConnection.title}</h1>
-    <p>Notice a few related Finnish words? This is only a quick pattern to keep in mind.</p>
-    {error && <p className="error" role="alert">{error}</p>}
-    <div className="grammar-guide-actions"><button className="text-button" onClick={() => void respondToWordConnection(false)} type="button">Keep practising</button><button className="button" onClick={() => void respondToWordConnection(true)} type="button">Show me</button></div>
-  </section>
-  if (wordConnection) return <section className="card practice-card word-connection-break">
-    <p className="eyebrow">Word connection</p>
-    <h1>{wordConnection.title}</h1>
-    <p>These words are related. You do not need to memorize them now—just notice the connection.</p>
-    <div className="word-connection-list">{wordConnection.relationships.map((relationship) => <article key={`${relationship.source}:${relationship.target}`}><strong>{relationship.source}</strong><span>→</span><strong>{relationship.target}</strong><small>{relationship.meanings.join(' / ')}</small></article>)}</div>
-    <button className="button next-button" onClick={() => void next()}>Continue practising</button>
   </section>
   if (readingBreak?.kind === 'sentences') return <section className="card practice-card sentence-break">
     {automaticSentenceGuide ? <section className="grammar-guide-intro">

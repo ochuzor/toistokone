@@ -1,4 +1,4 @@
-import type { AnswerResult, PathSetCompletionNotice, PracticeReadingBreak, PracticeSentence, QuizQuestion, WordConnectionInterlude } from './api'
+import type { AnswerResult, PathSetCompletionNotice, PracticeReadingBreak, PracticeSentence, QuizQuestion } from './api'
 
 const STORAGE_KEY = 'toistokone.practice-queue.v1'
 let userKey = 'anonymous'
@@ -14,7 +14,7 @@ export type SavedAnswer = {
 }
 
 export type SavedPracticeState = {
-  schemaVersion: 17
+  schemaVersion: 18
   contentRevision: string
   queue: QuizQuestion[]
   capacity: number
@@ -22,7 +22,6 @@ export type SavedPracticeState = {
   quizzesSinceSentenceBreak: number
   nextSentenceBreakAt: number
   readingBreak?: PracticeReadingBreak
-  wordConnection?: WordConnectionInterlude & { invitation: boolean }
   pathSetCompletionNotice?: PathSetCompletionNotice
 }
 
@@ -55,12 +54,6 @@ function isReadingBreak(value: unknown): value is SavedPracticeState['readingBre
   return readingBreak.kind === 'sentences' && Array.isArray(readingBreak.sentences) && readingBreak.sentences.length > 0 && readingBreak.sentences.every(isSentence)
 }
 
-function isWordConnection(value: unknown): value is NonNullable<SavedPracticeState['wordConnection']> {
-  if (!value || typeof value !== 'object') return false
-  const connection = value as Partial<WordConnectionInterlude & { invitation: boolean }>
-  return typeof connection.key === 'string' && typeof connection.title === 'string' && (connection.kind === 'network' || connection.kind === 'pattern') && typeof connection.invitation === 'boolean' && Array.isArray(connection.relationships) && connection.relationships.every((relationship) => !!relationship && typeof relationship === 'object' && typeof relationship.source === 'string' && typeof relationship.target === 'string' && Array.isArray(relationship.meanings) && relationship.meanings.every((meaning) => typeof meaning === 'string'))
-}
-
 function isPathSetCompletionNotice(value: unknown): value is PathSetCompletionNotice {
   if (!value || typeof value !== 'object') return false
   const notice = value as Partial<PathSetCompletionNotice>
@@ -72,9 +65,9 @@ export function loadPracticeState(): SavedPracticeState | null {
     const raw = localStorage.getItem(storageKey())
     if (!raw) return null
     const saved = JSON.parse(raw) as RawSavedPracticeState
-    if (saved.schemaVersion !== 17 || typeof saved.contentRevision !== 'string' || !Array.isArray(saved.queue) || !saved.queue.every(isQuestion) || typeof saved.capacity !== 'number' || saved.capacity < saved.queue.length) return null
+    if (saved.schemaVersion !== 18 || typeof saved.contentRevision !== 'string' || !Array.isArray(saved.queue) || !saved.queue.every(isQuestion) || typeof saved.capacity !== 'number' || saved.capacity < saved.queue.length) return null
     if (saved.currentAnswer && (typeof saved.currentAnswer.questionId !== 'string' || typeof saved.currentAnswer.selectedOptionId !== 'string' || typeof saved.currentAnswer.attemptId !== 'string' || typeof saved.currentAnswer.submitted !== 'boolean' || saved.queue[0]?.question_id !== saved.currentAnswer.questionId)) return null
-    if (typeof saved.quizzesSinceSentenceBreak !== 'number' || saved.quizzesSinceSentenceBreak < 0 || !Number.isInteger(saved.quizzesSinceSentenceBreak) || typeof saved.nextSentenceBreakAt !== 'number' || saved.nextSentenceBreakAt < 3 || saved.nextSentenceBreakAt > 10 || !Number.isInteger(saved.nextSentenceBreakAt) || (saved.readingBreak !== undefined && !isReadingBreak(saved.readingBreak)) || (saved.wordConnection !== undefined && !isWordConnection(saved.wordConnection)) || (saved.pathSetCompletionNotice !== undefined && !isPathSetCompletionNotice(saved.pathSetCompletionNotice))) return null
+    if (typeof saved.quizzesSinceSentenceBreak !== 'number' || saved.quizzesSinceSentenceBreak < 0 || !Number.isInteger(saved.quizzesSinceSentenceBreak) || typeof saved.nextSentenceBreakAt !== 'number' || saved.nextSentenceBreakAt < 3 || saved.nextSentenceBreakAt > 10 || !Number.isInteger(saved.nextSentenceBreakAt) || (saved.readingBreak !== undefined && !isReadingBreak(saved.readingBreak)) || (saved.pathSetCompletionNotice !== undefined && !isPathSetCompletionNotice(saved.pathSetCompletionNotice))) return null
     return saved as SavedPracticeState
   } catch {
     return null

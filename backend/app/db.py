@@ -12,7 +12,6 @@ from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 from .models import CardReference
 from .journey import DEFAULT_GRAMMAR_THRESHOLDS, JourneyFrontier, calculate_frontier, grammar_family_label, grammar_waves
-from .guidance import word_connection_interlude
 from ..sqlite import open_connection
 
 
@@ -100,15 +99,6 @@ CREATE TABLE IF NOT EXISTS form_introduction_progress (
 );
 CREATE INDEX IF NOT EXISTS idx_form_introduction_progress_user_waiting
   ON form_introduction_progress(user_id, introduced_at, available_batch_count, available_since);
-CREATE TABLE IF NOT EXISTS word_connection_progress (
-  user_id INTEGER NOT NULL DEFAULT 1,
-  connection_key TEXT NOT NULL,
-  last_prompted_attempt_count INTEGER NOT NULL,
-  last_prompted_at TEXT NOT NULL,
-  PRIMARY KEY (user_id, connection_key)
-);
-CREATE INDEX IF NOT EXISTS idx_word_connection_progress_user_last_prompted
-  ON word_connection_progress(user_id, last_prompted_attempt_count, last_prompted_at);
 CREATE TABLE IF NOT EXISTS path_set_completion_notice_progress (
   user_id INTEGER NOT NULL DEFAULT 1,
   path_key TEXT NOT NULL,
@@ -159,7 +149,7 @@ def initialize_progress_database(path: Path) -> None:
 _USER_SCOPED_TABLES = (
     "card_progress", "practice_attempts", "focus_vocabulary", "active_learning_set", "active_learning_path",
     "grammar_guide_progress", "learning_landmark_progress", "issued_questions",
-    "form_introduction_progress", "word_connection_progress", "path_set_completion_notice_progress",
+    "form_introduction_progress", "path_set_completion_notice_progress",
     "path_base_introduction_progress",
     "reading_text_unlock_progress",
 )
@@ -550,83 +540,6 @@ def mark_learning_landmark_seen(content_path: Path, progress_path: Path, landmar
     if get_learning_landmark(content_path, progress_path, landmark_key) is None: return False
     with open_connection(progress_path) as connection:
         connection.execute("INSERT INTO learning_landmark_progress (user_id, landmark_key, seen_at) VALUES (?, ?, ?) ON CONFLICT(user_id, landmark_key) DO NOTHING", (current_user_id(), landmark_key, _now().isoformat()))
-    return True
-
-
-WORD_CONNECTION_INTERVAL = 20
-
-
-def get_word_connection_interlude(content_path: Path, progress_path: Path) -> dict[str, object] | None:
-    """Return one due optional word-connection exposure for the current learner."""
-    try:
-        with open_connection(content_path) as connection:
-            attach_user_progress(connection, progress_path)
-            attempt_count = int(connection.execute("SELECT COUNT(*) FROM user_practice_attempts").fetchone()[0])
-            rows = connection.execute(
-                """SELECT groups.key, groups.title, groups.kind,
-                          edges.ordinal, source.finnish, target.finnish, target_meanings.meaning,
-                          progress.last_prompted_attempt_count, progress.last_prompted_at
-                   FROM word_connection_groups AS groups
-                   JOIN word_connection_edges AS edges ON edges.group_key = groups.key
-                   JOIN vocabulary AS source ON source.id = edges.source_vocabulary_id
-                   JOIN vocabulary AS target ON target.id = edges.target_vocabulary_id
-                   JOIN vocabulary_meanings AS target_meanings ON target_meanings.vocabulary_id = target.id
-                   LEFT JOIN user_card_progress AS source_progress
-                     ON source_progress.card_type = 'vocabulary'
-                    AND source_progress.base_word = source.finnish
-                    AND source_progress.target_form = ''
-                   LEFT JOIN user_word_connection_progress AS progress ON progress.connection_key = groups.key
-                   WHERE COALESCE(source_progress.score, 0) = 3
-                   ORDER BY groups.key, edges.ordinal, target_meanings.ordinal"""
-            ).fetchall()
-    except sqlite3.OperationalError:
-        return None
-    candidates: dict[str, dict[str, object]] = {}
-    for key, title, kind, _ordinal, source, target, meaning, last_count, last_at in rows:
-        candidate = candidates.setdefault(str(key), {
-            "key": key, "title": title, "kind": kind, "relationships": [],
-            "last_prompted_attempt_count": last_count, "last_prompted_at": last_at,
-        })
-        relationships = candidate["relationships"]
-        assert isinstance(relationships, list)
-        if not relationships or relationships[-1]["source"] != source or relationships[-1]["target"] != target:
-            relationships.append({"source": source, "target": target, "meanings": []})
-        relationships[-1]["meanings"].append(meaning)
-    due = [
-        candidate for candidate in candidates.values()
-        if (
-            candidate["last_prompted_attempt_count"] is None
-            and attempt_count >= WORD_CONNECTION_INTERVAL
-        ) or (
-            candidate["last_prompted_attempt_count"] is not None
-            and attempt_count - int(candidate["last_prompted_attempt_count"]) >= WORD_CONNECTION_INTERVAL
-        )
-    ]
-    selected = word_connection_interlude(due)
-    if selected is None:
-        return None
-    return {key: value for key, value in selected.items() if not key.startswith("last_prompted_")}
-
-
-def mark_word_connection_prompted(content_path: Path, progress_path: Path, connection_key: str) -> bool:
-    """Record an accepted or declined optional connection invitation."""
-    with open_connection(content_path) as content:
-        exists = content.execute("SELECT 1 FROM word_connection_groups WHERE key = ?", (connection_key,)).fetchone()
-    if exists is None:
-        return False
-    with open_connection(progress_path) as connection:
-        attempt_count = int(connection.execute(
-            "SELECT COUNT(*) FROM practice_attempts WHERE user_id = ?", (current_user_id(),)
-        ).fetchone()[0])
-        connection.execute(
-            """INSERT INTO word_connection_progress
-               (user_id, connection_key, last_prompted_attempt_count, last_prompted_at)
-               VALUES (?, ?, ?, ?)
-               ON CONFLICT(user_id, connection_key) DO UPDATE SET
-                 last_prompted_attempt_count = excluded.last_prompted_attempt_count,
-                 last_prompted_at = excluded.last_prompted_at""",
-            (current_user_id(), connection_key, attempt_count, _now().isoformat()),
-        )
     return True
 
 

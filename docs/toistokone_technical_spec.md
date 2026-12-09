@@ -90,19 +90,6 @@ CREATE TABLE word_forms (
 );
 CREATE INDEX idx_word_forms_vocab ON word_forms(vocabulary_id);
 
-CREATE TABLE word_connection_groups (
-  key TEXT PRIMARY KEY,
-  title TEXT NOT NULL,
-  kind TEXT NOT NULL CHECK (kind IN ('network', 'pattern'))
-);
-CREATE TABLE word_connection_edges (
-  group_key TEXT NOT NULL REFERENCES word_connection_groups(key) ON DELETE CASCADE,
-  source_vocabulary_id INTEGER NOT NULL REFERENCES vocabulary(id) ON DELETE CASCADE,
-  target_vocabulary_id INTEGER NOT NULL REFERENCES vocabulary(id) ON DELETE CASCADE,
-  ordinal INTEGER NOT NULL,
-  PRIMARY KEY (group_key, ordinal)
-);
-
 CREATE TABLE learning_sets (
   key TEXT PRIMARY KEY,
   title TEXT NOT NULL
@@ -222,8 +209,8 @@ normal path activation action; completion does not automatically leave or switch
 the active path.
 
 When an active path's current set first reaches its 70% base-card threshold,
-Practice offers one persisted milestone before optional word-connection or
-reading interludes. `users.sqlite` records acknowledgement by path and set.
+Practice offers one persisted milestone before reading interludes.
+`users.sqlite` records acknowledgement by path and set.
 The learner may explicitly activate the newly available next set from the
 notice; dismissal leaves the queue and active set unchanged. Final-set notices
 have no advance action, because path-level form completion remains separate.
@@ -313,19 +300,6 @@ it may appear with other contextual help in sentence reading breaks and score-3
 sentence-cloze cards. Notes never trigger an introduction, update progress, or
 change selection and scoring.
 
-**Word connections:** Direct-child `word-connections/*.md` files define a
-stable lower-case kebab-case ID, a `network` or `pattern` type, an H1 title,
-and one or more `- source -> related word` relationships. Both words must be
-exact dictionary headwords. The content database stores groups, ordered edges,
-and dictionary meanings for the related word. After 20 ordinary answered
-cards, the guidance policy selects the least-recently prompted group with at
-least one source whose vocabulary card has score 3; it returns only that
-mastered source's relationships. Learner-specific prompt history lives in
-`word_connection_progress`. Choosing either the invitation's show or decline
-action records the opportunity and requires another 20 ordinary answers before
-that group is due again. The interlude is optional exposure only: it never
-creates quiz cards, records an answer, changes mastery, or alters journey
-progress.
 Supported targets are `nominal:genitive`, `nominal:partitive`,
 `nominal:nominative-plural`, `nominal:accusative`,
 `nominal:partitive-plural`, `nominal-plural:accusative`,
@@ -603,13 +577,6 @@ The endpoint always returns `kind: "sentences"` and the ordinary translated
 sentence payload. Long-form Finnish reading is available only through the
 separate Reading library after its associated learning path unlocks it.
 
-### `POST /api/practice/word-connections/next`
-
-Returns `{ "connection": null }` when no optional connection is due, otherwise
-one group with its title, type, and mastered-source relationships including the
-related word's dictionary meanings. `POST /api/practice/word-connections/{key}/prompted`
-records an accepted or declined invitation for the current user.
-
 ### `GET /api/content-health`
 
 Returns a read-only audit of the current content database. Query parameters are
@@ -705,11 +672,7 @@ type SavedPracticeState = {
 - After a randomly selected 3–10 completed quizzes, request a contextual
   reading break. Persist a returned break until its **Next** is clicked; an
   empty or failed response skips the break and schedules another interval.
-- After an ordinary answer, ask the backend whether a source-mastery-gated
-  word-connection exposure is due. An invitation takes priority over a reading
-  break for that transition; declining or completing it leaves the ordinary
-  queue and reading-break counters intact.
-- Before optional connection and reading interludes, check whether the active
+- Before reading interludes, check whether the active
   path's current set has an unacknowledged completion milestone. Dismissing it
   preserves the queue; advancing clears the saved queue and loads the newly
   active set's context.
