@@ -5,6 +5,21 @@
 
 ## Later
 
+- [ ] Explore an optional learner-facing Journey hierarchy above learning paths.
+  - A Journey orders paths from beginner material onward; paths continue to
+    order learning sets, and a set remains the unit that introduces vocabulary
+    and forms.
+  - A completed or sufficiently familiar set may unlock a short related Finnish
+    reading; a completed path may unlock a longer capstone reading.
+  - Readings should remain optional, permanently available once unlocked, and
+    should reinforce progress rather than block it.
+  - Consider presenting these combined units as lessons/modules to learners,
+    while preserving the underlying set/path mechanics and a browsable Reading
+    library.
+  - Decide later whether a set reading unlocks at its existing score-2
+    completion threshold or at a separate “ready to read” threshold, and how
+    Journey progress and optional branching should work.
+
 ## Completed
 - [x] Accelerate multiword Content Health support matching
 - [x] Make reading-path generation handle fixed phrases, source overrides, and non-vocabulary text
