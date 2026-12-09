@@ -12,7 +12,7 @@ from fastapi import HTTPException
 from backend.app.config import Settings
 from backend.app.auth import User
 from backend.app.db import initialize_progress_database, issue_questions, list_vocabulary, record_answer
-from backend.app.main import acknowledge_grammar_guide, active_learning_path, active_learning_set, add_focus_word, answer, app, content_version, continue_learning_path, delete_focus_word, focus_words, grammar_guide, learning_journey, learning_path_detail, learning_paths, learning_set_detail, learning_sets, quiz_batch, recommendations, reset, sentence_break, stats, vocabulary
+from backend.app.main import acknowledge_grammar_guide, active_learning_path, active_learning_set, add_focus_word, answer, app, content_version, continue_learning_path, delete_focus_word, focus_words, grammar_guide, learning_journey, learning_path_detail, learning_paths, learning_set_detail, learning_sets, quiz_batch, recommendations, reset, sentence_break, stats, vocabulary, word_graph
 from backend.app.models import ActiveLearningPathRequest, ActiveLearningSetRequest, AnswerRequest, CardReference, FocusWordRequest, ResetRequest
 from backend.pipeline import run_import
 from backend.tests.kaikki_fixture import write_kaikki
@@ -156,6 +156,17 @@ class ProgressApiTests(unittest.TestCase):
         self.assertEqual(batch.questions[0].card.base_word, "talo")
         self.assertNotIn("correct_option_id", batch.questions[0].model_dump())
         self.assertIsNotNone(batch.questions[0].expires_at)
+
+    def test_word_graph_is_available_for_matching_quiz_cards(self) -> None:
+        (self.root / "word-graph.md").write_text("talo - talossa / taloon\n", encoding="utf-8")
+        run_import(self.root)
+
+        batch = quiz_batch()
+        self.assertEqual(batch.questions[0].word_graph_source, "talo")
+        node = word_graph("talo")
+        self.assertEqual(node.finnish, "talo")
+        self.assertEqual([child.finnish for child in node.children], ["talossa", "taloon"])
+        self.assertEqual(node.children[0].meanings, [])
 
     def test_sentence_break_route_returns_no_sentences_without_mastered_cards(self) -> None:
         response = sentence_break()

@@ -344,6 +344,18 @@ class QuizQuestion(BaseModel):
     learning_landmarks: list[LearningLandmarkSummary] = Field(default_factory=list)
     guidance: GuidanceBundle = Field(default_factory=GuidanceBundle)
     journey_explanation: JourneyCardExplanation
+    word_graph_source: str | None = None
+
+
+class WordGraphChild(BaseModel):
+    finnish: str
+    meanings: list[str] = Field(default_factory=list)
+    navigable: bool
+
+
+class WordGraphNode(BaseModel):
+    finnish: str
+    children: list[WordGraphChild]
 
 
 class QuizBatchResponse(BaseModel):

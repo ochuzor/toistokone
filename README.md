@@ -376,6 +376,24 @@ Notes are shown through the existing contextual `?` control in reading breaks
 and score-3 sentence-cloze cards only after the learner has seen their parent
 grammar guide. They do not automatically introduce a guide or alter scoring.
 
+### Word graph
+
+`word-graph.md` is an optional root-level, learner-authored reference map. Each
+non-comment line gives one source and its direct children:
+
+```md
+auto - auton / autossa / autoon
+autossa - autossani / autossasi
+```
+
+The pipeline rejects malformed lines, repeated source declarations, duplicate
+or self-referential edges, and cycles. Nodes may be arbitrary authored Finnish
+text, so forms do not need their own dictionary entries. In Practice, a small
+branch icon appears when the current card's exact Finnish surface is a graph
+source. It opens a temporary map; navigable children lead deeper, and closing
+the map returns to the unchanged quiz. Only exact dictionary nodes show their
+stored English meanings.
+
 For a non-quizzed awareness note, use `kind: awareness` and comma-separated
 supported form triggers instead of `form`:
 

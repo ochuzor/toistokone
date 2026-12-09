@@ -14,7 +14,7 @@ export type SavedAnswer = {
 }
 
 export type SavedPracticeState = {
-  schemaVersion: 18
+  schemaVersion: 19
   contentRevision: string
   queue: QuizQuestion[]
   capacity: number
@@ -38,7 +38,7 @@ export function cardKey(question: QuizQuestion): string {
 function isQuestion(value: unknown): value is QuizQuestion {
   if (!value || typeof value !== 'object') return false
   const question = value as Partial<QuizQuestion>
-  return typeof question.question_id === 'string' && typeof question.expires_at === 'string' && typeof question.prompt === 'string' && Array.isArray(question.options) && Array.isArray(question.english_translations) && Array.isArray(question.grammar_guides) && Array.isArray(question.sentence_notes) && Array.isArray(question.learning_landmarks) && !!question.guidance && Array.isArray(question.guidance.automatic) && Array.isArray(question.guidance.on_demand) && Array.isArray(question.guidance.landmark_reminders) && !!question.journey_explanation && !!question.card
+  return typeof question.question_id === 'string' && typeof question.expires_at === 'string' && typeof question.prompt === 'string' && (question.word_graph_source === null || typeof question.word_graph_source === 'string') && Array.isArray(question.options) && Array.isArray(question.english_translations) && Array.isArray(question.grammar_guides) && Array.isArray(question.sentence_notes) && Array.isArray(question.learning_landmarks) && !!question.guidance && Array.isArray(question.guidance.automatic) && Array.isArray(question.guidance.on_demand) && Array.isArray(question.guidance.landmark_reminders) && !!question.journey_explanation && !!question.card
 }
 
 function isSentence(value: unknown): value is PracticeSentence {
@@ -65,7 +65,7 @@ export function loadPracticeState(): SavedPracticeState | null {
     const raw = localStorage.getItem(storageKey())
     if (!raw) return null
     const saved = JSON.parse(raw) as RawSavedPracticeState
-    if (saved.schemaVersion !== 18 || typeof saved.contentRevision !== 'string' || !Array.isArray(saved.queue) || !saved.queue.every(isQuestion) || typeof saved.capacity !== 'number' || saved.capacity < saved.queue.length) return null
+    if (saved.schemaVersion !== 19 || typeof saved.contentRevision !== 'string' || !Array.isArray(saved.queue) || !saved.queue.every(isQuestion) || typeof saved.capacity !== 'number' || saved.capacity < saved.queue.length) return null
     if (saved.currentAnswer && (typeof saved.currentAnswer.questionId !== 'string' || typeof saved.currentAnswer.selectedOptionId !== 'string' || typeof saved.currentAnswer.attemptId !== 'string' || typeof saved.currentAnswer.submitted !== 'boolean' || saved.queue[0]?.question_id !== saved.currentAnswer.questionId)) return null
     if (typeof saved.quizzesSinceSentenceBreak !== 'number' || saved.quizzesSinceSentenceBreak < 0 || !Number.isInteger(saved.quizzesSinceSentenceBreak) || typeof saved.nextSentenceBreakAt !== 'number' || saved.nextSentenceBreakAt < 3 || saved.nextSentenceBreakAt > 10 || !Number.isInteger(saved.nextSentenceBreakAt) || (saved.readingBreak !== undefined && !isReadingBreak(saved.readingBreak)) || (saved.pathSetCompletionNotice !== undefined && !isPathSetCompletionNotice(saved.pathSetCompletionNotice))) return null
     return saved as SavedPracticeState

@@ -806,6 +806,16 @@ def build_batch_plan(content_path: Path, progress_path: Path, batch_size: int, r
         question_particle_guides: list[dict[str, object]] = []
         sentence_notes_by_finnish: dict[str, list[dict[str, object]]] = defaultdict(list)
         learning_landmarks: list[dict[str, object]] = []
+        word_graph_sources: dict[str, str] = {}
+        try:
+            word_graph_sources = {
+                source_casefold: source
+                for source, source_casefold in connection.execute(
+                    "SELECT source, source_casefold FROM word_graph_edges GROUP BY source_casefold"
+                )
+            }
+        except sqlite3.OperationalError:
+            pass
         try:
             attach_user_progress(connection, progress_path)
             guide_rows = connection.execute(
@@ -933,6 +943,7 @@ def build_batch_plan(content_path: Path, progress_path: Path, batch_size: int, r
             learning_landmarks = []
         for card in selected_cards:
             source_sentence: str | None = None
+            card_surface = card.base_word
             if card.card_type == "vocabulary":
                 correct_text = " / ".join(vocabulary[card.base_word])
                 distractors = list({
@@ -945,6 +956,7 @@ def build_batch_plan(content_path: Path, progress_path: Path, batch_size: int, r
                 prompt, hint, english_translations = card.base_word, None, []
             else:
                 form_card = next(form for form in forms[card.base_word] if form.card_key == card.target_form)
+                card_surface = form_card.form
                 branch_forms = _profile_options(unlocked_forms[card.base_word], form_card.profile)
                 if form_card.profile == "adjective-comparison":
                     branch_forms = list(dict.fromkeys([card.base_word, *branch_forms]))
@@ -975,7 +987,7 @@ def build_batch_plan(content_path: Path, progress_path: Path, batch_size: int, r
                 if _has_recognized_question_particle(prompt, question_particle_stems):
                     guides.extend(question_particle_guides)
             notes = sentence_notes_by_finnish.get(source_sentence, [])
-            questions.append({"question_id": str(uuid.uuid4()), "card": {"type": card.card_type, "base_word": card.base_word, "target_form": card.target_form}, "score": card.score, "prompt": prompt, "hint": hint, "english_translations": english_translations, "options": options, "correct_option_id": correct_id, "grammar_guides": guides, "sentence_notes": notes, "learning_landmarks": learning_landmarks, "guidance": card_guidance(guides, notes, learning_landmarks, card.score), "journey_explanation": _card_journey_explanation(card, journey_summary)})
+            questions.append({"question_id": str(uuid.uuid4()), "card": {"type": card.card_type, "base_word": card.base_word, "target_form": card.target_form}, "score": card.score, "prompt": prompt, "hint": hint, "english_translations": english_translations, "options": options, "correct_option_id": correct_id, "grammar_guides": guides, "sentence_notes": notes, "learning_landmarks": learning_landmarks, "guidance": card_guidance(guides, notes, learning_landmarks, card.score), "journey_explanation": _card_journey_explanation(card, journey_summary), "word_graph_source": word_graph_sources.get(card_surface.casefold())})
     consume_focus_words(progress_path, [
         card.base_word for card in selected_cards
         if card.card_type == "vocabulary" and card.focus_requested_at is not None

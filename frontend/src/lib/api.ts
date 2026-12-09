@@ -21,6 +21,7 @@ export type QuizQuestion = {
   learning_landmarks: LearningLandmarkSummary[]
   guidance: GuidanceBundle
   journey_explanation: JourneyCardExplanation
+  word_graph_source: string | null
 }
 
 export type JourneyCardExplanation = {
@@ -84,6 +85,7 @@ export type PathSetCompletionNotice = {
 }
 
 export type PracticeReadingBreak = { kind: 'sentences'; sentences: PracticeSentence[]; guidance: GuidanceBundle }
+export type WordGraphNode = { finnish: string; children: { finnish: string; meanings: string[]; navigable: boolean }[] }
 
 export type Stats = {
   activity: {
@@ -252,6 +254,10 @@ export async function fetchBatch(): Promise<QuizQuestion[]> {
 }
 
 export function fetchSentenceBreak(): Promise<PracticeReadingBreak> { return request<PracticeReadingBreak>('/api/practice/sentence-break', { method: 'POST' }) }
+
+export function fetchWordGraph(surface: string): Promise<WordGraphNode> {
+  return request(`/api/word-graph?surface=${encodeURIComponent(surface)}`)
+}
 
 export async function fetchPathSetCompletionNotice(): Promise<PathSetCompletionNotice | null> {
   return (await request<{ notice: PathSetCompletionNotice | null }>('/api/practice/path-set-completion', { method: 'POST' })).notice

@@ -543,6 +543,37 @@ def mark_learning_landmark_seen(content_path: Path, progress_path: Path, landmar
     return True
 
 
+def get_word_graph_node(content_path: Path, surface: str) -> dict[str, object] | None:
+    """Return one authored word-graph node and its immediate children."""
+    try:
+        with open_connection(content_path) as connection:
+            rows = connection.execute(
+                """SELECT edges.source, edges.target,
+                          EXISTS(SELECT 1 FROM word_graph_edges AS next_edges
+                                 WHERE next_edges.source_casefold = edges.target_casefold),
+                          vocabulary_meanings.meaning
+                   FROM word_graph_edges AS edges
+                   LEFT JOIN vocabulary ON vocabulary.finnish = edges.target
+                   LEFT JOIN vocabulary_meanings ON vocabulary_meanings.vocabulary_id = vocabulary.id
+                   WHERE edges.source_casefold = ?
+                   ORDER BY edges.ordinal, vocabulary_meanings.ordinal""",
+                (surface.casefold(),),
+            ).fetchall()
+    except sqlite3.OperationalError:
+        return None
+    if not rows:
+        return None
+    children: list[dict[str, object]] = []
+    for source, target, navigable, meaning in rows:
+        if not children or children[-1]["finnish"] != target:
+            children.append({"finnish": target, "meanings": [], "navigable": bool(navigable)})
+        if meaning is not None:
+            meanings = children[-1]["meanings"]
+            assert isinstance(meanings, list)
+            meanings.append(meaning)
+    return {"finnish": rows[0][0], "children": children}
+
+
 def get_grammar_guide(content_path: Path, progress_path: Path, guide_key: str) -> dict[str, object] | None:
     """Return one imported grammar guide with its durable seen state."""
     try:

@@ -8,7 +8,7 @@ import sqlite3
 import sys
 import tempfile
 import uuid
-from collections import OrderedDict
+from collections import OrderedDict, defaultdict
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Callable
@@ -96,6 +96,7 @@ class ImportReport:
     grammar_guide_file_count: int = 0
     sentence_note_file_count: int = 0
     learning_landmark_file_count: int = 0
+    word_graph_file_count: int = 0
     reading_text_file_count: int = 0
     vocabulary_count: int = 0
     form_count: int = 0
@@ -130,6 +131,7 @@ class ImportReport:
             f"- Grammar-guide files: {self.grammar_guide_file_count}",
             f"- Sentence-note files: {self.sentence_note_file_count}",
             f"- Learning-landmark files: {self.learning_landmark_file_count}",
+            f"- Word-graph files: {self.word_graph_file_count}",
             f"- Generated reading-text files: {self.reading_text_file_count}",
             f"- Recommendation lemma index rebuilt: {'yes' if self.recommendation_lemma_index_rebuilt else 'no'}",
             f"- Imported vocabulary: {self.vocabulary_count}", f"- Imported grammar forms: {self.form_count}",
@@ -243,6 +245,7 @@ class ImportedContent:
     negative_context_surfaces: dict[str, set[str]]
     spoken_mappings: dict[str, str]
     learning_landmarks: list["LearningLandmark"]
+    word_graph_edges: list["WordGraphEdge"]
     report: ImportReport
 
 
@@ -342,6 +345,12 @@ class LearningLandmark:
     summary: str
     examples: tuple[tuple[str, str], ...]
     details_markdown: str
+
+
+@dataclass(frozen=True)
+class WordGraphEdge:
+    source: str
+    target: str
 
 
 @dataclass(frozen=True)
@@ -716,6 +725,72 @@ def _parse_grammar_guides(root: Path, vocabulary: OrderedDict[str, list[str]], r
     return guides
 
 
+def _parse_word_graph(root: Path, report: ImportReport) -> list[WordGraphEdge]:
+    """Read one authored, acyclic graph of Finnish word and form connections."""
+    path = root / "word-graph.md"
+    report.word_graph_file_count = int(path.exists())
+    if not path.exists():
+        return []
+
+    edges: list[WordGraphEdge] = []
+    edges_by_source: dict[str, list[str]] = {}
+    node_labels: dict[str, str] = {}
+    source_lines: dict[str, int] = {}
+    for number, raw_line in _read_lines(path):
+        line = raw_line.strip()
+        if not line or line.startswith("#"):
+            continue
+        if line.count(" - ") != 1:
+            report.fatal_errors.append(f"{path}: line {number}: expected 'source - target / target'")
+            continue
+        source, targets_text = (part.strip() for part in line.split(" - ", 1))
+        targets = [target.strip() for target in targets_text.split("/")]
+        if not source or not all(targets):
+            report.fatal_errors.append(f"{path}: line {number}: graph sources and targets cannot be empty")
+            continue
+        source_key = source.casefold()
+        if source_key in source_lines:
+            report.fatal_errors.append(f"{path}: line {number}: source '{source}' is already defined on line {source_lines[source_key]}")
+            continue
+        source_lines[source_key] = number
+        node_labels.setdefault(source_key, source)
+        target_keys: list[str] = []
+        seen_targets: set[str] = set()
+        for target in targets:
+            target_key = target.casefold()
+            node_labels.setdefault(target_key, target)
+            if target_key == source_key:
+                report.fatal_errors.append(f"{path}: line {number}: graph cannot link '{source}' to itself")
+                continue
+            if target_key in seen_targets:
+                report.fatal_errors.append(f"{path}: line {number}: duplicate target '{target}' for '{source}'")
+                continue
+            seen_targets.add(target_key)
+            target_keys.append(target_key)
+            edges.append(WordGraphEdge(source, target))
+        edges_by_source[source_key] = target_keys
+
+    visiting: list[str] = []
+    visited: set[str] = set()
+
+    def visit(node: str) -> None:
+        if node in visited:
+            return
+        if node in visiting:
+            cycle = visiting[visiting.index(node):] + [node]
+            report.fatal_errors.append(f"{path}: graph cycle detected: {' -> '.join(node_labels[item] for item in cycle)}")
+            return
+        visiting.append(node)
+        for target in edges_by_source.get(node, []):
+            visit(target)
+        visiting.pop()
+        visited.add(node)
+
+    for source in edges_by_source:
+        visit(source)
+    return edges
+
+
 def _parse_sentence_notes(
     root: Path, sentences: OrderedDict[str, list[str]], grammar_guides: list[GrammarGuide], report: ImportReport,
 ) -> list[SentenceNote]:
@@ -1016,6 +1091,9 @@ def parse_content(project_root: Path, *, progress: ProgressReporter | None = Non
     grammar_guides = _parse_grammar_guides(project_root, vocabulary, report)
     learning_landmarks = _parse_learning_landmarks(project_root, learning_sets, learning_paths, report)
     if progress:
+        progress("Reading word graph")
+    word_graph_edges = _parse_word_graph(project_root, report)
+    if progress:
         progress("Reading generated reading texts")
     reading_texts = _parse_reading_texts(project_root, report)
     known_path_keys = {path.key for path in learning_paths}
@@ -1103,7 +1181,7 @@ def parse_content(project_root: Path, *, progress: ProgressReporter | None = Non
     if report.fatal_errors:
         return ImportedContent(
             vocabulary, forms_only_words, OrderedDict((word, []) for word in vocabulary), sentences, SentenceSupportIndex(sentences),
-            reading_texts, frequency_words, {}, learning_sets, learning_paths, grammar_guides, sentence_notes, {}, {}, {}, {}, {}, learning_landmarks, report,
+            reading_texts, frequency_words, {}, learning_sets, learning_paths, grammar_guides, sentence_notes, {}, {}, {}, {}, {}, learning_landmarks, word_graph_edges, report,
         )
 
     government_lemmas = {lemma for guide in grammar_guides for lemma in guide.government_lemmas}
@@ -1199,7 +1277,7 @@ def parse_content(project_root: Path, *, progress: ProgressReporter | None = Non
         frequency_ranks={token: rank for rank, token in enumerate(frequency_words, start=1)},
         sentence_support=sentence_support,
     )
-    return ImportedContent(vocabulary, forms_only_words, forms, sentences, sentence_support, reading_texts, frequency_words, lemma_mappings, learning_sets, learning_paths, grammar_guides, sentence_notes, government_surfaces, imperative_surfaces, possessive_surfaces, negative_surfaces, spoken_mappings, learning_landmarks, report)
+    return ImportedContent(vocabulary, forms_only_words, forms, sentences, sentence_support, reading_texts, frequency_words, lemma_mappings, learning_sets, learning_paths, grammar_guides, sentence_notes, government_surfaces, imperative_surfaces, possessive_surfaces, negative_surfaces, spoken_mappings, learning_landmarks, word_graph_edges, report)
 
 
 SCHEMA = """
@@ -1230,6 +1308,8 @@ CREATE TABLE grammar_guide_prerequisites (guide_key TEXT NOT NULL REFERENCES gra
 CREATE TABLE grammar_guide_spoken_surfaces (guide_key TEXT NOT NULL REFERENCES grammar_guides(key) ON DELETE CASCADE, surface TEXT NOT NULL, standard_surface TEXT NOT NULL, PRIMARY KEY (guide_key, surface));
 CREATE INDEX idx_grammar_guide_spoken_surfaces_surface ON grammar_guide_spoken_surfaces(surface, guide_key);
 CREATE TABLE learning_landmarks (key TEXT PRIMARY KEY, target_type TEXT NOT NULL CHECK (target_type IN ('path', 'set')), target_key TEXT NOT NULL, title TEXT NOT NULL, summary TEXT NOT NULL, examples_json TEXT NOT NULL, details_markdown TEXT NOT NULL, UNIQUE(target_type, target_key));
+CREATE TABLE word_graph_edges (source TEXT NOT NULL, source_casefold TEXT NOT NULL, target TEXT NOT NULL, target_casefold TEXT NOT NULL, ordinal INTEGER NOT NULL, PRIMARY KEY (source_casefold, target_casefold), UNIQUE(source_casefold, ordinal));
+CREATE INDEX idx_word_graph_edges_target ON word_graph_edges(target_casefold);
 CREATE TABLE sentences (id INTEGER PRIMARY KEY, finnish TEXT NOT NULL UNIQUE);
 CREATE TABLE sentence_translations (sentence_id INTEGER NOT NULL REFERENCES sentences(id) ON DELETE CASCADE, english TEXT NOT NULL, ordinal INTEGER NOT NULL, PRIMARY KEY (sentence_id, english));
 CREATE INDEX idx_sentence_translations_sentence ON sentence_translations(sentence_id);
@@ -1269,6 +1349,16 @@ def _build_database(path: Path, content: ImportedContent, revision: str) -> None
                 [(learning_set.key, vocabulary_ids[word]) for learning_set in content.learning_sets for word in learning_set.words],
             )
             connection.executemany("INSERT INTO learning_landmarks (key, target_type, target_key, title, summary, examples_json, details_markdown) VALUES (?, ?, ?, ?, ?, ?, ?)", [(item.key, item.target_type, item.target_key, item.title, item.summary, json.dumps(item.examples, ensure_ascii=False), item.details_markdown) for item in content.learning_landmarks])
+            source_ordinals: dict[str, int] = defaultdict(int)
+            word_graph_rows = []
+            for edge in content.word_graph_edges:
+                source_key = edge.source.casefold()
+                word_graph_rows.append((edge.source, source_key, edge.target, edge.target.casefold(), source_ordinals[source_key]))
+                source_ordinals[source_key] += 1
+            connection.executemany(
+                "INSERT INTO word_graph_edges (source, source_casefold, target, target_casefold, ordinal) VALUES (?, ?, ?, ?, ?)",
+                word_graph_rows,
+            )
             connection.executemany(
                 "INSERT INTO learning_paths (key, title, grammar_thresholds_json) VALUES (?, ?, ?)",
                 [(learning_path.key, learning_path.title, json.dumps(learning_path.grammar_thresholds)) for learning_path in content.learning_paths],

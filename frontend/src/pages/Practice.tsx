@@ -1,7 +1,7 @@
 import { Fragment, useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 
-import { acknowledgePathSetCompletion, continueActiveLearningPath, fetchBatch, fetchContentVersion, fetchLearningSets, fetchPathSetCompletionNotice, fetchSentenceBreak, markGrammarGuideSeen, markLearningLandmarkSeen, type GrammarGuideSummary, type PathSetCompletionNotice, type PracticeReadingBreak, type QuizQuestion, resetMastery, submitAnswer } from '../lib/api'
+import { acknowledgePathSetCompletion, continueActiveLearningPath, fetchBatch, fetchContentVersion, fetchLearningSets, fetchPathSetCompletionNotice, fetchSentenceBreak, fetchWordGraph, markGrammarGuideSeen, markLearningLandmarkSeen, type GrammarGuideSummary, type PathSetCompletionNotice, type PracticeReadingBreak, type QuizQuestion, type WordGraphNode, resetMastery, submitAnswer } from '../lib/api'
 import { automaticGuidance, guidanceKey, landmarkReminders, onDemandGuidance, type HelpGuidanceItem } from '../lib/guidance'
 import { englishNominalCue } from '../lib/nominalCues'
 import { cardKey, clearPracticeState, loadPracticeState, randomSentenceBreakInterval, savePracticeState, type SavedAnswer } from '../lib/queue'
@@ -61,6 +61,11 @@ export default function Practice() {
   const [selectedSentenceHelpKey, setSelectedSentenceHelpKey] = useState<string | null>(null)
   const [activeSentenceHelpItems, setActiveSentenceHelpItems] = useState<HelpGuidanceItem[]>([])
   const [journeyHelpOpen, setJourneyHelpOpen] = useState(false)
+  const [wordGraph, setWordGraph] = useState<WordGraphNode | null>(null)
+  const [wordGraphHistory, setWordGraphHistory] = useState<WordGraphNode[]>([])
+  const [wordGraphOpen, setWordGraphOpen] = useState(false)
+  const [wordGraphLoading, setWordGraphLoading] = useState(false)
+  const [wordGraphError, setWordGraphError] = useState<string | null>(null)
   const refillInFlight = useRef(false)
   const initialLoadInFlight = useRef(false)
   const initializationInFlight = useRef(false)
@@ -97,10 +102,14 @@ export default function Practice() {
     setSelectedQuestionHelpKey(null)
     setIntroducedGuidanceQuestionId(null)
     setJourneyHelpOpen(false)
+    setWordGraph(null)
+    setWordGraphHistory([])
+    setWordGraphOpen(false)
+    setWordGraphError(null)
   }, [current?.question_id])
 
   useEffect(() => {
-    if (contentRevision && (queue.length || readingBreak || pathSetCompletionNotice)) savePracticeState({ schemaVersion: 18, contentRevision, queue, capacity: Math.max(capacity, queue.length), quizzesSinceSentenceBreak, nextSentenceBreakAt, ...(answer ? { currentAnswer: answer } : {}), ...(readingBreak ? { readingBreak } : {}), ...(pathSetCompletionNotice ? { pathSetCompletionNotice } : {}) })
+    if (contentRevision && (queue.length || readingBreak || pathSetCompletionNotice)) savePracticeState({ schemaVersion: 19, contentRevision, queue, capacity: Math.max(capacity, queue.length), quizzesSinceSentenceBreak, nextSentenceBreakAt, ...(answer ? { currentAnswer: answer } : {}), ...(readingBreak ? { readingBreak } : {}), ...(pathSetCompletionNotice ? { pathSetCompletionNotice } : {}) })
     else if (!loading) clearPracticeState()
   }, [answer, capacity, contentRevision, loading, nextSentenceBreakAt, queue, quizzesSinceSentenceBreak, readingBreak, pathSetCompletionNotice])
 
@@ -206,7 +215,7 @@ export default function Practice() {
     if (!current || answer) return
     const pending: SavedAnswer = { questionId: current.question_id, selectedOptionId: optionId, attemptId: crypto.randomUUID(), submitted: false }
     setAnswer(pending)
-    if (contentRevision) savePracticeState({ schemaVersion: 18, contentRevision, queue, capacity, quizzesSinceSentenceBreak, nextSentenceBreakAt, currentAnswer: pending, ...(readingBreak ? { readingBreak } : {}), ...(pathSetCompletionNotice ? { pathSetCompletionNotice } : {}) })
+    if (contentRevision) savePracticeState({ schemaVersion: 19, contentRevision, queue, capacity, quizzesSinceSentenceBreak, nextSentenceBreakAt, currentAnswer: pending, ...(readingBreak ? { readingBreak } : {}), ...(pathSetCompletionNotice ? { pathSetCompletionNotice } : {}) })
     void submitPendingAnswer(current, pending)
   }
 
@@ -251,6 +260,51 @@ export default function Practice() {
     if (!automaticLandmark || !current) return
     try { await markLearningLandmarkSeen(automaticLandmark.key); setAcknowledgedGuidanceKeys((keys) => new Set(keys).add(guidanceKey({ source: 'landmark', key: automaticLandmark.key }))); setIntroducedGuidanceQuestionId(current.question_id); setQueue((items) => items.map((question) => ({ ...question, learning_landmarks: question.learning_landmarks.map((item) => item.key === automaticLandmark.key ? { ...item, seen: true } : item) }))); setError(null) }
     catch (caught) { setError(caught instanceof Error ? caught.message : 'Unable to save that you read this introduction.') }
+  }
+
+  const openWordGraph = async () => {
+    if (!current?.word_graph_source) return
+    setWordGraphOpen(true)
+    setWordGraphLoading(true)
+    setWordGraphError(null)
+    try {
+      setWordGraph(await fetchWordGraph(current.word_graph_source))
+      setWordGraphHistory([])
+    } catch (caught) {
+      setWordGraphError(caught instanceof Error ? caught.message : 'Unable to load this word map.')
+    } finally {
+      setWordGraphLoading(false)
+    }
+  }
+
+  const navigateWordGraph = async (surface: string) => {
+    if (!wordGraph) return
+    setWordGraphLoading(true)
+    setWordGraphError(null)
+    try {
+      const nextNode = await fetchWordGraph(surface)
+      setWordGraphHistory((history) => [...history, wordGraph])
+      setWordGraph(nextNode)
+    } catch (caught) {
+      setWordGraphError(caught instanceof Error ? caught.message : 'Unable to load this word map.')
+    } finally {
+      setWordGraphLoading(false)
+    }
+  }
+
+  const closeWordGraph = () => {
+    setWordGraphOpen(false)
+    setWordGraph(null)
+    setWordGraphHistory([])
+    setWordGraphError(null)
+  }
+
+  const goBackInWordGraph = () => {
+    setWordGraphHistory((history) => {
+      const previous = history[history.length - 1]
+      if (previous) setWordGraph(previous)
+      return history.slice(0, -1)
+    })
   }
 
   const dismissPathSetCompletion = async () => {
@@ -375,6 +429,7 @@ export default function Practice() {
       {error && <p className="error" role="alert">{error}</p>}
       <div className="grammar-guide-actions"><Link className="text-button" to={`/grammar-guides/${automaticGuide.key}`}>Learn more</Link><button className="button" onClick={() => void continueGrammarGuide()}>Continue to question</button></div>
     </section> : <>
+    {current.word_graph_source && <button aria-label={`View word map for ${current.word_graph_source}`} className="word-graph-help" onClick={() => void openWordGraph()} type="button"><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="5" cy="5" r="2" /><circle cx="19" cy="5" r="2" /><circle cx="19" cy="19" r="2" /><path d="M7 5h5a5 5 0 0 1 5 5v7" /><path d="M17 10l2-2 2 2" /></svg></button>}
     {questionHelpItems.length > 0 && <button aria-label={questionHelpItems.length === 1 ? `Help: ${questionHelpItems[0].source === 'guide' ? questionHelpItems[0].guide.title : questionHelpItems[0].note.title}` : 'Grammar tips'} className="grammar-guide-help" onClick={() => { setSelectedQuestionHelpKey(questionHelpItems.length === 1 ? `${questionHelpItems[0].source}:${questionHelpItems[0].key}` : null); setQuestionHelpOpen(true) }} type="button">?</button>}
     {nominalPrompt ? <div className="nominal-prompt">
       <p className="nominal-base">{current.hint}</p>
@@ -402,6 +457,7 @@ export default function Practice() {
     })}</div>
     {answer && <div className="feedback" role="status">{result ? <><p>{result.correct ? 'Correct!' : 'Not quite — the correct answer is highlighted.'}</p><button className="text-button" onClick={() => void reset()}>Reset mastery</button><button className="button next-button" onClick={() => void next()}>Next</button></> : <><p>Saving your answer…</p>{error && <button className="button" onClick={() => void submitPendingAnswer(current, answer)}>Retry submission</button>}</>}</div>}
     {questionHelpOpen && <div className="grammar-guide-dialog-backdrop" role="presentation" onClick={() => setQuestionHelpOpen(false)}><section aria-labelledby="grammar-guide-help-title" aria-modal="true" className="grammar-guide-dialog" onClick={(event) => event.stopPropagation()} role="dialog"><button aria-label="Close grammar help" className="grammar-guide-close" onClick={() => setQuestionHelpOpen(false)} type="button">×</button>{selectedQuestionHelp ? selectedQuestionHelp.source === 'guide' ? <><p className="eyebrow">Grammar tip</p><h2 id="grammar-guide-help-title">{selectedQuestionHelp.guide.title}</h2><p>{selectedQuestionHelp.guide.summary}</p><div className="grammar-guide-examples">{selectedQuestionHelp.guide.examples.map((example) => <p key={example.finnish}><strong>{example.finnish}</strong><span>{example.english}</span></p>)}</div>{questionHelpItems.length > 1 && <button className="text-button" onClick={() => setSelectedQuestionHelpKey(null)} type="button">All grammar tips</button>}<Link className="text-button" to={`/grammar-guides/${selectedQuestionHelp.guide.key}`}>Learn more</Link></> : <><p className="eyebrow">Sentence note</p><h2 id="grammar-guide-help-title">{selectedQuestionHelp.note.title}</h2><p>{selectedQuestionHelp.note.summary}</p><div className="grammar-guide-body">{sentenceNoteBody(selectedQuestionHelp.note.details_markdown)}</div>{questionHelpItems.length > 1 && <button className="text-button" onClick={() => setSelectedQuestionHelpKey(null)} type="button">All grammar tips</button>}<Link className="text-button" to={`/grammar-guides/${selectedQuestionHelp.note.guide_key}`}>Learn more about this grammar</Link></> : <><p className="eyebrow">Grammar tips</p><h2 id="grammar-guide-help-title">Helpful reminders</h2><div className="grammar-guide-choice-list">{questionHelpItems.map((item) => <button key={`${item.source}:${item.key}`} onClick={() => setSelectedQuestionHelpKey(`${item.source}:${item.key}`)} type="button"><strong>{item.source === 'guide' ? item.guide.title : item.note.title}</strong>{item.source === 'guide' && !item.guide.seen && <span>New</span>}</button>)}</div></>}</section></div>}
+    {wordGraphOpen && <div className="grammar-guide-dialog-backdrop" role="presentation" onClick={closeWordGraph}><section aria-labelledby="word-graph-title" aria-modal="true" className="grammar-guide-dialog word-graph-dialog" onClick={(event) => event.stopPropagation()} role="dialog"><button aria-label="Close word map" className="grammar-guide-close" onClick={closeWordGraph} type="button">×</button><p className="eyebrow">Word map</p>{wordGraphLoading ? <p>Loading word connections…</p> : wordGraphError ? <p className="error" role="alert">{wordGraphError}</p> : wordGraph ? <><h2 id="word-graph-title">{wordGraph.finnish}</h2><div className="word-graph-children">{wordGraph.children.map((child) => <article key={child.finnish}>{child.navigable ? <button onClick={() => void navigateWordGraph(child.finnish)} type="button"><strong>{child.finnish}</strong><span>View connections</span></button> : <strong>{child.finnish}</strong>}{child.meanings.length > 0 && <small>{child.meanings.join(' / ')}</small>}</article>)}</div>{wordGraphHistory.length > 0 && <button className="text-button" onClick={goBackInWordGraph} type="button">Back</button>}</> : null}</section></div>}
     {journeyHelpOpen && <div className="grammar-guide-dialog-backdrop" role="presentation" onClick={() => setJourneyHelpOpen(false)}><section aria-labelledby="journey-card-help-title" aria-modal="true" className="grammar-guide-dialog" onClick={(event) => event.stopPropagation()} role="dialog"><button aria-label="Close card explanation" className="grammar-guide-close" onClick={() => setJourneyHelpOpen(false)} type="button">×</button><p className="eyebrow">Learning journey</p><h2 id="journey-card-help-title">Why this card?</h2><p><strong>{current.journey_explanation.mode_label}:</strong> {current.journey_explanation.scope_label}</p><p>{current.journey_explanation.reason}</p></section></div>}
     </>}
   </section>
