@@ -1024,7 +1024,7 @@ ateria - meal
 lenkki - a run / a walk
 työterveyshuolto - occupational health care
 mielenterveyspalvelut - mental health services
-neuvoa - to advise
+neuvoa - to advise / counsel / guide / direct
 potilastiedot - patient records
 erikoissairaanhoito - specialised medical care
 omavastuuosuus - patient co-payment
@@ -1335,7 +1335,7 @@ mennessä - by (a time)
 verkkopankki - online banking
 lomake - form
 maksuton - free of charge
-neuvonta - advisory service / guidance
+
 ravintola - restaurant
 bussiasema - bus station
 kauppakeskus - shopping centre
@@ -1556,7 +1556,7 @@ raitiovaunu - tram
 vaihtaa - to change / to exchange
 tullit - customs duties / tariffs
 laituri - platform / pier
-nähtävyys - sight/attraction
+
 laiva - ship/ferry
 varaus - reservation / booking
 lento - flight
@@ -3631,3 +3631,54 @@ laitos - institution / facility, utility / plant
 katkaista puhelu - to hang up
 katkaista yhteys - to disconnect
 katkaista virta - to switch off
+neuvoa-antava - consulting / advisory
+neuvo - advice / resource / caution / tip
+neuvonta - advice / information / counseling / information desk / advisory service / guidance
+neuvonantaja - adviser / counselor / advisor
+
+kirjo - spectrum / rainbow
+kirjoitusvirhe - misspelling / typo
+kirjoituspöytä - bureau / (writing) desk/table
+kirjoituskone - typewriter
+jäsenmaa - member country/state
+jäsenvaltio - member state
+nähtävästi - apparently / seemingly
+nähtävä - worth seeing
+nähtävyys - (tourist) attraction / place of interest
+nähtävissä oleva - visible
+nähtävyyksien katselu - sightseeing
+nähdäkseni - as far as I can see / in my view
+nähdä unta - to dream
+nähdä ennalta - foresee
+tahdon - I do
+tahdonvoima - willpower
+tahto - will / volition
+hyvä tahto - goodwill
+tahtominen - volition
+tahtoa - to want / desire / wish
+tahtomatta - unintentionally
+tahtomattaan - involuntarily
+eniten - most
+perustaa yhtiö - incorporate
+perustaa perhe - start a family
+perusta - base / foundation / basis / fundamental
+perustaja - founder / originator
+perustajajäsen - founding member
+perustaminen - perustaminen / foundation / inception
+katkaista - to cut, cut off, sever, split, disconnect / to interrupt, cut short, break off, truncate / to break, amputate
+älykäs - intelligent
+älykkyys - intelligence
+jäsen - limb, member / member / synonym of termi
+jäsentää - to parse, construe / to parse / to analyze
+jäsenyys - membership
+jäsenmaksu - membership fee, dues, subscription
+kevyt - light / light, lightweight / light, easy, agile, nimble
+kumpi - which one
+jänis - hare / mountain hare / stowaway
+kilpikonna - turtle, tortoise / tortoise / turtle, testudo
+kilpi - shield / sign / escutcheon
+perustaso - base level, basic level
+vuosisata - century
+21 vuosisata - 21st century
+vuosituhat - millennium
+vuosikymmen - decade
