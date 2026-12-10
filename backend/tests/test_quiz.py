@@ -9,6 +9,7 @@ from fractions import Fraction
 from pathlib import Path
 
 from backend.app.db import get_learning_journey_summary, get_practice_context_revision, initialize_progress_database, list_focus_words, mark_grammar_guide_seen, record_answer, request_focus_word, set_active_learning_path, set_active_learning_set
+from backend.app.guidance import reading_break_guidance
 from backend.app.models import CardReference
 from backend.app.quiz import Candidate, _context_support, _government_guide_keys, _load_content, _select_diverse_new_vocabulary, _select_new_forms, _select_prior_set_base_vocabulary, _sentence_break_weight, _sentence_weight, build_batch, build_sentence_break, select_candidates
 from backend.pipeline import run_import
@@ -929,6 +930,64 @@ class GrammarBatchTests(unittest.TestCase):
 
         self.assertEqual(question["prompt"], "Oletko ____?")
         self.assertEqual([(guide["key"], guide["sentence_specific"]) for guide in question["grammar_guides"]], [("question-particle", True)])
+
+    def test_sentence_surface_guide_introduces_once_in_clozes_and_reading_breaks(self) -> None:
+        (self.root / "sentences" / "lesson.txt").write_text(
+            "Talossa asun vieläkin. - I still live in the house.\n", encoding="utf-8"
+        )
+        directory = self.root / "grammar-guides"
+        directory.mkdir()
+        (directory / "emphasis.md").write_text(
+            "---\nid: emphasis-particle-kin\nkind: awareness\nsentence: surfaces\n"
+            "surfaces: vieläkin, minäkin\nsummary: Notice -kin.\n"
+            "example: Talossa asun vieläkin. | I still live in the house.\n"
+            "example: Minäkin opiskelen suomea. | I study Finnish too.\n---\n\n# Emphasis particle\n",
+            encoding="utf-8",
+        )
+        self.activate_journey((1, 2))
+        self.master_words(self.core_nouns)
+        self.master_form("talo", "nominal:inessive")
+
+        question = next(
+            item for item in build_batch(self.content, self.progress, 100, random.Random(3))
+            if item["card"] == {"type": "word_form", "base_word": "talo", "target_form": "nominal:inessive"}
+        )
+        self.assertEqual(question["prompt"], "____ asun vieläkin.")
+        self.assertEqual([(guide["key"], guide["sentence_specific"]) for guide in question["grammar_guides"]], [("emphasis-particle-kin", True)])
+        self.assertEqual(question["guidance"]["automatic"], [{"source": "guide", "key": "emphasis-particle-kin"}])
+
+        reading_break = build_sentence_break(self.content, self.progress, limit=1, rng=random.Random(3))
+        self.assertEqual([(guide["key"], guide["sentence_specific"]) for guide in reading_break[0]["grammar_guides"]], [("emphasis-particle-kin", True)])
+        self.assertEqual(reading_break_guidance(reading_break)["automatic"], [{"source": "guide", "key": "emphasis-particle-kin"}])
+
+        self.assertTrue(mark_grammar_guide_seen(self.content, self.progress, "emphasis-particle-kin"))
+        repeated = next(
+            item for item in build_batch(self.content, self.progress, 100, random.Random(3))
+            if item["card"] == {"type": "word_form", "base_word": "talo", "target_form": "nominal:inessive"}
+        )
+        self.assertEqual(repeated["guidance"]["automatic"], [])
+
+    def test_sentence_surface_guide_does_not_match_an_unapproved_kin_lookalike(self) -> None:
+        (self.root / "sentences" / "lesson.txt").write_text("Jokin on talossa. - Something is in the house.\n", encoding="utf-8")
+        directory = self.root / "grammar-guides"
+        directory.mkdir()
+        (directory / "emphasis.md").write_text(
+            "---\nid: emphasis-particle-kin\nkind: awareness\nsentence: surfaces\n"
+            "surfaces: vieläkin\nsummary: Notice -kin.\n"
+            "example: Talossa asun vieläkin. | I still live in the house.\n"
+            "example: Minäkin opiskelen suomea. | I study Finnish too.\n---\n\n# Emphasis particle\n",
+            encoding="utf-8",
+        )
+        self.activate_journey((1, 2))
+        self.master_words(self.core_nouns)
+        self.master_form("talo", "nominal:inessive")
+
+        question = next(
+            item for item in build_batch(self.content, self.progress, 100, random.Random(3))
+            if item["card"] == {"type": "word_form", "base_word": "talo", "target_form": "nominal:inessive"}
+        )
+        self.assertEqual(question["prompt"], "Jokin on ____.")
+        self.assertEqual(question["grammar_guides"], [])
 
     def test_negative_imperative_guide_waits_for_its_affirmative_prerequisite(self) -> None:
         (self.root / "sentences" / "lesson.txt").write_text("Älä tee sitä talossa. - Do not do that in the house.\n", encoding="utf-8")

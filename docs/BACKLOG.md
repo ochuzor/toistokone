@@ -21,6 +21,7 @@
     Journey progress and optional branching should work.
 
 ## Completed
+- [x] Add a recognition-only, sentence-aware `-kin` emphasis guide
 - [x] Add an authored, on-demand word graph to Practice
 - [x] Accelerate multiword Content Health support matching
 - [x] Make reading-path generation handle fixed phrases, source overrides, and non-vocabulary text

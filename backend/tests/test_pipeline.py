@@ -328,6 +328,27 @@ class PipelineTests(unittest.TestCase):
         health = get_content_health(self.root / "data" / "content.sqlite")
         self.assertNotIn("Onko talo suuri?", [finding.finnish for finding in health.untracked_sentences])
 
+    def test_sentence_surface_guide_persists_only_curated_tokens(self) -> None:
+        self.write_sources("talo - house\n", {"lesson.txt": "Talo on vieläkin suuri. - The house is still big.\nJokin on talossa. - Something is in the house.\n"})
+        directory = self.root / "grammar-guides"
+        directory.mkdir()
+        (directory / "emphasis.md").write_text(
+            "---\nid: emphasis-particle-kin\nkind: awareness\nsentence: surfaces\n"
+            "surfaces: vieläkin, minäkin\nsummary: Notice -kin.\n"
+            "example: Talo on vieläkin suuri. | The house is still big.\n"
+            "example: Minäkin opiskelen suomea. | I study Finnish too.\n---\n\n# Emphasis particle\n",
+            encoding="utf-8",
+        )
+
+        run_import(self.root)
+
+        with open_connection(self.root / "data" / "content.sqlite") as database:
+            surfaces = database.execute(
+                "SELECT surface FROM grammar_guide_sentence_surfaces WHERE guide_key = ? ORDER BY surface",
+                ("emphasis-particle-kin",),
+            ).fetchall()
+        self.assertEqual(surfaces, [("minäkin",), ("vieläkin",)])
+
     def test_negative_context_guides_import_verified_multiword_surfaces_and_prerequisites(self) -> None:
         self.write_sources(
             "tehdä - to do\n",

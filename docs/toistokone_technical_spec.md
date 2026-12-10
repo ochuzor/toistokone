@@ -262,6 +262,9 @@ them and practice exposes the guide only after each prerequisite has been
 acknowledged. Negative conditional, present passive, and imperative patterns
 use this mechanism and their verified
 multi-word surfaces are also treated as tracked by Content Health.
+`sentence: surfaces` pairs with a curated comma-separated `surfaces` list of
+exact case-folded sentence tokens. This supports recognition-only patterns such
+as `-kin` without unreliable suffix matching.
 The content database stores guide text and its form associations. The pipeline
 rejects malformed metadata, duplicate IDs, missing examples, and
 unsupported form keys during preflight. `users.sqlite` stores a user-scoped guide key and

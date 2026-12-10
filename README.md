@@ -353,6 +353,25 @@ triggers to exact dictionary base words; this is useful for a focused comparison
 such as *vuonna* versus *vuodessa* without showing it for every essive or
 inessive card.
 
+For a recognition-only pattern in contextual sentences, use `sentence: surfaces`
+and a curated comma-separated list of exact tokens. The guide can introduce
+once in a matching score-3 cloze or reading break, then remains under `?`:
+
+```md
+---
+id: emphasis-particle-kin
+kind: awareness
+sentence: surfaces
+surfaces: vieläkin, minäkin, sekin
+summary: The small ending -kin adds emphasis.
+example: Se vauva nukkuu vieläkin. | That baby is still sleeping, even now.
+example: Minäkin opiskelen suomea. | I am studying Finnish too.
+---
+```
+
+Only the supplied exact tokens match. This deliberately avoids broad suffix
+matching, so a lookalike such as *jokin* does not activate the `-kin` guide.
+
 ### Sentence grammar notes
 
 For a short explanation tied to one curated sentence, add a direct-child

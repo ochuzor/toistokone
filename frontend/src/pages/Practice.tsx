@@ -74,6 +74,10 @@ export default function Practice() {
   const current = queue[0]
   const result = answer?.result
   const score = result?.score_after ?? current?.score ?? 0
+  const correctOption = current && result ? current.options.find((option) => option.id === result.correct_option_id) : null
+  const completedClozeSentence = current?.card.type === 'word_form' && current.hint === null && correctOption && current.prompt.includes('____')
+    ? current.prompt.split('____').join(correctOption.text)
+    : null
   const isNominalPrompt = current?.card.type === 'word_form' && (current.card.target_form.startsWith('nominal:') || current.card.target_form.startsWith('nominal-plural:')) && !!current.hint
   const isPassivePrompt = current?.card.type === 'word_form' && current.card.target_form === 'verb:present-passive' && !!current.hint
   const isAdjectiveComparisonPrompt = current?.card.type === 'word_form' && current.card.target_form.startsWith('adjective:') && !!current.hint
@@ -445,6 +449,7 @@ export default function Practice() {
       <p className={tenseLabel ? 'prompt verb-person-prompt' : 'prompt'}>{current.prompt}</p>
       {tenseLabel && <p className="verb-tense">{tenseLabel}</p>}
     </div>}
+    {completedClozeSentence && <p className="translations completed-cloze-sentence">{completedClozeSentence}</p>}
     {current.english_translations.length > 0 && <p className="translations">{current.english_translations.join(' / ')}</p>}
     <button className="text-button journey-card-help" onClick={() => setJourneyHelpOpen(true)} type="button">Why this card?</button>
     {error && <p className="error" role="alert">{error}</p>}

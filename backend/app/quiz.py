@@ -566,6 +566,7 @@ def build_sentence_break(
             token for (surface,) in mastered_rows if surface and (token := _single_token(surface)) is not None
         ]
         spoken_guides_by_surface: dict[str, list[dict[str, object]]] = defaultdict(list)
+        sentence_guides_by_surface: dict[str, list[dict[str, object]]] = defaultdict(list)
         sentence_notes_by_finnish: dict[str, list[dict[str, object]]] = defaultdict(list)
         try:
             spoken_rows = connection.execute(
@@ -594,6 +595,34 @@ def build_sentence_break(
                     "examples": [{"finnish": finnish, "english": english} for finnish, english in json.loads(examples_json)],
                     "seen": bool(seen), "sentence_specific": True,
                 })
+        try:
+            sentence_guide_rows = connection.execute(
+                """SELECT grammar_guide_sentence_surfaces.surface,
+                          grammar_guides.key, grammar_guides.kind, grammar_guides.title,
+                          grammar_guides.summary, grammar_guides.examples_json,
+                          grammar_guide_progress.guide_key IS NOT NULL
+                   FROM grammar_guide_sentence_surfaces
+                   JOIN grammar_guides ON grammar_guides.key = grammar_guide_sentence_surfaces.guide_key
+                   LEFT JOIN user_grammar_guide_progress AS grammar_guide_progress
+                     ON grammar_guide_progress.guide_key = grammar_guides.key
+                   WHERE grammar_guides.sentence_trigger = 'surfaces'
+                     AND NOT EXISTS (
+                       SELECT 1
+                       FROM grammar_guide_prerequisites
+                       LEFT JOIN user_grammar_guide_progress AS prerequisite_progress
+                         ON prerequisite_progress.guide_key = grammar_guide_prerequisites.prerequisite_guide_key
+                       WHERE grammar_guide_prerequisites.guide_key = grammar_guides.key
+                         AND prerequisite_progress.guide_key IS NULL
+                   )"""
+            ).fetchall()
+        except sqlite3.OperationalError:
+            sentence_guide_rows = []
+        for surface, key, kind, title, summary, examples_json, seen in sentence_guide_rows:
+            sentence_guides_by_surface[surface].append({
+                "key": key, "kind": kind, "title": title, "summary": summary,
+                "examples": [{"finnish": finnish, "english": english} for finnish, english in json.loads(examples_json)],
+                "seen": bool(seen), "sentence_specific": True,
+            })
         try:
             note_rows = connection.execute(
                 """SELECT sentences.finnish, sentence_notes.key, sentence_notes.guide_key,
@@ -692,16 +721,11 @@ def build_sentence_break(
             translations = [english for (english,) in connection.execute(
                 "SELECT english FROM sentence_translations WHERE sentence_id = ? ORDER BY ordinal", (sentence_id,)
             )]
-            guide_keys = {
-                guide["key"]
-                for token in sentence_token_sets[sentence_id]
-                for guide in spoken_guides_by_surface.get(token, [])
-            }
             guides = [
                 guide
                 for token in sentence_token_sets[sentence_id]
-                for guide in spoken_guides_by_surface.get(token, [])
-                if guide["key"] in guide_keys
+                for guide_map in (spoken_guides_by_surface, sentence_guides_by_surface)
+                for guide in guide_map.get(token, [])
             ]
             deduplicated_guides = list({str(guide["key"]): guide for guide in guides}.values())
             result.append({

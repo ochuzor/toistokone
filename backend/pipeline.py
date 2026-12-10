@@ -27,6 +27,7 @@ LEARNING_SET_ID_PATTERN = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
 SENTENCE_GUIDE_TRIGGERS = frozenset({
     "imperative", "possessive", "spoken", "question-particle",
     "negative-conditional", "negative-passive", "negative-imperative",
+    "surfaces",
 })
 SUPPORTED_GRAMMAR_GUIDE_FORMS = frozenset({
     "nominal:genitive",
@@ -288,6 +289,7 @@ class GrammarGuide:
     government_lemmas: tuple[str, ...] = ()
     target_words: tuple[str, ...] = ()
     sentence_trigger: str | None = None
+    sentence_surfaces: tuple[str, ...] = ()
     prerequisite_guide_keys: tuple[str, ...] = ()
 
 
@@ -639,8 +641,8 @@ def _parse_grammar_guides(root: Path, vocabulary: OrderedDict[str, list[str]], r
                     fields["verbs"] = f"{fields['verbs']},{line[6:].strip()}".strip(",")
                 elif ": " in line:
                     field, value = line.split(": ", 1)
-                    if field not in {"id", "kind", "form", "triggers", "words", "sentence", "requires", "summary"} or not value.strip() or field in fields:
-                        report.fatal_errors.append(f"{path}: line {number}: expected unique id, kind, form, triggers, words, sentence, requires, summary, or example metadata")
+                    if field not in {"id", "kind", "form", "triggers", "words", "sentence", "surfaces", "requires", "summary"} or not value.strip() or field in fields:
+                        report.fatal_errors.append(f"{path}: line {number}: expected unique id, kind, form, triggers, words, sentence, surfaces, requires, summary, or example metadata")
                     else:
                         fields[field] = value.strip()
                 else:
@@ -666,6 +668,7 @@ def _parse_grammar_guides(root: Path, vocabulary: OrderedDict[str, list[str]], r
         target_form = fields.get("form")
         trigger_forms = tuple(part.strip() for part in fields.get("triggers", "").split(",") if part.strip())
         target_words = tuple(part.strip() for part in fields.get("words", "").split(",") if part.strip())
+        sentence_surfaces = tuple(part.strip().casefold() for part in fields.get("surfaces", "").split(",") if part.strip())
         government_lemmas = tuple(part.strip().casefold() for part in fields.get("verbs", "").split(",") if part.strip())
         sentence_trigger = fields.get("sentence")
         prerequisite_guide_keys = tuple(part.strip() for part in fields.get("requires", "").split(",") if part.strip())
@@ -692,6 +695,15 @@ def _parse_grammar_guides(root: Path, vocabulary: OrderedDict[str, list[str]], r
             report.fatal_errors.append(f"{path}: verb-government entries require an awareness guide")
         if sentence_trigger is not None and (kind != "awareness" or sentence_trigger not in SENTENCE_GUIDE_TRIGGERS):
             report.fatal_errors.append(f"{path}: sentence guides require awareness kind and a supported sentence trigger")
+        if sentence_surfaces and sentence_trigger != "surfaces":
+            report.fatal_errors.append(f"{path}: surfaces require 'sentence: surfaces'")
+        if sentence_trigger == "surfaces" and not sentence_surfaces:
+            report.fatal_errors.append(f"{path}: 'sentence: surfaces' requires one or more surfaces")
+        if len(set(sentence_surfaces)) != len(sentence_surfaces):
+            report.fatal_errors.append(f"{path}: guide surfaces must be unique")
+        for surface in sentence_surfaces:
+            if _single_token(surface) is None:
+                report.fatal_errors.append(f"{path}: guide surface '{surface}' must be one Finnish word")
         if len(set(government_lemmas)) != len(government_lemmas):
             report.fatal_errors.append(f"{path}: verb-government lemmas must be unique")
         invalid_triggers = [form for form in trigger_forms if form not in SUPPORTED_GRAMMAR_GUIDE_FORMS]
@@ -714,7 +726,7 @@ def _parse_grammar_guides(root: Path, vocabulary: OrderedDict[str, list[str]], r
             report.fatal_errors.append(f"{path}: expected a '# Title' heading")
         effective_triggers = (target_form,) if kind == "form" and target_form in SUPPORTED_GRAMMAR_GUIDE_FORMS else trigger_forms
         if key and kind in {"form", "awareness"} and (effective_triggers or sentence_trigger in SENTENCE_GUIDE_TRIGGERS) and not invalid_triggers and title and "summary" in fields and len(examples) >= 2 and known_ids.get(key, (None,))[0] == path:
-            guides.append(GrammarGuide(key, kind, effective_triggers, title, fields["summary"], tuple(examples), "\n".join(details).strip(), government_lemmas, target_words, sentence_trigger, prerequisite_guide_keys))
+            guides.append(GrammarGuide(key, kind, effective_triggers, title, fields["summary"], tuple(examples), "\n".join(details).strip(), government_lemmas, target_words, sentence_trigger, sentence_surfaces, prerequisite_guide_keys))
     guide_keys = {guide.key for guide in guides}
     for guide in guides:
         for prerequisite in guide.prerequisite_guide_keys:
@@ -1430,14 +1442,20 @@ def _build_database(path: Path, content: ImportedContent, revision: str) -> None
                 "INSERT INTO grammar_guide_possessive_surfaces (guide_key, surface) VALUES (?, ?)",
                 list({(guide.key, surface) for guide in content.grammar_guides if guide.sentence_trigger == "possessive" for surfaces in content.possessive_form_surfaces.values() for surface in surfaces}),
             )
+            sentence_surface_rows = {
+                (guide.key, surface)
+                for guide in content.grammar_guides
+                for surface in guide.sentence_surfaces
+            }
+            sentence_surface_rows.update(
+                (guide.key, surface)
+                for guide in content.grammar_guides
+                for surface in content.negative_context_surfaces.get(guide.sentence_trigger or "", set())
+                if guide.sentence_trigger in {"negative-conditional", "negative-passive", "negative-imperative"}
+            )
             connection.executemany(
                 "INSERT INTO grammar_guide_sentence_surfaces (guide_key, surface) VALUES (?, ?)",
-                list({
-                    (guide.key, surface)
-                    for guide in content.grammar_guides
-                    for surface in content.negative_context_surfaces.get(guide.sentence_trigger or "", set())
-                    if guide.sentence_trigger in {"negative-conditional", "negative-passive", "negative-imperative"}
-                }),
+                sentence_surface_rows,
             )
             connection.executemany(
                 "INSERT INTO grammar_guide_prerequisites (guide_key, prerequisite_guide_key) VALUES (?, ?)",
