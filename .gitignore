@@ -31,6 +31,8 @@ data/kaikki-locations.sqlite
 data/kaikki-locations.tmp*
 data/kaikki-recommendations.sqlite
 data/kaikki-recommendations.tmp*
+data/kaikki-meanings.sqlite
+data/kaikki-meanings-*.tmp
 .pytest_cache/
 coverage/
 *:Zone.Identifier

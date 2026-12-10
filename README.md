@@ -240,6 +240,13 @@ with `-SET_ID` in the filename. All suggestion files are ignored by Git;
 selectively copy approved dictionary-ready lines into `dictionary.txt`, then
 run the pipeline.
 
+The first meaning-suggestion run after the Kaikki source changes builds the
+ignored `data/kaikki-meanings.sqlite` cache, so it still reads the full Kaikki
+file. Later frequency, learning-set, passage, and word-list suggestion runs
+reuse it. New base-word requests are resolved from the cache too; only a new
+inflected-form or normalized-spelling lookup needs another source scan. Delete
+that cache to force a clean rebuild.
+
 Word-list mode accepts any UTF-8 text file with one Finnish word per line; blank
 lines and `#` comments are ignored. For example, `--words data/new-words.txt`
 writes `reports/word-list-vocabulary-new-words.md`. It resolves usable inflected

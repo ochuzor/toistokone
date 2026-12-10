@@ -4,7 +4,9 @@ import json
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
+import backend.kaikki_meaning_suggestions as suggestion_module
 from backend.kaikki_meaning_suggestions import _clean_gloss, _passage_output_stem, _word_list_output_stem, generate_learning_set_suggestions, generate_passage_suggestions, generate_suggestions, generate_word_list_suggestions, render_dictionary_lines, render_learning_set_dictionary_lines, render_learning_set_suggestions, render_passage_suggestions, render_suggestions, render_word_list_suggestions
 
 
@@ -44,7 +46,42 @@ class MeaningSuggestionTests(unittest.TestCase):
         progress: list[str] = []
         generate_suggestions(self.frequency, self.dictionary, self.kaikki, limit=1, progress=progress.append)
         self.assertEqual(progress[:3], ["Reading frequency list", "Reading dictionary", "Reading Kaikki meanings"])
-        self.assertIn("Kaikki meaning scan: complete", progress)
+        self.assertIn("Kaikki meaning cache: complete", progress)
+
+    def test_reuses_the_cache_without_rescanning_kaikki(self) -> None:
+        generate_suggestions(self.frequency, self.dictionary, self.kaikki, limit=1)
+
+        progress: list[str] = []
+        with patch("backend.kaikki_meaning_suggestions._populate_meaning_cache") as populate:
+            suggestions = generate_suggestions(self.frequency, self.dictionary, self.kaikki, limit=1, progress=progress.append)
+
+        populate.assert_not_called()
+        self.assertEqual([(item.lemma, item.glosses) for item in suggestions], [("uusi", ("new", "fresh"))])
+        self.assertIn("Kaikki meaning cache: reusing existing index", progress)
+
+    def test_resolves_a_new_base_word_from_the_cache_without_rescanning(self) -> None:
+        self.kaikki.write_text(
+            self.kaikki.read_text(encoding="utf-8") + json.dumps({"word": "talo", "lang_code": "fi", "senses": [{"glosses": ["house"]}]}) + "\n",
+            encoding="utf-8",
+        )
+        generate_suggestions(self.frequency, self.dictionary, self.kaikki, limit=1)
+        word_list = self.root / "new-words.txt"
+        word_list.write_text("talo\n", encoding="utf-8")
+
+        with patch("backend.kaikki_meaning_suggestions._populate_meaning_cache") as populate:
+            report = generate_word_list_suggestions(self.root, word_list)
+
+        populate.assert_not_called()
+        self.assertEqual([(item.surface, item.lemma) for item in report.resolutions], [("talo", "talo")])
+
+    def test_rebuilds_the_cache_when_the_kaikki_source_changes(self) -> None:
+        generate_suggestions(self.frequency, self.dictionary, self.kaikki, limit=1)
+        self.kaikki.write_text(self.kaikki.read_text(encoding="utf-8") + json.dumps({"word": "extra", "lang_code": "fi", "senses": [{"glosses": ["extra"]}]}) + "\n", encoding="utf-8")
+
+        with patch("backend.kaikki_meaning_suggestions._populate_meaning_cache", wraps=suggestion_module._populate_meaning_cache) as populate:
+            generate_suggestions(self.frequency, self.dictionary, self.kaikki, limit=1)
+
+        populate.assert_called_once()
 
     def test_learning_set_suggestions_separate_headwords_forms_and_manual_review(self) -> None:
         (self.root / "learning-sets").mkdir()
