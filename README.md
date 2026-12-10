@@ -107,6 +107,8 @@ never stops unrelated processes.
 | `.venv/bin/python -m backend.reading_path_generator reading-texts/PATH.md` | Creating a learning path from one Finnish text | Writes a vocabulary-review report first; after every word is in the dictionary, replaces that source's generated path, sets, and unlockable reading text. |
 | `.venv/bin/python -m backend.deduplicate_dictionary --apply` | One-time cleanup after accidental duplicate headwords | Backs up and rewrites `dictionary.txt`; rerun the pipeline afterwards. |
 | `.venv/bin/python -m backend.tatoeba_extract` | One-time preparation of raw Tatoeba data | Creates a single-word source, three import-ready simple-sentence tiers, and an extraction report. It will not overwrite its outputs unless you add `--force`. |
+| `.venv/bin/python -m backend.tildemodel_extract` | Converting downloaded OPUS TildeMODEL files | Creates ignored `sentences/tildemodel.txt` from aligned Finnish and English source files. |
+| `.venv/bin/python -m backend.tildemodel_filter` | Selecting simple TildeMODEL sentences | Creates `sentences/tildemodel-simple.txt` and a filter report without altering Tatoeba sources. |
 
 ### Accounts and deployment maintenance
 
@@ -181,6 +183,30 @@ Duplicate Finnish sentences are merged with their distinct English translations.
 The extractor refuses to overwrite any output unless `--force` is supplied. Use
 `--single-output` to access the legacy one-file extractor and its
 `--max-tokens`, `--top-rank`, and `--max-rare-tokens` options.
+
+### One-time TildeMODEL filtering
+
+After downloading the aligned OPUS files into `TildeMODEL/`, first convert them
+to the normal sentence input format:
+
+```bash
+.venv/bin/python -m backend.tildemodel_extract
+```
+
+Then filter the raw source with TildeMODEL-specific rules:
+
+```bash
+.venv/bin/python -m backend.tildemodel_filter
+```
+
+The filter keeps complete, capitalized Finnish sentences of three to twelve
+word tokens where every token appears in the top 5,000 frequency forms. It
+rejects digits, headings, codes, structural punctuation, all-uppercase
+abbreviations, and other obvious administrative or technical fragments. It
+writes `sentences/tildemodel-simple.txt` and
+`reports/tildemodel-filter-report.md`, refusing to overwrite either unless
+`--force` is supplied. The raw download and converted source are ignored by
+Git; review the filtered output before including it in a pipeline import.
 
 ### Source formats
 

@@ -21,6 +21,7 @@
     Journey progress and optional branching should work.
 
 ## Completed
+- [x] Add a dedicated strict filter for formal OPUS TildeMODEL sentence pairs
 - [x] Cache Kaikki meaning suggestions across all suggestion modes
 - [x] Add contextual sentence notes for `ketä`, `kukaan`, and `ketään`
 - [x] Add a reusable isolated Playwright browser harness
