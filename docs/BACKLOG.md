@@ -21,6 +21,7 @@
     Journey progress and optional branching should work.
 
 ## Completed
+- [x] Add a reusable isolated Playwright browser harness
 - [x] Add a recognition-only, sentence-aware `-kin` emphasis guide
 - [x] Add an authored, on-demand word graph to Practice
 - [x] Accelerate multiword Content Health support matching

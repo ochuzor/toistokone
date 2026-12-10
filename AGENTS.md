@@ -187,6 +187,20 @@ test data.
 
 Never claim tests passed unless they were actually run.
 
+### Isolated browser verification
+
+For browser-facing changes, prefer the disposable Playwright environment:
+
+```bash
+scripts/playwright-isolated.sh start
+```
+
+It runs on ports 8100 and 5273 with generated data under `/tmp`. Use a separate
+Playwright browser context, sign in with the documented fixture account, then
+run `scripts/playwright-isolated.sh stop` when finished. Do not substitute this
+for an ordinary user session, and never use it to inspect or change live
+practice data.
+
 ## Reporting
 
 After completing a change, report:

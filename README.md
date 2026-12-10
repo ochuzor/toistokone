@@ -65,6 +65,35 @@ Open `http://127.0.0.1:5173`. The frontend proxies `/api` requests to the local 
 | `npm run dev` | Normal local development | Starts the FastAPI backend and Vite frontend together. Stop it with `Ctrl+C`. |
 | `npm run test:backend` | Backend verification | Runs the Python unit and integration tests. |
 | `npm run test:frontend` | Frontend verification | Builds the frontend production bundle; this is the frontend build check. |
+| `scripts/playwright-isolated.sh start` | Safe browser verification | Starts a disposable FastAPI/Vite fixture on ports 8100 and 5273 for Playwright MCP checks. |
+| `scripts/playwright-isolated.sh status` | Check browser fixture | Reports whether that isolated environment is healthy. |
+| `scripts/playwright-isolated.sh stop` | Clean up browser fixture | Stops only the fixture's own processes and removes its temporary data. |
+
+### Isolated Playwright checks
+
+Use the isolated harness for browser-facing verification rather than the app
+you use for normal practice:
+
+```bash
+scripts/playwright-isolated.sh start
+```
+
+It creates a small deterministic course and user database under `/tmp`, then
+starts FastAPI at `127.0.0.1:8100` and Vite at `http://127.0.0.1:5273`. Sign in
+as `playwright` with the password `playwright-test-password`. These are
+non-sensitive credentials for disposable data only. The harness does not read,
+copy, modify, or lock `data/content.sqlite`, `data/users.sqlite`, or your
+browser's normal practice storage.
+
+Use a separate Playwright browser context for the fixture. When the check is
+finished, clean it up explicitly:
+
+```bash
+scripts/playwright-isolated.sh stop
+```
+
+The harness refuses to start when its dedicated ports are occupied, and it
+never stops unrelated processes.
 
 ### Build and review course content
 
