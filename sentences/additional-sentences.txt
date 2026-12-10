@@ -960,3 +960,6 @@ Tapan kenet haluan. - I kill who I want to kill.
 Ketkä tapaat huomenna? - Who (plural) will you meet tomorrow?
 Ketkä näit bussiasemalla? - Who (plural) did you see at the bus station?
 Ketkä haluat herättää? - Who (plural) do you want to wake up?
+
+Odotan sinua hotellini aulassa. - I'm waiting for you in the lobby of my hotel.
+Toistaiseksi en aio välittää ongelmasta. - I think I will ignore the problem for the time being.

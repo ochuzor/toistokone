@@ -63,7 +63,7 @@ En tiedä hänestä mitään. - I know nothing about her.
 ”Kiitos.” ”Olkaa hyvä.” - "Thank you." "You're welcome."
 Kaikki mitä hän sanoi oli totta. - All he said was true.
 Oletko uusi täällä? - Are you new? / Are you new here?
-Mitä kuuluu? - How are you? / What's up? / How are you doing? / How're you doing? / How's it going? / How are you going? / How do you do? / How is it going? / How're you feeling? / How're you getting on? / How are things?
+Mitä kuuluu? - How are you? / What's up?
 Hiljaa hyvä tulee. - Take it easy! / Pace yourself. / Be cool.
 Oletko lääkäri? - Are you a doctor?
 Hitaasti, kiitos. - Slowly, please.
@@ -3406,7 +3406,7 @@ Kuinka pitkälle takaisin haluat oikein mennä? - Just how far back do you want 
 On jotain, mitä en tajua. - There's something I don't get.
 Olen löytänyt työn. - I've found a job.
 Heidät on pidätetty. - They've been arrested.
-Olen iloinen, että en ole nainen. - I'm glad I'm not a woman. / I'm happy because I am not a woman.
+Olen iloinen, että en ole nainen. - I'm glad that I'm not a woman.
 Olen iloinen, että en ole mies. - I'm happy that I am not a man.
 Olen kuullut sen aikaisemmin. - I've heard that before.
 Olen sanonut jo liikaa. - I've said too much.
@@ -5371,7 +5371,7 @@ Tom ei ole missään vaarassa. - Tom is in no danger.
 Olen varma, että olet todella kiireinen. - I'm sure you're very busy.
 Sinulla on varmasti todella kiire. - I'm sure you're very busy.
 Olet varmasti todella kiireinen. - I'm sure you're very busy.
-Miten voit? - How are you? / How're you feeling? / How have you been? / How are you doing? / How're you doing? / How are you feeling? / How do you do?
+Miten voit? - How are you?
 Kuinka voit? - How are you?
 Kuinka voitte? - How are you?
 Miten voitte? - How are you?
@@ -11896,7 +11896,7 @@ On vaarallista juoda liikaa. - It is dangerous to drink too much.
 Meidän täytyy syödä, jotta voisimme elää. - We need to eat in order to live.
 Se on ihme! - It's a miracle. / It's a miracle!
 Hän meni tuota tietä. - She went that way.
-Se on hyvä kysymys. - It's a good question. / It is a good question.
+Se on hyvä kysymys. - It's a good question.
 Tuo on hyvä kysymys. - That's a good question. / That is a good question.
 Antakaa minulle aikaa. - Give me time.
 Anna minulle aikaa. - Give me time.
@@ -13906,7 +13906,7 @@ En jaksa sitä enää. - I can't take it any more.
 Sanoin hyvää huomenta. - I said good morning.
 Annan lisää jos haluat. - If you want, I'll give you more.
 Jos haluat, annan lisää. - If you want, I'll give you more.
-Hän ei tule takaisin. - She's not coming back.
+Hän ei tule takaisin. - She's/he's not coming back.
 Älä soita minulle enää. - Don't call me anymore.
 Älä tule tänne enää takaisin. - Don't come back here again.
 Minulla on vähemmän rahaa kuin sinulla. - I have less money than you.

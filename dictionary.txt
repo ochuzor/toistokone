@@ -756,7 +756,7 @@ yliopisto - university
 ylioppilaskirjoitukset - matriculation exams
 läpäistä - to pass (an exam)
 oppilas - pupil, school child / disciple
-toistaa - to repeat
+toistaa - to repeat / reiterate / retell / play back / renew / redo
 opinnäytetyö - thesis
 matematiikka - mathematics
 
@@ -1136,7 +1136,7 @@ sijaita - to be located
 lainaoikeus - right to a loan
 yhtiövastike - maintenance charge
 naapurusto - neighbourhood
-toistaiseksi - until further notice / for the time being
+
 lämmin - warm
 muuttoilmoitus - moving notification
 irtisanomisaika vuokrasopimuksessa - notice period in tenancy agreement
@@ -3699,3 +3699,9 @@ ehdottaa - to suggest, propose / to nominate, propose [with object and translati
 ehdottaja - proposer
 ehdottomasti - absolutely, definitely
 ehdottomuus - unconditionality, absoluteness
+aula - lobby / hall / entrance hall
+aulapalvelu - reception service
+toistua - to recur / repeat itself / be repeated
+toistaiseksi - for the time being / indefinitely / so far / until further notice
+toistainen - temporary / indefinite / open-ended
+sinä olet - you are

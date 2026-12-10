@@ -1694,7 +1694,7 @@ Hyvää yötä. - Good night.
 Olet oikeassa. - You are right. 
 Olette oikeassa. - You are right.
 Ole hyvä. - Please.
-Mitä kuuluu? - What's up?
+
 En voi. - I can't.
 Ei ole. Ei mitään. - None.
 Mitä teet? - What are you doing?
