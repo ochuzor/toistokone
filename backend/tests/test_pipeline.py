@@ -161,6 +161,43 @@ class PipelineTests(unittest.TestCase):
                 "SELECT sentence_notes.key, sentences.finnish, sentence_notes.guide_key, sentence_notes.title FROM sentence_notes JOIN sentences ON sentences.id = sentence_notes.sentence_id"
             ).fetchall(), [("minka-talon-nait", "Minkä talon näit?", "finnish-objects", "Why minkä?")])
 
+    def test_imports_curated_kuka_and_keta_sentence_notes(self) -> None:
+        self.write_sources("talo - house\n", {"lesson.txt": (
+            "Ketä odotat? - Who are you waiting for?\n"
+            "Kukaan ei ole kotona. - Nobody is home.\n"
+            "Ketään ei ole kotona. - There is nobody at home.\n"
+        )})
+        guides = self.root / "grammar-guides"
+        guides.mkdir()
+        (guides / "objects.md").write_text(
+            "---\nid: finnish-objects\nkind: awareness\ntriggers: nominal:genitive\nsummary: Object forms.\n"
+            "example: Näen talon. | I see the house.\nexample: Näen taloa. | I see the house.\n---\n\n# Objects\n",
+            encoding="utf-8",
+        )
+        notes = self.root / "sentence-notes"
+        notes.mkdir()
+        for key, sentence, summary in (
+            ("keta-odotat", "Ketä odotat?", "Odottaa takes a partitive object."),
+            ("kukaan-ei-ole-kotona", "Kukaan ei ole kotona.", "Kukaan is a nominative subject."),
+            ("ketaan-ei-ole-kotona", "Ketään ei ole kotona.", "Ketään is a partitive existential subject."),
+        ):
+            (notes / f"{key}.md").write_text(
+                f"---\nid: {key}\nsentence: {sentence}\nguide: finnish-objects\nsummary: {summary}\n---\n\n# Note\n\nExplanation.\n",
+                encoding="utf-8",
+            )
+
+        report = run_import(self.root)
+
+        self.assertEqual(report.sentence_note_file_count, 3)
+        with open_connection(self.root / "data" / "content.sqlite") as database:
+            self.assertEqual(database.execute(
+                "SELECT key, sentence_id IS NOT NULL, guide_key FROM sentence_notes ORDER BY key"
+            ).fetchall(), [
+                ("keta-odotat", 1, "finnish-objects"),
+                ("ketaan-ei-ole-kotona", 1, "finnish-objects"),
+                ("kukaan-ei-ole-kotona", 1, "finnish-objects"),
+            ])
+
     def test_sentence_note_requires_known_parent_guide_and_sentence(self) -> None:
         self.write_sources("talo - house\n", {"lesson.txt": "Talo on suuri. - The house is big.\n"})
         notes = self.root / "sentence-notes"
