@@ -3682,3 +3682,20 @@ vuosisata - century
 21 vuosisata - 21st century
 vuosituhat - millennium
 vuosikymmen - decade
+pielessä oleva - amiss
+pielessä - amiss / awry
+pieleen - wrong
+aavistuslähtö - false start
+vaunusilta - platform
+vaunuosasto - compartment
+vaununkori - car body
+osasto - departmet / compartment / unit / area / section / division
+aavistus - premonition, intuition, hunch / a hint, a trace
+vaunu - wagon, coach, stagecoach / wagon, car, carriage / armoured combat vehicle, tank
+kori - basket / bodywork / body
+ehdottoman varma - absolutely sure
+ehdottoman välttämätön - must-have
+ehdottaa - to suggest, propose / to nominate, propose [with object and translative]
+ehdottaja - proposer
+ehdottomasti - absolutely, definitely
+ehdottomuus - unconditionality, absoluteness

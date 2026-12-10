@@ -897,3 +897,66 @@ Rakastan sinua eniten. - I love you the most.
 Join eniten vettä. - I drank water the most.
 Tämä yhdistys perustettiin sata vuotta sitten. - This association was established a century ago.
 Mihin perustat väitteesi? - What do you base your claims on?
+
+Kuka pelaa? - Who is playing?
+Ketkä soittavat? - Who (plural) is playing?
+Kuka osaa auttaa meitä? - Who can help us?
+Ketkä osaavat auttaa meitä? - Who (plural) can help us?
+Kuka tuli juhliin? - Who came to the party?
+Ketkä tulivat juhliin? - Who (plural) came to the party?
+
+Ketä sinä rakastat? - Who do you love?
+Keitä sinä odotat? - Who (plural) are you waiting for?
+Ketä suututtaa tänään? - Who’s angry today?
+Keitä naurattaa nyt? - Who (plural) feels like laughing now?
+Ketä et halua ystäväksesi? - Who don’t you want as a friend?
+Keitä ei ole kutsuttu? - Who (plural) haven’t been invited?
+
+Kenen takki tämä on? - Whose coat is this?
+Keiden asunto tuo on? - Whose (plural) apartment is that?
+Kenen kanssa olet? - Who are you with?
+Keiden mukaan menet kotiin? - With whom (plural) do you go home?
+Kenen täytyy siivota tänään? - Who has to clean today?
+Keiden pitää tehdä tämän yhdessä? - Who (plural) has to do this together?
+
+Kenellä on kysymys? - Who has a question?
+Kenellä oli eilen koe? - Who had a test yesterday?
+Kenellä on oma auto? - Who has their own car?
+Keillä on oma auto? - Who (plural) has their own car?
+Keillä ei ole tätä paperia? - Who (plural) doesn’t have this paper?
+Keillä olisi aikaa minulle? - Who (plural) would have time for me?
+
+Kenelle annat paperin? - Who do you give the paper to?
+Kenelle lainaat rahaa? - Who do you lend money to?
+Kenelle puhut? - Who are you talking to?
+Keille soitat näin myöhään? - Who (plural) are you calling to this late?
+Keille valehtelit? - Who (plural) did you lie to?
+Keille kirje on osoitettu? - Who (plural) is the letter addressed to?
+
+Keneltä sait sen? - Who did you get it from?
+Keneltä lainasit rahaa? - Who did you borrow money from?
+Keneltä pyysit apua? - Who did you ask help from?
+Keiltä varastit tämän? - Who (plural) did you steal this from?
+Keiltä perit rahat? - Who (plural) did you inherit the money from?
+Keiltä sinä kuulit huhun? - From who (plural) did you hear the rumor?
+
+Keneen sinä rakastuit? - Who did you fall in love with?
+Keneen sinä tormäsit? - Who did you bump into?
+Keneen hän on ihastunut? - Who is he infatuated with?
+Keihin sinä tutustuit? - Who (plural) did you meet?
+Keihin sinä luotat? - Who (plural) do you trust?
+Keihin sinä nyt viittaat? - Who (plural) are you referring to now?
+
+Kenestä te puhutte? - Who are you talking about?
+Kenestä te riitelette? - Who are you arguing about?
+Kenestä sinä tykkäät? - Who do you like?
+Keistä sinä pidät? - Who (plural) do you like?
+Keistä te huolehditte? - Who (plural) do you take care of?
+Keistä te olette kiinnostuneita? - Who (plural) are you interested in?
+
+Kenet tapasit? - Who did you meet?
+Kenet kutsuimme juhliin? - Who did we invite to the party?
+Tapan kenet haluan. - I kill who I want to kill.
+Ketkä tapaat huomenna? - Who (plural) will you meet tomorrow?
+Ketkä näit bussiasemalla? - Who (plural) did you see at the bus station?
+Ketkä haluat herättää? - Who (plural) do you want to wake up?

@@ -3399,8 +3399,8 @@ Mitä järkeä tässä on? - What's the point here?
 Hän on minun kanssani. - He is with me.
 Tiedän, millaista se on. - I know what it's like.
 Ole hiljaa ja kuuntele. - Be quiet and listen.
-Ketään ei ole kotona. - No one is home.
-Kukaan ei ole kotona. - No one is home.
+Ketään ei ole kotona. - No one is home. / There is nobody at home.
+Kukaan ei ole kotona. - No one is home. / No individual is at home.
 Vie minut hänen luokseen. - Take me to him.
 Mikä sen nimi olikaan? - What was its name?
 Mitä sinä oikein ajattelit? - What were you thinking?

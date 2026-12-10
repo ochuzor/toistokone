@@ -13440,7 +13440,7 @@ Siihen ei mene kauan. - I won't be long.
 Minulla ei kestä kauan. - I won't be long.
 Meidän täytyy hyväksyä se. - We have to accept that.
 Ketä odotat? - Whom are you waiting for? / Who are you waiting for?
-Keitä odotat? - Whom are you waiting for? / Who are you waiting for?
+Keitä odotat? - Whom(pl) are you waiting for? / Who are you waiting for?
 Keitä sinä odotat? - Whom are you waiting for? / Who are you waiting for?
 En tiennyt, että sinulla oli seuraa. - I didn't know you had company.
 Tom ei mennyt kouluun. - Tom didn't go to school.
