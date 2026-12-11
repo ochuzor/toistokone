@@ -82,6 +82,14 @@ def _write_content_sources(workspace: Path) -> list[str]:
         "Kirja on talossa. - The book is in the house.\n",
         encoding="utf-8",
     )
+    graph_lines = ["talo - talossa / taloon", "talossa - talossani"]
+    graph_sources = {"talo", "talossa"}
+    for word, _stem, _meaning in words:
+        for surface in (word, f"{_stem}n", f"{_stem}a", f"{_stem}t"):
+            if surface not in graph_sources:
+                graph_lines.append(f"{surface} - talossa")
+                graph_sources.add(surface)
+    (workspace / "word-graph.md").write_text("\n".join(graph_lines) + "\n", encoding="utf-8")
     (workspace / "grammar-guides" / "genitive.md").write_text(
         "---\n"
         "id: nominal-genitive\n"

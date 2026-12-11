@@ -21,6 +21,7 @@
     Journey progress and optional branching should work.
 
 ## Completed
+- [x] Render the Practice word map as a connected branching tree
 - [x] Add a dedicated strict filter for formal OPUS TildeMODEL sentence pairs
 - [x] Cache Kaikki meaning suggestions across all suggestion modes
 - [x] Add contextual sentence notes for `ketä`, `kukaan`, and `ketään`

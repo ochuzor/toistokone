@@ -6,6 +6,7 @@ import unittest
 from pathlib import Path
 
 from backend.app.auth import authenticate
+from backend.app.db import get_word_graph_node
 from backend.app.quiz import build_batch_plan
 from backend.playwright_fixture import TEST_PASSWORD, TEST_USERNAME, build_fixture
 
@@ -28,3 +29,10 @@ class PlaywrightFixtureTests(unittest.TestCase):
             self.assertEqual(contextual["prompt"], "____ ovi on auki.")
             self.assertIsNone(contextual["hint"])
             self.assertEqual(contextual["english_translations"], ["The door of the house is open."])
+            self.assertEqual(
+                get_word_graph_node(fixture.content_database, "talo"),
+                {"finnish": "talo", "children": [
+                    {"finnish": "talossa", "meanings": [], "navigable": True},
+                    {"finnish": "taloon", "meanings": [], "navigable": False},
+                ]},
+            )
