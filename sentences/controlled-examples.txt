@@ -827,7 +827,7 @@ Tämä sääntö on tuttu usealle oppilaalle. - This rule is familiar to several
 Etsin töitä kesäksi. - I am looking for work for the summer.
 Minulla on paljon töitä tänään. - I have a lot of work today.
 Teen työtä kotona. - I work at home.
-Hän etsii työtä kaupungista. - He is looking for work in the city. / She is looking for work in the city.
+Hän etsii työtä kaupungista. - He/she is looking for work in the city.
 Nämä miehet odottavat bussia. - These men are waiting for the bus.
 Nuo miehet ovat naapureita. - Those men are neighbors.
 Nousen autoon. - I get into the car.

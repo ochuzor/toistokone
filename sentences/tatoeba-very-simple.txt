@@ -112,7 +112,7 @@ Olen valmis. - I am ready. / I'm through. / I'm ready. / I'm done. / I'm finishe
 Voit ottaa yhteyttä minuun huomenna. - You can get in touch with me tomorrow.
 Olen valmis mihin vain puolestasi. - I am ready to do anything for you.
 Ehkä se on totta. - Maybe it's true.
-Olen kotona. - I am at home. / I'm at home. / I'm home.
+Olen kotona. - I am at home. / I'm home.
 Minulla on kaksi autoa. - I have two cars. / I own two cars.
 Ellen ei puhu englantia. - Ellen does not speak English.
 Nämä kuvat ovat kauniita. - These pictures are beautiful.
@@ -6282,7 +6282,7 @@ Haluaisin nähdä sen elokuvan erittäin mielelläni. - I'd love to see the movi
 Me molemmat haluamme nähdä sen elokuvan. - Both of us want to see the movie.
 Haluan, että isäni näkee sen elokuvan. - I want my father to see the movie.
 Voi minua, mitä menit tekemään? - O me, what hast thou done?
-Muista, mitä kerroin sinulle! - Remember what I tell you!
+Muista, mitä kerroin sinulle! - Remember what I told you!
 Mitä haluat syödä tänään? - What would you like to eat today?
 Kukaan ei tiedä miksi. - Nobody knows why.
 Haluan lopettaa tämän. - I want to end this.

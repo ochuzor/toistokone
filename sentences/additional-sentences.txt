@@ -970,3 +970,37 @@ Unohdin tehneeni sen. - I forgot I did it.
 
 Linnut lentävät taivaalla. - Birds fly in the sky.
 Ylösnousseet ovat kuin enkelit taivaassa. - The resurrected are like the angels in heaven.
+Oletko kotona? - Are you at home?
+Pysyn tänään kotona. - I am staying at home today.
+Teen töitä kotona. - I work from home.
+Syön yleensä kotona. - I usually eat at home.
+Tässä kodissa on kolme makuuhuonetta. - There are three bedrooms in this home.
+Jokaisessa kodissa on erilaiset säännöt. - Every home has different rules.
+Asumme uudessa kodissa. - We live in a new home.
+Hän kasvoi turvallisessa kodissa. - He/she grew up in a safe home.
+Olen uudessa kodissani. - I am in my new home.
+Kotona on lämmin. - It's warm at home.
+Tässä kodissa on lämmin. - It's warm in this home.
+
+Etsin työtä Suomesta. - I'm looking for a job in Finland.
+Etsin asuntoa Turusta. - I'm looking for an apartment in Turku.
+Etsin tietoa internetistä. - I'm looking for information on the internet.
+Etsin avaimia laukusta. - I'm looking for the keys in the bag.
+Etsin kirjaa kirjastosta. - I'm looking for a book in the library.
+Etsin uutta autoa Saksasta. - I'm looking for a new car from Germany.
+
+Olen kotona. - I am at home.
+Menen kotiin. - I am going home.
+Lähden kotoa. - I am leaving home.
+Tulen kotiin. - I am coming home.
+Työskentelen kotoa käsin. - I work from home.
+Haluan mennä kotiin. - I want to go home.
+Asun kaupungissa. - I live in the city.
+Etsin työtä kaupungista. - I'm looking for a job in the city.
+Muutan kaupunkiin. - I'm moving to the city.
+
+Etsin asuntoa Turusta. - I'm looking for an apartment in Turku.
+Löysin työtä Turusta. - I found work in Turku.
+Ostin maitoa kaupasta. - I bought milk from the shop.
+Hain lääkettä apteekista. - I fetched medicine from the pharmacy.
+Sain apua ystävältä. - I got help from a friend.

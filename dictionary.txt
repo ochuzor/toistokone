@@ -3728,3 +3728,10 @@ toisten - alien
 toistensa kanssa - with each other / with one another
 toistensa poissulkeminen - mutual exclusion
 toistaa sanasta sanaan - regurgitate
+alla - beneath / underneath / below / under
+allas - tank / reservoir / pool / basin / sink / pond
+allaskaappi - sink cabinet
+kodissa - in a home / in the home
+kaupungissa - in the city
+kaupungista - from the city
+kaupunkiin - into/to the city
