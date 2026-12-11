@@ -365,7 +365,7 @@ Hän on keittiössä. - He is in the kitchen. / He's in the kitchen. / It is in 
 Eihän tuo juttu voi millään olla totta. - The story cannot be true.
 Muistan, että tapasin kuningattaren. - I remember meeting the queen.
 Tämä lintu ei osaa lentää. - This bird cannot fly. / This bird can't fly.
-Onkohan hän naimisissa? - I wonder if she is married.
+Onkohan hän naimisissa? - I wonder if she/he is married.
 Pelkään koiria. - I'm afraid of dogs.
 Näyttää siltä, ettei sade lakkaa ihan heti. - From the look of the sky I'm afraid the rain won't let up for a while.
 Virheitä ei tarvitse pelätä. - Don't be afraid of making mistakes.
@@ -5744,7 +5744,7 @@ Tämä auto on aika turvallinen. - This car is quite safe.
 Olin onnellinen hänen puolestaan. - I was happy for her.
 Olin vähän järkyttynyt. - I was a bit shocked.
 Olet todella huonossa kunnossa. - You're really in bad shape.
-Siinä on pelissä paljon. - There is a lot at stake. / There's a lot at stake.
+Siinä on pelissä paljon. - There is a lot at stake.
 Onko hän aito blondi? - Is she a real blonde?
 Täällä on pimeää. - It's dark in here.
 Voitko työntää oven auki? - Can you push the door open?
@@ -8066,8 +8066,8 @@ En ole varma siitä, että olenko rakastunut häneen. - I'm not sure if I'm in l
 Minun pitää kysyä sinulta monta kysymystä. - I've got a lot of questions I need to ask you.
 Minun mielestäni se ei ole hyvä ajatus. - I don't think that's a good idea.
 Oli pimeää. - It was dark.
-Nähdään lounaan jälkeen. - I'll see you after lunch.
-Näemme lounaan jälkeen. - I'll see you after lunch.
+Nähdään lounaan jälkeen. - See you after lunch. / Let's/we see after lunch.
+Näemme lounaan jälkeen. - We'll see each other after lunch. / We'll see you after lunch.
 Olen aikuinen. - I am an adult. / I'm an adult.
 Minä olen aikuinen. - I am an adult. / I'm an adult.
 Olet viisas. - You're wise.

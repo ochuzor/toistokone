@@ -963,3 +963,10 @@ Ketkä haluat herättää? - Who (plural) do you want to wake up?
 
 Odotan sinua hotellini aulassa. - I'm waiting for you in the lobby of my hotel.
 Toistaiseksi en aio välittää ongelmasta. - I think I will ignore the problem for the time being.
+Vastaanottaja on kieltäytynyt vastaanottamasta lähetystä. - The recipient refused to accept the delivery.
+Unohdin tapahtumat - I forgot the events
+Unohdin käydä kaupassa. - I forgot to go to the store.
+Unohdin tehneeni sen. - I forgot I did it.
+
+Linnut lentävät taivaalla. - Birds fly in the sky.
+Ylösnousseet ovat kuin enkelit taivaassa. - The resurrected are like the angels in heaven.

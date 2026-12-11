@@ -2069,7 +2069,7 @@ Aloitetaan sitten. - Then let us begin.
 Olemme kaikki OK. - We're all OK.
 Hän ehdottomasti haluaa mennä. - It is definite that he will go.
 Otan sinuun yhteyttä ensi viikolla. - I will get in touch with you next week.
-Muistatko mitä hän sanoi? - Do you remember what she said?
+Muistatko mitä hän sanoi? - Do you remember what she/he said?
 Tom ei osaa laulaa. - Tom can't sing.
 Tom piti siitä. - Tom liked that.
 Kukaan ei tarvitse minua. - Nobody needs me.
@@ -2479,7 +2479,7 @@ Aion lähteä heti. - I intended to start at once.
 Lähde samassa ja saat hänet kiinni. - Start at once, and you will catch up with him.
 Lähde nyt. - Leave now.
 Sinun ei tarvitse lähteä juuri nyt. - You must not leave right now.
-Sinun olisi parempi lähteä juuri nyt. - You had better leave at once. / You'd better leave at once.
+Sinun olisi parempi lähteä juuri nyt. - You'd better leave at once.
 Sinun ei tarvitse lähteä heti. - You don't need to go at once.
 Aloitamme työn pian. - We'll begin work soon.
 Aloitetaan työ samassa. - Let's begin our work at once.
@@ -10711,7 +10711,7 @@ Minä syön lihaa. - I eat meat.
 Mä syön lihaa. - I eat meat.
 Miten se vaikuttaa sinuun? - How does that affect you?
 Sinähän tiedät että olet tosi nätti. - You know you're very pretty, don't you?
-Voisitko lähettää minulle kuvan sinusta? - Please send me a picture of yourself.
+Voisitko lähettää minulle kuvan sinusta? - Could you send me a picture of yourself? / Please send me a picture of yourself.
 Voisitko lähettää minulle kuvan itsestäsi? - Please send me a picture of yourself.
 Miten sinä voit tehdä tämän minulle? - How can you do this to me?
 Tom on sellainen mies, josta pidän. - Tom is the kind of man I like.

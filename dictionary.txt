@@ -602,7 +602,7 @@ lapsi - child
 
 aiempi - earlier
 yhtään - at all
-oma - own
+oma - own / personal / proprietary
 auttaa - to help / assist / give assistance / aid
 huomenna - tomorrow
 tuntua - to feel / to be felt / to feel like, seem, appear
@@ -834,7 +834,7 @@ ilmoittautuminen - enrolment / registration
 koulukiusaaminen - school bullying
 arvosana - grade
 ilmoittautua - to enrol / to register
-unohtaa - to forget
+unohtaa - to forget / leave behind / dismiss
 sana - word
 
 välitunti - recess
@@ -1028,7 +1028,7 @@ neuvoa - to advise / counsel / guide / direct
 potilastiedot - patient records
 erikoissairaanhoito - specialised medical care
 omavastuuosuus - patient co-payment
-leikkaus - surgery
+leikkaus - surgery / cutting / haircut
 ylipaino - overweight / excess weight
 terveydenhuoltojärjestelmä - healthcare system
 rokotus - vaccination
@@ -3705,3 +3705,26 @@ toistua - to recur / repeat itself / be repeated
 toistaiseksi - for the time being / indefinitely / so far / until further notice
 toistainen - temporary / indefinite / open-ended
 sinä olet - you are
+vaarallinen - dangerous / perilous / hazardous / risky / unsafe
+vaarallinen aine - hazardous material/substance
+vaarallinen jäte - hazardous waste
+vaarallinen alue - danger zone/area / hazard area
+vaarallinen valmiste - dangerous preparation
+vaarallinen merialue - hostile sea
+vaarallinen kemikaali - hazardous chemical
+taivasten valtakunta - Kingdom of Heaven
+taivasalla - in the open air / under the open sky
+taivastella - to wonder / complain
+taivasta kohti - skyward
+yhdysvaltalainen - American
+yhdysvaltalainen kirjallisuus - American literature
+yhdysvaltalainen keittiö - American cuisine
+yhdysvaltalainen elokuva - American film
+yhdysvaltalainen kulttuuri - American culture
+yhdysvaltalainen nationalismi - American nationalism
+Yhdysvaltain dollari - US dollar
+vaihtoehtoisesti - alternatively
+toisten - alien
+toistensa kanssa - with each other / with one another
+toistensa poissulkeminen - mutual exclusion
+toistaa sanasta sanaan - regurgitate
