@@ -11,7 +11,7 @@ from pathlib import Path
 from backend.app.db import get_learning_journey_summary, get_practice_context_revision, initialize_progress_database, list_focus_words, mark_grammar_guide_seen, record_answer, request_focus_word, set_active_learning_path, set_active_learning_set
 from backend.app.guidance import reading_break_guidance
 from backend.app.models import CardReference
-from backend.app.quiz import Candidate, _context_support, _government_guide_keys, _load_content, _select_diverse_new_vocabulary, _select_new_forms, _select_prior_set_base_vocabulary, _sentence_break_weight, _sentence_weight, build_batch, build_sentence_break, select_candidates
+from backend.app.quiz import Candidate, _context_support, _government_guide_keys, _load_content, _select_diverse_new_vocabulary, _select_new_forms, _select_prior_set_base_vocabulary, _sentence_break_weight, _sentence_weight, _sentence_graph_segments, build_batch, build_sentence_break, select_candidates
 from backend.pipeline import run_import
 from backend.tests.kaikki_fixture import write_kaikki
 from backend.sqlite import open_connection
@@ -63,6 +63,27 @@ class SentenceBreakWeightTests(unittest.TestCase):
         baseline = _sentence_break_weight({"anchor", "neutral"}, self.families, {"anchor", "mastered"}, {"anchor"})
         prioritized = _sentence_break_weight({"anchor", "neutral"}, self.families, {"anchor", "mastered"}, {"anchor"}, {"neutral"})
         self.assertGreater(prioritized, baseline)
+
+
+class SentenceGraphSegmentTests(unittest.TestCase):
+    def test_links_single_and_multiword_sources_with_original_sentence_text(self) -> None:
+        self.assertEqual(
+            _sentence_graph_segments("Talo on suuri.", ["talo", "talo on", "on"]),
+            [
+                {"text": "Talo on", "word_graph_source": "talo on"},
+                {"text": " suuri.", "word_graph_source": None},
+            ],
+        )
+
+    def test_does_not_link_sources_embedded_in_longer_words(self) -> None:
+        self.assertEqual(
+            _sentence_graph_segments("Talossa on iso talo.", ["talo"]),
+            [
+                {"text": "Talossa on iso ", "word_graph_source": None},
+                {"text": "talo", "word_graph_source": "talo"},
+                {"text": ".", "word_graph_source": None},
+            ],
+        )
 
 
 class ContextSupportTests(unittest.TestCase):
@@ -1124,6 +1145,21 @@ class GrammarBatchTests(unittest.TestCase):
         by_finnish = {sentence["finnish"]: sentence["english_translations"] for sentence in sentences}
         self.assertEqual(by_finnish["Talossa asun."], ["I live in the house."])
         self.assertEqual(by_finnish["Talo on suuri."], ["The house is big."])
+
+    def test_sentence_break_includes_authored_word_graph_segments(self) -> None:
+        (self.root / "word-graph.md").write_text("talo on - suuri\ntalo - talossa\n", encoding="utf-8")
+        run_import(self.root)
+        self.master("talo")
+
+        sentence = next(
+            item for item in build_sentence_break(self.content, self.progress, limit=10, rng=random.Random(1))
+            if item["finnish"] == "Talo on suuri."
+        )
+
+        self.assertEqual(sentence["graph_segments"], [
+            {"text": "Talo on", "word_graph_source": "talo on"},
+            {"text": " suuri.", "word_graph_source": None},
+        ])
 
     def test_sentence_break_attaches_spoken_finnish_guide_after_standard_form_is_mastered(self) -> None:
         (self.root / "sentences" / "spoken.txt").write_text("Mä oon täällä. - I am here.\n", encoding="utf-8")

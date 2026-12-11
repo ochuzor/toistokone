@@ -147,6 +147,9 @@ button.button { border: 0; cursor: pointer; font: inherit; }
 .practice-sentence { padding: .9rem 1rem; border-left: 3px solid #86efac; border-radius: 0 .55rem .55rem 0; background: #f0fdf4; }
 .practice-sentence-heading { display: flex; align-items: center; justify-content: space-between; gap: .75rem; }
 .practice-sentence p { margin: 0 0 .2rem; color: #1f2937; font-weight: 650; }
+.sentence-word-graph-link { display: inline; padding: 0; border: 0; border-bottom: 2px dotted #16704b; background: none; color: inherit; cursor: pointer; font: inherit; font-weight: inherit; text-decoration: none; }
+.sentence-word-graph-link:hover { color: #16704b; }
+.sentence-word-graph-link:focus-visible { outline: 3px solid #86efac; outline-offset: 2px; border-radius: .15rem; }
 .practice-sentence small { display: block; color: #52616f; line-height: 1.45; }
 .path-set-completion-break { max-width: 42rem; }
 .path-set-completion-break > p:not(.eyebrow) { max-width: 38rem; color: #52616f; line-height: 1.55; }

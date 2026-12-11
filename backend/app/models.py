@@ -364,10 +364,16 @@ class QuizBatchResponse(BaseModel):
 
 class PracticeSentence(BaseModel):
     finnish: str
+    graph_segments: list["SentenceGraphSegment"] = Field(default_factory=list)
     english_translations: list[str]
     grammar_guides: list[GrammarGuideSummary] = Field(default_factory=list)
     sentence_notes: list[SentenceNoteSummary] = Field(default_factory=list)
     guidance: GuidanceBundle = Field(default_factory=GuidanceBundle)
+
+
+class SentenceGraphSegment(BaseModel):
+    text: str
+    word_graph_source: str | None = None
 
 
 class ReadingTextParagraph(BaseModel):

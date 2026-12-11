@@ -67,6 +67,7 @@ export type AnswerResult = {
 
 export type PracticeSentence = {
   finnish: string
+  graph_segments: { text: string; word_graph_source: string | null }[]
   english_translations: string[]
   grammar_guides: GrammarGuideSummary[]
   sentence_notes: SentenceNote[]

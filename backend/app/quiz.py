@@ -3,6 +3,7 @@ from __future__ import annotations
 import json
 import math
 import random
+import re
 import sqlite3
 import uuid
 from collections import defaultdict
@@ -19,6 +20,28 @@ from ..sqlite import open_connection
 
 
 T = TypeVar("T")
+
+
+def _sentence_graph_segments(sentence: str, sources: list[str]) -> list[dict[str, str | None]]:
+    """Split a sentence into plain and authored word-graph source segments."""
+    matches: list[tuple[int, int, str]] = []
+    for source in sorted(set(sources), key=lambda value: (-len(value), value.casefold())):
+        pattern = re.compile(rf"(?<!\w){re.escape(source)}(?!\w)", re.IGNORECASE)
+        matches.extend((match.start(), match.end(), source) for match in pattern.finditer(sentence))
+    matches.sort(key=lambda match: (match[0], -(match[1] - match[0]), match[2].casefold()))
+
+    segments: list[dict[str, str | None]] = []
+    position = 0
+    for start, end, source in matches:
+        if start < position:
+            continue
+        if start > position:
+            segments.append({"text": sentence[position:start], "word_graph_source": None})
+        segments.append({"text": sentence[start:end], "word_graph_source": source})
+        position = end
+    if position < len(sentence):
+        segments.append({"text": sentence[position:], "word_graph_source": None})
+    return segments or [{"text": sentence, "word_graph_source": None}]
 
 
 @dataclass(frozen=True)
@@ -569,6 +592,14 @@ def build_sentence_break(
         sentence_guides_by_surface: dict[str, list[dict[str, object]]] = defaultdict(list)
         sentence_notes_by_finnish: dict[str, list[dict[str, object]]] = defaultdict(list)
         try:
+            word_graph_sources = [
+                source for (source,) in connection.execute(
+                    "SELECT source FROM word_graph_edges GROUP BY source_casefold ORDER BY LENGTH(source) DESC, source"
+                )
+            ]
+        except sqlite3.OperationalError:
+            word_graph_sources = []
+        try:
             spoken_rows = connection.execute(
                 """SELECT grammar_guide_spoken_surfaces.surface,
                           grammar_guide_spoken_surfaces.standard_surface,
@@ -730,6 +761,7 @@ def build_sentence_break(
             deduplicated_guides = list({str(guide["key"]): guide for guide in guides}.values())
             result.append({
                 "finnish": finnish,
+                "graph_segments": _sentence_graph_segments(finnish, word_graph_sources),
                 "english_translations": translations,
                 "grammar_guides": deduplicated_guides,
                 "sentence_notes": sentence_notes_by_finnish.get(finnish, []),

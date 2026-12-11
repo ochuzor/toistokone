@@ -82,8 +82,8 @@ def _write_content_sources(workspace: Path) -> list[str]:
         "Kirja on talossa. - The book is in the house.\n",
         encoding="utf-8",
     )
-    graph_lines = ["talo - talossa / taloon", "talossa - talossani"]
-    graph_sources = {"talo", "talossa"}
+    graph_lines = ["talo - talossa / taloon", "talossa - talossani", "talon ovi - ovi"]
+    graph_sources = {"talo", "talossa", "talon ovi"}
     for word, _stem, _meaning in words:
         for surface in (word, f"{_stem}n", f"{_stem}a", f"{_stem}t"):
             if surface not in graph_sources:

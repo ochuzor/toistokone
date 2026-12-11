@@ -173,6 +173,24 @@ class ProgressApiTests(unittest.TestCase):
         self.assertEqual(response.kind, "sentences")
         self.assertEqual(response.sentences, [])
 
+    def test_sentence_break_route_exposes_word_graph_segments(self) -> None:
+        (self.root / "word-graph.md").write_text("talo on - suuri\n", encoding="utf-8")
+        run_import(self.root)
+        for attempt in range(3):
+            record_answer(
+                self.settings.progress_db_path,
+                CardReference(type="vocabulary", base_word="talo"),
+                f"master-{attempt}",
+                True,
+                cooldown_minutes=0,
+            )
+
+        response = sentence_break()
+
+        self.assertEqual(response.sentences[0].graph_segments[0].model_dump(), {
+            "text": "Talo on", "word_graph_source": "talo on",
+        })
+
     def test_content_version_route_returns_pipeline_revision(self) -> None:
         response = content_version()
         self.assertRegex(response.revision, r"^[0-9a-f]{32}$")
