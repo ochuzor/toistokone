@@ -236,13 +236,13 @@ class PipelineTests(unittest.TestCase):
         guide_directory = self.root / "grammar-guides"
         guide_directory.mkdir()
         project_root = Path(__file__).resolve().parents[2]
-        for name in ("partitive-verbs.md", "elative-verbs.md"):
+        for name in ("nominal-elative.md", "partitive-verbs.md", "elative-verbs.md", "searching-elative-location.md"):
             (guide_directory / name).write_text((project_root / "grammar-guides" / name).read_text(encoding="utf-8"), encoding="utf-8")
         lexicon = self.root / "lexicon" / "kaikki.org-dictionary-Finnish-words.jsonl"
         forms = {
             "rakastaa": "rakastan", "odottaa": "odotan", "pelätä": "pelkään",
             "pitää": "pidän", "tykätä": "tykkään", "nauttia": "nautin",
-            "puhua": "puhun", "kiinnostua": "kiinnostun",
+            "puhua": "puhun", "kiinnostua": "kiinnostun", "etsiä": "etsin",
         }
         with lexicon.open("a", encoding="utf-8") as source:
             for lemma, surface in forms.items():
@@ -260,10 +260,11 @@ class PipelineTests(unittest.TestCase):
                 guide_key: {surface for surface, in database.execute(
                     "SELECT surface FROM grammar_guide_government_surfaces WHERE guide_key = ?", (guide_key,)
                 )}
-                for guide_key in ("partitive-verbs", "elative-verbs")
+                for guide_key in ("partitive-verbs", "elative-verbs", "searching-elative-location")
             }
         self.assertEqual(surfaces["partitive-verbs"], {"rakastan", "odotan", "pelkään"})
         self.assertEqual(surfaces["elative-verbs"], {"pidän", "tykkään", "nautin", "puhun", "kiinnostun"})
+        self.assertEqual(surfaces["searching-elative-location"], {"etsin"})
 
     def test_spoken_mappings_are_tracked_and_require_known_standard_surfaces(self) -> None:
         self.write_sources("olla - to be\n", {"lesson.txt": "Mä oon täällä. - I am here.\n"})

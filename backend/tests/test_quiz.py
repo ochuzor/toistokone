@@ -1161,6 +1161,38 @@ class GrammarBatchTests(unittest.TestCase):
             {"text": " suuri.", "word_graph_source": None},
         ])
 
+    def test_searching_elative_guide_requires_elative_basics_and_matching_verb(self) -> None:
+        (self.root / "sentences" / "lesson.txt").write_text(
+            "Hän etsii työtä talosta. - He/she is looking for work from the house.\n", encoding="utf-8"
+        )
+        guides = self.root / "grammar-guides"
+        guides.mkdir()
+        project_root = Path(__file__).resolve().parents[2]
+        for name in ("nominal-elative.md", "searching-elative-location.md"):
+            (guides / name).write_text((project_root / "grammar-guides" / name).read_text(encoding="utf-8"), encoding="utf-8")
+        with (self.root / "lexicon" / "kaikki.org-dictionary-Finnish-words.jsonl").open("a", encoding="utf-8") as source:
+            source.write(json.dumps({
+                "word": "etsiä", "lang_code": "fi", "pos": "verb", "forms": [{
+                    "form": "etsii", "source": "conjugation", "tags": ["indicative", "present", "third-person", "singular"],
+                }],
+            }, ensure_ascii=False) + "\n")
+        run_import(self.root)
+        self.activate_journey((1, 2))
+        self.master_words(self.core_nouns)
+        self.master_form("talo", "nominal:elative")
+
+        before = next(question for question in build_batch(self.content, self.progress, 100, random.Random(3)) if question["card"] == {
+            "type": "word_form", "base_word": "talo", "target_form": "nominal:elative",
+        })
+        self.assertNotIn("searching-elative-location", [guide["key"] for guide in before["grammar_guides"]])
+
+        self.assertTrue(mark_grammar_guide_seen(self.content, self.progress, "nominal-elative"))
+        after = next(question for question in build_batch(self.content, self.progress, 100, random.Random(3)) if question["card"] == {
+            "type": "word_form", "base_word": "talo", "target_form": "nominal:elative",
+        })
+        self.assertIn("searching-elative-location", [guide["key"] for guide in after["grammar_guides"]])
+        self.assertEqual(_government_guide_keys("Hän tulee talosta.", {"searching-elative-location": {"etsii"}}), set())
+
     def test_sentence_break_attaches_spoken_finnish_guide_after_standard_form_is_mastered(self) -> None:
         (self.root / "sentences" / "spoken.txt").write_text("Mä oon täällä. - I am here.\n", encoding="utf-8")
         (self.root / "puhekieli").mkdir()

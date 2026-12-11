@@ -21,6 +21,7 @@
     Journey progress and optional branching should work.
 
 ## Completed
+- [x] Add contextual `etsiä` elative location guidance
 - [x] Open authored word maps directly from sentence breaks
 - [x] Render the Practice word map as a connected branching tree
 - [x] Add a dedicated strict filter for formal OPUS TildeMODEL sentence pairs
