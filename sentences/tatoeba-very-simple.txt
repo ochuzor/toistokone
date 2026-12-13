@@ -501,7 +501,7 @@ Mitä tämä on? - What is this? / What's this?
 Olen autossa. - I'm in the car.
 Huomenta, Mike. - Good morning, Mike.
 Se on sinulle oikein. - It serves you right.
-Maassa maan tavalla. - When in Rome, do as the Romans do. / When in Rome, do as the Romans.
+Maassa maan tavalla. - When in Rome, do as the Romans do.
 Ole kiltti muita kohtaan. - Be nice to others. / Be kind to others! / Be kind to others.
 Hän päätti, ettei mene juhliin. - He decided not to go to the party.
 Pidän sinua silmällä. - I'll be watching you.
@@ -1655,7 +1655,7 @@ Voisimmeko puhua vähän aikaa kahden? - Could I talk to you alone for a second?
 Tom ampui itsensä. - Tom shot himself.
 Sinä tiedät missä Tom on. - You know where Tom is.
 Tom on varmaan yksinäinen. - Tom must be lonely.
-Tom on fiksu poika. - Tom's a bright boy. / Tom is a smart kid.
+Tom on fiksu poika. - Tom is a smart kid.
 En syytä sinua. - I'm not blaming you. / I don't blame you.
 Sinun täytyy olla varovainen. - You must be careful. / You need to be careful. / You must be cautious. / You've got to be careful.
 Olet fiksu poika. - You're a bright boy. / You're a smart boy.
@@ -1670,7 +1670,7 @@ Teen, mitä täytyy. - I'll do what must be done.
 En ole paikalla ensi kuussa. - I won't be here next month.
 Minun on varmaan parasta palata sisälle. - I'd better get back inside.
 Minun olisi parasta mennä takaisin sisälle. - I'd better get back inside.
-Anteeksi, että olen myöhässä. - I'm sorry about being late. / I'm sorry I'm so late. / Please pardon me for coming late. / Pardon me for coming late. / I'm sorry I'm late. / Please excuse my being late. / Pardon my being late. / Forgive me for being late. / Sorry to be late. / I'm sorry for being late. / Excuse me for being late. / Please excuse me for coming late. / Sorry I'm late. / Sorry for being late. / Sorry for the delay. / I apologize for being late.
+Anteeksi, että olen myöhässä. - I'm sorry for being late.
 Tom ei sinua pelkää. - Tom won't be afraid of you.
 Et ole missään turvassa. - You won't be safe anywhere.
 Olet kertonut tuon jo aiemmin. - You've told me that before.
@@ -3043,7 +3043,7 @@ Toivon hänen olevan väärässä. - I hope she's wrong.
 Toivon, että hän on väärässä. - I hope she's wrong.
 Toivon, että olet väärässä. - I hope you're wrong.
 Toivon sinun olevan väärässä. - I hope you're wrong.
-Takaisin töihin siitä! - Get back to work! / Get back to work.
+Takaisin töihin siitä! - Get back to work!
 Haluaisitko lisää? - Would you like more?
 Tiedän mistä puhun. - I know what I'm talking about.
 Hän tietää mistä puhuu. - She knows what she's talking about.
@@ -8019,7 +8019,7 @@ En ole ollenkaan kotona tänään. - I won't be at home at all today.
 Voin näyttää sinulle miten se tehdään. - I can show you how to do that.
 Soita minulle, kun olet valmis. - Call me when you're ready.
 Kutsu minua, kun olet valmis. - Call me when you're ready.
-Teillä on ongelma. - You have a problem. / You've got a problem.
+Teillä on ongelma. - You have a problem.
 Älä seuraa minua. - Don't follow me.
 Tuo oli hyvä. - That's a good one. / That was good.
 Miksi valehtelit heille? - Why did you lie to them?
@@ -8355,11 +8355,11 @@ Voimmeko viedä tätä eteenpäin? - Can we hurry this along?
 Olet minulle velkaa. - You owe me money.
 On turha yrittää. - It's useless to try.
 Useimmat eivät juo tarpeeksi vettä. - Most people don't drink enough water.
-Minulle kuuluu hyvää, kiitos! - I'm fine, thanks! / I am fine, thank you. / I'm fine, thanks.
-Minulla menee hyvin, kiitos! - I'm fine, thanks! / I'm fine, thanks. / I am fine, thank you.
-Voin hyvin, kiitos! - I'm fine, thanks! / I'm fine, thanks. / I am fine, thank you.
-Hyvin, kiitos! - I'm fine, thanks! / I am fine, thank you. / I'm fine, thanks.
-Hyvää, kiitos! - I'm fine, thanks! / I am fine, thank you. / I'm fine, thanks.
+Minulle kuuluu hyvää, kiitos! - I'm fine, thanks!
+Minulla menee hyvin, kiitos! - I'm fine, thanks!
+Voin hyvin, kiitos! - I'm fine, thanks!
+Hyvin, kiitos! - I'm fine, thanks!
+Hyvää, kiitos! - I'm fine, thanks!
 Käy istumaan. - Take a seat. / Have a seat.
 Hän sanoi tarkalleen niin. - That's exactly what he said.
 Onko tämä rakkautta? - Is this love?
@@ -14922,7 +14922,7 @@ Eikö sinun ole jo aika lähteä? - Isn't it time for you to leave?
 "Oletko vihainen minulle?" – "Joo, vähän." - "Are you angry with me?" "Yes, a little bit."
 Se on vielä auki. - It's still open.
 Olen kyllästynyt teihin. - I'm tired of you guys.
-Mä en jaksa enää teitä. - I'm tired of you guys.
+Mä en jaksa enää teitä. - I can't deal with you guys anymore. / I'm tired of you guys.
 Haluaisin ostaa talon. - I'd like to buy a house.
 Me molemmat tiedämme, että valehtelet. - We both know that you're lying.
 Tätä ei voi jatkaa pitkään. - This isn't sustainable.
@@ -15118,7 +15118,7 @@ Tapasimme salaa. - We met in secret.
 Älä ajattele liikaa. - Do not think too much.
 Soitin hänelle. - I called her up.
 Luin koko kirjan yhdessä päivässä. - I read the whole book in one day.
-Se ei ole niin iso ongelma. - It isn't such a big problem. / It's not such a big problem.
+Se ei ole niin iso ongelma. - It's not such a big problem.
 Älä puhu kuin äitisi, rakas! - Don't talk to your mother like that, darling.
 Minulla ei ole aikaa auttaa häntä. - I don't have time to help her.
 Kuka tuolla on? - Who is there? / Who's there?

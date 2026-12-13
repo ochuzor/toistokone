@@ -298,7 +298,7 @@ Korkeasaaressa pidetään monenlaisia eläimiä. - Many types of animals are kep
 Hän piti kuulustelua syytetylle. - S/he was conducting an interrogation of the accused.
 Pidän SAP-kurssia. - I teach a SAP course.
 Hän käy lenkillä joka päivä. - She goes jogging every day.
-joka toinen vuosi - every two years, biennially
+joka toinen vuosi - every two years / biennially
 Hän tulee. - She comes.
 Hänestä tuli rikas. - She became rich.
 He tulivat hulluiksi. - They went crazy.
@@ -889,7 +889,6 @@ kautta maailman - throughout the World
 kautta Teutateksen parran! - by the beard of Toutatis!
 Hän on jo kolmatta kautta presidenttinä. - He's already serving his third term as president.
 Hän käy lenkillä joka päivä. - She goes jogging every day.
-joka toinen vuosi - every two years, biennially
 
 Minua ei kiinnosta. - I’m not interested. / I don't care.
 Hinnat tahtovat nousta. - The prices tend to rise.

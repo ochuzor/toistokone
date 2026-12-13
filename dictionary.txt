@@ -3730,8 +3730,21 @@ toistensa poissulkeminen - mutual exclusion
 toistaa sanasta sanaan - regurgitate
 alla - beneath / underneath / below / under
 allas - tank / reservoir / pool / basin / sink / pond
-allaskaappi - sink cabinet
+
 kodissa - in a home / in the home
 kaupungissa - in the city
 kaupungista - from the city
 kaupunkiin - into/to the city
+
+sukupuolitauti - venereal disease, sexually transmitted disease
+kiertää - to turn, twist, screw, rotate / to roll / to wind, wrap
+kieltäytyä - to refuse, decline
+tuhlata - to waste, squander, dissipate
+undulaatti - budgerigar, budgie, pet parakeet, Melopsittacus undulatus
+välillä - occasionally, at times
+vaihtoehto - option, choice, alternative
+vaihtoehtoinen - alternative
+iskeä - to strike, hit / to strike, attack, raid / to crack down [with illative ‘on’]
+pirtelö - milkshake
+
+arvata - to guess / riddle / divine / figure / imagine
