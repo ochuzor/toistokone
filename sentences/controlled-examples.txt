@@ -942,7 +942,7 @@ Puistossa on paljon miehiä. - There are many men in the park.
 Näen miehiä bussipysäkillä. - I see men at the bus stop.
 
 Puhumme töistä illallisella. - We talk about work at dinner.
-Hän tulee töistä viideltä. - He comes home from work at five. / She comes home from work at five.
+Hän tulee töistä viideltä. - He/she comes home from work at five.
 
 Kirjoitan osoitteen paperille. - I write the address on paper.
 Muistan osoitteen hyvin. - I remember the address well.

@@ -1521,7 +1521,7 @@ Tee se vaan. - Just do it.
 Älä edes ajattele sitä. - Don't even think about it. / Don't even think about it!
 Koulussa ei saisi polttaa. - You are not supposed to smoke at school.
 Toivon etten olisi sellainen idiootti. - I wish I wasn't such an idiot.
-He tappavat minut. - They're going to kill me.
+He tappavat minut. - They're going to kill me. / They are killing me.
 Prinssi on komea. - The prince is handsome.
 Hän on typerä. - He's stupid.
 Se ei ole täällä. - It's not here.
@@ -13389,7 +13389,7 @@ Hinta on kova. - The price is high.
 Hän luulee olevansa nero. - He thinks he's a genius.
 En tiedä mitä teen hänen kanssaan. - I don't know what I'm going to do with her. / I don't know what I'm going to do with him.
 Hänellä pitäisi olla oikeus päättää itse. - She should have the right to decide for herself. / He should have the right to decide for himself.
-Sinun ei pitäisi olla täällä. - You're not supposed to be in here.
+Sinun ei pitäisi olla täällä. - You're not supposed to be in here. / You shouldn't be here.
 En tuntenut häntä silloin. - I didn't know him at the time. / I didn't know her at the time. / I didn't know her then.
 En tuntenut häntä siihen aikaan. - I didn't know him at the time. / I didn't know her at the time. / I didn't know her then.
 Haluan tietää totuuden poikani kuolemasta. - I want to know the truth about my son's death.

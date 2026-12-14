@@ -1241,7 +1241,7 @@ sisarus - sibling
 kulttuurinen tausta - cultural background
 suhde - relationship / relation
 luonne - character / personality
-riippua - to depend
+riippua - to hang, dangle, be suspended / to depend, be dependent, be contingent
 tulevaisuus - future
 ammatillinen tausta - professional background
 arvot - values
@@ -3748,3 +3748,4 @@ iskeä - to strike, hit / to strike, attack, raid / to crack down [with illative
 pirtelö - milkshake
 
 arvata - to guess / riddle / divine / figure / imagine
+näin - this / so / in this way / as follows / like this / like so
