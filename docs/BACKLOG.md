@@ -21,6 +21,7 @@
     Journey progress and optional branching should work.
 
 ## Completed
+- [x] Clarify singular and plural partitive objects in Finnish-object guidance
 - [x] Accelerate active-path form admission after base-vocabulary progress
 - [x] Add contextual `etsiä` elative location guidance
 - [x] Open authored word maps directly from sentence breaks
