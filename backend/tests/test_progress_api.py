@@ -11,7 +11,7 @@ from fastapi import HTTPException
 
 from backend.app.config import Settings
 from backend.app.auth import User
-from backend.app.db import initialize_progress_database, issue_questions, list_vocabulary, record_answer
+from backend.app.db import initialize_progress_database, issue_questions, list_vocabulary, record_answer, record_form_introduction_batch
 from backend.app.main import acknowledge_grammar_guide, active_learning_path, active_learning_set, add_focus_word, answer, app, content_version, continue_learning_path, delete_focus_word, focus_words, grammar_guide, learning_journey, learning_path_detail, learning_paths, learning_set_detail, learning_sets, quiz_batch, recommendations, reset, sentence_break, stats, vocabulary, word_graph
 from backend.app.models import ActiveLearningPathRequest, ActiveLearningSetRequest, AnswerRequest, CardReference, FocusWordRequest, ResetRequest
 from backend.pipeline import run_import
@@ -310,6 +310,16 @@ class ProgressApiTests(unittest.TestCase):
         self.assertGreater(next(item for item in learning_sets().learning_sets if item.key == "first").word_forms.total, 0)
         self.assertEqual(next(word for word in learning_set_detail("second").words if word.finnish == "talo").word_forms.total, 0)
 
+        record_form_introduction_batch(
+            self.settings.progress_db_path,
+            {("talo", "nominal:genitive")},
+            {("talo", "nominal:genitive")},
+        )
+        path_detail = learning_path_detail("journey")
+        self.assertEqual(path_detail.steps[0].word_forms.introduced_total, 1)
+        self.assertEqual(path_detail.steps[0].word_forms.introduced_qualified, 1)
+        self.assertEqual(path_detail.steps[0].word_forms.introduced_percent, 100.0)
+
     def test_learning_path_unlocks_at_score_two_thresholds_and_relocks_after_regression(self) -> None:
         first_words = ["talo", *[f"first-{number}" for number in range(1, 10)]]
         second_words = ["ruoka", *[f"second-{number}" for number in range(1, 10)]]
@@ -339,7 +349,7 @@ class ProgressApiTests(unittest.TestCase):
         progressed = learning_path_detail("journey")
         self.assertEqual([step.state for step in progressed.steps], ["completed", "available"])
         self.assertEqual(progressed.steps[0].vocabulary.model_dump(), {"total": 10, "qualified": 7, "percent": 70.0})
-        self.assertEqual(progressed.steps[0].word_forms.model_dump(), {"total": 0, "qualified": 0, "percent": None})
+        self.assertEqual(progressed.steps[0].word_forms.model_dump(), {"total": 0, "qualified": 0, "percent": None, "introduced_total": 0, "introduced_qualified": 0, "introduced_percent": None})
         self.assertFalse(progressed.completed)
         summary = learning_paths().learning_paths[0]
         self.assertEqual(summary.sets.model_dump(), {"total": 2, "mastered": 1})
@@ -432,7 +442,7 @@ class ProgressApiTests(unittest.TestCase):
         self.assertIsNone(detail.active_set_key)
         self.assertIsNotNone(detail.completion_summary)
         self.assertEqual(detail.completion_summary.base_words.model_dump(), {"total": 20, "qualified": 14, "percent": 70.0})
-        self.assertEqual(detail.completion_summary.word_forms.model_dump(), {"total": 0, "qualified": 0, "percent": None})
+        self.assertEqual(detail.completion_summary.word_forms.model_dump(), {"total": 0, "qualified": 0, "percent": None, "introduced_total": 0, "introduced_qualified": 0, "introduced_percent": None})
         self.assertEqual(detail.completion_summary.successor.model_dump(), {"key": "next-journey", "title": "Next journey", "completed": False})
 
         started = active_learning_path(ActiveLearningPathRequest(path_key="next-journey"))

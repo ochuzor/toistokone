@@ -444,7 +444,7 @@ def get_learning_journey_summary(content_path: Path, progress_path: Path) -> dic
 
 
 def _introduced_form_cards(scope: JourneyScope, thresholds: tuple[int, ...]) -> set[tuple[str, str]]:
-    """Return form cards that this curriculum has genuinely made eligible."""
+    """Return form cards that this curriculum has made eligible."""
     frontier = calculate_frontier(thresholds, scope.released_words, scope.score_two_words, scope.form_keys_by_word)
     return {
         (word, form_key)
@@ -454,16 +454,29 @@ def _introduced_form_cards(scope: JourneyScope, thresholds: tuple[int, ...]) -> 
     }
 
 
-def _form_progress(scope: JourneyScope, thresholds: tuple[int, ...], words: set[str] | None = None) -> dict[str, object]:
-    introduced = _introduced_form_cards(scope, thresholds)
+def _form_progress(
+    connection: sqlite3.Connection, scope: JourneyScope, thresholds: tuple[int, ...], words: set[str] | None = None,
+) -> dict[str, object]:
+    eligible = _introduced_form_cards(scope, thresholds)
     if words is not None:
-        introduced = {card for card in introduced if card[0] in words}
-    total = len(introduced)
-    qualified = sum(scope.form_scores.get(card, 0) >= 2 for card in introduced)
+        eligible = {card for card in eligible if card[0] in words}
+    introduced = {
+        (base_word, target_form)
+        for base_word, target_form in connection.execute(
+            "SELECT base_word, target_form FROM user_form_introduction_progress WHERE introduced_at IS NOT NULL"
+        )
+    }.intersection(eligible)
+    total = len(eligible)
+    qualified = sum(scope.form_scores.get(card, 0) >= 2 for card in eligible)
+    introduced_total = len(introduced)
+    introduced_qualified = sum(scope.form_scores.get(card, 0) >= 2 for card in introduced)
     return {
         "total": total,
         "qualified": qualified,
         "percent": round(qualified / total * 100, 2) if total else None,
+        "introduced_total": introduced_total,
+        "introduced_qualified": introduced_qualified,
+        "introduced_percent": round(introduced_qualified / introduced_total * 100, 2) if introduced_total else None,
     }
 
 
@@ -1182,9 +1195,12 @@ def _learning_path_steps(connection: sqlite3.Connection, path_key: str) -> list[
                     (key,),
                 )
             }
-            form_progress = _form_progress(scope, thresholds, set_words)
+            form_progress = _form_progress(connection, scope, thresholds, set_words)
         else:
-            form_progress = {"total": 0, "qualified": 0, "percent": None}
+            form_progress = {
+                "total": 0, "qualified": 0, "percent": None,
+                "introduced_total": 0, "introduced_qualified": 0, "introduced_percent": None,
+            }
         steps.append({
             "ordinal": ordinal,
             "key": key,
@@ -1203,8 +1219,12 @@ def _path_form_progress(connection: sqlite3.Connection, path_key: str, steps: li
     ).fetchone()
     released_set_keys = tuple(step["key"] for step in steps if step["state"] != "locked")
     if path is None or not released_set_keys:
-        return {"total": 0, "qualified": 0, "percent": None}
+        return {
+            "total": 0, "qualified": 0, "percent": None,
+            "introduced_total": 0, "introduced_qualified": 0, "introduced_percent": None,
+        }
     return _form_progress(
+        connection,
         _journey_scope(connection, released_set_keys), tuple(json.loads(path[0]))
     )
 

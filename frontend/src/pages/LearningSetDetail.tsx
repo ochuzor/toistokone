@@ -61,7 +61,7 @@ export default function LearningSetDetailPage() {
         <h1>{learningSet.title}</h1>
         {learningSet.active && <span className="active-set-label">Active</span>}
       </div>
-      <p className="notice">Form progress includes only cards introduced by this set’s current curriculum. A form appears after its base word is mastered and its grammar family is open.</p>
+      <p className="notice">Form progress includes only cards eligible under this set’s current curriculum. A form becomes eligible after its base word is mastered and its grammar family is open.</p>
       <button className="button small-button" onClick={() => void select()}>{learningSet.active ? 'Deactivate set' : 'Make active'}</button>
       {journey?.mode === 'learning_set' && journey.active_set_key === learningSet.key && <JourneySummary journey={journey} />}
       <section className="learning-set-progress" aria-labelledby="learning-set-progress-heading">
@@ -76,8 +76,8 @@ export default function LearningSetDetailPage() {
             </ul>
           </div>
           <div className="learning-set-progress-card">
-            <span>Introduced form cards</span>
-            {formProgress.total === 0 ? <strong className="learning-set-no-forms">No form cards introduced yet</strong> : <>
+            <span>Eligible form cards</span>
+            {formProgress.total === 0 ? <strong className="learning-set-no-forms">No eligible form cards yet</strong> : <>
               <strong>{formProgress.mastered} / {formProgress.total}</strong>
               <small>mastered</small>
             </>}
@@ -101,7 +101,7 @@ export default function LearningSetDetailPage() {
           <div>
             <strong>{word.finnish}</strong>
             <span>{word.meanings.join(' / ')}</span>
-            <small>{word.word_forms.total === 0 ? 'No form cards introduced yet' : `${word.word_forms.mastered} / ${word.word_forms.total} introduced forms mastered`}</small>
+            <small>{word.word_forms.total === 0 ? 'No eligible form cards yet' : `${word.word_forms.mastered} / ${word.word_forms.total} eligible forms mastered`}</small>
           </div>
           </li>)}
         </ul>

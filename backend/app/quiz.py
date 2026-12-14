@@ -6,6 +6,7 @@ import random
 import re
 import sqlite3
 import uuid
+from copy import copy
 from collections import defaultdict
 from dataclasses import dataclass
 from fractions import Fraction
@@ -20,6 +21,7 @@ from ..sqlite import open_connection
 
 
 T = TypeVar("T")
+ACCELERATED_FORM_INTRODUCTION_BASE_PERCENT = 0.6
 
 
 def _sentence_graph_segments(sentence: str, sources: list[str]) -> list[dict[str, str | None]]:
@@ -111,6 +113,14 @@ def select_candidates(
         return selected
 
     quota_12 = math.floor(0.7 * batch_size)
+    current_set_base_cards = [
+        card for card in candidates if card.card_type == "vocabulary" and card.current_set_base
+    ]
+    accelerated_form_introduction = (
+        bool(current_set_base_cards)
+        and sum(card.score >= 2 for card in current_set_base_cards) / len(current_set_base_cards)
+        >= ACCELERATED_FORM_INTRODUCTION_BASE_PERCENT
+    )
     new_form_candidates = [
         card for card in candidates
         if card.card_type == "word_form"
@@ -119,6 +129,13 @@ def select_candidates(
         and card.form_introduced_at is None
     ]
     reserved_new_form = _select_new_forms(new_form_candidates, 1, rng)
+    if accelerated_form_introduction and reserved_new_form:
+        selected_form_keys = {(card.base_word, card.target_form) for card in reserved_new_form}
+        reserved_new_form.extend(_select_new_forms(
+            [card for card in new_form_candidates if (card.base_word, card.target_form) not in selected_form_keys],
+            1,
+            copy(rng),
+        ))
     base_slot_available = batch_size - quota_12 - len(reserved_new_form)
     reserved_current_base = _select_current_set_base_vocabulary(candidates, 1) if base_slot_available > 0 else []
     selected_base_keys = {(card.card_type, card.base_word, card.target_form) for card in reserved_current_base}

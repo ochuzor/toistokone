@@ -334,7 +334,9 @@ and form-unlock stages remain unchanged.
 
 A card can be eligible without appearing immediately. When a never-practised
 form is eligible, each batch reserves one introduction slot for it by reducing
-score-3 reinforcement by one; the score-1/2 review quota remains intact. An
+score-3 reinforcement by one; once the active path's current set has at least
+60% of its base cards at score 2 or above, it reserves a second form slot when
+another new form is available. The score-1/2 review quota remains intact. An
 active learning path also reserves one slot for a score-0 base word from its
 least-covered released set, using the current set to break a tie. When no such
 base word remains, that slot returns to score-3 reinforcement. Up to five
@@ -372,7 +374,7 @@ grammar-wave thresholds with `grammar-thresholds: 20, 50, 100`; otherwise the
 defaults are `20, 50, 100, 180, 300`. While active, a path limits practice to
 its current and completed sets, and opens compatible form families as those
 thresholds are reached. The path completes when all sets are released and 40%
-of its introduced form cards reach score 2 or above. Paths remain optional:
+of its eligible form cards reach score 2 or above. Paths remain optional:
 start one to make its current available set active, then explicitly continue
 when that set is complete. Once complete, a path reports its covered base/form
 progress and offers its configured successor; it remains active until the learner

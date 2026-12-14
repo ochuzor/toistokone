@@ -175,8 +175,8 @@ prefers active-set vocabulary after focus requests and active-set forms before
 other forms; review quotas are unchanged. Reading breaks add active-set surfaces
 to their candidates and apply a small matching-sentence bonus.
 The API lists set summaries at `GET /api/learning-sets` and exposes a selected
-set's member words, meanings, base-card scores, and introduced-form mastery
-counts at `GET /api/learning-sets/{set_key}`. A standalone set introduces forms
+set's member words, meanings, base-card scores, and eligible-form mastery
+counts at `GET /api/learning-sets/{set_key}`. A standalone set makes forms eligible
 only after 70% of its meaning-quizzable base cards reach score 2 and the core
 family has five compatible words; each individual form still requires a
 score-3 base card. The frontend presents that detail at
@@ -196,13 +196,13 @@ steps are locked. A learner may optionally activate a path: batches then use
 only the current set and earlier completed sets. The journey policy reads the
 path's imported grammar thresholds, opens compatible shared form families when
 their breadth threshold is reached, and still requires a score-3 base card for
-each form. The path completes once all steps are released and 40% of the form
-cards actually introduced by its reached frontier have score at least 2.
+each form. The path completes once all steps are released and 40% of the
+eligible form cards in its reached frontier have score at least 2.
 Leaving the path clears its selected set. Selecting an unrelated set also leaves
 path mode. Missing paths after an import are ignored as inactive.
 Each path summary includes its first available step, if any, so Home can show
 the recommended next set without fetching every path detail. A completed path
-also includes a live completion recap: base and introduced-form score-2 progress,
+also includes a live completion recap: base and eligible-form score-2 progress,
 opened grammar families, and its optional successor. Home and the path detail
 page present this recap persistently. Choosing an incomplete successor uses the
 normal path activation action; completion does not automatically leave or switch
@@ -456,7 +456,7 @@ Let `N = QUIZ_BATCH_SIZE` (positive integer). For v1 use `quota_12 = floor(0.7 *
 
 1. Build eligible cards from the learner's current journey scope: free practice uses all content; a standalone set retains that global candidate scope while prioritizing its members and opening their core form frontier after its own gate; an active path restricts cards to its released sets through its current set. Generated grammar cards also require base-vocabulary score 3 (or a forms-only entry), an open grammar family, and at least two distinct options in their nominal or verb profile. Eligibility means that a score-0 card may enter a future batch; it does not reserve a place in one.
 2. From score 1–2 cards, select up to `quota_12`.
-3. If at least one eligible never-practised score-0 word-form card exists, reserve one introduction slot for it and reduce `quota_3` by one; otherwise preserve the full `quota_3` score-3 allocation.
+3. If at least one eligible never-practised score-0 word-form card exists, reserve one introduction slot for it and reduce `quota_3` by one; otherwise preserve the full `quota_3` score-3 allocation. If an active path's current set has at least 60% of its base cards at score 2 or higher, reserve a second slot when another such form exists, reducing `quota_3` once more.
 4. In an active learning path, reserve one base-foundation slot for a score-0 meaning card from the current set and reduce `quota_3` by one more. If that set has no new base card, use an earlier released set instead. Every third successfully issued batch for the same user, path, and current set reserves one additional base-foundation slot from an earlier released set. Choose earlier sets by their proportion of base cards at score 1 or higher, lowest first, then path order. If no appropriate base card exists, do not reserve the slot.
 5. From score-3 cards, select up to the resulting `quota_3`.
 6. Fill the form slot with the highest-priority eligible form. Fill base-foundation slots with score-0 vocabulary cards from their selected set; they may be previously attempted after never-practised candidates from that set.

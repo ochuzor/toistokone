@@ -341,6 +341,54 @@ class QuizSelectionTests(unittest.TestCase):
         self.assertEqual(sum(card.score in (1, 2) for card in selected), 14)
         self.assertEqual(sum(card.score == 3 for card in selected), 6)
 
+    def test_active_path_accelerates_new_forms_after_current_set_base_progress(self) -> None:
+        candidates = [
+            *(Candidate("vocabulary", f"review-{index}", "", 1, f"2026-01-{index + 1:02d}T00:00:00+00:00") for index in range(14)),
+            *(Candidate("vocabulary", f"mastered-{index}", "", 3, f"2026-02-{index + 1:02d}T00:00:00+00:00") for index in range(6)),
+            Candidate("vocabulary", "current-new", "", 0, None, current_set_base=True),
+            *(Candidate("vocabulary", f"current-known-{index}", "", 2, None, current_set_base=True) for index in range(5)),
+            Candidate("word_form", "olla", "present-3sg", 0, None, 1),
+            Candidate("word_form", "olla", "present-1sg", 0, None, 2),
+        ]
+
+        selected = select_candidates(candidates, 20, random.Random(7))
+
+        forms = [card for card in selected if card.card_type == "word_form"]
+        self.assertEqual(len(forms), 2)
+        self.assertEqual(sum(card.score in (1, 2) for card in selected), 14)
+        self.assertEqual(sum(card.score == 3 for card in selected), 3)
+        self.assertIn("current-new", {card.base_word for card in selected})
+
+    def test_active_path_keeps_one_new_form_below_current_set_base_progress_threshold(self) -> None:
+        candidates = [
+            *(Candidate("vocabulary", f"review-{index}", "", 1, f"2026-01-{index + 1:02d}T00:00:00+00:00") for index in range(14)),
+            *(Candidate("vocabulary", f"mastered-{index}", "", 3, f"2026-02-{index + 1:02d}T00:00:00+00:00") for index in range(6)),
+            Candidate("vocabulary", "current-new", "", 0, None, current_set_base=True),
+            *(Candidate("vocabulary", f"current-known-{index}", "", 2 if index < 2 else 0, None, current_set_base=True) for index in range(4)),
+            Candidate("word_form", "olla", "present-3sg", 0, None, 1),
+            Candidate("word_form", "olla", "present-1sg", 0, None, 2),
+        ]
+
+        selected = select_candidates(candidates, 20, random.Random(7))
+
+        self.assertEqual(sum(card.card_type == "word_form" for card in selected), 1)
+        self.assertEqual(sum(card.score in (1, 2) for card in selected), 14)
+        self.assertEqual(sum(card.score == 3 for card in selected), 4)
+
+    def test_accelerated_form_slot_returns_to_reinforcement_when_only_one_form_is_available(self) -> None:
+        candidates = [
+            *(Candidate("vocabulary", f"review-{index}", "", 1, f"2026-01-{index + 1:02d}T00:00:00+00:00") for index in range(14)),
+            *(Candidate("vocabulary", f"mastered-{index}", "", 3, f"2026-02-{index + 1:02d}T00:00:00+00:00") for index in range(6)),
+            Candidate("vocabulary", "current-new", "", 0, None, current_set_base=True),
+            *(Candidate("vocabulary", f"current-known-{index}", "", 2, None, current_set_base=True) for index in range(5)),
+            Candidate("word_form", "olla", "present-3sg", 0, None, 1),
+        ]
+
+        selected = select_candidates(candidates, 20, random.Random(7))
+
+        self.assertEqual(sum(card.card_type == "word_form" for card in selected), 1)
+        self.assertEqual(sum(card.score == 3 for card in selected), 4)
+
     def test_new_form_reservation_uses_active_set_and_frequency_priority(self) -> None:
         candidates = [
             Candidate("word_form", "ordinary", "present-3sg", 0, None, 1),

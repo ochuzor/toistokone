@@ -179,7 +179,7 @@ export type LearningPath = {
   key: string
   title: string
   sets: { total: number; mastered: number }
-  word_forms: { total: number; qualified: number; percent: number | null }
+  word_forms: FormProgress
   completed: boolean
   next_step: LearningPathDetail['steps'][number] | null
   active: boolean
@@ -189,7 +189,7 @@ export type LearningPath = {
 
 export type LearningPathCompletionSummary = {
   base_words: { total: number; qualified: number; percent: number | null }
-  word_forms: { total: number; qualified: number; percent: number | null }
+  word_forms: FormProgress
   available_families: JourneyFamily[]
   successor: { key: string; title: string; completed: boolean } | null
 }
@@ -198,7 +198,7 @@ export type LearningPathDetail = {
   key: string
   title: string
   completed: boolean
-  word_forms: { total: number; qualified: number; percent: number | null }
+  word_forms: FormProgress
   active: boolean
   active_set_key: string | null
   completion_summary: LearningPathCompletionSummary | null
@@ -208,8 +208,17 @@ export type LearningPathDetail = {
     title: string
     state: 'completed' | 'available' | 'locked'
     vocabulary: { total: number; qualified: number; percent: number }
-    word_forms: { total: number; qualified: number; percent: number | null }
+    word_forms: FormProgress
   }>
+}
+
+export type FormProgress = {
+  total: number
+  qualified: number
+  percent: number | null
+  introduced_total: number
+  introduced_qualified: number
+  introduced_percent: number | null
 }
 
 export type JourneyFamily = {

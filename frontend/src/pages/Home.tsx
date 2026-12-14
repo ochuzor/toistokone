@@ -1,12 +1,18 @@
 import { type CSSProperties, useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 
-import { fetchLearningJourney, fetchLearningPaths, fetchStats, setActiveLearningPath, type LearningJourneySummary, type LearningPath, type Stats } from '../lib/api'
+import { fetchLearningJourney, fetchLearningPaths, fetchStats, setActiveLearningPath, type FormProgress, type LearningJourneySummary, type LearningPath, type Stats } from '../lib/api'
 import JourneySummary from '../components/JourneySummary'
 import PathCompletionSummary from '../components/PathCompletionSummary'
 
-function formProgressText(progress: { total: number; qualified: number; percent: number | null }) {
-  return progress.total === 0 ? 'No form cards introduced yet.' : `Form cards: ${progress.qualified} / ${progress.total} at score 2+ (${progress.percent}%)`
+function FormProgressSummary({ progress }: { progress: FormProgress }) {
+  const eligibleText = progress.total === 0
+    ? 'Eligible curriculum forms: none yet.'
+    : `Eligible curriculum forms: ${progress.qualified} / ${progress.total} at score 2+ (${progress.percent}%).`
+  const admittedText = progress.introduced_total === 0
+    ? 'Admitted to practice: none yet.'
+    : `Admitted to practice: ${progress.introduced_qualified} / ${progress.introduced_total} at score 2+ (${progress.introduced_percent}%).`
+  return <><p>{admittedText}</p><p>{eligibleText}</p></>
 }
 
 export default function Home({ isAdmin }: { isAdmin: boolean }) {
@@ -49,13 +55,13 @@ export default function Home({ isAdmin }: { isAdmin: boolean }) {
   const activePathCard = (path: LearningPath) => path.next_step ? <article className="home-learning-path active" key={path.key}>
     <p className="eyebrow">Active learning path</p>
     <h3>{path.active_set_key === path.next_step.key ? `Continue: ${path.next_step.title}` : `Next: ${path.next_step.title}`}</h3>
-    <p>Base cards: {path.next_step.vocabulary.qualified} / {path.next_step.vocabulary.total} at score 2+ ({path.next_step.vocabulary.percent}%)</p>
-    <p>{formProgressText(path.next_step.word_forms)}</p>
+    <p>Base-vocabulary milestone: {path.next_step.vocabulary.qualified} / {path.next_step.vocabulary.total} at score 2+ ({path.next_step.vocabulary.percent}%)</p>
+    <FormProgressSummary progress={path.next_step.word_forms} />
     <Link className="text-button" to={`/learning-paths/${encodeURIComponent(path.key)}`}>Manage path</Link>
   </article> : <article className="home-learning-path complete active" key={path.key}>
     <p className="eyebrow">Active learning path</p>
     <h3>Learning path complete</h3>
-    {path.completion_summary ? <PathCompletionSummary summary={path.completion_summary} headingId={`${path.key}-completion-heading`} starting={startingSuccessor} onStartSuccessor={startSuccessor} /> : <><p>{path.sets.mastered} / {path.sets.total} sets completed.</p><Link className="text-button" to={`/learning-paths/${encodeURIComponent(path.key)}`}>View path</Link></>}
+    {path.completion_summary ? <PathCompletionSummary summary={path.completion_summary} headingId={`${path.key}-completion-heading`} starting={startingSuccessor} onStartSuccessor={startSuccessor} /> : <><p>{path.sets.mastered} / {path.sets.total} base milestones reached.</p><Link className="text-button" to={`/learning-paths/${encodeURIComponent(path.key)}`}>View path</Link></>}
   </article>
 
   return (

@@ -1,12 +1,22 @@
 import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 
-import { continueActiveLearningPath, fetchLearningJourney, fetchLearningPath, setActiveLearningPath, type LearningJourneySummary, type LearningPathDetail } from '../lib/api'
+import { continueActiveLearningPath, fetchLearningJourney, fetchLearningPath, setActiveLearningPath, type FormProgress, type LearningJourneySummary, type LearningPathDetail } from '../lib/api'
 import JourneySummary from '../components/JourneySummary'
 import PathCompletionSummary from '../components/PathCompletionSummary'
 
 function progressText(label: string, progress: { qualified: number; total: number; percent: number | null }, emptyText: string) {
   return progress.total === 0 ? `${label}: ${emptyText}` : `${label}: ${progress.qualified} / ${progress.total} at score 2+ (${progress.percent}%)`
+}
+
+function FormProgressSummary({ progress }: { progress: FormProgress }) {
+  const eligibleText = progress.total === 0
+    ? 'Eligible curriculum forms: none yet.'
+    : `Eligible curriculum forms: ${progress.qualified} / ${progress.total} at score 2+ (${progress.percent}%).`
+  const admittedText = progress.introduced_total === 0
+    ? 'Admitted to practice: none yet.'
+    : `Admitted to practice: ${progress.introduced_qualified} / ${progress.introduced_total} at score 2+ (${progress.introduced_percent}%).`
+  return <><p>{admittedText}</p><p>{eligibleText}</p></>
 }
 
 export default function LearningPathDetailPage() {
@@ -50,14 +60,14 @@ export default function LearningPathDetailPage() {
         <h1>{path.title}</h1>
         {path.active ? <span className="active-set-label">Active{path.completed ? ' · complete' : ''}</span> : path.completed && <span className="active-set-label">Complete</span>}
       </div>
-      <p className="notice">Each set unlocks at 70% of base cards at score 2 or above. Complete the path by reaching 40% of its introduced form cards at score 2 or above.</p>
+      <p className="notice">Reaching 70% of a set’s base cards unlocks the next set; its forms continue in practice. Complete the whole path by reaching 40% of eligible form cards at score 2 or above.</p>
       <div className="learning-path-actions">
         {!path.active && <button type="button" className="button" disabled={updating} onClick={() => updatePath(() => setActiveLearningPath(path.key))}>Start path</button>}
         {path.active && nextStep && nextStep.key !== path.active_set_key && <button type="button" className="button" disabled={updating} onClick={() => updatePath(continueActiveLearningPath)}>Continue to {nextStep.title}</button>}
         {path.active && <button type="button" className="text-button" disabled={updating} onClick={() => updatePath(() => setActiveLearningPath(null))}>Leave path</button>}
       </div>
       {path.completion_summary && <PathCompletionSummary summary={path.completion_summary} headingId={`${path.key}-completion-heading`} starting={updating} onStartSuccessor={(successorKey) => updatePath(() => setActiveLearningPath(successorKey))} />}
-      <p>{progressText('Path form cards introduced so far', path.word_forms, 'no form cards introduced yet')}</p>
+      <section aria-label="Path form progress"><FormProgressSummary progress={path.word_forms} /></section>
       {journey?.mode === 'learning_path' && journey.active_path_key === path.key && <JourneySummary journey={journey} />}
       <ol className="learning-path-step-list">
         {path.steps.map((step) => <li className={`learning-path-step ${step.state}`} key={step.key}>
@@ -65,11 +75,11 @@ export default function LearningPathDetailPage() {
             <span className="learning-path-step-state">{step.state === 'completed' ? '✓' : step.state === 'available' ? '→' : '·'}</span>
             <div>
               <Link to={`/learning-sets/${encodeURIComponent(step.key)}`}>{step.title}</Link>
-              <small>{step.state === 'completed' ? 'Completed' : step.state === 'available' ? 'Ready to focus on' : 'Upcoming'}</small>
+              <small>{step.state === 'completed' ? 'Base milestone reached · forms continue in practice' : step.state === 'available' ? 'Next base-vocabulary focus' : 'Upcoming'}</small>
             </div>
           </div>
-          <p>{progressText('Base cards', step.vocabulary, 'no base cards to practise yet')}</p>
-          <p>{progressText('Form cards introduced so far', step.word_forms, 'no form cards introduced yet')}</p>
+          <p>{progressText('Base-vocabulary milestone', step.vocabulary, 'no base cards to practise yet')}</p>
+          <section aria-label={`${step.title} form progress`}><FormProgressSummary progress={step.word_forms} /></section>
         </li>)}
       </ol>
     </>}

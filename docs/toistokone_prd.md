@@ -109,9 +109,9 @@ Build a small browser-based app for intensive Finnish vocabulary memorization fo
   the active set continues to use the global free-practice frontier.
 - Active-set word/form surfaces join the contextual reading-break pool and
   receive a modest ranking preference. The learning-set page reports mastered
-  words and introduced-form progress; each set detail lists its words,
+  words and eligible-form progress; each set detail lists its words,
   translations, base-card mastery state, and only form cards that its own
-  curriculum has introduced.
+  curriculum has made eligible.
 
 ### Learning paths
 
@@ -127,8 +127,8 @@ Build a small browser-based app for intensive Finnish vocabulary memorization fo
   vocabulary-breadth thresholds are reached; a family also needs at least five
   compatible released words. A base word must still reach score 3 before its
   eligible forms appear.
-- A path is complete only after every set is released and 40% of its actually
-  introduced form cards have score 2 or higher. Forms outside reached families
+- A path is complete only after every set is released and 40% of its eligible
+  form cards have score 2 or higher. Forms outside reached families
   are not part of that requirement.
 - The first incomplete step whose predecessors are complete is available; later
   incomplete steps are locked. Paths are optional: starting one activates its
@@ -171,12 +171,12 @@ Every vocabulary and word-form card starts at score 0 and has a score from 0 thr
 Batch size is configured by `QUIZ_BATCH_SIZE` in `.env`, default `20`. For a batch of size N:
 
 1. Select up to 70% of N from eligible score-1/2 cards.
-2. When an eligible, never-practised score-0 form exists, reserve one slot for it and reduce the score-3 quota by one.
+2. When an eligible, never-practised score-0 form exists, reserve one slot for it and reduce the score-3 quota by one. When the active path's current set has at least 60% of its base cards at score 2 or higher, reserve a second slot when another new form exists, also reducing score-3 reinforcement by one.
 3. In an active learning path, reserve one score-0 base-word slot for the current set when it has one. Every third successfully issued batch for that path step reserves one additional base-word slot from an earlier released set, favoring the set with the lowest share of base cards at score 1 or higher. If the current set has no new base word, its ordinary slot uses an earlier released set instead.
 4. Select the remaining score-3 quota from eligible score-3 cards.
 5. If slots remain, select score-0 cards up to a total of five (including reserved cards).
 
-For the default N=20, a normal active-path batch with a new form and current-set base word has quotas of 14 score-1/2, 4 score-3, 1 reserved new form, and 1 current-set base word. Its every-third batch has 3 score-3 cards and one additional earlier-set base word. Without a reservation, its slot returns to score-3 reinforcement. Do not redistribute unused review quota between the score groups or perform further backfilling. Return an undersized batch if necessary.
+For the default N=20, a normal active-path batch with one new form and a current-set base word has quotas of 14 score-1/2, 4 score-3, 1 reserved new form, and 1 current-set base word. Once the current set reaches 60% base-card score-2 progress, a second available new form changes that to 14 score-1/2, 3 score-3, 2 reserved new forms, and 1 current-set base word. Every-third batches use one further earlier-set base slot, reducing score-3 by one. Without a reservation, its slot returns to score-3 reinforcement. Do not redistribute unused review quota between the score groups or perform further backfilling. Return an undersized batch if necessary.
 
 Within each score group, select the **least recently practiced** cards first, prioritizing never-practiced cards. A form that stays eligible and unintroduced through three successfully issued batches is overdue; overdue forms globally take the reserved form slot oldest-first. Otherwise choose the reserved form using active learning-set membership and the exact single-word form's frequency rank; unranked and equal-ranked forms retain randomized ordering. Preserve the initially selected vocabulary/form mix for any remaining score-0 fallback slots, then rank vocabulary by focus request, active learning-set membership, frequency, and contextual usefulness. A score-0 card is available to this step only when its current learning journey makes it eligible. Never duplicate a card within a batch. Mix vocabulary and word-form questions and shuffle their presentation order.
 

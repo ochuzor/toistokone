@@ -131,6 +131,15 @@ class LearningPathProgress(BaseModel):
     total: int
     qualified: int
     percent: float | None
+    introduced_total: int = 0
+    introduced_qualified: int = 0
+    introduced_percent: float | None = None
+
+
+class LearningPathBaseProgress(BaseModel):
+    total: int
+    qualified: int
+    percent: float | None
 
 
 class LearningPathStep(BaseModel):
@@ -138,7 +147,7 @@ class LearningPathStep(BaseModel):
     key: str
     title: str
     state: Literal["completed", "available", "locked"]
-    vocabulary: LearningPathProgress
+    vocabulary: LearningPathBaseProgress
     word_forms: LearningPathProgress
 
 
@@ -156,7 +165,7 @@ class LearningPathSuccessor(BaseModel):
 
 
 class LearningPathCompletionSummary(BaseModel):
-    base_words: LearningPathProgress
+    base_words: LearningPathBaseProgress
     word_forms: LearningPathProgress
     available_families: list[JourneyFamily]
     successor: LearningPathSuccessor | None = None
