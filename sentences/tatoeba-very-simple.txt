@@ -14125,7 +14125,7 @@ Kuka siellä soitti? - Who was that on the phone?
 Kuka siellä puhelimessa oli? - Who was that on the phone?
 Vaimosi soittaa. - Your wife's on the phone.
 Vaimosi on puhelimessa. - Your wife's on the phone.
-Haluan hänet puhelimeen. - I want him on the phone. / I want her on the phone.
+Haluan hänet puhelimeen. - I want him/her on the phone.
 Opettaja soittaa. - The teacher is on the phone.
 Opettaja on puhelimessa. - The teacher is on the phone.
 He alkoivat puhua puhelimessa. - They started talking on the phone.

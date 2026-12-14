@@ -262,7 +262,7 @@ ne - they / them
 me - we / us
 te - you (pl) / y'all
 he - they / them
-yksi - one
+yksi - one / 1
 hame - skirt
 kone - machine / appliance
 home - mould / mildew
@@ -1861,34 +1861,34 @@ olla yhdessä - to be together
 yksinhuoltaja - single parent / sole provider
 mitä - what / the / most, very
 
-nolla - 0
-neljä - 4
-seitsemän - 7
-kahdeksan - 8
-yhdeksän - 9
-kymmenen - 10
+nolla - zero / 0
+neljä - four / 4
+seitsemän - seven / 7
+kahdeksan - eight / 8
+yhdeksän - nine / 9
+kymmenen - ten / 10
 
-yksitoista - 11
-kaksitoista - 12
-kolmetoista - 13
-neljätoista - 14
-viisitoista - 15
-kuusitoista - 16
-seitsemäntoista - 17
-kahdeksantoista - 18
-yhdeksäntoista - 19
-kaksikymmentä - 20
+yksitoista - eleven / 11
+kaksitoista - twelve / 12
+kolmetoista - thirteen / 13
+neljätoista - fourteen / 14
+viisitoista - fifteen / 15
+kuusitoista - sixteen / 16
+seitsemäntoista - seventeen / 17
+kahdeksantoista - eighteen / 18
+yhdeksäntoista - nineteen / 19
+kaksikymmentä - twenty / 20
 
-kaksikymmentäyksi - 21
-kaksikymmentäkaksi - 22
-kaksikymmentäkolme - 23
-kaksikymmentäneljä - 24
-kaksikymmentäviisi - 25
-kaksikymmentäkuusi - 26
-kaksikymmentäseitsemän - 27
-kaksikymmentäkahdeksan - 28
-kaksikymmentäyhdeksän - 29
-kolmekymmentä - 30
+kaksikymmentäyksi - twenty one / 21
+kaksikymmentäkaksi - twenty two / 22
+kaksikymmentäkolme - twenty three / 23
+kaksikymmentäneljä - twenty four / 24
+kaksikymmentäviisi - twenty five / 25
+kaksikymmentäkuusi - twenty six / 26
+kaksikymmentäseitsemän - twenty seven / 27
+kaksikymmentäkahdeksan - twenty eight / 28
+kaksikymmentäyhdeksän - twenty nine / 29
+kolmekymmentä - thirty / 30
 
 neljäkymmentä - 40
 viisikymmentä - 50
@@ -3749,3 +3749,69 @@ pirtelö - milkshake
 
 arvata - to guess / riddle / divine / figure / imagine
 näin - this / so / in this way / as follows / like this / like so
+taatusti - certainly / assuredly
+ymmärrettävä - understandable / understandable, comprehensible, intelligible, perceivable, sensible
+sulaa - to melt, thaw / to be digested, digest / synonym of liueta
+sulattaa - to melt / to smelt / to thaw, defrost
+vannoa - to swear, vow
+taata - to warrant; to guarantee
+pidentää - to lengthen, elongate, prolong
+nauru - laughter / Nauruan / Nauru / Nauru language
+melkoisesti - quite a bit / considerably
+minkä hintainen? - How much does it cost?
+jotain - something
+juhlat - celebrations / party / festivities
+
+melkoinen - considerable, quite a
+ananas - pineapple
+aueta - to open / to become understood or realized
+broileri - broiler / chicken grown for food, rather than production of eggs / chicken
+homejuusto - A cheese that is produced with cultures of mold.
+jauheliha - ground meat, minced meat / hamburger, hamburger meat, ground beef
+juusto - cheese
+kaali - cabbage, Brassica oleracea / clipping of keräkaali / Brassica, a plant genus in Brassicaceae
+kana - chicken / hen / An unintelligent, talkative woman.
+kananmuna - chicken egg, hen's egg
+kanta-asiakas - regular, habitué, denizen / member of a loyalty program
+karkki - sweet, candy
+kasvis - vegetarian / any plant eaten for its nutritional content; vegetable
+kasvissyöjä - vegetarian / synonym of kasvinsyöjä
+kauppalista - synonym of ostoslista
+keitto - soup / boiling / cook, cook-, cooked, cooking; boiling, boiled
+kerma - cream / the cream
+kinkku - ham / any cold cut / chick
+kissanruoka - cat food
+kokonainen - whole, entire, complete / complete, full
+kurkku - throat, gullet / throat / the part of the belly of an axe haft that is just below the head
+laktoosi - lactose
+liha - flesh / meat / ellipsis of hedelmäliha
+litra - litre/liter
+lopuksi - lastly, finally, ultimately
+lyhenne - abbreviation
+makea - sweet / fresh
+makkara - sausage / any cold cut
+mauste - flavoring/flavouring, seasoning, flavor/flavour, condiment / spice
+mehu - juice / cordial
+muovi - plastic
+muuttua - to change, alter / to become, grow, turn, change / to vary
+nauta - cattle; cow, bull / synonym of naudanliha
+omena - apple
+paisti - round / leg / ham, leg
+pakata - to pack / to pack, package, wrap / to cram, pack, stuff, compress
+paprika - pepper, bell pepper, sweet pepper / paprika
+patukka - baton, truncheon / any slender candy bar, such as chocolate, or other edible bar / penis
+rasia - box, case, container, casket, carton
+rasvaton - fat-free, non-fat / skimmed, skim
+rulla - roll / roll, reel, spool / roller
+salaatti - salad / lettuce / any plant of the genus Lactuca; the genus Lactuca
+suola - salt
+suolainen - salty / savoury / salty, saline
+sämpylä - bread roll, roll, bun / sub, submarine sandwich / big skate shoe; briefly popular in the early 2000s
+tilli - dill
+tiski - desk, counter / dishes
+tonnikala - tuna / Atlantic bluefin tuna / any fish of the tribe Thunnini
+tumma - dark / dark-haired
+tuoremehu - A natural or close-to-natural fruit or vegetable juice, especially orange juice. / A juice produced by mechanical means from fruit or vegetables that has not been treated with heat. A product called tuoremehu may contain up to 150 grams added sugar per liter of juice.
+vaalea - light, pale / blond, fair
+valkosipuli - garlic, Allium sativum / garlic
+limsa - fizzy drink / soft drink

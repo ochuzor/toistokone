@@ -1018,3 +1018,5 @@ Mitä kirjaa luet? - What book are you reading?
 Mitä kirjoja luet? - What books are you reading?
 Minkä kirjan ostit? - Which book did you buy?
 Mitkä kirjat ostit? - Which books did you buy?
+Olisin voinut vannoa, että... - I could have sworn that...
+Eivät taatusti olleet kaupungin ainoat. - They certainly weren't the city's only ones.

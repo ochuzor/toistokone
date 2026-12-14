@@ -5940,7 +5940,7 @@ Mikä sinua naurattaa? - What are you laughing at? / What're you laughing at? / 
 Tietääkseni hän on rehellinen mies. - As far as I know, he's an honest man.
 Mä oon tosi kiireinen just nyt. - I'm very busy right now.
 Olin niin onnellinen, että en pystynyt nukkua. - I was too happy to sleep.
-Mitä vanhat silmäni näkevät?! - I can't believe my eyes.
+Mitä vanhat silmäni näkevät?! - What do my old eyes see?! / I can't believe my eyes.
 Kukaan ei häiritse sinua. - No one will bother you.
 Se on vaikeampaa kuin luulet. - It's more difficult than you think.
 He käyttävät sinua vain hyväkseen. - They're just using you.

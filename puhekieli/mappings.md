@@ -19,3 +19,6 @@ spoken Finnish while ToistoKone continues to quiz standard Finnish forms.
 | jalkapallo | futis |
 | asia | juttu |
 | elokuva | leffa |
+| limsa | limu |
+| tämä | tää |
+| tuo | toi |
