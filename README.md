@@ -332,19 +332,23 @@ and form-unlock stages remain unchanged.
 
 ### How new cards enter practice
 
-A card can be eligible without appearing immediately. When a never-practised
-form is eligible, each batch reserves one introduction slot for it by reducing
-score-3 reinforcement by one; once the active path's current set has at least
-60% of its base cards at score 2 or above, it reserves a second form slot when
-another new form is available. The score-1/2 review quota remains intact. An
+A card can be eligible without appearing immediately. In an active learning
+path below the 60% current-set base-card milestone, each batch reserves one
+form-introduction slot, alternating between a current-set form and the oldest
+overdue form from an earlier released set; if the preferred group has none, the
+other group fills the slot. At the milestone, each batch reserves two slots:
+one for a current-set form and one for an overdue earlier-set form, with the
+same fallback. Each reservation reduces score-3 reinforcement by one; the
+score-1/2 review quota remains intact. An
 active learning path also reserves one slot for a score-0 base word from its
 least-covered released set, using the current set to break a tie. When no such
 base word remains, that slot returns to score-3 reinforcement. Up to five
 score-0 cards may still enter a batch in total. The active learning set and
 exact single-word form frequency decide which new form uses the slot (for
 example, *on* can precede *olemme*). A form that remains eligible but
-unintroduced through three successfully issued batches becomes overdue and
-takes priority globally, oldest first. Multi-word forms are unranked and equal
+unintroduced through three successfully issued batches becomes overdue. In an
+active path it receives the earlier-set fairness slot; otherwise, form ranking
+uses the ordinary selection rules. Multi-word forms are unranked and equal
 ranks remain randomized. The detailed current algorithm is in [the technical
 specification](docs/toistokone_technical_spec.md#5-quiz-selection-algorithm).
 

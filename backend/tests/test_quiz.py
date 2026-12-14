@@ -269,7 +269,7 @@ class QuizSelectionTests(unittest.TestCase):
         candidates = [
             *(Candidate("vocabulary", f"review-{index}", "", 1, f"2026-01-{index + 1:02d}T00:00:00+00:00") for index in range(14)),
             *(Candidate("vocabulary", f"mastered-{index}", "", 3, f"2026-02-{index + 1:02d}T00:00:00+00:00") for index in range(6)),
-            Candidate("word_form", "olla", "present-3sg", 0, None, 1),
+            Candidate("word_form", "olla", "present-3sg", 0, None, 1, current_set_form=True),
             Candidate("vocabulary", "path-foundation", "", 0, None, 100, current_set_base=True),
         ]
 
@@ -294,7 +294,7 @@ class QuizSelectionTests(unittest.TestCase):
         candidates = [
             *(Candidate("vocabulary", f"review-{index}", "", 1, f"2026-01-{index + 1:02d}T00:00:00+00:00") for index in range(14)),
             *(Candidate("vocabulary", f"mastered-{index}", "", 3, f"2026-02-{index + 1:02d}T00:00:00+00:00") for index in range(6)),
-            Candidate("word_form", "olla", "present-3sg", 0, None, 1),
+            Candidate("word_form", "olla", "present-3sg", 0, None, 1, current_set_form=True),
             Candidate("vocabulary", "current", "", 0, None, 100, current_set_base=True),
             Candidate("vocabulary", "earlier", "", 0, None, 10, prior_set_base_priority=(Fraction(0.25), 1)),
         ]
@@ -347,8 +347,8 @@ class QuizSelectionTests(unittest.TestCase):
             *(Candidate("vocabulary", f"mastered-{index}", "", 3, f"2026-02-{index + 1:02d}T00:00:00+00:00") for index in range(6)),
             Candidate("vocabulary", "current-new", "", 0, None, current_set_base=True),
             *(Candidate("vocabulary", f"current-known-{index}", "", 2, None, current_set_base=True) for index in range(5)),
-            Candidate("word_form", "olla", "present-3sg", 0, None, 1),
-            Candidate("word_form", "olla", "present-1sg", 0, None, 2),
+            Candidate("word_form", "olla", "present-3sg", 0, None, 1, current_set_form=True),
+            Candidate("word_form", "talo", "nominal:partitive", 0, None, 2, form_available_batch_count=3),
         ]
 
         selected = select_candidates(candidates, 20, random.Random(7))
@@ -365,15 +365,31 @@ class QuizSelectionTests(unittest.TestCase):
             *(Candidate("vocabulary", f"mastered-{index}", "", 3, f"2026-02-{index + 1:02d}T00:00:00+00:00") for index in range(6)),
             Candidate("vocabulary", "current-new", "", 0, None, current_set_base=True),
             *(Candidate("vocabulary", f"current-known-{index}", "", 2 if index < 2 else 0, None, current_set_base=True) for index in range(4)),
-            Candidate("word_form", "olla", "present-3sg", 0, None, 1),
-            Candidate("word_form", "olla", "present-1sg", 0, None, 2),
+            Candidate("word_form", "olla", "present-3sg", 0, None, 1, current_set_form=True),
+            Candidate("word_form", "talo", "nominal:partitive", 0, None, 2, form_available_batch_count=3),
         ]
 
         selected = select_candidates(candidates, 20, random.Random(7))
 
         self.assertEqual(sum(card.card_type == "word_form" for card in selected), 1)
+        self.assertIn(("olla", "present-3sg"), {(card.base_word, card.target_form) for card in selected})
         self.assertEqual(sum(card.score in (1, 2) for card in selected), 14)
         self.assertEqual(sum(card.score == 3 for card in selected), 4)
+
+    def test_active_path_alternates_the_below_threshold_form_slot_with_overdue_earlier_forms(self) -> None:
+        candidates = [
+            *(Candidate("vocabulary", f"review-{index}", "", 1, f"2026-01-{index + 1:02d}T00:00:00+00:00") for index in range(14)),
+            *(Candidate("vocabulary", f"mastered-{index}", "", 3, f"2026-02-{index + 1:02d}T00:00:00+00:00") for index in range(6)),
+            Candidate("vocabulary", "current-new", "", 0, None, current_set_base=True),
+            *(Candidate("vocabulary", f"current-known-{index}", "", 2 if index < 2 else 0, None, current_set_base=True) for index in range(4)),
+            Candidate("word_form", "olla", "present-3sg", 0, None, 1, current_set_form=True),
+            Candidate("word_form", "talo", "nominal:partitive", 0, None, 2, form_available_batch_count=3),
+        ]
+
+        selected = select_candidates(candidates, 20, random.Random(7), form_slot_preference="overdue")
+
+        forms = {(card.base_word, card.target_form) for card in selected if card.card_type == "word_form"}
+        self.assertEqual(forms, {("talo", "nominal:partitive")})
 
     def test_accelerated_form_slot_returns_to_reinforcement_when_only_one_form_is_available(self) -> None:
         candidates = [
@@ -381,7 +397,7 @@ class QuizSelectionTests(unittest.TestCase):
             *(Candidate("vocabulary", f"mastered-{index}", "", 3, f"2026-02-{index + 1:02d}T00:00:00+00:00") for index in range(6)),
             Candidate("vocabulary", "current-new", "", 0, None, current_set_base=True),
             *(Candidate("vocabulary", f"current-known-{index}", "", 2, None, current_set_base=True) for index in range(5)),
-            Candidate("word_form", "olla", "present-3sg", 0, None, 1),
+            Candidate("word_form", "olla", "present-3sg", 0, None, 1, current_set_form=True),
         ]
 
         selected = select_candidates(candidates, 20, random.Random(7))

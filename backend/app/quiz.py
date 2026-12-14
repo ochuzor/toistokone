@@ -6,14 +6,13 @@ import random
 import re
 import sqlite3
 import uuid
-from copy import copy
 from collections import defaultdict
 from dataclasses import dataclass
 from fractions import Fraction
 from pathlib import Path
 from typing import TypeVar
 
-from .db import attach_user_progress, consume_focus_words, get_active_path_journey, get_active_set_journey, get_free_practice_journey, get_learning_journey_summary, get_path_base_introduction_batch_count
+from .db import attach_user_progress, consume_focus_words, get_active_path_journey, get_active_set_journey, get_free_practice_journey, get_learning_journey_summary, get_path_base_introduction_batch_count, get_path_form_introduction_next_slot_kind
 from .guidance import card_guidance, sentence_guidance
 from .journey import grammar_family_label, grammar_waves
 from .sentences import blank_form, matches_form, tokens
@@ -65,6 +64,7 @@ class Candidate:
     form_available_since: str | None = None
     form_introduced_at: str | None = None
     current_set_base: bool = False
+    current_set_form: bool = False
     prior_set_base_priority: tuple[Fraction, int] | None = None
 
 
@@ -74,6 +74,13 @@ class BatchBuild:
     eligible_new_form_keys: frozenset[tuple[str, str]]
     introduced_new_form_keys: frozenset[tuple[str, str]]
     active_path_base_cadence: tuple[str, str] | None = None
+    active_path_form_cadence: tuple[str, str, str] | None = None
+
+
+@dataclass(frozen=True)
+class CandidateSelection:
+    cards: list[Candidate]
+    next_form_slot_kind: str | None = None
 
 
 @dataclass(frozen=True)
@@ -85,8 +92,18 @@ class FormCard:
 
 
 def select_candidates(
-    candidates: list[Candidate], batch_size: int, rng: random.Random, *, prior_base_due: bool = False
+    candidates: list[Candidate], batch_size: int, rng: random.Random, *, prior_base_due: bool = False,
+    form_slot_preference: str = "current",
 ) -> list[Candidate]:
+    return _select_candidates(
+        candidates, batch_size, rng, prior_base_due=prior_base_due, form_slot_preference=form_slot_preference
+    ).cards
+
+
+def _select_candidates(
+    candidates: list[Candidate], batch_size: int, rng: random.Random, *, prior_base_due: bool = False,
+    form_slot_preference: str = "current",
+) -> CandidateSelection:
     """Apply review quotas with reserved new-form and active-path base-word slots."""
     def take(items: list[Candidate], limit: int, *, prioritize_new_cards: bool = False) -> list[Candidate]:
         shuffled = list(items)
@@ -128,14 +145,44 @@ def select_candidates(
         and card.last_practiced_at is None
         and card.form_introduced_at is None
     ]
-    reserved_new_form = _select_new_forms(new_form_candidates, 1, rng)
-    if accelerated_form_introduction and reserved_new_form:
-        selected_form_keys = {(card.base_word, card.target_form) for card in reserved_new_form}
-        reserved_new_form.extend(_select_new_forms(
-            [card for card in new_form_candidates if (card.base_word, card.target_form) not in selected_form_keys],
-            1,
-            copy(rng),
-        ))
+    current_set_forms = [card for card in new_form_candidates if card.current_set_form]
+    overdue_earlier_forms = [
+        card for card in new_form_candidates
+        if not card.current_set_form and card.form_available_batch_count >= 3
+    ]
+    active_path_forms = bool(current_set_base_cards)
+    reserved_new_form: list[Candidate] = []
+    next_form_slot_kind: str | None = None
+
+    def select_form(preferred: list[Candidate], alternate: list[Candidate]) -> Candidate | None:
+        for pool in (preferred, alternate):
+            remaining = [
+                card for card in pool
+                if (card.base_word, card.target_form) not in {(item.base_word, item.target_form) for item in reserved_new_form}
+            ]
+            selected = _select_new_forms(remaining, 1, rng)
+            if selected:
+                return selected[0]
+        return None
+
+    if active_path_forms and accelerated_form_introduction:
+        current_form = select_form(current_set_forms, overdue_earlier_forms)
+        if current_form is not None:
+            reserved_new_form.append(current_form)
+        overdue_form = select_form(overdue_earlier_forms, current_set_forms)
+        if overdue_form is not None:
+            reserved_new_form.append(overdue_form)
+    elif active_path_forms:
+        prefer_current = form_slot_preference != "overdue"
+        selected_form = select_form(
+            current_set_forms if prefer_current else overdue_earlier_forms,
+            overdue_earlier_forms if prefer_current else current_set_forms,
+        )
+        if selected_form is not None:
+            reserved_new_form.append(selected_form)
+            next_form_slot_kind = "overdue" if selected_form.current_set_form else "current"
+    else:
+        reserved_new_form = _select_new_forms(new_form_candidates, 1, rng)
     base_slot_available = batch_size - quota_12 - len(reserved_new_form)
     reserved_current_base = _select_current_set_base_vocabulary(candidates, 1) if base_slot_available > 0 else []
     selected_base_keys = {(card.card_type, card.base_word, card.target_form) for card in reserved_current_base}
@@ -155,7 +202,7 @@ def select_candidates(
             prioritize_new_cards=True,
         ))
     rng.shuffle(selected)
-    return selected
+    return CandidateSelection(selected, next_form_slot_kind)
 
 
 def _frequency_band(rank: int | None) -> int:
@@ -501,7 +548,7 @@ def _load_content(content_path: Path, progress_path: Path) -> tuple[dict[str, li
         for base_word, card_key, form, profile, score, last_practiced_at, vocabulary_score, meaning_quizzable, available_batch_count, available_since, introduced_at in connection.execute("SELECT vocabulary.finnish, word_forms.card_key, word_forms.form, word_forms.profile, COALESCE(form_progress.score, 0), form_progress.last_practiced_at, COALESCE(vocabulary_progress.score, 0), vocabulary.meaning_quizzable, COALESCE(form_introduction_progress.available_batch_count, 0), form_introduction_progress.available_since, form_introduction_progress.introduced_at FROM word_forms JOIN vocabulary ON vocabulary.id = word_forms.vocabulary_id LEFT JOIN user_card_progress AS form_progress ON form_progress.card_type = 'word_form' AND form_progress.base_word = vocabulary.finnish AND form_progress.target_form = word_forms.card_key LEFT JOIN user_card_progress AS vocabulary_progress ON vocabulary_progress.card_type = 'vocabulary' AND vocabulary_progress.base_word = vocabulary.finnish AND vocabulary_progress.target_form = '' LEFT JOIN user_form_introduction_progress AS form_introduction_progress ON form_introduction_progress.base_word = vocabulary.finnish AND form_introduction_progress.target_form = word_forms.card_key"):
             if (active_path_journey is None or base_word in active_path_journey.released_words) and card_key in unlocked_form_keys[base_word] and len(_profile_options(unlocked_forms[base_word], profile)) >= 2:
                 form_token = _single_token(form)
-                candidates.append(Candidate("word_form", base_word, card_key, score, last_practiced_at, frequency_ranks.get(form_token) if form_token else None, in_active_learning_set=base_word in active_learning_set_words, form_available_batch_count=available_batch_count, form_available_since=available_since, form_introduced_at=introduced_at))
+                candidates.append(Candidate("word_form", base_word, card_key, score, last_practiced_at, frequency_ranks.get(form_token) if form_token else None, in_active_learning_set=base_word in active_learning_set_words, form_available_batch_count=available_batch_count, form_available_since=available_since, form_introduced_at=introduced_at, current_set_form=base_word in current_set_base_words))
     return vocabulary, quizzable_vocabulary, forms, unlocked_forms, token_families, mastered_families, candidates, prior_base_due, (active_path_journey.path_key, active_path_journey.active_set_key) if active_path_journey is not None else None
 
 
@@ -840,7 +887,14 @@ def build_batch_plan(content_path: Path, progress_path: Path, batch_size: int, r
     rng = rng or random.Random()
     vocabulary, quizzable_vocabulary, forms, unlocked_forms, token_families, mastered_families, candidates, prior_base_due, active_path_base_cadence = _load_content(content_path, progress_path)
     questions: list[dict[str, object]] = []
-    selected_cards = select_candidates(candidates, batch_size, rng, prior_base_due=prior_base_due)
+    form_slot_preference = (
+        get_path_form_introduction_next_slot_kind(progress_path, *active_path_base_cadence)
+        if active_path_base_cadence is not None else "current"
+    )
+    selection = _select_candidates(
+        candidates, batch_size, rng, prior_base_due=prior_base_due, form_slot_preference=form_slot_preference
+    )
+    selected_cards = selection.cards
     eligible_new_form_keys = frozenset(
         (card.base_word, card.target_form)
         for card in candidates
@@ -1065,7 +1119,15 @@ def build_batch_plan(content_path: Path, progress_path: Path, batch_size: int, r
         card.base_word for card in selected_cards
         if card.card_type == "vocabulary" and card.focus_requested_at is not None
     ])
-    return BatchBuild(questions, eligible_new_form_keys, introduced_new_form_keys, active_path_base_cadence)
+    active_path_form_cadence = (
+        (*active_path_base_cadence, selection.next_form_slot_kind)
+        if active_path_base_cadence is not None and selection.next_form_slot_kind is not None
+        else None
+    )
+    return BatchBuild(
+        questions, eligible_new_form_keys, introduced_new_form_keys,
+        active_path_base_cadence, active_path_form_cadence,
+    )
 
 
 def build_batch(content_path: Path, progress_path: Path, batch_size: int, rng: random.Random | None = None) -> list[dict[str, object]]:

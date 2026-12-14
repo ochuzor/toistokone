@@ -15,7 +15,8 @@ separately from cards actually admitted to practice.
 
 ## Scope
 
-- Keep the normal one-form reservation below the 60% threshold.
+- Keep one below-threshold form reservation; its current-set/earlier-set
+  fairness policy is refined by `140-balance-current-and-overdue-form-admission.md`.
 - Keep the score-1/2 review quota and base-word reservations unchanged.
 - Keep the 40% path-completion requirement based on eligible form cards.
 - Expose admitted-form counts in learning-path progress views.

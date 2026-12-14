@@ -27,6 +27,7 @@
     Journey progress and optional branching should work.
 
 ## Completed
+- [x] Balance current-set form admission with overdue forms from earlier path sets
 - [x] Clarify singular and plural partitive objects in Finnish-object guidance
 - [x] Accelerate active-path form admission after base-vocabulary progress
 - [x] Add contextual `etsiä` elative location guidance
