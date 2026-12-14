@@ -5,6 +5,12 @@
 
 ## Later
 
+- [ ] Add user-scoped reporting and suppression for unsuitable score-3 cloze
+  sentence/form pairings.
+  - Store a report independently of rebuilt content and exclude only that exact
+    form-card/sentence pairing for the reporting user.
+  - Provide immediate Undo; consider a future admin review workflow for
+    repeatedly reported pairings.
 - [ ] Explore an optional learner-facing Journey hierarchy above learning paths.
   - A Journey orders paths from beginner material onward; paths continue to
     order learning sets, and a set remains the unit that introduces vocabulary
