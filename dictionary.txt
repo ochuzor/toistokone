@@ -858,7 +858,7 @@ pantti - deposit (on a bottle)
 aurinkoenergia - solar energy
 luonnonmukainen - organic / natural
 lumi - snow
-heittää - to throw
+heittää - to throw / toss / cast
 energiansäästö - energy saving
 luontokato - biodiversity loss
 tulva - flood

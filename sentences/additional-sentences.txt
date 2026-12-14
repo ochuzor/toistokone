@@ -1003,3 +1003,7 @@ Löysin työtä Turusta. - I found work in Turku.
 Ostin maitoa kaupasta. - I bought milk from the shop.
 Hain lääkettä apteekista. - I fetched medicine from the pharmacy.
 Sain apua ystävältä. - I got help from a friend.
+heittää varjo - to cast a shadow
+Voitko heittää minut kotiin? - Can you give me a ride home?
+Arviosi heittää useilla vuosilla. - Your estimate is off by several years.
+Työtämme ohjaa, meitä älä heitä! - Guide our work, do not abandon us! (from a hymn)

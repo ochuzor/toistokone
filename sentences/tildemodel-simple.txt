@@ -741,7 +741,7 @@ Lääkäri päättää, voitko ottaa niitä. - Your doctor will decide if it is 
 Lääkäri päättää tästä. - Your doctor will decide this.
 Lääkäri päättää, mikä sopii sinulle parhaiten. - Your doctor will decide which is best for you.
 Lääkäri voi selittää tarkemmin. - Your doctor will explain more.
-Lääkäri kertoo sinulle näistä. - Your doctor will explain these to you.
+Lääkäri kertoo sinulle näistä. - The doctor will tell you about these. / Your doctor will explain these to you.
 Lääkäri kertoo sinulle tarkasti, kuinka paljon tätä lääkettä otetaan. - Your doctor will tell you exactly the dose of this medicine to take.
 Lääkäri kertoo, miten pitkään sinun on otettava näitä muita lääkkeitä. - Your doctor will tell you how long to take these other medicines for.
 Lääkäri kertoo, kuinka pitkään tätä lääkettä käytetään. - Your doctor will tell you how long to use this medicine for.

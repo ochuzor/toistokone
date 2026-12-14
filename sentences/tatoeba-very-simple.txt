@@ -4446,7 +4446,7 @@ Muistatko mitään? - Can you remember anything? / Do you remember anything?
 Voitko soittaa myöhemmin? - Can you call me later?
 Saanko tämän? - Can I have this?
 Voimme kävellä kotiin - We can all walk home.
-Hän välittää vain rahasta. - The only thing he cares about is money.
+Hän välittää vain rahasta. - She/he only cares about money.
 Tarvitsen juuri sinua. - You are the very person I need.
 Jätä minut rauhaan! - Leave me alone!
 Anna minun olla rauhassa! - Leave me alone!
@@ -4997,8 +4997,9 @@ Annoin hänelle kirjan. - I gave him a book.
 Te teitte kaikki hyvää työtä. - All of you did good work. / You all did good work.
 Kaikki teistä tekivät hyvää työtä. - All of you did good work.
 Minä maksan. - I'll pay for it. / It's on me. / I'll take care of the bill. / I'll pay. / It's my treat. / I'm buying.
-Kotona ollaan! - I'm home.
-Hei, tulin kotiin! - I'm home.
+Kotona ollaan! - We’re home!
+Hei, tulin kotiin! - Hi, I came home! / Hi, I'm home!
+Hei, olen kotona! - Hi, I'm at home!
 Minulla on todella kiire. - I'm very busy. / I am very busy.
 Minulla on tosi kiire. - I'm very busy. / I am very busy.
 Olen ollut kiireinen. - I have been busy.
@@ -12529,7 +12530,7 @@ Ota hänet kiinni! - Get him!
 Ottakaa hänet kiinni! - Get him!
 Äiti! Pidä kiirettä! - Mom! Hurry!
 Hyvää yötä, nuku hyvin. - Good night, sleep tight.
-Mitä katsot? - What do you see?
+Mitä katsot? - What are you looking at? / What do you watch? / What do you see?
 Aion yrittää. - I'm going to try.
 Minä yritän. - I'm going to try.
 Hyvää päivää! - Good day!
@@ -15720,3 +15721,10 @@ Haluan ottaa yhteyttä häneen. - I want to get in touch with her.
 Sinun täytyy mennä sinne välittömästi. - You need to go there immediately.
 Täällä on aina kylmä. - It's always cold in here.
 Hän on todella pitkä. - He is very tall. / He's very tall. / She's very tall.
+
+En ymmärrä tätä kappaletta. Voitko selvittää, mitä tarkoitat? - I don't understand this chapter. Can you clarify what you want to say?
+Tehtäväni on selvittää, miksi kunnossapitokustannukset ovat nousseet. - My task is to find out why the maintenance costs have increased.
+Tämä narukasa on niin sekaisin, että en pysty selvittämään sitä. - This heap of cord is such a mess that I cannot disentangle it.
+En tiedä, mitä täällä touhutaan, mutta minä selvitän sen ennemin tai myöhemmin. - I don't know what's going on here, but I'll get to the bottom of it sooner or later.
+Selvitin tilini hänen kanssaan. - I settled my accounts with him.
+Kunnossapitokustannukset ovat kaksinkertaistuneet viime vuodesta. Voitko selvittää, mistä on kysymys? - The maintenance costs have doubled from last year. Can you explain why this has happened?
