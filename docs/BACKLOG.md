@@ -27,6 +27,7 @@
     Journey progress and optional branching should work.
 
 ## Completed
+- [x] Replace per-set form admission with path-wide grammar coverage
 - [x] Distribute overdue form admission fairly across earlier path sets
 - [x] Balance current-set form admission with overdue forms from earlier path sets
 - [x] Clarify singular and plural partitive objects in Finnish-object guidance

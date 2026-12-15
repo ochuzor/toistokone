@@ -32,4 +32,4 @@ the form-admission cadence.
 
 ## Status
 
-Implemented
+Superseded by `142-path-wide-form-admission.md`.

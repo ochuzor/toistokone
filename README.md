@@ -332,25 +332,21 @@ and form-unlock stages remain unchanged.
 
 ### How new cards enter practice
 
-A card can be eligible without appearing immediately. In an active learning
-path below the 60% current-set base-card milestone, each batch reserves one
-form-introduction slot, alternating between a current-set form and an overdue
-form from the least-admitted earlier released set; within that set, the oldest
-overdue form comes first. If the preferred group has none, the other group
-fills the slot. At the milestone, each batch reserves two slots: one for a
-current-set form and one for an overdue earlier-set form, with the same
-fallback. Each reservation reduces score-3 reinforcement by one; the
-score-1/2 review quota remains intact. An
-active learning path also reserves one slot for a score-0 base word from its
+A card can be eligible without appearing immediately. An active learning path
+reserves one path-wide form-introduction slot per batch, and a second after 60%
+of its released base vocabulary reaches score 2 or above. Each reservation
+reduces score-3 reinforcement by one; the score-1/2 review quota remains
+intact. The path-wide form lane spreads admission across open grammar families,
+their exact form types, and released base words with the least form exposure.
+An active learning path also reserves one slot for a score-0 base word from its
 least-covered released set, using the current set to break a tie. When no such
 base word remains, that slot returns to score-3 reinforcement. Up to five
-score-0 cards may still enter a batch in total. The active learning set and
-exact single-word form frequency decide which new form uses the slot (for
-example, *on* can precede *olemme*). A form that remains eligible but
-unintroduced through three successfully issued batches becomes overdue. In an
-active path it receives the earlier-set fairness slot; otherwise, form ranking
-uses the ordinary selection rules. Multi-word forms are unranked and equal
-ranks remain randomized. The detailed current algorithm is in [the technical
+score-0 cards may still enter a batch in total. Exact single-word form
+frequency breaks otherwise equal form-admission ties (for example, *on* can
+precede *olemme*). Outside an active path, a form that
+remains eligible but unintroduced through three successfully issued batches
+becomes overdue. Multi-word forms are unranked and equal ranks remain
+randomized. The detailed current algorithm is in [the technical
 specification](docs/toistokone_technical_spec.md#5-quiz-selection-algorithm).
 
 ### Learning paths

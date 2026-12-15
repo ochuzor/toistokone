@@ -6,7 +6,7 @@ import unittest
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
-from backend.app.db import answer_issued_question, clear_issued_questions, get_path_base_introduction_batch_count, get_path_form_introduction_next_slot_kind, initialize_progress_database, issue_questions, record_form_introduction_batch, record_path_base_introduction_batch, record_path_form_introduction_slot, set_current_user_id
+from backend.app.db import answer_issued_question, clear_issued_questions, get_path_base_introduction_batch_count, initialize_progress_database, issue_questions, record_form_introduction_batch, record_path_base_introduction_batch, set_current_user_id
 from backend.sqlite import open_connection
 
 
@@ -37,17 +37,6 @@ class IssuedQuestionTests(unittest.TestCase):
         user_token = set_current_user_id(2)
         try:
             self.assertEqual(get_path_base_introduction_batch_count(self.progress_path, "path", "first"), 0)
-        finally:
-            set_current_user_id(None, user_token)
-
-    def test_path_form_introduction_cadence_is_scoped_to_user_path_and_set(self) -> None:
-        self.assertEqual(get_path_form_introduction_next_slot_kind(self.progress_path, "path", "first"), "current")
-        record_path_form_introduction_slot(self.progress_path, "path", "first", "overdue")
-        self.assertEqual(get_path_form_introduction_next_slot_kind(self.progress_path, "path", "first"), "overdue")
-        self.assertEqual(get_path_form_introduction_next_slot_kind(self.progress_path, "path", "second"), "current")
-        user_token = set_current_user_id(2)
-        try:
-            self.assertEqual(get_path_form_introduction_next_slot_kind(self.progress_path, "path", "first"), "current")
         finally:
             set_current_user_id(None, user_token)
 

@@ -113,13 +113,6 @@ CREATE TABLE IF NOT EXISTS path_base_introduction_progress (
   issued_batch_count INTEGER NOT NULL DEFAULT 0,
   PRIMARY KEY (user_id, path_key, set_key)
 );
-CREATE TABLE IF NOT EXISTS path_form_introduction_progress (
-  user_id INTEGER NOT NULL DEFAULT 1,
-  path_key TEXT NOT NULL,
-  set_key TEXT NOT NULL,
-  next_slot_kind TEXT NOT NULL DEFAULT 'current' CHECK (next_slot_kind IN ('current', 'overdue')),
-  PRIMARY KEY (user_id, path_key, set_key)
-);
 CREATE TABLE IF NOT EXISTS reading_text_unlock_progress (
   user_id INTEGER NOT NULL DEFAULT 1,
   reading_text_key TEXT NOT NULL,
@@ -157,7 +150,7 @@ _USER_SCOPED_TABLES = (
     "card_progress", "practice_attempts", "focus_vocabulary", "active_learning_set", "active_learning_path",
     "grammar_guide_progress", "learning_landmark_progress", "issued_questions",
     "form_introduction_progress", "path_set_completion_notice_progress",
-    "path_base_introduction_progress", "path_form_introduction_progress",
+    "path_base_introduction_progress",
     "reading_text_unlock_progress",
 )
 _current_user_id: ContextVar[int | None] = ContextVar("current_user_id", default=None)
@@ -758,32 +751,6 @@ def record_path_base_introduction_batch(path: Path, path_key: str, set_key: str)
                ON CONFLICT(user_id, path_key, set_key) DO UPDATE SET
                  issued_batch_count = path_base_introduction_progress.issued_batch_count + 1""",
             (current_user_id(), path_key, set_key),
-        )
-
-
-def get_path_form_introduction_next_slot_kind(path: Path, path_key: str, set_key: str) -> str:
-    """Return the next below-threshold form slot preference for one path step."""
-    with open_connection(path) as connection:
-        row = connection.execute(
-            """SELECT next_slot_kind FROM path_form_introduction_progress
-               WHERE user_id = ? AND path_key = ? AND set_key = ?""",
-            (current_user_id(), path_key, set_key),
-        ).fetchone()
-    return str(row[0]) if row is not None else "current"
-
-
-def record_path_form_introduction_slot(path: Path, path_key: str, set_key: str, next_slot_kind: str) -> None:
-    """Persist the next active-path form-slot preference after an issued admission."""
-    if next_slot_kind not in {"current", "overdue"}:
-        raise ValueError("next form slot kind must be 'current' or 'overdue'")
-    with open_connection(path) as connection:
-        connection.execute(
-            """INSERT INTO path_form_introduction_progress
-               (user_id, path_key, set_key, next_slot_kind)
-               VALUES (?, ?, ?, ?)
-               ON CONFLICT(user_id, path_key, set_key) DO UPDATE SET
-                 next_slot_kind = excluded.next_slot_kind""",
-            (current_user_id(), path_key, set_key, next_slot_kind),
         )
 
 

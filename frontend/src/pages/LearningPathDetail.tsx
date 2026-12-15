@@ -60,7 +60,7 @@ export default function LearningPathDetailPage() {
         <h1>{path.title}</h1>
         {path.active ? <span className="active-set-label">Active{path.completed ? ' · complete' : ''}</span> : path.completed && <span className="active-set-label">Complete</span>}
       </div>
-      <p className="notice">Reaching 70% of a set’s base cards unlocks the next set; its forms continue in practice. Complete the whole path by reaching 40% of eligible form cards at score 2 or above.</p>
+      <p className="notice">Reaching 70% of a set’s base cards unlocks the next set. Form cards are introduced across the released path to build breadth; complete the whole path by reaching 40% of eligible form cards at score 2 or above.</p>
       <div className="learning-path-actions">
         {!path.active && <button type="button" className="button" disabled={updating} onClick={() => updatePath(() => setActiveLearningPath(path.key))}>Start path</button>}
         {path.active && nextStep && nextStep.key !== path.active_set_key && <button type="button" className="button" disabled={updating} onClick={() => updatePath(continueActiveLearningPath)}>Continue to {nextStep.title}</button>}

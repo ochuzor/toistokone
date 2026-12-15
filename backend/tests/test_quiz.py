@@ -269,7 +269,7 @@ class QuizSelectionTests(unittest.TestCase):
         candidates = [
             *(Candidate("vocabulary", f"review-{index}", "", 1, f"2026-01-{index + 1:02d}T00:00:00+00:00") for index in range(14)),
             *(Candidate("vocabulary", f"mastered-{index}", "", 3, f"2026-02-{index + 1:02d}T00:00:00+00:00") for index in range(6)),
-            Candidate("word_form", "olla", "present-3sg", 0, None, 1, current_set_form=True),
+            Candidate("word_form", "olla", "present-3sg", 0, None, 1),
             Candidate("vocabulary", "path-foundation", "", 0, None, 100, current_set_base=True),
         ]
 
@@ -294,7 +294,7 @@ class QuizSelectionTests(unittest.TestCase):
         candidates = [
             *(Candidate("vocabulary", f"review-{index}", "", 1, f"2026-01-{index + 1:02d}T00:00:00+00:00") for index in range(14)),
             *(Candidate("vocabulary", f"mastered-{index}", "", 3, f"2026-02-{index + 1:02d}T00:00:00+00:00") for index in range(6)),
-            Candidate("word_form", "olla", "present-3sg", 0, None, 1, current_set_form=True),
+            Candidate("word_form", "olla", "present-3sg", 0, None, 1),
             Candidate("vocabulary", "current", "", 0, None, 100, current_set_base=True),
             Candidate("vocabulary", "earlier", "", 0, None, 10, prior_set_base_priority=(Fraction(0.25), 1)),
         ]
@@ -341,17 +341,17 @@ class QuizSelectionTests(unittest.TestCase):
         self.assertEqual(sum(card.score in (1, 2) for card in selected), 14)
         self.assertEqual(sum(card.score == 3 for card in selected), 6)
 
-    def test_active_path_accelerates_new_forms_after_current_set_base_progress(self) -> None:
+    def test_path_wide_form_admission_accelerates_after_released_base_progress(self) -> None:
         candidates = [
-            *(Candidate("vocabulary", f"review-{index}", "", 1, f"2026-01-{index + 1:02d}T00:00:00+00:00") for index in range(14)),
+            *(Candidate("vocabulary", f"review-{index}", "", 2, f"2026-01-{index + 1:02d}T00:00:00+00:00") for index in range(14)),
             *(Candidate("vocabulary", f"mastered-{index}", "", 3, f"2026-02-{index + 1:02d}T00:00:00+00:00") for index in range(6)),
             Candidate("vocabulary", "current-new", "", 0, None, current_set_base=True),
             *(Candidate("vocabulary", f"current-known-{index}", "", 2, None, current_set_base=True) for index in range(5)),
-            Candidate("word_form", "olla", "present-3sg", 0, None, 1, current_set_form=True),
-            Candidate("word_form", "talo", "nominal:partitive", 0, None, 2, form_available_batch_count=3, earlier_set_form_memberships=(("earlier", 0),)),
+            Candidate("word_form", "olla", "verb:present-3sg", 0, None, 1),
+            Candidate("word_form", "talo", "nominal:partitive", 0, None, 2),
         ]
 
-        selected = select_candidates(candidates, 20, random.Random(7))
+        selected = select_candidates(candidates, 20, random.Random(7), path_wide_form_admission=True)
 
         forms = [card for card in selected if card.card_type == "word_form"]
         self.assertEqual(len(forms), 2)
@@ -359,60 +359,58 @@ class QuizSelectionTests(unittest.TestCase):
         self.assertEqual(sum(card.score == 3 for card in selected), 3)
         self.assertIn("current-new", {card.base_word for card in selected})
 
-    def test_active_path_uses_the_least_admitted_earlier_set_for_its_overdue_form_slot(self) -> None:
+    def test_path_wide_form_admission_spreads_grammar_then_form_then_base_word(self) -> None:
         candidates = [
-            *(Candidate("vocabulary", f"review-{index}", "", 1, f"2026-01-{index + 1:02d}T00:00:00+00:00") for index in range(14)),
-            *(Candidate("vocabulary", f"mastered-{index}", "", 3, f"2026-02-{index + 1:02d}T00:00:00+00:00") for index in range(6)),
-            Candidate("vocabulary", "current-new", "", 0, None, current_set_base=True),
-            *(Candidate("vocabulary", f"current-known-{index}", "", 2, None, current_set_base=True) for index in range(5)),
-            Candidate("word_form", "current", "present-1sg", 0, None, 1, current_set_form=True),
-            *(Candidate("word_form", f"chapter-one-known-{index}", "present-1sg", 3, None, form_introduced_at="2026-01-01T00:00:00+00:00", earlier_set_form_memberships=(("chapter-one", 0),)) for index in range(2)),
-            Candidate("word_form", "chapter-one-new", "present-1sg", 0, None, form_available_batch_count=3, form_available_since="2026-01-01T00:00:00+00:00", earlier_set_form_memberships=(("chapter-one", 0),)),
-            *(Candidate("word_form", f"chapter-two-pending-{index}", "present-1sg", 0, None, earlier_set_form_memberships=(("chapter-two", 1),)) for index in range(2)),
-            Candidate("word_form", "chapter-two-new", "present-1sg", 0, None, form_available_batch_count=3, form_available_since="2026-01-02T00:00:00+00:00", earlier_set_form_memberships=(("chapter-two", 1),)),
+            Candidate("word_form", "old-word", "nominal:partitive", 3, None, form_introduced_at="2026-01-01T00:00:00+00:00"),
+            Candidate("word_form", "old-word", "nominal:genitive", 0, None, 2),
+            Candidate("word_form", "new-word", "nominal:partitive", 0, None, 10),
+            Candidate("word_form", "new-word", "nominal:genitive", 0, None, 20),
+            Candidate("word_form", "verb-word", "verb:present-3sg", 0, None, 1),
         ]
 
-        selected = select_candidates(candidates, 20, random.Random(7))
+        selected = select_candidates(candidates, 1, random.Random(7), path_wide_form_admission=True)
 
-        new_forms = {
-            card.base_word for card in selected
-            if card.card_type == "word_form" and card.score == 0
-        }
-        self.assertIn("current", new_forms)
-        self.assertIn("chapter-two-new", new_forms)
-        self.assertNotIn("chapter-one-new", new_forms)
+        self.assertEqual([(card.base_word, card.target_form) for card in selected], [("verb-word", "verb:present-3sg")])
 
-    def test_active_path_keeps_one_new_form_below_current_set_base_progress_threshold(self) -> None:
+    def test_path_wide_form_admission_prefers_the_least_covered_form_type_within_a_family(self) -> None:
+        candidates = [
+            Candidate("word_form", "old-word", "nominal:partitive", 3, None, form_introduced_at="2026-01-01T00:00:00+00:00"),
+            Candidate("word_form", "new-word", "nominal:partitive", 0, None),
+            Candidate("word_form", "old-word", "nominal:genitive", 0, None),
+            Candidate("word_form", "new-word", "nominal:genitive", 0, None),
+        ]
+
+        selected = select_candidates(candidates, 1, random.Random(7), path_wide_form_admission=True)
+
+        self.assertEqual([(card.base_word, card.target_form) for card in selected], [("new-word", "nominal:genitive")])
+
+    def test_path_wide_form_admission_prefers_the_least_exposed_base_word_within_a_form_type(self) -> None:
+        candidates = [
+            Candidate("word_form", "old-word", "nominal:partitive", 0, None),
+            Candidate("word_form", "new-word", "nominal:partitive", 0, None),
+            Candidate("word_form", "old-word", "nominal:genitive", 3, None, form_introduced_at="2026-01-01T00:00:00+00:00"),
+            Candidate("word_form", "old-word", "nominal:accusative", 3, None, form_introduced_at="2026-01-01T00:00:00+00:00"),
+        ]
+
+        selected = select_candidates(candidates, 1, random.Random(7), path_wide_form_admission=True)
+
+        self.assertEqual([(card.base_word, card.target_form) for card in selected], [("new-word", "nominal:partitive")])
+
+    def test_path_wide_form_admission_keeps_one_slot_below_released_base_progress_threshold(self) -> None:
         candidates = [
             *(Candidate("vocabulary", f"review-{index}", "", 1, f"2026-01-{index + 1:02d}T00:00:00+00:00") for index in range(14)),
             *(Candidate("vocabulary", f"mastered-{index}", "", 3, f"2026-02-{index + 1:02d}T00:00:00+00:00") for index in range(6)),
             Candidate("vocabulary", "current-new", "", 0, None, current_set_base=True),
             *(Candidate("vocabulary", f"current-known-{index}", "", 2 if index < 2 else 0, None, current_set_base=True) for index in range(4)),
-            Candidate("word_form", "olla", "present-3sg", 0, None, 1, current_set_form=True),
-            Candidate("word_form", "talo", "nominal:partitive", 0, None, 2, form_available_batch_count=3, earlier_set_form_memberships=(("earlier", 0),)),
+            Candidate("word_form", "olla", "verb:present-3sg", 0, None, 1),
+            Candidate("word_form", "talo", "nominal:partitive", 0, None, 2),
         ]
 
-        selected = select_candidates(candidates, 20, random.Random(7))
+        selected = select_candidates(candidates, 20, random.Random(7), path_wide_form_admission=True)
 
         self.assertEqual(sum(card.card_type == "word_form" for card in selected), 1)
-        self.assertIn(("olla", "present-3sg"), {(card.base_word, card.target_form) for card in selected})
         self.assertEqual(sum(card.score in (1, 2) for card in selected), 14)
         self.assertEqual(sum(card.score == 3 for card in selected), 4)
-
-    def test_active_path_alternates_the_below_threshold_form_slot_with_overdue_earlier_forms(self) -> None:
-        candidates = [
-            *(Candidate("vocabulary", f"review-{index}", "", 1, f"2026-01-{index + 1:02d}T00:00:00+00:00") for index in range(14)),
-            *(Candidate("vocabulary", f"mastered-{index}", "", 3, f"2026-02-{index + 1:02d}T00:00:00+00:00") for index in range(6)),
-            Candidate("vocabulary", "current-new", "", 0, None, current_set_base=True),
-            *(Candidate("vocabulary", f"current-known-{index}", "", 2 if index < 2 else 0, None, current_set_base=True) for index in range(4)),
-            Candidate("word_form", "olla", "present-3sg", 0, None, 1, current_set_form=True),
-            Candidate("word_form", "talo", "nominal:partitive", 0, None, 2, form_available_batch_count=3, earlier_set_form_memberships=(("earlier", 0),)),
-        ]
-
-        selected = select_candidates(candidates, 20, random.Random(7), form_slot_preference="overdue")
-
-        forms = {(card.base_word, card.target_form) for card in selected if card.card_type == "word_form"}
-        self.assertEqual(forms, {("talo", "nominal:partitive")})
 
     def test_accelerated_form_slot_returns_to_reinforcement_when_only_one_form_is_available(self) -> None:
         candidates = [
@@ -420,10 +418,10 @@ class QuizSelectionTests(unittest.TestCase):
             *(Candidate("vocabulary", f"mastered-{index}", "", 3, f"2026-02-{index + 1:02d}T00:00:00+00:00") for index in range(6)),
             Candidate("vocabulary", "current-new", "", 0, None, current_set_base=True),
             *(Candidate("vocabulary", f"current-known-{index}", "", 2, None, current_set_base=True) for index in range(5)),
-            Candidate("word_form", "olla", "present-3sg", 0, None, 1, current_set_form=True),
+            Candidate("word_form", "olla", "verb:present-3sg", 0, None, 1),
         ]
 
-        selected = select_candidates(candidates, 20, random.Random(7))
+        selected = select_candidates(candidates, 20, random.Random(7), path_wide_form_admission=True)
 
         self.assertEqual(sum(card.card_type == "word_form" for card in selected), 1)
         self.assertEqual(sum(card.score == 3 for card in selected), 4)
@@ -641,8 +639,14 @@ class GrammarBatchTests(unittest.TestCase):
         self.master_form("talo", "nominal:inessive")
         self.master_form("tehdä", "verb:present-3sg")
         questions = build_batch(self.content, self.progress, 100, random.Random(3))
-        inessive = next(question for question in questions if question["card"]["target_form"] == "nominal:inessive")
-        verb = next(question for question in questions if question["card"]["target_form"] == "verb:present-3sg")
+        inessive = next(
+            question for question in questions
+            if question["card"] == {"type": "word_form", "base_word": "talo", "target_form": "nominal:inessive"}
+        )
+        verb = next(
+            question for question in questions
+            if question["card"] == {"type": "word_form", "base_word": "tehdä", "target_form": "verb:present-3sg"}
+        )
         self.assertEqual(inessive["prompt"], "____ asun.")
         self.assertIsNone(inessive["hint"])
         self.assertEqual(inessive["english_translations"], ["I live in the house."])
