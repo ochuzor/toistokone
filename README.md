@@ -334,11 +334,12 @@ and form-unlock stages remain unchanged.
 
 A card can be eligible without appearing immediately. In an active learning
 path below the 60% current-set base-card milestone, each batch reserves one
-form-introduction slot, alternating between a current-set form and the oldest
-overdue form from an earlier released set; if the preferred group has none, the
-other group fills the slot. At the milestone, each batch reserves two slots:
-one for a current-set form and one for an overdue earlier-set form, with the
-same fallback. Each reservation reduces score-3 reinforcement by one; the
+form-introduction slot, alternating between a current-set form and an overdue
+form from the least-admitted earlier released set; within that set, the oldest
+overdue form comes first. If the preferred group has none, the other group
+fills the slot. At the milestone, each batch reserves two slots: one for a
+current-set form and one for an overdue earlier-set form, with the same
+fallback. Each reservation reduces score-3 reinforcement by one; the
 score-1/2 review quota remains intact. An
 active learning path also reserves one slot for a score-0 base word from its
 least-covered released set, using the current set to break a tie. When no such

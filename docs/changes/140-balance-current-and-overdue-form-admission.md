@@ -37,4 +37,5 @@ and score-3 reinforcement behavior unchanged outside the replaced form slots.
 
 ## Status
 
-Implemented
+Implemented; earlier-set selection is refined by
+`141-fairly-distribute-earlier-set-form-admission.md`.

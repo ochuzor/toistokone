@@ -348,7 +348,7 @@ class QuizSelectionTests(unittest.TestCase):
             Candidate("vocabulary", "current-new", "", 0, None, current_set_base=True),
             *(Candidate("vocabulary", f"current-known-{index}", "", 2, None, current_set_base=True) for index in range(5)),
             Candidate("word_form", "olla", "present-3sg", 0, None, 1, current_set_form=True),
-            Candidate("word_form", "talo", "nominal:partitive", 0, None, 2, form_available_batch_count=3),
+            Candidate("word_form", "talo", "nominal:partitive", 0, None, 2, form_available_batch_count=3, earlier_set_form_memberships=(("earlier", 0),)),
         ]
 
         selected = select_candidates(candidates, 20, random.Random(7))
@@ -359,6 +359,29 @@ class QuizSelectionTests(unittest.TestCase):
         self.assertEqual(sum(card.score == 3 for card in selected), 3)
         self.assertIn("current-new", {card.base_word for card in selected})
 
+    def test_active_path_uses_the_least_admitted_earlier_set_for_its_overdue_form_slot(self) -> None:
+        candidates = [
+            *(Candidate("vocabulary", f"review-{index}", "", 1, f"2026-01-{index + 1:02d}T00:00:00+00:00") for index in range(14)),
+            *(Candidate("vocabulary", f"mastered-{index}", "", 3, f"2026-02-{index + 1:02d}T00:00:00+00:00") for index in range(6)),
+            Candidate("vocabulary", "current-new", "", 0, None, current_set_base=True),
+            *(Candidate("vocabulary", f"current-known-{index}", "", 2, None, current_set_base=True) for index in range(5)),
+            Candidate("word_form", "current", "present-1sg", 0, None, 1, current_set_form=True),
+            *(Candidate("word_form", f"chapter-one-known-{index}", "present-1sg", 3, None, form_introduced_at="2026-01-01T00:00:00+00:00", earlier_set_form_memberships=(("chapter-one", 0),)) for index in range(2)),
+            Candidate("word_form", "chapter-one-new", "present-1sg", 0, None, form_available_batch_count=3, form_available_since="2026-01-01T00:00:00+00:00", earlier_set_form_memberships=(("chapter-one", 0),)),
+            *(Candidate("word_form", f"chapter-two-pending-{index}", "present-1sg", 0, None, earlier_set_form_memberships=(("chapter-two", 1),)) for index in range(2)),
+            Candidate("word_form", "chapter-two-new", "present-1sg", 0, None, form_available_batch_count=3, form_available_since="2026-01-02T00:00:00+00:00", earlier_set_form_memberships=(("chapter-two", 1),)),
+        ]
+
+        selected = select_candidates(candidates, 20, random.Random(7))
+
+        new_forms = {
+            card.base_word for card in selected
+            if card.card_type == "word_form" and card.score == 0
+        }
+        self.assertIn("current", new_forms)
+        self.assertIn("chapter-two-new", new_forms)
+        self.assertNotIn("chapter-one-new", new_forms)
+
     def test_active_path_keeps_one_new_form_below_current_set_base_progress_threshold(self) -> None:
         candidates = [
             *(Candidate("vocabulary", f"review-{index}", "", 1, f"2026-01-{index + 1:02d}T00:00:00+00:00") for index in range(14)),
@@ -366,7 +389,7 @@ class QuizSelectionTests(unittest.TestCase):
             Candidate("vocabulary", "current-new", "", 0, None, current_set_base=True),
             *(Candidate("vocabulary", f"current-known-{index}", "", 2 if index < 2 else 0, None, current_set_base=True) for index in range(4)),
             Candidate("word_form", "olla", "present-3sg", 0, None, 1, current_set_form=True),
-            Candidate("word_form", "talo", "nominal:partitive", 0, None, 2, form_available_batch_count=3),
+            Candidate("word_form", "talo", "nominal:partitive", 0, None, 2, form_available_batch_count=3, earlier_set_form_memberships=(("earlier", 0),)),
         ]
 
         selected = select_candidates(candidates, 20, random.Random(7))
@@ -383,7 +406,7 @@ class QuizSelectionTests(unittest.TestCase):
             Candidate("vocabulary", "current-new", "", 0, None, current_set_base=True),
             *(Candidate("vocabulary", f"current-known-{index}", "", 2 if index < 2 else 0, None, current_set_base=True) for index in range(4)),
             Candidate("word_form", "olla", "present-3sg", 0, None, 1, current_set_form=True),
-            Candidate("word_form", "talo", "nominal:partitive", 0, None, 2, form_available_batch_count=3),
+            Candidate("word_form", "talo", "nominal:partitive", 0, None, 2, form_available_batch_count=3, earlier_set_form_memberships=(("earlier", 0),)),
         ]
 
         selected = select_candidates(candidates, 20, random.Random(7), form_slot_preference="overdue")

@@ -65,6 +65,7 @@ class Candidate:
     form_introduced_at: str | None = None
     current_set_base: bool = False
     current_set_form: bool = False
+    earlier_set_form_memberships: tuple[tuple[str, int], ...] = ()
     prior_set_base_priority: tuple[Fraction, int] | None = None
 
 
@@ -150,6 +151,31 @@ def _select_candidates(
         card for card in new_form_candidates
         if not card.current_set_form and card.form_available_batch_count >= 3
     ]
+    earlier_set_coverage: dict[str, tuple[int, int, int]] = {}
+    for card in candidates:
+        if card.card_type != "word_form" or card.current_set_form:
+            continue
+        for set_key, ordinal in card.earlier_set_form_memberships:
+            admitted, total, _ = earlier_set_coverage.get(set_key, (0, 0, ordinal))
+            earlier_set_coverage[set_key] = (
+                admitted + int(card.form_introduced_at is not None), total + 1, ordinal,
+            )
+    earlier_set_order = [
+        set_key for set_key, _ in sorted(
+            earlier_set_coverage.items(),
+            key=lambda item: (Fraction(item[1][0], item[1][1]), item[1][2]),
+        )
+    ]
+    for set_key in earlier_set_order:
+        forms_for_set = [
+            card for card in overdue_earlier_forms
+            if any(membership_key == set_key for membership_key, _ in card.earlier_set_form_memberships)
+        ]
+        if forms_for_set:
+            overdue_earlier_forms = forms_for_set
+            break
+    else:
+        overdue_earlier_forms = []
     active_path_forms = bool(current_set_base_cards)
     reserved_new_form: list[Candidate] = []
     next_form_slot_kind: str | None = None
@@ -488,6 +514,7 @@ def _load_content(content_path: Path, progress_path: Path) -> tuple[dict[str, li
                 )
             }
         current_set_base_words: set[str] = set()
+        prior_set_form_memberships: dict[str, list[tuple[str, int]]] = defaultdict(list)
         prior_set_base_priorities: dict[str, tuple[Fraction, int]] = {}
         prior_base_due = False
         if active_path_journey is not None:
@@ -540,6 +567,19 @@ def _load_content(content_path: Path, progress_path: Path) -> tuple[dict[str, li
                     if priority is not None:
                         existing = prior_set_base_priorities.get(word)
                         prior_set_base_priorities[word] = priority if existing is None else min(existing, priority)
+            for set_key, ordinal, word in connection.execute(
+                """SELECT learning_path_sets.set_key, learning_path_sets.ordinal, vocabulary.finnish
+                   FROM learning_path_sets
+                   JOIN learning_set_words ON learning_set_words.set_key = learning_path_sets.set_key
+                   JOIN vocabulary ON vocabulary.id = learning_set_words.vocabulary_id
+                   WHERE learning_path_sets.path_key = ?
+                     AND learning_path_sets.ordinal < (
+                         SELECT ordinal FROM learning_path_sets
+                         WHERE path_key = ? AND set_key = ?
+                     )""",
+                (active_path_journey.path_key, active_path_journey.path_key, active_path_journey.active_set_key),
+            ):
+                prior_set_form_memberships[word].append((set_key, ordinal))
         candidates: list[Candidate] = []
         for word, score, last_practiced_at in connection.execute("SELECT vocabulary.finnish, COALESCE(user_card_progress.score, 0), user_card_progress.last_practiced_at FROM vocabulary LEFT JOIN user_card_progress ON user_card_progress.card_type = 'vocabulary' AND user_card_progress.base_word = vocabulary.finnish AND user_card_progress.target_form = '' WHERE vocabulary.meaning_quizzable = 1"):
             breadth, sentence_count, related_families, reinforcement_quality = context_support.get(word, (0, 0, frozenset(), 0))
@@ -548,7 +588,7 @@ def _load_content(content_path: Path, progress_path: Path) -> tuple[dict[str, li
         for base_word, card_key, form, profile, score, last_practiced_at, vocabulary_score, meaning_quizzable, available_batch_count, available_since, introduced_at in connection.execute("SELECT vocabulary.finnish, word_forms.card_key, word_forms.form, word_forms.profile, COALESCE(form_progress.score, 0), form_progress.last_practiced_at, COALESCE(vocabulary_progress.score, 0), vocabulary.meaning_quizzable, COALESCE(form_introduction_progress.available_batch_count, 0), form_introduction_progress.available_since, form_introduction_progress.introduced_at FROM word_forms JOIN vocabulary ON vocabulary.id = word_forms.vocabulary_id LEFT JOIN user_card_progress AS form_progress ON form_progress.card_type = 'word_form' AND form_progress.base_word = vocabulary.finnish AND form_progress.target_form = word_forms.card_key LEFT JOIN user_card_progress AS vocabulary_progress ON vocabulary_progress.card_type = 'vocabulary' AND vocabulary_progress.base_word = vocabulary.finnish AND vocabulary_progress.target_form = '' LEFT JOIN user_form_introduction_progress AS form_introduction_progress ON form_introduction_progress.base_word = vocabulary.finnish AND form_introduction_progress.target_form = word_forms.card_key"):
             if (active_path_journey is None or base_word in active_path_journey.released_words) and card_key in unlocked_form_keys[base_word] and len(_profile_options(unlocked_forms[base_word], profile)) >= 2:
                 form_token = _single_token(form)
-                candidates.append(Candidate("word_form", base_word, card_key, score, last_practiced_at, frequency_ranks.get(form_token) if form_token else None, in_active_learning_set=base_word in active_learning_set_words, form_available_batch_count=available_batch_count, form_available_since=available_since, form_introduced_at=introduced_at, current_set_form=base_word in current_set_base_words))
+                candidates.append(Candidate("word_form", base_word, card_key, score, last_practiced_at, frequency_ranks.get(form_token) if form_token else None, in_active_learning_set=base_word in active_learning_set_words, form_available_batch_count=available_batch_count, form_available_since=available_since, form_introduced_at=introduced_at, current_set_form=base_word in current_set_base_words, earlier_set_form_memberships=tuple(prior_set_form_memberships[base_word])))
     return vocabulary, quizzable_vocabulary, forms, unlocked_forms, token_families, mastered_families, candidates, prior_base_due, (active_path_journey.path_key, active_path_journey.active_set_key) if active_path_journey is not None else None
 
 
