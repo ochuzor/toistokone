@@ -5,10 +5,12 @@ import random
 import sqlite3
 import tempfile
 import unittest
+import uuid
+from datetime import datetime, timedelta, timezone
 from fractions import Fraction
 from pathlib import Path
 
-from backend.app.db import get_learning_journey_summary, get_practice_context_revision, initialize_progress_database, list_focus_words, mark_grammar_guide_seen, record_answer, request_focus_word, set_active_learning_path, set_active_learning_set
+from backend.app.db import get_learning_journey_summary, get_path_grammar_focus, get_practice_context_revision, initialize_progress_database, list_focus_words, mark_grammar_guide_seen, record_answer, record_path_grammar_focus, request_focus_word, set_active_learning_path, set_active_learning_set
 from backend.app.guidance import reading_break_guidance
 from backend.app.models import CardReference
 from backend.app.quiz import Candidate, _context_support, _government_guide_keys, _load_content, _select_diverse_new_vocabulary, _select_new_forms, _select_prior_set_base_vocabulary, _sentence_break_weight, _sentence_weight, _sentence_graph_segments, build_batch, build_sentence_break, select_candidates
@@ -21,6 +23,37 @@ class SentenceWeightTests(unittest.TestCase):
     def test_sentence_weight_counts_unmastered_families_once(self) -> None:
         families = {"tuttu": {"tuttu"}, "uusi": {"uusi"}, "toinen": {"toinen"}, "kolmas": {"kolmas"}}
         self.assertEqual(_sentence_weight("Tuttu uusi toinen kolmas.", families, {"tuttu"}), 1)
+
+
+class GrammarFocusTests(unittest.TestCase):
+    def test_active_path_new_form_slots_stay_in_the_selected_focus_family(self) -> None:
+        candidates = [
+            Candidate("word_form", "talo", "nominal:genitive", 0, None),
+            Candidate("word_form", "kirja", "nominal:partitive", 0, None),
+            Candidate("word_form", "talo", "nominal:inessive", 0, None),
+            Candidate("word_form", "kirja", "nominal:elative", 0, None),
+            Candidate("vocabulary", "uusi", "", 3, "2026-01-01T00:00:00+00:00"),
+        ]
+        selected = select_candidates(
+            candidates, 5, random.Random(3), path_wide_form_admission=True,
+            grammar_focus_family="nominal-core",
+        )
+        fresh_forms = [card for card in selected if card.card_type == "word_form" and card.last_practiced_at is None]
+        self.assertTrue(fresh_forms)
+        self.assertTrue(all(card.target_form in {"nominal:genitive", "nominal:partitive"} for card in fresh_forms))
+
+    def test_focus_completes_after_each_initial_form_type_is_attempted(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            progress = Path(directory) / "users.sqlite"
+            initialize_progress_database(progress)
+            record_path_grammar_focus(progress, "path", "nominal-core", 2, ("nominal:genitive", "nominal:partitive"))
+            now = datetime.now(timezone.utc) + timedelta(seconds=1)
+            for form in ("nominal:genitive", "nominal:partitive"):
+                record_answer(progress, CardReference(type="word_form", base_word="talo", target_form=form), str(uuid.uuid4()), True, 0, now)
+            focus = get_path_grammar_focus(progress, "path")
+            self.assertIsNotNone(focus)
+            self.assertEqual(focus["attempted_card_count"], 2)
+            self.assertTrue(focus["complete"])
 
 
 class VerbGovernmentGuideTests(unittest.TestCase):

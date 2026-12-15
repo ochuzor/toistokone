@@ -113,6 +113,15 @@ CREATE TABLE IF NOT EXISTS path_base_introduction_progress (
   issued_batch_count INTEGER NOT NULL DEFAULT 0,
   PRIMARY KEY (user_id, path_key, set_key)
 );
+CREATE TABLE IF NOT EXISTS path_grammar_focus_progress (
+  user_id INTEGER NOT NULL DEFAULT 1,
+  path_key TEXT NOT NULL,
+  family_key TEXT NOT NULL,
+  started_at TEXT NOT NULL,
+  target_card_count INTEGER NOT NULL,
+  required_form_keys_json TEXT NOT NULL,
+  PRIMARY KEY (user_id, path_key)
+);
 CREATE TABLE IF NOT EXISTS reading_text_unlock_progress (
   user_id INTEGER NOT NULL DEFAULT 1,
   reading_text_key TEXT NOT NULL,
@@ -151,6 +160,7 @@ _USER_SCOPED_TABLES = (
     "grammar_guide_progress", "learning_landmark_progress", "issued_questions",
     "form_introduction_progress", "path_set_completion_notice_progress",
     "path_base_introduction_progress",
+    "path_grammar_focus_progress",
     "reading_text_unlock_progress",
 )
 _current_user_id: ContextVar[int | None] = ContextVar("current_user_id", default=None)
@@ -429,6 +439,17 @@ def get_learning_journey_summary(content_path: Path, progress_path: Path) -> dic
             remaining = max(0, (next_threshold or 0) - qualified_meaning_words) if next_threshold is not None else None
         else:
             remaining = max(0, next_threshold - qualified) if next_threshold is not None else None
+        grammar_focus = None
+        if mode == "learning_path" and active_path_key is not None:
+            focus = get_path_grammar_focus(progress_path, active_path_key)
+            if focus is not None:
+                grammar_focus = {
+                    "key": focus["family_key"],
+                    "label": grammar_family_label(str(focus["family_key"])),
+                    "attempted_cards": focus["attempted_card_count"],
+                    "target_cards": focus["target_card_count"],
+                    "ready_to_advance": focus["complete"],
+                }
     return {
         "mode": mode,
         "mode_label": mode_label,
@@ -440,6 +461,7 @@ def get_learning_journey_summary(content_path: Path, progress_path: Path) -> dic
         "next_threshold": next_threshold,
         "remaining_score_two_words": remaining,
         "families": families,
+        "grammar_focus": grammar_focus,
     }
 
 
@@ -751,6 +773,46 @@ def record_path_base_introduction_batch(path: Path, path_key: str, set_key: str)
                ON CONFLICT(user_id, path_key, set_key) DO UPDATE SET
                  issued_batch_count = path_base_introduction_progress.issued_batch_count + 1""",
             (current_user_id(), path_key, set_key),
+        )
+
+
+def get_path_grammar_focus(path: Path, path_key: str) -> dict[str, object] | None:
+    with open_connection(path) as connection:
+        row = connection.execute(
+            """SELECT family_key, started_at, target_card_count, required_form_keys_json
+               FROM path_grammar_focus_progress WHERE user_id = ? AND path_key = ?""",
+            (current_user_id(), path_key),
+        ).fetchone()
+        if row is None:
+            return None
+        family_key, started_at, target_card_count, required_json = row
+        attempts = connection.execute(
+            """SELECT DISTINCT base_word, target_form FROM practice_attempts
+               WHERE user_id = ? AND card_type = 'word_form' AND answered_at >= ?
+                 AND target_form IN (SELECT value FROM json_each(?))""",
+            (current_user_id(), started_at, required_json),
+        ).fetchall()
+    attempted_keys = {(str(base), str(form)) for base, form in attempts}
+    attempted_forms = {form for _, form in attempted_keys}
+    required = tuple(json.loads(required_json))
+    return {
+        "family_key": str(family_key), "started_at": str(started_at),
+        "target_card_count": int(target_card_count), "required_form_keys": required,
+        "attempted_card_count": len(attempted_keys),
+        "complete": len(attempted_keys) >= int(target_card_count) and set(required).issubset(attempted_forms),
+    }
+
+
+def record_path_grammar_focus(path: Path, path_key: str, family_key: str, target_card_count: int, required_form_keys: tuple[str, ...]) -> None:
+    with open_connection(path) as connection:
+        connection.execute(
+            """INSERT INTO path_grammar_focus_progress
+               (user_id, path_key, family_key, started_at, target_card_count, required_form_keys_json)
+               VALUES (?, ?, ?, ?, ?, ?)
+               ON CONFLICT(user_id, path_key) DO UPDATE SET family_key = excluded.family_key,
+                 started_at = excluded.started_at, target_card_count = excluded.target_card_count,
+                 required_form_keys_json = excluded.required_form_keys_json""",
+            (current_user_id(), path_key, family_key, _now().isoformat(), target_card_count, json.dumps(required_form_keys)),
         )
 
 

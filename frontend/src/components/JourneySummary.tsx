@@ -13,6 +13,7 @@ export default function JourneySummary({ journey }: { journey: LearningJourneySu
     <div className="journey-summary-body">
       <p><strong>{journey.mode_label}:</strong> {journey.scope_label}</p>
       <p>Base words at score 2+: {journey.base_words.qualified} / {journey.base_words.total} ({journey.base_words.percent}%).</p>
+      {journey.grammar_focus && <p><strong>Grammar focus:</strong> {journey.grammar_focus.label} · {journey.grammar_focus.attempted_cards} / {journey.grammar_focus.target_cards} explored{journey.grammar_focus.ready_to_advance ? ' · the next batch will move on.' : ''}</p>}
       <p>{next}</p>
       {journey.available_families.length > 0 && <><h3>Open grammar families</h3><ul>{journey.available_families.map((family) => <li key={family.key}>{family.label}</li>)}</ul></>}
       {waitingForCompatibility.length > 0 && <><h3>Waiting for compatible words</h3><ul>{waitingForCompatibility.map((family) => <li key={family.key}>{family.label} ({family.compatible_words} of 5 compatible score-2 words)</li>)}</ul></>}

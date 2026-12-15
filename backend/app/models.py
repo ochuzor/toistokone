@@ -209,6 +209,7 @@ class LearningJourneySummary(BaseModel):
     next_threshold: int | None = None
     remaining_score_two_words: int | None = None
     families: list[JourneyFamily]
+    grammar_focus: dict[str, object] | None = None
 
 
 class JourneyCardExplanation(BaseModel):

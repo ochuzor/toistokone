@@ -336,8 +336,9 @@ A card can be eligible without appearing immediately. An active learning path
 reserves one path-wide form-introduction slot per batch, and a second after 60%
 of its released base vocabulary reaches score 2 or above. Each reservation
 reduces score-3 reinforcement by one; the score-1/2 review quota remains
-intact. The path-wide form lane spreads admission across open grammar families,
-their exact form types, and released base words with the least form exposure.
+intact. The path-wide form lane keeps new admissions in one persistent grammar
+focus at a time (up to 12 distinct explored cards, including every available
+form type), while earlier forms from every family remain available for review.
 An active learning path also reserves one slot for a score-0 base word from its
 least-covered released set, using the current set to break a tie. When no such
 base word remains, that slot returns to score-3 reinforcement. Up to five

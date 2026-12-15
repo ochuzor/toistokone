@@ -12,7 +12,7 @@ from fractions import Fraction
 from pathlib import Path
 from typing import TypeVar
 
-from .db import attach_user_progress, consume_focus_words, get_active_path_journey, get_active_set_journey, get_free_practice_journey, get_learning_journey_summary, get_path_base_introduction_batch_count
+from .db import attach_user_progress, consume_focus_words, get_active_path_journey, get_active_set_journey, get_free_practice_journey, get_learning_journey_summary, get_path_base_introduction_batch_count, get_path_grammar_focus
 from .guidance import card_guidance, sentence_guidance
 from .journey import grammar_family_label, grammar_waves
 from .sentences import blank_form, matches_form, tokens
@@ -73,6 +73,7 @@ class BatchBuild:
     eligible_new_form_keys: frozenset[tuple[str, str]]
     introduced_new_form_keys: frozenset[tuple[str, str]]
     active_path_base_cadence: tuple[str, str] | None = None
+    active_path_grammar_focus: tuple[str, str, int, tuple[str, ...]] | None = None
 
 
 @dataclass(frozen=True)
@@ -85,7 +86,7 @@ class FormCard:
 
 def select_candidates(
     candidates: list[Candidate], batch_size: int, rng: random.Random, *, prior_base_due: bool = False,
-    path_wide_form_admission: bool = False,
+    path_wide_form_admission: bool = False, grammar_focus_family: str | None = None,
 ) -> list[Candidate]:
     """Apply review quotas with reserved new-form and active-path base-word slots."""
     def take(items: list[Candidate], limit: int, *, prioritize_new_cards: bool = False) -> list[Candidate]:
@@ -131,7 +132,7 @@ def select_candidates(
     ]
     if path_wide_form_admission:
         reserved_new_form = _select_path_wide_new_forms(
-            eligible_form_cards, new_form_candidates, 2 if accelerated_form_introduction else 1, rng,
+            eligible_form_cards, new_form_candidates, 2 if accelerated_form_introduction else 1, rng, grammar_focus_family,
         )
     else:
         reserved_new_form = _select_new_forms(new_form_candidates, 1, rng)
@@ -148,8 +149,18 @@ def select_candidates(
     selected.extend(reserved_new_base)
     if len(selected) < batch_size:
         selected_keys = {(card.card_type, card.base_word, card.target_form) for card in selected}
+        fallback_cards = [
+            card for card in candidates
+            if card.score == 0 and (card.card_type, card.base_word, card.target_form) not in selected_keys
+            and (
+                grammar_focus_family is None
+                or card.card_type != "word_form"
+                or card.form_introduced_at is not None
+                or _form_family_key(card) == grammar_focus_family
+            )
+        ]
         selected.extend(take(
-            [card for card in candidates if card.score == 0 and (card.card_type, card.base_word, card.target_form) not in selected_keys],
+            [*fallback_cards],
             min(5 - len(reserved_new_form) - len(reserved_new_base), batch_size - len(selected)),
             prioritize_new_cards=True,
         ))
@@ -237,10 +248,10 @@ def _form_family_key(card: Candidate) -> str | None:
 
 
 def _select_path_wide_new_forms(
-    eligible_forms: list[Candidate], new_forms: list[Candidate], limit: int, rng: random.Random,
+    eligible_forms: list[Candidate], new_forms: list[Candidate], limit: int, rng: random.Random, focus_family_key: str | None = None,
 ) -> list[Candidate]:
     """Spread path form admissions across grammar, form type, and base words."""
-    eligible = [card for card in eligible_forms if _form_family_key(card) is not None]
+    eligible = [card for card in eligible_forms if _form_family_key(card) is not None and (focus_family_key is None or _form_family_key(card) == focus_family_key)]
     selected: list[Candidate] = []
     selected_keys: set[tuple[str, str]] = set()
 
@@ -254,7 +265,7 @@ def _select_path_wide_new_forms(
     while len(selected) < limit:
         remaining = [
             card for card in new_forms
-            if (card.base_word, card.target_form) not in selected_keys and _form_family_key(card) is not None
+            if (card.base_word, card.target_form) not in selected_keys and _form_family_key(card) is not None and (focus_family_key is None or _form_family_key(card) == focus_family_key)
         ]
         if not remaining:
             break
@@ -285,6 +296,45 @@ def _select_path_wide_new_forms(
         selected.append(chosen)
         selected_keys.add((chosen.base_word, chosen.target_form))
     return selected
+
+
+def _grammar_family_order() -> tuple[str, ...]:
+    return tuple(family.key for wave in grammar_waves() for family in wave.families)
+
+
+def _resolve_path_grammar_focus(
+    progress_path: Path, path_key: str, candidates: list[Candidate],
+) -> tuple[str | None, tuple[str, str, int, tuple[str, ...]] | None]:
+    """Keep a learning path on one new-form family until its short exposure pass is done."""
+    fresh = [card for card in candidates if card.card_type == "word_form" and card.score == 0 and card.last_practiced_at is None and card.form_introduced_at is None]
+    by_family: dict[str, list[Candidate]] = defaultdict(list)
+    for card in fresh:
+        if (family := _form_family_key(card)) is not None:
+            by_family[family].append(card)
+    previous = get_path_grammar_focus(progress_path, path_key)
+    if previous is not None and not previous["complete"] and any(
+        _form_family_key(card) == previous["family_key"] for card in candidates if card.card_type == "word_form"
+    ):
+        return str(previous["family_key"]), None
+    if not by_family:
+        return None, None
+    order = _grammar_family_order()
+    if previous is None or previous["family_key"] not in order:
+        family_key = next(key for key in order if key in by_family)
+    else:
+        current_index = order.index(str(previous["family_key"]))
+        later = [key for key in order[current_index + 1:] if key in by_family]
+        if later:
+            family_key = later[0]
+        else:
+            # A complete pass through the open families starts again at the least admitted one.
+            family_key = min(by_family, key=lambda key: (
+                sum(card.form_introduced_at is not None for card in candidates if _form_family_key(card) == key), key,
+            ))
+    family_cards = by_family[family_key]
+    required = tuple(sorted({card.target_form for card in family_cards}))
+    target = min(12, len({(card.base_word, card.target_form) for card in family_cards}))
+    return family_key, (path_key, family_key, target, required)
 
 
 def _select_current_set_base_vocabulary(candidates: list[Candidate], limit: int) -> list[Candidate]:
@@ -898,9 +948,16 @@ def build_batch_plan(content_path: Path, progress_path: Path, batch_size: int, r
     rng = rng or random.Random()
     vocabulary, quizzable_vocabulary, forms, unlocked_forms, token_families, mastered_families, candidates, prior_base_due, active_path_base_cadence = _load_content(content_path, progress_path)
     questions: list[dict[str, object]] = []
+    grammar_focus_family: str | None = None
+    grammar_focus_update: tuple[str, str, int, tuple[str, ...]] | None = None
+    if active_path_base_cadence is not None:
+        grammar_focus_family, grammar_focus_update = _resolve_path_grammar_focus(
+            progress_path, active_path_base_cadence[0], candidates,
+        )
     selected_cards = select_candidates(
         candidates, batch_size, rng, prior_base_due=prior_base_due,
         path_wide_form_admission=active_path_base_cadence is not None,
+        grammar_focus_family=grammar_focus_family,
     )
     eligible_new_form_keys = frozenset(
         (card.base_word, card.target_form)
@@ -1126,7 +1183,7 @@ def build_batch_plan(content_path: Path, progress_path: Path, batch_size: int, r
         card.base_word for card in selected_cards
         if card.card_type == "vocabulary" and card.focus_requested_at is not None
     ])
-    return BatchBuild(questions, eligible_new_form_keys, introduced_new_form_keys, active_path_base_cadence)
+    return BatchBuild(questions, eligible_new_form_keys, introduced_new_form_keys, active_path_base_cadence, grammar_focus_update)
 
 
 def build_batch(content_path: Path, progress_path: Path, batch_size: int, rng: random.Random | None = None) -> list[dict[str, object]]:

@@ -239,6 +239,7 @@ export type LearningJourneySummary = {
   next_threshold: number | null
   remaining_score_two_words: number | null
   families: JourneyFamily[]
+  grammar_focus: { key: string; label: string; attempted_cards: number; target_cards: number; ready_to_advance: boolean } | null
 }
 
 async function request<T>(path: string, options?: RequestInit): Promise<T> {

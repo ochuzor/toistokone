@@ -1,7 +1,7 @@
 import { Fragment, useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 
-import { acknowledgePathSetCompletion, continueActiveLearningPath, fetchBatch, fetchContentVersion, fetchLearningSets, fetchPathSetCompletionNotice, fetchSentenceBreak, fetchWordGraph, markGrammarGuideSeen, markLearningLandmarkSeen, type GrammarGuideSummary, type PathSetCompletionNotice, type PracticeReadingBreak, type QuizQuestion, type WordGraphNode, resetMastery, submitAnswer } from '../lib/api'
+import { acknowledgePathSetCompletion, continueActiveLearningPath, fetchBatch, fetchContentVersion, fetchLearningJourney, fetchLearningSets, fetchPathSetCompletionNotice, fetchSentenceBreak, fetchWordGraph, markGrammarGuideSeen, markLearningLandmarkSeen, type GrammarGuideSummary, type LearningJourneySummary, type PathSetCompletionNotice, type PracticeReadingBreak, type QuizQuestion, type WordGraphNode, resetMastery, submitAnswer } from '../lib/api'
 import { automaticGuidance, guidanceKey, landmarkReminders, onDemandGuidance, type HelpGuidanceItem } from '../lib/guidance'
 import { englishNominalCue } from '../lib/nominalCues'
 import { cardKey, clearPracticeState, loadPracticeState, randomSentenceBreakInterval, savePracticeState, type SavedAnswer } from '../lib/queue'
@@ -20,7 +20,7 @@ function verbTenseLabel(targetForm: string): string | null {
   if (targetForm.startsWith('verb:negative-past-')) return 'Past negative · kielteinen imperfekti (did not)'
   if (targetForm.startsWith('verb:present-')) return 'Present tense · preesens'
   if (targetForm.startsWith('verb:past-')) return 'Past tense · imperfekti'
-  if (targetForm.startsWith('verb:conditional-')) return 'Conditional · konditionaali'
+  if (targetForm.startsWith('verb:conditional-')) return 'Conditional · konditionaali (would / could)'
   return null
 }
 
@@ -53,6 +53,7 @@ export default function Practice() {
   const [pathSetCompletionNotice, setPathSetCompletionNotice] = useState<PathSetCompletionNotice | null>(null)
   const [loadingReadingBreak, setLoadingReadingBreak] = useState(false)
   const [activeLearningSet, setActiveLearningSet] = useState<string | null>(null)
+  const [journey, setJourney] = useState<LearningJourneySummary | null>(null)
   const [acknowledgedGuidanceKeys, setAcknowledgedGuidanceKeys] = useState<Set<string>>(() => new Set())
   const [questionHelpOpen, setQuestionHelpOpen] = useState(false)
   const [selectedQuestionHelpKey, setSelectedQuestionHelpKey] = useState<string | null>(null)
@@ -124,6 +125,7 @@ export default function Practice() {
     setError(null)
     try {
       const batch = await fetchBatch()
+      void fetchLearningJourney().then(setJourney).catch(() => setJourney(null))
       setQueue(batch)
       setCapacity(batch.length)
       setAnswer(null)
@@ -177,6 +179,7 @@ export default function Practice() {
   useEffect(() => { void initializePractice() }, [])
   useEffect(() => {
     void fetchLearningSets().then((learningSets) => setActiveLearningSet(learningSets.find((learningSet) => learningSet.active)?.title ?? null)).catch(() => setActiveLearningSet(null))
+    void fetchLearningJourney().then(setJourney).catch(() => setJourney(null))
   }, [])
 
   const submitPendingAnswer = async (question: QuizQuestion, pending: SavedAnswer) => {
@@ -201,6 +204,7 @@ export default function Practice() {
     requestedQueues.current.add(signature)
     refillInFlight.current = true
     void fetchBatch().then((batch) => {
+      void fetchLearningJourney().then(setJourney).catch(() => setJourney(null))
       setQueue((remaining) => {
         const existing = new Set(remaining.map(cardKey))
         const additions = batch.filter((question) => !existing.has(cardKey(question)))
@@ -421,6 +425,7 @@ export default function Practice() {
     <div className="practice-header"><div><p className="eyebrow">Practice</p><p className="queue-progress">{queue.length} card{queue.length === 1 ? '' : 's'} remaining</p></div><span aria-label={masteryLabel(score)} className="mastery-icon" title={masteryLabel(score)}>{masteryIcon(score)}</span></div>
     <div className="progress-track" aria-label="Queue progress"><div className="progress-fill" style={{ width: `${capacity ? queue.length / capacity * 100 : 0}%` }} /></div>
     {activeLearningSet && <p className="active-learning-set">Learning set: {activeLearningSet}{landmarkLinks.length === 1 && <Link aria-label="Open learning note" className="learning-landmark-help" to={`/learning-landmarks/${landmarkLinks[0].key}`}>?</Link>}</p>}
+    {journey?.grammar_focus && <p className="active-grammar-focus">Grammar focus: {journey.grammar_focus.label} · {journey.grammar_focus.attempted_cards} / {journey.grammar_focus.target_cards} explored</p>}
     {queueNotice && <p className="notice" role="status">{queueNotice}</p>}
     {showLandmarkIntro ? <section className="grammar-guide-intro">
       <p className="eyebrow">Learning landmark</p><h1>{automaticLandmark.title}</h1><p>{automaticLandmark.summary}</p>
