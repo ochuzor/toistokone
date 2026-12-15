@@ -10378,7 +10378,7 @@ Tämä ei liity asiaan mitenkään. - This is totally irrelevant.
 Miksei kukaan kerro minulle mitään? - Why won't anyone tell me anything?
 Minä odotan tuolla. - I'll be waiting over there.
 Minäkään en ole naimisissa. - I'm not married, either.
-Onko tuo sinusta todella tarpeen? - Do you really believe it's necessary to do that?
+Onko tuo sinusta todella tarpeen? - Do you really think that is necessary? / Do you really believe it's necessary to do that?
 Tuota minun ei olisi tarvinnut kuulla. - I didn't need to hear that.
 Tällä hetkellä olen hyvin kiireinen. - For the moment, I am very busy.
 Minullakin on vähän nälkä. - I'm kind of hungry, too.
@@ -14111,7 +14111,7 @@ Kenen kanssa puhuit puhelimessa? - Who was on the phone?
 Hae Tom puhelimeen. - Get Tom on the phone.
 Kenen kanssa puhut puhelimessa? - Who's on the phone?
 Kuka siellä soittaa? - Who's on the phone?
-Hae hänet puhelimeen. - Get him on the phone. / Get her on the phone.
+Hae hänet puhelimeen. - Get him/her on the phone.
 Hän oli puhelimessa. - He was on the phone.
 Hänellä oli puhelu kesken. - He was on the phone.
 Puhun juuri puhelimessa. - I'm talking on the phone.
