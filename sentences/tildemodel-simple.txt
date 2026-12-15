@@ -836,7 +836,7 @@ Sitä en voi tehdä. - I cannot do that.
 Ainakin toivon, että näin olisi. - I certainly hope so!
 Olen eri mieltä. - I do not agree.
 En usko enkä halua uskoa sitä. - I do not believe that, nor will I be persuaded to.
-Minä olen eri mieltä. - I don't think that.
+Minä olen eri mieltä. - I disagree. / I don't think that.
 Pidin siitä kahdesta syystä. - I liked it for two reasons.
 Odotan, että saan työskennellä kanssanne. - I look forward to working with you.
 Odotan hyvin paljon, että saan työskennellä kanssanne. - I look very much forward to working with you, with strong motivation and determination – and a sense of modesty in front of the major challenges.

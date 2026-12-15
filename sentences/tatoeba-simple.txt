@@ -2309,7 +2309,7 @@ En puhu enää ranskaa kanssasi. - I will not speak French with you again.
 Tein kovasti töitä näiden rahojen eteen. - I worked hard for this money.
 Näytät kauniilta tänä iltana. - You look beautiful this evening.
 Olen jo tutkinut sen. - I've already examined it.
-Tom sanoi olevansa täällä puoli kolmeen mennessä. - Tom said he'd be here by 2:30. / Tom said that he'd be here by 2:30.
+Tom sanoi olevansa täällä puoli kolmeen mennessä. - Tom said he'd be here by 2:30.
 Minulla on hätätilanne. - I have an emergency situation.
 En mene tapaamiseen. - I'm not going to the meeting.
 Olen kipeä. - I'm sick.
@@ -5464,7 +5464,7 @@ Soita kytät. - Call the cops.
 Sinä syöt. - You eat.
 Me syömme. - We eat.
 He syövät. - They eat.
-Hän syö parhaillaan. - He is eating. / He's eating. / She is eating. / She's eating.
+Hän syö parhaillaan. - He/she is eating right now.
 Hän syö aamiaista usein siellä. - He often eats breakfast there.
 Hän alkoi syödä lounasta. - He began to eat lunch.
 Hän syö kellon ympäri. - He eats around the clock.
@@ -6864,7 +6864,7 @@ Olin niin innoissani. - I was so excited.
 Katson hyvin vähän televisiota. - I watch very little television.
 Nyt vain rentoudu. - Now just relax.
 Se kestää suunnilleen kolme tuntia. - It'll take approximately three hours.
-En tee sitä rahan vuoksi. - I'm not in it for the money.
+En tee sitä rahan vuoksi. - I don't do it for the money. / I'm not in it for the money.
 Älä lainaa mun vaatteita ilman mun lupaa. - Stop borrowing my clothes without my permission.
 Hei, kiitos avusta. - Hey, thanks for the help.
 Me ei haluta sitä. - We don't want it.
@@ -10019,8 +10019,8 @@ Pysähtykää tässä. - Stop here.
 Pysähtykää täällä. - Stop here.
 Pysähtykää tähän. - Stop here.
 Kävin Euroopassa ennen sotaa. - I was to Europe before the war.
-Minä kävin Euroopassa ennen sotaa. - I was to Europe before the war.
-Kävin Euroopassa ennen sitä sotaa. - I was to Europe before the war.
+Minä kävin Euroopassa ennen sotaa. - I visited Europe before the war.
+Kävin Euroopassa ennen sitä sotaa. - I visited Europe before that war.
 Minä kävin Euroopassa ennen sitä sotaa. - I was to Europe before the war.
 Haluan rauhan. - I want peace.
 Minä haluan rauhan. - I want peace.
@@ -10560,7 +10560,7 @@ Kaikki auttavat toisiaan. - Everyone helps each other.
 Hän ei tehnyt siitä numeroa. - She made no mention of it.
 Mitä taikuutta lienee tämä? - What kinda sorcery is this?
 Sitä on aika pelottava ajatella. - That's kinda scary to think about.
-”Se on minusta jotenkin outoa”, hän sanoi. - "I think it's kinda weird," he said.
+"Se on minusta jotenkin outoa", hän sanoi. - "I find that somehow strange," she/he said. / "I think it's kinda weird," he/she said.
 Minun rahani varastettiin. - My money was stolen.
 Näyttää siltä, että sataa. - It looks like it's raining.
 Näyttää siltä, että kohta sataa. - It looks like it's going to rain.

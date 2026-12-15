@@ -11883,7 +11883,7 @@ Onko sinulla tässä tylsää? - Are you bored here?
 Onko sinulla tylsää tässä? - Are you bored here?
 Onko sinulla tylsää täällä? - Are you bored here?
 Onko sinulla täällä tylsää? - Are you bored here? / Do you think it's boring here?
-Mitä minä juuri kirjoitin? - What have I just written?
+Mitä minä juuri kirjoitin? - What did I just write? / What have I just written?
 Mitä minä kirjoitin juuri? - What have I just written?
 Hän ei pitänyt koulusta. - He disliked school. / She disliked school.
 Katsokaa, mitä tein. - Look at what I made.
@@ -12975,7 +12975,7 @@ Me tarvitsemme rahoja. - We need the money.
 Minä näin, kun teitte sen. - I saw you do it.
 Ajattelen, mutta olenko? - I think, but do I exist?
 Minulla on todella hauska työ. - I have a really fun job.
-Soitin hänelle eilen. - I phoned him yesterday. / I phoned her yesterday.
+Soitin hänelle eilen. - I phoned him/her yesterday.
 Saanko mennä nyt kotiin? - Can I go home now?
 Kukaan ei puhu siitä. - No one talks about that.
 Oletko varma, että haluat tehdä sen? - Are you sure you wanna do it?

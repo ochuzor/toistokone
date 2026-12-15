@@ -1104,7 +1104,7 @@ kotitalousvähennys - household deduction
 sähkölasku - electricity bill
 asumiskustannukset - housing costs
 kerrostalo - apartment building
-vika - fault / defect
+
 kiinteistönvälittäjä - estate agent
 kodinhoito - home maintenance / household management
 makuuhuone - bedroom
@@ -3822,3 +3822,8 @@ väliäkö sillä - so what / what does it matter
 epätoivoinen - desperate / hopleless
 hyöty - benefit, gain, advantage / utility
 hyötyä - to profit, gain, benefit
+vikaa - wrong
+paha - bad, evil, ill / bad, unsuitable, unfitting, unhealthy / bad, unpleasant, unsavory; distasteful, unpalatable; foul, malodorous
+vika - wrong / flaw, malfunction, failure, problem, defect / fault, error, mistake
+Tom - Tom
+oikeastaan - actually / in fact / as a matter of fact
