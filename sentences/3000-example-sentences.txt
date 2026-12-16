@@ -405,7 +405,7 @@ Pian nyt. - Soon now.
 En nähnyt. - I did not see.
 Täältä tulee. - Here comes.
 Teen sen. - I do it.
-Mitä teen? - What do I do?
+Mitä teen? - What do I do? / What am I doing?
 Teen niin. - I do so.
 Sen teen. - I do. 
 Niin teen. - I do.
@@ -1995,7 +1995,7 @@ Puhu minulle. - Talk to me.
 Minä häivyn. - I will disappear.
 Kuinka paljon? - How much?
 Niin arvelinkin. - So I guessed.
-Mitä teen? - What do I do?
+
 Oletteko varma? - Are you sure?
 Muistatko minut? - Do you remember me?
 Kuka tietää? - Who knows?

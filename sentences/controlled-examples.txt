@@ -865,7 +865,7 @@ Siivoan keittiön tänään. - I am cleaning the kitchen today.
 Katson televisiota illalla. - I watch television in the evening.
 Emme katso televisiota aamuisin. - We do not watch television in the mornings.
 Etsin valkoista paitaa. - I am looking for a white shirt.
-Hän sovittaa paitaa kaupassa. - He is trying on a shirt in the store. / She is trying on a shirt in the store.
+Hän sovittaa paitaa kaupassa. - He/she is trying on a shirt in the store.
 Suljen television ennen nukkumaanmenoa. - I turn off the television before going to bed.
 Ostin uuden television. - I bought a new television.
 Tänään automme on pihalla. - Today our car is in the yard.

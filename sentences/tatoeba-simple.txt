@@ -6807,7 +6807,7 @@ Tomin seurassa on mukava olla. - I feel comfortable around Tom.
 Hänellä oli vaikeuksia keskittyä. - She found it hard to concentrate.
 Tein sen vain rahan takia. - I only did it for the money.
 Milloin viimeksi sinulla oli poikaystävä? - When was the last time you had a boyfriend?
-Ihmiset luulivat, että hän on kuollut. - People thought that she was dead.
+Ihmiset luulivat, että hän on kuollut. - People thought that she/he was dead.
 Olen aika innoissani siitä. - I'm pretty excited about it.
 Minä olen aika innoissani siitä. - I'm pretty excited about it.
 Kaupat ovat kiinni. - The shops are closed.

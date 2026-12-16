@@ -1,5 +1,4 @@
 Kielioppi on tärkeää. - Grammar is important.
-Minulla ei ole puhelinta. - I do not have a phone.
 Minulla ei ole sähköpostiosoitetta. - I do not have an email address.
 Mitä kieliä osaat? - What languages ​​do you know?
 Mitä sinä teet? - What are you doing?
@@ -367,7 +366,7 @@ Kesällä minä vietän aikaa mökillä. - In the summer I spend time at the cot
 Aamulla istun parvekkeella ja juon kahvia. - In the morning I sit on the balcony and drink coffee.
 Tulen kaupasta. - I'm coming from the store.
 Tulen torilta. - I'm coming from the market.
-Mistä sinä tulet? - Where are you from?
+
 Ostan ruokaa kaupasta. - I buy food at the store.
 Kun tulen pankista, haen lapset päiväkodista. - When I come from the bank, I pick up the kids from daycare.
 Bussi lähtee pysäkiltä. - The bus leaves the stop.
@@ -1021,3 +1020,17 @@ Mitkä kirjat ostit? - Which books did you buy?
 Olisin voinut vannoa, että... - I could have sworn that...
 Eivät taatusti olleet kaupungin ainoat. - They certainly weren't the city's only ones.
 paha kysymys - a tricky question
+
+Vie sinne! - Take it there!
+Tuo tänne! - Bring it here!
+Hae se! - Go and get it!
+Vien lapset kouluun. - I take the children to school.
+Vien roskat ulos. - I take the rubbish outside.
+Vien auton korjaamolle. - I take the car to the repair shop.
+Voitko viedä minut kotiin? - Can you take me home?
+Hän vie koiran ulos. - He/she takes the dog outside.
+Tuon sinulle kahvia. - I'll bring you some coffee.
+Voitko tuoda minulle vettä? - Can you bring me some water?
+Hän tuo ruokaa kotiin. - He/she brings food home.
+Tuo se tänne! - Bring it here!
+Mitä toit kaupasta? - What did you bring from the shop?

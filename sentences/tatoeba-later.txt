@@ -1433,7 +1433,7 @@ Hän on tanssija. - He's a dancer.
 Se ei ole juttu eikä mikään. Älä huoli siitä. - It's not a big deal. Don't worry about it. / It isn't a big deal. Don't worry about it.
 En halunnut nostaa suurta meteliä asiasta. - I didn't want to make a big deal about it.
 Luulin, ettei se olisi mikään suuren numeron aihe. - I thought that wasn't a big deal. / I thought that that wasn't a big deal.
-Luulin, ettei tämä olisi mikään suuren numeron aihe. - I thought this wasn't a big deal. / I thought that this wasn't a big deal.
+Luulin, ettei tämä olisi mikään suuren numeron aihe. - I thought this wouldn't be a big deal.
 Sinun ei tarvitse nostaa meteliä siitä! - You don't need to make a big deal about it!
 Älä huoli siitä. Se ei ole juttu eikä mikään. - Don't worry about it. It's no big deal.
 Minun tietääkseni hän ei ole koskaan ollut ulkomailla. - As far as I know, he has never been overseas.
@@ -4306,7 +4306,7 @@ Metsä oli hyvin rauhallinen. - The forest was very still.
 Se metsä oli hyvin rauhallinen. - The forest was very still.
 Kissa makaa sohvalla. - A cat is lying on the sofa.
 Oma apu on paras apu. - Self-help is the best help.
-Keskustelu asiasta on käynnissä. - That's under discussion.
+Keskustelu asiasta on käynnissä. - Discussion on the matter is underway.
 Liha on nykyään kallista. - Meat is expensive nowadays.
 Ihmiset elävät pidempään nykyään. - People live longer nowadays.
 Liha on todella kallista nykyään. - Meat is very expensive nowadays.

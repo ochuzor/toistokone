@@ -620,7 +620,7 @@ vaikka - although, though, even though / even if / not that
 kiinni - closed, shut / attached, connected, fastened / in contact; very near, right next to
 tarvita - to need, require / to come in handy / to need to, have to
 päivä - day / event, occasion, symposium, forum, fair, etc.
-pari - pair, couple / couple, pair / partner
+pari - pair, couple / partner
 kulta - gold / gold; gold medal / darling, dear, baby
 tyttö - girl / synonym of tytär / girl, lass
 varma - sure, certain / sure [with elative ‘of’], confident
@@ -1953,7 +1953,6 @@ kotimatka - home trip, journey home, journey back home
 ostos - shopping / purchase
 kuljettaa - to transport, carry, convey / to drive, give a ride / to dribble
 tavaramäärä - quantity of goods or material
-viedä - to take away, take, bring away / to take, lead, carry, bring / to lead, take
 äitiysloma - maternity leave
 päivinen - a Finnish surname
 kolmestaan - alternative form of kolmistaan
@@ -3827,3 +3826,20 @@ paha - bad, evil, ill / bad, unsuitable, unfitting, unhealthy / bad, unpleasant,
 vika - wrong / flaw, malfunction, failure, problem, defect / fault, error, mistake
 Tom - Tom
 oikeastaan - actually / in fact / as a matter of fact
+toive - wish / preference / request / hope / desire
+kai - probably / maybe / perhaps
+ikään kuin - as if / as though / in a way
+ikääntyä - to age / date / get on
+ikääntynyt - elderly person
+ikääntynyt työntekijä - aged employee / older worker / ageing worker
+ikääntyminen - ageing / aging / senescence
+
+tuoda - bring / get / import / bear
+viedä - to take away, take, bring away / to take, lead, carry, bring / to lead, take
+äkkiä - quickly / suddenly / all of a sudden
+äkkipikainen - short-tempered
+äkkinäinen - sudden / inexperienced / abrupt
+äkkinäinen pelko - fright
+äkkijyrkkä - abrupt / sharp
+äkkiarvaamatta - suddenly / out of the blue / unexpectedly / all of a sudden
+äkkikuolema - sudden death

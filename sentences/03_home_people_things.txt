@@ -6,7 +6,7 @@ Kissa on sängyllä. - The cat is on the bed.
 Tervetuloa kotiin! - Welcome home!
 
 # Possessions, family, and a home
-Minulla ei ole puhelinta. - I do not have a phone.
+
 Minulla on pieni koira. - I have a small dog.
 Minulla on äiti ja isä. - I have a mother and a father.
 Minulla on yksi veli ja sisko. - I have one brother and a sister.

@@ -524,7 +524,7 @@ Mitä tulisi tehdä? - What is to be done? / What should be done?
 Mitä niistä voidaan oppia? - What lessons can be learnt from it?
 Mitä on vielä tehtävä? - What more needs to be done? / What remains to be done?
 Mitä on tehtävä? - What needs to be done?
-Kenen tulee toimia ja miten? - What type of measures would that require?
+Kenen tulee toimia ja miten? - Who should act, and how?
 Mikä ei ole toiminut? - What went wrong?
 Mitä tapahtuu, jos mitään ei tehdä? - What will happen if nothing is done?
 Mikä toimii ja mikä ei? - What works, what doesn't?
@@ -788,7 +788,7 @@ Tällä kertaa jotain on kuitenkin toisin. - But this time there is a difference
 Mutta aikaa on enää vähän. - But time is now short.
 Olemme kuitenkin tehneet myös virheitä. - But we also made mistakes.
 Tehtävää kuitenkin riittää vielä. - But we are unfortunately not there yet.
-Mutta me voimme tehdä enemmän. - But we can also do more.
+Mutta me voimme tehdä enemmän. - But we can do more.
 Me voimme saada sen toimimaan. - But we can make it work.
 Me emme kuitenkaan voi toimia yksin. - But we can not do this on our own.
 Emme voi kuitenkaan lopettaa tähän. - But we cannot stop there.

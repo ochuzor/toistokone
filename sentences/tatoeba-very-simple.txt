@@ -385,7 +385,7 @@ Ketä sinä odotat? - Who are you waiting for? / Whom are you waiting for?
 Miten kauniita kukkia! - What beautiful flowers!
 Tänään minulla on aikaa. - I'm free today.
 Osaatko englantia? - Do you know how to speak English? / Do you speak English?
-Hän teki kovasti töitä. - He worked very hard. / She worked hard.
+Hän teki kovasti töitä. - He/she worked very hard.
 Ymmärrän mitä sanotte. - I understand what you're saying. / I understand what you say.
 Isäni polttaa. - My father smokes.
 En aivan ymmärrä, mitä tarkoitat. - I do not quite understand what you mean. / I don't quite understand what you mean.
@@ -4160,7 +4160,7 @@ Minun täytyy olla vähän aikaa yksin. - I need some time alone.
 Tarvitsen vähän omaa aikaa. - I need some time alone.
 Oletteko edelleen yhdessä? - Are you still together?
 Oletteko vielä yhdessä? - Are you still together? / Are you guys still dating each other?
-Me puhuimme todella pitkään. - We had a very long talk.
+Me puhuimme todella pitkään. - We talked for a really long time. / We had a very long talk.
 Mitä tämä edes tarkoittaa? - What does this even mean?
 Me emme tiedä mitä tehdä. - We don't know what to do.
 Meidän ei tarvitse tehdä tätä. - We don't have to do this.
@@ -4199,8 +4199,8 @@ En tiedä mitä tehdä juuri nyt. - I don't know what to do right now.
 En jätä sinua uudestaan enää koskaan. - I'm never going to leave you again.
 Ethän kerro tästä kenellekään. - Please don't tell anybody about this.
 Älä kerro tästä kenellekään. - Please don't tell anybody about this.
-Äitisi olisi ollut todella ylpeä sinusta. - Your mother would have been very proud of you. / Your mother would've been very proud of you.
-Isäsi olisi ollut todella ylpeä sinusta. - Your father would have been very proud of you. / Your father would've been very proud of you.
+Äitisi olisi ollut todella ylpeä sinusta. - Your mother would have been very proud of you.
+Isäsi olisi ollut todella ylpeä sinusta. - Your father would have been very proud of you.
 Olen kaukana kotoa. - I'm a long way from home.
 Tule ja kerro minulle kaikki itsestäsi. - Come and tell me all about yourself.
 Tom on ollut onnekas. - Tom has been lucky.
@@ -6731,7 +6731,7 @@ Siihen meni tunti. - It took an hour.
 Tom on pastori. - Tom is a pastor. / Tom is a minister.
 En antanut periksi. - I didn't give up. / I didn't budge.
 Tom ei voinut auttaa. - Tom couldn't help.
-Se oli avuksi. - That was a help.
+Se oli avuksi. - That was helpful.
 Olen tehnyt niin. - I've done so.
 He sanoivat minulle niin. - They told me so.
 Sen täytyy olla niin. - That must be so.
@@ -8251,7 +8251,7 @@ Se on pelkkä yksi iso vitsi. - It's all a big joke.
 Meidän kaikkien täytyy kuolla. - We all have to die.
 Se on aivan uutta minulle. - It's all new for me.
 Hän halusi ymmärtää. - She wanted to understand.
-Sanotaan, että hän on kuollut. - He is said to be dead.
+Sanotaan, että hän on kuollut. - S/he is said to be dead.
 Luulen, että hän on vihainen. - I think he's angry. / I think he is angry.
 Tom on täysin sekaisin. - Tom is nuts.
 Michael Jackson on kuollut. - Michael Jackson has died.
@@ -9037,7 +9037,7 @@ Onko tämä paikka vapaana? - Is this seat available?
 Onko tuo oikeasti mahdollista? - Is that really possible?
 Onko se oikeasti mahdollista? - Is that really possible?
 Minulla oli hauskaa. - I had a good time. / I had fun.
-Ehkä hän on kuollut. - Maybe he's dead.
+Ehkä hän on kuollut. - Maybe s/he's dead.
 Olit todella ystävällinen meille. - You were very kind to us.
 Olemme töissä samassa sairaalassa. - We work at the same hospital.
 Mitä luulet, että tapahtui? - What do you think happened?
@@ -10151,7 +10151,7 @@ Se oli tosi vaikeaa. - It was very difficult.
 Emme ole hulluja. - We're not crazy.
 Valitettavasti minulla ei ole aikaa tänään. - Unfortunately, I don't have time today.
 Vaikuttaa siltä, että olet humalassa. - You seem to be drunk.
-Hän on kuollut. - She is dead. / She's dead. / He is dead. / He's dead.
+Hän on kuollut. - She/he is dead.
 Kenet sinä tapoit? - Who did you kill?
 Ota kengät pois, kiitos. - Please take off your shoes.
 Aluksi en uskonut häntä. - I didn't believe him at first.
@@ -11575,8 +11575,8 @@ Te tiedätte keitä me olemme. - You know who we are.
 Tänä vuonna minun täytyy ostaa auto. - This year, I need to buy a car.
 Minä teen ruokaa. - I'm cooking.
 Teen ruokaa. - I'm cooking.
-Laitan ruokaa. - I'm cooking.
-Minä laitan ruokaa. - I'm cooking.
+Laitan ruokaa. - I'm making food. / I'm cooking.
+Minä laitan ruokaa. - I am making food. / I'm cooking.
 Olen tekemässä ruokaa. - I'm cooking.
 Minä olen tekemässä ruokaa. - I'm cooking.
 Minä en voi tehdä sitä yksin. - I can't do it alone. / I can't do it by myself.
@@ -11589,7 +11589,7 @@ Minä tein hänelle palveluksen. - I did her a favor. / I did him a favor.
 Tein hänelle palveluksen. - I did her a favor. / I did him a favor.
 Minä odotan, että hän palaa. - I'm waiting for him to return. / I'm waiting for her to return.
 Odotan, että hän palaa. - I'm waiting for him to return. / I'm waiting for her to return.
-Minä odotan, että hän tulee takaisin. - I'm waiting for him to return. / I'm waiting for her to return.
+Minä odotan, että hän tulee takaisin. - I'm waiting for him/her to return.
 Odotan, että hän tulee takaisin. - I'm waiting for him to return. / I'm waiting for her to return.
 Talo palaa. - The house is burning.
 Palaan ensi viikolla. - I'm coming back next week.
@@ -11785,11 +11785,11 @@ Minä pyysin häntä odottamaan täällä. - I asked him to wait here. / I asked
 Minä pyysin häntä odottamaan tässä. - I asked him to wait here. / I asked her to wait here.
 Pyysin häntä odottamaan täällä. - I asked him to wait here. / I asked her to wait here.
 Pyysin häntä odottamaan tässä. - I asked him to wait here. / I asked her to wait here.
-Hän rakastaa miestä. - She loves him.
-Hän rakastaa poikaa. - She loves him.
-Nainen rakastaa häntä. - She loves him.
-Tyttö rakastaa häntä. - She loves him.
-Minä olin kotona. - I was at home. / I was home.
+Hän rakastaa miestä. - She/he loves the man.
+Hän rakastaa poikaa. - She/he loves the boy.
+Nainen rakastaa häntä. - The woman loves him/her.
+Tyttö rakastaa häntä. - The girl loves him/her.
+Minä olin kotona. - I was at home.
 Ihanko tosi. - Duh.
 Auta minua! - Help me!
 Palaa takaisin! - Come back.
