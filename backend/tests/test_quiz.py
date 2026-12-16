@@ -1250,6 +1250,39 @@ class GrammarBatchTests(unittest.TestCase):
         )
         self.assertEqual([guide["key"] for guide in other_word["grammar_guides"]], ["nominal-essive"])
 
+    def test_vieda_tuoda_direction_guide_targets_only_their_present_forms(self) -> None:
+        with (self.root / "dictionary.txt").open("a", encoding="utf-8") as dictionary:
+            dictionary.write("viedä - take away\ntuoda - bring\n")
+        with (self.root / "lexicon" / "kaikki.org-dictionary-Finnish-words.jsonl").open("a", encoding="utf-8") as source:
+            for word, forms in {
+                "viedä": ("vien", "viet", "vie", "viemme", "viette", "vievät"),
+                "tuoda": ("tuon", "tuot", "tuo", "tuomme", "tuotte", "tuovat"),
+            }.items():
+                source.write(json.dumps({"word": word, "lang_code": "fi", "pos": "verb", "forms": [
+                    {"form": form, "source": "conjugation", "tags": ["indicative", "present", person, number]}
+                    for form, person, number in zip(forms, ("first-person", "second-person", "third-person", "first-person", "second-person", "third-person"), ("singular", "singular", "singular", "plural", "plural", "plural"))
+                ]}, ensure_ascii=False) + "\n")
+        directory = self.root / "grammar-guides"
+        directory.mkdir()
+        (directory / "direction.md").write_text(
+            "---\nid: vieda-tuoda-direction\nkind: awareness\n"
+            "triggers: verb:present-1sg, verb:present-2sg, verb:present-3sg, verb:present-1pl, verb:present-2pl, verb:present-3pl\n"
+            "words: viedä, tuoda\nsummary: Direction.\n"
+            "example: Vien sen sinne. | I take it there.\nexample: Tuon sen tänne. | I bring it here.\n---\n\n# Viedä and tuoda\n",
+            encoding="utf-8",
+        )
+        run_import(self.root)
+        self.activate_journey((1,), ("viedä", "tuoda"))
+        self.master_words((*self.core_verbs, "viedä"))
+        record_answer(self.progress, CardReference(type="word_form", base_word="viedä", target_form="verb:present-1sg"), "vieda-present", True, cooldown_minutes=0)
+        record_answer(self.progress, CardReference(type="word_form", base_word="tehdä", target_form="verb:present-1sg"), "tehda-present", True, cooldown_minutes=0)
+
+        questions = build_batch(self.content, self.progress, 100, random.Random(12))
+        vieda = next(question for question in questions if question["card"] == {"type": "word_form", "base_word": "viedä", "target_form": "verb:present-1sg"})
+        tehda = next(question for question in questions if question["card"] == {"type": "word_form", "base_word": "tehdä", "target_form": "verb:present-1sg"})
+        self.assertIn("vieda-tuoda-direction", [guide["key"] for guide in vieda["grammar_guides"]])
+        self.assertNotIn("vieda-tuoda-direction", [guide["key"] for guide in tehda["grammar_guides"]])
+
     def test_sentence_break_uses_mastered_base_words_and_forms_and_ignores_stale_progress(self) -> None:
         self.assertEqual(build_sentence_break(self.content, self.progress), [])
         self.master("talo")
