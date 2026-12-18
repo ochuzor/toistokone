@@ -8180,7 +8180,7 @@ Rakkautta ei voi ostaa. - Love can't be bought.
 En unohda sitä koskaan. - I'll never forget it.
 Meidän ei tarvitse lähteä vielä. - We don't need to leave yet.
 Tämä paikka on upea. - This place is fabulous.
-Tässä tulee hyviä uutisia. - Here's some good news.
+Tässä tulee hyviä uutisia. - Here comes some good news. / Here's some good news.
 Minä osaan korjata sen. - I know how to fix that.
 Minä osaan korjata tuon. - I know how to fix that.
 Etkö sinä tiennyt? - Didn't you know that? / Didn't you know? / Did you not know that?
@@ -12546,7 +12546,7 @@ Sinä olet tyhmä. - You're stupid. / You are stupid.
 Se taivas on sininen. - The sky is blue.
 Kukaan ei rakasta sotaa. - No one loves war. / Nobody loves war.
 Minä tiedän kaiken. - I know everything.
-Missä hän asuu? - Where does he live?
+Missä hän asuu? - Where does he/she live?
 Seuraa meitä. - Follow us.
 Hän huutaa. - She screams.
 Olen paras. - I'm the best. / I am the best.
